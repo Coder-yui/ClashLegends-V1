@@ -122,6 +122,30 @@ def read_pcm(path):
     return channels, pcm
 
 
+def reksai_audio(kind, data):
+    # Keep the Wwise container identity across forms. Basic and Q hits use
+    # identical samples but have independent histories. Cap avoidance at N-1.
+    events = data["events"]
+    events["death"].update(delay=0.4)
+    events["death:voice"].update(delay=0.5, shuffle_avoid=1, container=486951186)
+    data["attack_shuffle_avoid"] = 2
+    swings = [403552160, 900760662, 358459874]
+    if kind == "enraged_reksai":
+        data["attack_containers"] = {"attack_swing": swings[:2], "attack_hit": [931153303]}
+        return
+    data["attack_containers"] = {"attack_swing": [745980992], "attack_hit": [1002948472]}
+    if kind == "nest_reksai":
+        events.pop("deploy:start", None)
+        return
+    events["deploy:start"].update(shuffle_avoid=0, container=579076244)
+    if kind == "reksai":
+        data["attack_containers"].update(empowered_swing=swings, empowered_hit=[931153303])
+        events["deploy:hit"].update(shuffle_avoid=0, container=1066956571)
+        events["active:cast"].update(random_avoid=2, container=648643755)
+        events["empowered_buff:start"].update(shuffle_avoid=2, container=690319908)
+        events["pre_deploy:sustain"].update(fade_out=1.0, fade_out_curve="sine_recip")
+
+
 def event_index(variants, profiles):
     # The host schedules native phase boundaries; only the browser needs PCM pools.
     groups = {}
@@ -479,6 +503,8 @@ def main():
                                      ("active:impact", 9174), ("attack_launch", 126), ("death", 9175)):
                 events[stage].update(shuffle_avoid=0, container=container)
             events["attack_launch"].update(fade_out=0.1)  # Stop 64288556, linear
+        if name.split("/")[0] in ("reksai", "nest_reksai", "enraged_reksai"):
+            reksai_audio(name.split("/")[0], data)
         if name.split("/")[0] == "evolution_turret":
             events = data["events"]
             # Both attacks use the same WEMs but six different shuffle containers.

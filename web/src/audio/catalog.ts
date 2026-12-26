@@ -106,6 +106,10 @@ export function soundEvents(s: BattleSound, viewer = 0): Selection[] {
     }
   }
   switch (s.phase) {
+    case "effect_shield:block":
+      // The shared shield contact is independent of the caster's own start/expiry.
+      add(s.phase, events[s.phase] ?? profileForSound("sivir", s.team, false, viewer).events?.[s.phase]);
+      break;
     case "spawn":
       add("spawn:start");
       if (s.deploy !== false) {

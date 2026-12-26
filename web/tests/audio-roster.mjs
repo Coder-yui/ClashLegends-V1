@@ -56,6 +56,10 @@ try {
         const side = origin === "deck" ? 0 : origin === "enemy" ? 1 : team;
         const expected = new Set(profileBanks(profileForSound("match", 0)));
         for (const child of cardSources(id, skill)) {
+          if (child.skill === "nocturne.shroud-of-darkness") {
+            for (const clip of profileForSound("sivir", side).events["effect_shield:block"].pool)
+              expected.add(c.clips[clip][0]);
+          }
           for (const form of [false, true]) for (const bank of profileBanks(profileForSound(child.kind, side, form))) {
             const required = c.skillBanks[bank];
             if (!required || required === child.skill || (child.kind === "siege_minion" &&
@@ -74,6 +78,9 @@ try {
     }
   }
   for (const team of [0, 1]) {
+    const block = kind => soundEvents({kind, team, phase: "effect_shield:block"});
+    assert.equal(block("sivir").length, 1);
+    assert.deepEqual(block("nocturne"), block("sivir"));
     const flag = profileForSound("demacian_standard", team).events;
     for (const [phase, count] of [["deploy:start", 3], ["deploy:release", 3], ["shield:cast", 2]]) {
       assert.equal(flag[phase].shuffle_avoid, 0);
@@ -142,6 +149,9 @@ try {
       ["laser:release", shot.id, 28, shot.position, false]);
     const [missile] = soundEvents(layer);
     assert.deepEqual([missile.spec.fade_out, missile.spec.fade_out_curve], [0.5, "exp1"]);
+    for (const kind of ["nest_reksai", "enraged_reksai"])
+      assert(!profileForSound(kind, team).events["deploy:start"]);
+    assert(profileForSound("reksai", team).events["deploy:start"]);
     const events = profileForSound("apex_turret", team).events;
     assert.equal(events.death.delay, 0.06);
     assert.equal(events["idle:sustain"].fade_in, 0.25);

@@ -170,12 +170,13 @@ export class BattleAudio {
     const initial = gain.value;
     gain.cancelScheduledValues(now);
     gain.setValueAtTime(initial, now);
-    if (curve === "exp1" || curve === "log3") {
+    if (curve === "exp1" || curve === "log3" || curve === "sine_recip") {
       // Sample Wwise-style fades in linear amplitude. Approximate Log3 with cubic ease-out.
       for (let i = 1; i <= 16; i++) {
         const t = i / 16;
         gain.linearRampToValueAtTime(
-          initial * (curve === "log3" ? (1 - t) ** 3 : 1 - ((t + 1) * t) / 2),
+          initial * (curve === "sine_recip" ? 1 - Math.sin(t * Math.PI / 2) :
+            curve === "log3" ? (1 - t) ** 3 : 1 - ((t + 1) * t) / 2),
           now + fade * t,
         );
       }
@@ -289,11 +290,21 @@ export class BattleAudio {
       for (const sound of e.sounds ?? []) {
         // The opening snapshot carries this sound as a recoverable layer.
         if (e.tick === 0 && sound.kind === "nexus" && sound.phase === "spawn") continue;
-        // Veigar W hit carries Stop 656630649 for its falling sound, without a fade.
-        if (sound.kind === "event_horizon" && sound.phase === "spell:impact") {
-          for (const voice of this.voices)
-            if (voice.sound.kind === sound.kind && voice.sound.owner === sound.owner &&
-                voice.sound.phase === "spell:meteor") this.stop(voice, 0);
+        // Stop only the matching emitter and attack, even when processing
+        // several combat steps in one render frame.
+        const basicHit = (sound.kind === "reksai" || sound.kind === "nest_reksai") &&
+          sound.phase === "hit" && !sound.empowered;
+        const endClaws = sound.kind === "reksai" &&
+          (sound.phase === "empowered_buff:end" || sound.phase === "death");
+        const stopPhase = basicHit ? "windup" : endClaws ? "empowered_buff:start" :
+          sound.kind === "event_horizon" && sound.phase === "spell:impact" ? "spell:meteor" :
+          sound.kind === "powder_keg" && sound.phase === "death" ? "hurt" : undefined;
+        if (stopPhase) {
+          const ends = (s: BattleSound) => s.kind === sound.kind && s.owner === sound.owner &&
+            s.phase === stopPhase && (!basicHit || (!s.empowered && s.cycle === sound.cycle));
+          this.pending = this.pending.filter(item => !ends(item.sound));
+          const fade = (basicHit ? 0.05 : endClaws ? 0.5 : 0) / rate;
+          for (const voice of this.voices) if (ends(voice.sound)) this.stop(voice, fade);
         }
         const profile = profileForSound(sound.kind, sound.team, sound.form, this.me);
         const lead =
@@ -311,7 +322,7 @@ export class BattleAudio {
               : sound.phase === "hit" &&
                   grouped?.length &&
                   grouped[((sound.cycle ?? 1) - 1) % grouped.length]
-                ? ["hit", sound.owner, sound.form, sound.cycle, selection.name]
+                ? ["hit", sound.owner, sound.form, sound.cycle, sound.hitIndex, sound.projectile, e.tick, selection.name]
                 : null;
           if (group) {
             const id = group.join("/");
@@ -358,7 +369,7 @@ export class BattleAudio {
       const { kind, phase } = item.sound;
       const extraTick = (kind === "sun_disc" && phase === "shield:cast") ||
         (kind === "aatrox" && (phase === "spawn" || phase === "death")) ||
-        (kind === "gold_ward" && (phase === "death" || phase === "bounty:gain"));
+        ((kind === "gold_ward" || kind === "powder_keg") && (phase === "death" || phase === "bounty:gain"));
       const windowMs = canCatchUp(item.sound) ? 750 : extraTick ? 100 : 50;
       if (((shown - item.tick) * tickMs) / rate > windowMs || now > item.deadline) {
         const reason = item.deadline === Infinity ? "late" : "bank-timeout";
@@ -385,6 +396,15 @@ export class BattleAudio {
     }
     const clip = this.clips.select(sound, spec, item.seq);
     if (!clip) return false;
+    // A consumed shield may emit both the block and its ordinary end edge.
+    // Compare the selected clip, not the sound family or other defenders.
+    const shield = sound.phase === "effect_shield:block" || sound.phase === "effect_shield:end"
+      ? ["shield", sound.team, sound.owner, item.tick, clip.id].join("/") : undefined;
+    const otherEdge = sound.phase === "effect_shield:block" ? "effect_shield:end" : "effect_shield:block";
+    if (shield && this.playedGroups.has(shield + "/" + otherEdge)) {
+      this.trace?.({ action: "drop", ...item, shown, reason: "shared-impact" });
+      return true;
+    }
     // Join a delayed deployment or transformation at its current pose. On-time cues
     // keep the full original attack transient, including at fractional ticks.
     const elapsed = (shown - item.tick) / ticksPerSecond;
@@ -437,6 +457,7 @@ export class BattleAudio {
     voice.owned = unitOwns(item.selection.name, spec);
     this.voices.add(voice);
     if (item.contact) this.playedGroups.set(item.contact, item.tick);
+    if (shield) this.playedGroups.set(shield + "/" + sound.phase, item.tick);
     if (offset > 0) {
       const now = voice.source.context.currentTime;
       voice.gain.gain.setValueAtTime(0, now);

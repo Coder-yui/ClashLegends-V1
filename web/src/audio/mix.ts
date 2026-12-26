@@ -37,6 +37,7 @@ export function contactKey(sound: BattleSound, family: string, tick: number) {
       sound.key,
       sound.cycle,
       sound.segment,
+      sound.hitIndex,
     ].join("/");
 }
 

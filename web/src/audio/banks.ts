@@ -76,6 +76,10 @@ export class AudioBanks {
     this.load(key);
   }
   warm(kind: string, team: number, form = false, skill?: string | null) {
+    if (skill === "nocturne.shroud-of-darkness") {
+      const block = profileForSound("sivir", team).events?.["effect_shield:block"];
+      for (const clip of block?.pool ?? []) this.warmBank(audioCatalog.clips[clip][0]);
+    }
     // Deployed members keep the squad's skill ID but use the individual cannon's bank.
     if (kind === "siege_minion" && skill?.endsWith(".hand-of-baron")) skill = "siege_minion.hand-of-baron";
     for (const key of profileBanks(profileForSound(kind, team, form))) {

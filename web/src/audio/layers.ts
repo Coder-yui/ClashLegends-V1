@@ -1,3 +1,4 @@
+import { burrowRoute } from "../bindings/reksai";
 import { ticksPerSecond } from "../battle/time";
 import {
   arrivalScale, dive, diveTick, shockBehind, shockSoundTick, spear, spearLaunchTick, spearTick, sweep, sweepDistance, sweepTick,
@@ -68,6 +69,16 @@ export function frameLayerSounds(
         phase: "activation", key: path.start, position: path.path[0], loop: false });
   }
   for (const sound of frame.soundLayers ?? []) {
+    if (sound.kind === "reksai" && sound.phase === "pre_deploy:sustain") {
+      const path = frame.effectPaths?.find(p => p.kind === "reksai" && p.owner === sound.owner);
+      if (path?.path.length) {
+        if (shown >= path.start && shown < path.impact) {
+          const { x, y } = burrowRoute(path)(shown);
+          requested.push({ ...sound, position: { x, y } });
+        }
+        continue;
+      }
+    }
     // The T0 event is already in the connection baseline. Recover the opening
     // audio at its current sample on start, unpause or seek, once per nexus.
     if (sound.kind === "nexus" && sound.phase === "idle:sustain" && sound.key === 0) {

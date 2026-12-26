@@ -384,6 +384,38 @@ try {
     }
     const ward = traces.filter(t => t.sound?.kind === "gold_ward")
       .map(t => [t.sound.phase, t.action, t.reason ?? t.offset]);
+    audio.prepare(base, ["powder_keg"]);
+    while (audio.preparing) await wait(10);
+    audio.reset(seq);
+    traces.length = 0;
+    const keg = (id, phase) => sound(id, id, phase, "powder_keg");
+    frame(2150, [keg(30, "hurt"), keg(70, "hurt")]);
+    const stoppedKegs = [];
+    for (const voice of audio.voices) {
+      const stop = voice.source.stop.bind(voice.source);
+      voice.source.stop = when => {
+        stoppedKegs.push([voice.sound.owner, when <= context.currentTime]);
+        stop(when);
+      };
+    }
+    frame(2151, [keg(30, "death"), keg(30, "bounty:gain")], [], [{kind: "died", data: 30}], 2152.5);
+    const barrel = { stopped: stoppedKegs.slice(),
+      voices: [...audio.voices].map(v => [v.sound.owner, v.sound.phase]) };
+    audio.prepare(base, ["reksai", "queen_nest"], { reksai: "reksai.queen-s-wrath", queen_nest: "queen_nest.queen-s-wrath" });
+    while (audio.preparing) await wait(10);
+    audio.reset(seq);
+    traces.length = 0;
+    const claw = (owner, phase, empowered = false) => ({
+      ...sound(owner, owner, phase, "reksai"), cycle: 2, empowered,
+    });
+    frame(2200, [claw(10, "windup"), claw(20, "windup"), claw(30, "windup", true)]);
+    frame(2204, [claw(10, "hit"), claw(30, "hit", true), claw(30, "hit", true)]);
+    const remaining = [...audio.voices].filter(v => v.sound.phase === "windup").map(v => v.sound.owner);
+    frame(2210, [sound(50, 50, "active:cast", "queen_nest"), claw(10, "death")]);
+    frame(2217);
+    frame(2218);
+    frame(2220);
+    const queen = { remaining, clips: heard(traces).map(t => [t.tick, t.selection.name]) };
     audio.prepare(base, ["aatrox"], { aatrox: "aatrox.world-ender" });
     while (audio.preparing) await wait(10);
     audio.reset(seq);
@@ -518,10 +550,27 @@ try {
       starts: traces.filter(t => t.action === "layerStart").map(t => [t.sound.owner, t.clip, t.offset]),
       ends: traces.filter(t => t.action === "layerEnd").map(t => [t.sound.owner, t.tick]),
     };
+    audio.reset(seq);
+    audio.prepare(base, ["sivir", "nocturne", "masteryi"], {
+      nocturne:"nocturne.shroud-of-darkness", sivir:"sivir.spell-shield",
+    });
+    while (audio.preparing) await wait(10);
+    traces.length = 0;
+    frame(3300, [
+      sound(90, 10, "effect_shield:block", "sivir"),
+      sound(90, 10, "effect_shield:end", "sivir"),
+      sound(91, 80, "effect_shield:block", "nocturne"),
+    ]);
+    frame(3301, [sound(90, 10, "effect_shield:end", "sivir")]);
+    const blade = {...sound(92, 45, "hit", "masteryi"), cycle:3, segment:2};
+    frame(3302, [blade]);
+    frame(3305, [{...blade, hitIndex:1}]);
+    const defense = heard(traces).map(t=>[t.tick,t.sound.owner,t.sound.phase]);
     audio.dispose();
     return {
+      defense,
       preloaded, finished, admitted, swapped, evolution, trap,
-      solar, ward, sword, pantheon, arrival,
+      solar, ward, barrel, queen, sword, pantheon, arrival,
       one,
       crowd,
       pair,
@@ -672,10 +721,23 @@ try {
     ["shield:cast", "play", 0], ["shield:cast", "play", 0],
     ["shield:cast", "drop", "late"], ["hit", "drop", "late"],
   ]);
+  assert.deepEqual(result.queen, {
+    remaining: [20, 30],
+    clips: [[2200, "attack_swing"], [2200, "attack_swing"], [2200, "empowered_swing"],
+      [2204, "attack_hit"], [2204, "empowered_hit"], [2210, "active:cast"],
+      [2218, "death"], [2220, "death:voice"]],
+  });
+  assert.deepEqual(result.barrel, {
+    stopped: [[30, true]], voices: [[70, "hurt"], [30, "death"], [30, "bounty:gain"]],
+  });
   assert.deepEqual(result.ward, [
     ["death", "play", 0], ["bounty:gain", "play", 0],
     ["death", "play", 0], ["bounty:gain", "play", 0],
     ["death", "drop", "late"], ["bounty:gain", "drop", "late"],
+  ]);
+  assert.deepEqual(result.defense, [
+    [3300,90,"effect_shield:block"], [3300,91,"effect_shield:block"],
+    [3301,90,"effect_shield:end"], [3302,92,"hit"], [3305,92,"hit"],
   ]);
   assert.deepEqual(result.sword, [
     ["deploy:voice", 0], ["death", 0], ["death:voice", 0],
