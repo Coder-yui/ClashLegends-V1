@@ -1,0 +1,2093 @@
+{
+ "pcm": [
+  {
+   "clip": 220,
+   "file": "units/reksai/play_sfx_reksai_reksaibasicattack_onhit_1559186049_1153642577_r1_d.wav",
+   "bank": "units-reksai-4c782d868f6a.flac",
+   "flacPcmMatch": true,
+   "start": 0,
+   "frames": 34347,
+   "channels": 1,
+   "seconds": 0.77884,
+   "peakDbFS": -16.19,
+   "rmsDbFS": -32.94,
+   "firstAboveMinus60Ms": 0.45,
+   "lastSample": 0,
+   "gainEvidence": {
+    "stage": "file",
+    "db": [
+     -17
+    ],
+    "events": [
+     2064278916
+    ]
+   }
+  },
+  {
+   "clip": 221,
+   "file": "units/reksai/play_sfx_reksai_reksaibasicattack_onhit_1559186049_1153642577_r2_d.wav",
+   "bank": "units-reksai-4c782d868f6a.flac",
+   "flacPcmMatch": true,
+   "start": 34788,
+   "frames": 32506,
+   "channels": 1,
+   "seconds": 0.7371,
+   "peakDbFS": -16.058,
+   "rmsDbFS": -32.837,
+   "firstAboveMinus60Ms": 0.02,
+   "lastSample": 0,
+   "gainEvidence": {
+    "stage": "file",
+    "db": [
+     -17
+    ],
+    "events": [
+     2064278916
+    ]
+   }
+  },
+  {
+   "clip": 222,
+   "file": "units/reksai/play_sfx_reksai_reksaibasicattack_onhit_1559186049_1153642577_r3_d.wav",
+   "bank": "units-reksai-4c782d868f6a.flac",
+   "flacPcmMatch": true,
+   "start": 67735,
+   "frames": 26375,
+   "channels": 1,
+   "seconds": 0.59807,
+   "peakDbFS": -17.046,
+   "rmsDbFS": -32.795,
+   "firstAboveMinus60Ms": 0.0,
+   "lastSample": -3,
+   "gainEvidence": {
+    "stage": "file",
+    "db": [
+     -17
+    ],
+    "events": [
+     2064278916
+    ]
+   }
+  },
+  {
+   "clip": 223,
+   "file": "units/reksai/play_sfx_reksai_reksaiqattack_oncast_r1.wav",
+   "bank": "units-reksai-4c782d868f6a.flac",
+   "flacPcmMatch": true,
+   "start": 94551,
+   "frames": 40145,
+   "channels": 1,
+   "seconds": 0.91032,
+   "peakDbFS": -16.176,
+   "rmsDbFS": -33.246,
+   "firstAboveMinus60Ms": 0.0,
+   "lastSample": 0,
+   "gainEvidence": {
+    "stage": "file",
+    "db": [
+     -15
+    ],
+    "events": [
+     2781888297
+    ]
+   }
+  },
+  {
+   "clip": 224,
+   "file": "units/reksai/play_sfx_reksai_reksaiqattack_oncast_r2.wav",
+   "bank": "units-reksai-4c782d868f6a.flac",
+   "flacPcmMatch": true,
+   "start": 135137,
+   "frames": 40145,
+   "channels": 1,
+   "seconds": 0.91032,
+   "peakDbFS": -14.451,
+   "rmsDbFS": -26.917,
+   "firstAboveMinus60Ms": 0.0,
+   "lastSample": 0,
+   "gainEvidence": {
+    "stage": "file",
+    "db": [
+     -15
+    ],
+    "events": [
+     2781888297
+    ]
+   }
+  },
+  {
+   "clip": 225,
+   "file": "units/reksai/play_sfx_reksai_reksaiqattack_oncast_r3.wav",
+   "bank": "units-reksai-4c782d868f6a.flac",
+   "flacPcmMatch": true,
+   "start": 175723,
+   "frames": 40145,
+   "channels": 1,
+   "seconds": 0.91032,
+   "peakDbFS": -14.453,
+   "rmsDbFS": -27.734,
+   "firstAboveMinus60Ms": 0.0,
+   "lastSample": 0,
+   "gainEvidence": {
+    "stage": "file",
+    "db": [
+     -15
+    ],
+    "events": [
+     2781888297
+    ]
+   }
+  },
+  {
+   "clip": 226,
+   "file": "units/reksai/play_sfx_reksai_reksaiqattack2_oncast_r1.wav",
+   "bank": "units-reksai-4c782d868f6a.flac",
+   "flacPcmMatch": true,
+   "start": 216309,
+   "frames": 41900,
+   "channels": 1,
+   "seconds": 0.95011,
+   "peakDbFS": -16.471,
+   "rmsDbFS": -33.957,
+   "firstAboveMinus60Ms": 13.22,
+   "lastSample": 0,
+   "gainEvidence": {
+    "stage": "file",
+    "db": [
+     -16
+    ],
+    "events": [
+     3531577651
+    ]
+   }
+  },
+  {
+   "clip": 227,
+   "file": "units/reksai/play_sfx_reksai_reksaiqattack2_oncast_r2.wav",
+   "bank": "units-reksai-4c782d868f6a.flac",
+   "flacPcmMatch": true,
+   "start": 258650,
+   "frames": 41900,
+   "channels": 1,
+   "seconds": 0.95011,
+   "peakDbFS": -15.231,
+   "rmsDbFS": -29.818,
+   "firstAboveMinus60Ms": 9.59,
+   "lastSample": 0,
+   "gainEvidence": {
+    "stage": "file",
+    "db": [
+     -16
+    ],
+    "events": [
+     3531577651
+    ]
+   }
+  },
+  {
+   "clip": 228,
+   "file": "units/reksai/play_sfx_reksai_reksaiqattack2_oncast_r3.wav",
+   "bank": "units-reksai-4c782d868f6a.flac",
+   "flacPcmMatch": true,
+   "start": 300991,
+   "frames": 51728,
+   "channels": 1,
+   "seconds": 1.17297,
+   "peakDbFS": -15.853,
+   "rmsDbFS": -29.832,
+   "firstAboveMinus60Ms": 4.47,
+   "lastSample": -74,
+   "gainEvidence": {
+    "stage": "file",
+    "db": [
+     -16
+    ],
+    "events": [
+     3531577651
+    ]
+   }
+  },
+  {
+   "clip": 229,
+   "file": "units/reksai/play_sfx_reksai_death3d_cast.wav",
+   "bank": "units-reksai-4c782d868f6a.flac",
+   "flacPcmMatch": true,
+   "start": 353160,
+   "frames": 66150,
+   "channels": 1,
+   "seconds": 1.5,
+   "peakDbFS": -19.13,
+   "rmsDbFS": -36.151,
+   "firstAboveMinus60Ms": 1.32,
+   "lastSample": 0,
+   "gainEvidence": {
+    "stage": "file",
+    "db": [
+     -17
+    ],
+    "events": [
+     454474607
+    ]
+   }
+  },
+  {
+   "clip": 230,
+   "file": "units/reksai/play_vo_reksai_death3d_r1_zh_cn.wav",
+   "bank": "units-reksai-4c782d868f6a.flac",
+   "flacPcmMatch": true,
+   "start": 419751,
+   "frames": 66150,
+   "channels": 1,
+   "seconds": 1.5,
+   "peakDbFS": -12.979,
+   "rmsDbFS": -27.142,
+   "firstAboveMinus60Ms": 0.68,
+   "lastSample": 0,
+   "gainEvidence": {
+    "stage": "file",
+    "db": [
+     -13
+    ],
+    "events": [
+     2662973291
+    ]
+   }
+  },
+  {
+   "clip": 231,
+   "file": "units/reksai/play_vo_reksai_death3d_r2_zh_cn.wav",
+   "bank": "units-reksai-4c782d868f6a.flac",
+   "flacPcmMatch": true,
+   "start": 486342,
+   "frames": 66150,
+   "channels": 1,
+   "seconds": 1.5,
+   "peakDbFS": -13.311,
+   "rmsDbFS": -27.58,
+   "firstAboveMinus60Ms": 22.38,
+   "lastSample": 0,
+   "gainEvidence": {
+    "stage": "file",
+    "db": [
+     -13
+    ],
+    "events": [
+     2662973291
+    ]
+   }
+  },
+  {
+   "clip": 775,
+   "file": "units/reksai/play_sfx_reksai_reksaibasicattack2_oncast_r1.wav",
+   "bank": "units-reksai-4c782d868f6a.flac",
+   "flacPcmMatch": true,
+   "start": 552933,
+   "frames": 28065,
+   "channels": 1,
+   "seconds": 0.63639,
+   "peakDbFS": -16.607,
+   "rmsDbFS": -27.484,
+   "firstAboveMinus60Ms": 0.0,
+   "lastSample": 0,
+   "gainEvidence": {
+    "stage": "file",
+    "db": [
+     -17
+    ],
+    "events": [
+     2405133428
+    ]
+   }
+  },
+  {
+   "clip": 776,
+   "file": "units/reksai/play_sfx_reksai_reksaibasicattack2_oncast_r2.wav",
+   "bank": "units-reksai-4c782d868f6a.flac",
+   "flacPcmMatch": true,
+   "start": 581439,
+   "frames": 54431,
+   "channels": 1,
+   "seconds": 1.23426,
+   "peakDbFS": -16.161,
+   "rmsDbFS": -28.565,
+   "firstAboveMinus60Ms": 27.8,
+   "lastSample": 0,
+   "gainEvidence": {
+    "stage": "file",
+    "db": [
+     -17
+    ],
+    "events": [
+     2405133428
+    ]
+   }
+  },
+  {
+   "clip": 777,
+   "file": "units/reksai/play_sfx_reksai_reksaibasicattack2_oncast_r3.wav",
+   "bank": "units-reksai-4c782d868f6a.flac",
+   "flacPcmMatch": true,
+   "start": 636311,
+   "frames": 43753,
+   "channels": 1,
+   "seconds": 0.99213,
+   "peakDbFS": -16.44,
+   "rmsDbFS": -29.026,
+   "firstAboveMinus60Ms": 6.17,
+   "lastSample": 7,
+   "gainEvidence": {
+    "stage": "file",
+    "db": [
+     -17
+    ],
+    "events": [
+     2405133428
+    ]
+   }
+  },
+  {
+   "clip": 778,
+   "file": "units/reksai/play_sfx_reksai_reksaiw_buffdeactivate_r1.wav",
+   "bank": "units-reksai-4c782d868f6a.flac",
+   "flacPcmMatch": true,
+   "start": 680505,
+   "frames": 125910,
+   "channels": 1,
+   "seconds": 2.8551,
+   "peakDbFS": -11.77,
+   "rmsDbFS": -25.28,
+   "firstAboveMinus60Ms": 0.98,
+   "lastSample": 0,
+   "gainEvidence": {
+    "stage": "file",
+    "db": [
+     -13
+    ],
+    "events": [
+     3377643752
+    ]
+   }
+  },
+  {
+   "clip": 779,
+   "file": "units/reksai/play_sfx_reksai_reksaiw_buffdeactivate_r2.wav",
+   "bank": "units-reksai-4c782d868f6a.flac",
+   "flacPcmMatch": true,
+   "start": 806856,
+   "frames": 114927,
+   "channels": 1,
+   "seconds": 2.60605,
+   "peakDbFS": -12.151,
+   "rmsDbFS": -24.216,
+   "firstAboveMinus60Ms": 0.0,
+   "lastSample": 0,
+   "gainEvidence": {
+    "stage": "file",
+    "db": [
+     -13
+    ],
+    "events": [
+     3377643752
+    ]
+   }
+  },
+  {
+   "clip": 780,
+   "file": "units/reksai/play_sfx_reksai_reksaiw_buffdeactivate_r3.wav",
+   "bank": "units-reksai-4c782d868f6a.flac",
+   "flacPcmMatch": true,
+   "start": 922224,
+   "frames": 107644,
+   "channels": 1,
+   "seconds": 2.44091,
+   "peakDbFS": -12.531,
+   "rmsDbFS": -25.541,
+   "firstAboveMinus60Ms": 1.54,
+   "lastSample": 1,
+   "gainEvidence": {
+    "stage": "file",
+    "db": [
+     -13
+    ],
+    "events": [
+     3377643752
+    ]
+   }
+  },
+  {
+   "clip": 943,
+   "file": "units/queen_nest/w_burrow_voice.wav",
+   "bank": "units-queen_nest-fc4ab030a57c.flac",
+   "flacPcmMatch": true,
+   "start": 0,
+   "frames": 74139,
+   "channels": 1,
+   "seconds": 1.68116,
+   "peakDbFS": -14.386,
+   "rmsDbFS": -27.893,
+   "firstAboveMinus60Ms": 2.97,
+   "lastSample": 1,
+   "gainEvidence": {
+    "stage": "file",
+    "db": [
+     -15
+    ],
+    "events": [
+     487591962
+    ]
+   }
+  },
+  {
+   "clip": 958,
+   "file": "units/reksai/play_sfx_reksai_reksaiqattack3_oncast_r1.wav",
+   "bank": "units-reksai-4c782d868f6a.flac",
+   "flacPcmMatch": true,
+   "start": 1030309,
+   "frames": 53565,
+   "channels": 1,
+   "seconds": 1.21463,
+   "peakDbFS": -15.713,
+   "rmsDbFS": -32.778,
+   "firstAboveMinus60Ms": 0.02,
+   "lastSample": 0,
+   "gainEvidence": {
+    "stage": "file",
+    "db": [
+     -15
+    ],
+    "events": [
+     3599707664
+    ]
+   }
+  },
+  {
+   "clip": 959,
+   "file": "units/reksai/play_sfx_reksai_reksaiqattack3_oncast_r2.wav",
+   "bank": "units-reksai-4c782d868f6a.flac",
+   "flacPcmMatch": true,
+   "start": 1084315,
+   "frames": 53565,
+   "channels": 1,
+   "seconds": 1.21463,
+   "peakDbFS": -14.66,
+   "rmsDbFS": -27.166,
+   "firstAboveMinus60Ms": 0.02,
+   "lastSample": 0,
+   "gainEvidence": {
+    "stage": "file",
+    "db": [
+     -15
+    ],
+    "events": [
+     3599707664
+    ]
+   }
+  },
+  {
+   "clip": 960,
+   "file": "units/reksai/play_sfx_reksai_reksaiqattack3_oncast_r3.wav",
+   "bank": "units-reksai-4c782d868f6a.flac",
+   "flacPcmMatch": true,
+   "start": 1138321,
+   "frames": 55824,
+   "channels": 1,
+   "seconds": 1.26585,
+   "peakDbFS": -14.756,
+   "rmsDbFS": -27.241,
+   "firstAboveMinus60Ms": 0.02,
+   "lastSample": 0,
+   "gainEvidence": {
+    "stage": "file",
+    "db": [
+     -15
+    ],
+    "events": [
+     3599707664
+    ]
+   }
+  },
+  {
+   "clip": 961,
+   "file": "units/reksai/play_sfx_reksai_reksaiq_oncast_r1.wav",
+   "bank": "units-reksai-4c782d868f6a.flac",
+   "flacPcmMatch": true,
+   "start": 1194586,
+   "frames": 60665,
+   "channels": 1,
+   "seconds": 1.37562,
+   "peakDbFS": -16.652,
+   "rmsDbFS": -31.048,
+   "firstAboveMinus60Ms": 18.87,
+   "lastSample": 0,
+   "gainEvidence": {
+    "stage": "file",
+    "db": [
+     -17
+    ],
+    "events": [
+     979417421
+    ]
+   }
+  },
+  {
+   "clip": 962,
+   "file": "units/reksai/play_sfx_reksai_reksaiq_oncast_r2.wav",
+   "bank": "units-reksai-4c782d868f6a.flac",
+   "flacPcmMatch": true,
+   "start": 1255692,
+   "frames": 69021,
+   "channels": 1,
+   "seconds": 1.5651,
+   "peakDbFS": -16.391,
+   "rmsDbFS": -30.939,
+   "firstAboveMinus60Ms": 6.58,
+   "lastSample": 0,
+   "gainEvidence": {
+    "stage": "file",
+    "db": [
+     -17
+    ],
+    "events": [
+     979417421
+    ]
+   }
+  },
+  {
+   "clip": 963,
+   "file": "units/reksai/play_sfx_reksai_reksaiq_oncast_r3.wav",
+   "bank": "units-reksai-4c782d868f6a.flac",
+   "flacPcmMatch": true,
+   "start": 1325154,
+   "frames": 62177,
+   "channels": 1,
+   "seconds": 1.40991,
+   "peakDbFS": -16.192,
+   "rmsDbFS": -30.314,
+   "firstAboveMinus60Ms": 4.4,
+   "lastSample": 0,
+   "gainEvidence": {
+    "stage": "file",
+    "db": [
+     -17
+    ],
+    "events": [
+     979417421
+    ]
+   }
+  },
+  {
+   "clip": 964,
+   "file": "units/reksai/play_sfx_reksai_reksaiw_hit_r1.wav",
+   "bank": "units-reksai-4c782d868f6a.flac",
+   "flacPcmMatch": true,
+   "start": 1387772,
+   "frames": 127727,
+   "channels": 1,
+   "seconds": 2.8963,
+   "peakDbFS": -10.866,
+   "rmsDbFS": -24.959,
+   "firstAboveMinus60Ms": 0.0,
+   "lastSample": 0,
+   "gainEvidence": {
+    "stage": "file",
+    "db": [
+     -13
+    ],
+    "events": [
+     846590760
+    ]
+   }
+  },
+  {
+   "clip": 965,
+   "file": "units/reksai/play_sfx_reksai_reksaiw_hit_r2.wav",
+   "bank": "units-reksai-4c782d868f6a.flac",
+   "flacPcmMatch": true,
+   "start": 1515940,
+   "frames": 115346,
+   "channels": 1,
+   "seconds": 2.61556,
+   "peakDbFS": -10.431,
+   "rmsDbFS": -23.207,
+   "firstAboveMinus60Ms": 0.0,
+   "lastSample": 0,
+   "gainEvidence": {
+    "stage": "file",
+    "db": [
+     -13
+    ],
+    "events": [
+     846590760
+    ]
+   }
+  },
+  {
+   "clip": 966,
+   "file": "units/reksai/play_sfx_reksai_reksaiw_hit_r3.wav",
+   "bank": "units-reksai-4c782d868f6a.flac",
+   "flacPcmMatch": true,
+   "start": 1631727,
+   "frames": 134437,
+   "channels": 1,
+   "seconds": 3.04846,
+   "peakDbFS": -10.731,
+   "rmsDbFS": -24.495,
+   "firstAboveMinus60Ms": 0.0,
+   "lastSample": 0,
+   "gainEvidence": {
+    "stage": "file",
+    "db": [
+     -13
+    ],
+    "events": [
+     846590760
+    ]
+   }
+  },
+  {
+   "clip": 967,
+   "file": "units/reksai/play_sfx_reksai_reksaiq_onbuffdeactivate.wav",
+   "bank": "units-reksai-4c782d868f6a.flac",
+   "flacPcmMatch": true,
+   "start": 1766605,
+   "frames": 93763,
+   "channels": 1,
+   "seconds": 2.12615,
+   "peakDbFS": -33.853,
+   "rmsDbFS": -50.386,
+   "firstAboveMinus60Ms": 0.68,
+   "lastSample": 0,
+   "gainEvidence": {
+    "stage": "file",
+    "db": [
+     -32
+    ],
+    "events": [
+     3795868653
+    ]
+   }
+  },
+  {
+   "clip": 968,
+   "file": "units/reksai/play_sfx_reksai_reksaiq_onbuffactivate_r1.wav",
+   "bank": "units-reksai-4c782d868f6a.flac",
+   "flacPcmMatch": true,
+   "start": 1860809,
+   "frames": 284614,
+   "channels": 1,
+   "seconds": 6.45383,
+   "peakDbFS": -21.746,
+   "rmsDbFS": -34.97,
+   "firstAboveMinus60Ms": 58.84,
+   "lastSample": 1,
+   "gainEvidence": {
+    "stage": "file",
+    "db": [
+     -20
+    ],
+    "events": [
+     1463967964
+    ]
+   }
+  },
+  {
+   "clip": 969,
+   "file": "units/reksai/play_sfx_reksai_reksaiq_onbuffactivate_r2.wav",
+   "bank": "units-reksai-4c782d868f6a.flac",
+   "flacPcmMatch": true,
+   "start": 2145864,
+   "frames": 296676,
+   "channels": 1,
+   "seconds": 6.72735,
+   "peakDbFS": -21.847,
+   "rmsDbFS": -35.119,
+   "firstAboveMinus60Ms": 179.5,
+   "lastSample": -149,
+   "gainEvidence": {
+    "stage": "file",
+    "db": [
+     -20
+    ],
+    "events": [
+     1463967964
+    ]
+   }
+  },
+  {
+   "clip": 970,
+   "file": "units/reksai/play_sfx_reksai_reksaiq_onbuffactivate_r3.wav",
+   "bank": "units-reksai-4c782d868f6a.flac",
+   "flacPcmMatch": true,
+   "start": 2442981,
+   "frames": 296676,
+   "channels": 1,
+   "seconds": 6.72735,
+   "peakDbFS": -22.188,
+   "rmsDbFS": -35.299,
+   "firstAboveMinus60Ms": 179.39,
+   "lastSample": -148,
+   "gainEvidence": {
+    "stage": "file",
+    "db": [
+     -20
+    ],
+    "events": [
+     1463967964
+    ]
+   }
+  },
+  {
+   "clip": 971,
+   "file": "units/reksai/w_movement_trail.wav",
+   "bank": "units-reksai-4c782d868f6a.flac",
+   "flacPcmMatch": true,
+   "start": 2740098,
+   "frames": 196020,
+   "channels": 1,
+   "seconds": 4.4449,
+   "peakDbFS": -29.746,
+   "rmsDbFS": -40.191,
+   "firstAboveMinus60Ms": 0.0,
+   "lastSample": 324,
+   "gainEvidence": {
+    "stage": "file",
+    "db": [
+     -28
+    ],
+    "events": [
+     3268679235
+    ]
+   }
+  }
+ ],
+ "wwise": {
+  "Play_sfx_Reksai_ReksaiBasicAttack2_OnHit": {
+   "id": 220625308,
+   "kind": "CAkEvent",
+   "nodes": [
+    {
+     "id": 17806610,
+     "kind": "CAkActionPlay",
+     "eFadeCurve": "4 [Linear]",
+     "ulActionType": "0x0403 [Play]",
+     "nodes": [
+      {
+       "id": 244309960,
+       "kind": "CAkSwitchCntr",
+       "DirectParentID": "693514432",
+       "MakeUpGain": "-10.0",
+       "nodes": [
+        {
+         "id": 180660530,
+         "kind": "CAkRanSeqCntr",
+         "DirectParentID": "244309960",
+         "eRandomMode": "0x01 [Shuffle]",
+         "eMode": "0x00 [Random]",
+         "sLoopCount": "1",
+         "wAvoidRepeatCount": "3",
+         "Priority": "56.0",
+         "nodes": [
+          {
+           "id": 39921922,
+           "kind": "CAkSound",
+           "sourceID": "669701",
+           "DirectParentID": "180660530"
+          },
+          {
+           "id": 493899491,
+           "kind": "CAkSound",
+           "sourceID": "56479912",
+           "DirectParentID": "180660530"
+          },
+          {
+           "id": 498786666,
+           "kind": "CAkSound",
+           "sourceID": "71047616",
+           "DirectParentID": "180660530"
+          },
+          {
+           "id": 525387010,
+           "kind": "CAkSound",
+           "sourceID": "18586304",
+           "DirectParentID": "180660530"
+          }
+         ]
+        },
+        {
+         "id": 380231713,
+         "kind": "CAkRanSeqCntr",
+         "DirectParentID": "244309960",
+         "eRandomMode": "0x01 [Shuffle]",
+         "eMode": "0x00 [Random]",
+         "sLoopCount": "1",
+         "wAvoidRepeatCount": "3",
+         "Priority": "56.0",
+         "nodes": [
+          {
+           "id": 146026599,
+           "kind": "CAkSound",
+           "sourceID": "258370367",
+           "DirectParentID": "380231713"
+          },
+          {
+           "id": 666219232,
+           "kind": "CAkSound",
+           "sourceID": "169686602",
+           "DirectParentID": "380231713"
+          },
+          {
+           "id": 730789379,
+           "kind": "CAkSound",
+           "sourceID": "91356983",
+           "DirectParentID": "380231713"
+          },
+          {
+           "id": 1040663019,
+           "kind": "CAkSound",
+           "sourceID": "54601120",
+           "DirectParentID": "380231713"
+          }
+         ]
+        },
+        {
+         "id": 387649110,
+         "kind": "CAkRanSeqCntr",
+         "DirectParentID": "244309960",
+         "eRandomMode": "0x01 [Shuffle]",
+         "eMode": "0x00 [Random]",
+         "sLoopCount": "1",
+         "wAvoidRepeatCount": "3",
+         "MakeUpGain": "-3.0",
+         "Priority": "56.0",
+         "nodes": [
+          {
+           "id": 295811811,
+           "kind": "CAkSound",
+           "sourceID": "43461395",
+           "DirectParentID": "387649110"
+          },
+          {
+           "id": 494648299,
+           "kind": "CAkSound",
+           "sourceID": "125731092",
+           "DirectParentID": "387649110"
+          },
+          {
+           "id": 653961769,
+           "kind": "CAkSound",
+           "sourceID": "138523762",
+           "DirectParentID": "387649110"
+          },
+          {
+           "id": 904348391,
+           "kind": "CAkSound",
+           "sourceID": "8581485",
+           "DirectParentID": "387649110"
+          }
+         ]
+        },
+        {
+         "id": 1002948472,
+         "kind": "CAkRanSeqCntr",
+         "DirectParentID": "244309960",
+         "eRandomMode": "0x01 [Shuffle]",
+         "eMode": "0x00 [Random]",
+         "sLoopCount": "1",
+         "wAvoidRepeatCount": "3",
+         "MakeUpGain": "-3.0",
+         "Priority": "56.0",
+         "nodes": [
+          {
+           "id": 99544313,
+           "kind": "CAkSound",
+           "sourceID": "44015375",
+           "DirectParentID": "1002948472"
+          },
+          {
+           "id": 166776504,
+           "kind": "CAkSound",
+           "sourceID": "120571503",
+           "DirectParentID": "1002948472"
+          },
+          {
+           "id": 566238941,
+           "kind": "CAkSound",
+           "sourceID": "12133246",
+           "DirectParentID": "1002948472"
+          },
+          {
+           "id": 770423801,
+           "kind": "CAkSound",
+           "sourceID": "16606952",
+           "DirectParentID": "1002948472"
+          }
+         ]
+        }
+       ]
+      }
+     ]
+    },
+    {
+     "id": 905255710,
+     "kind": "CAkActionStop",
+     "eFadeCurve": "4 [Linear]",
+     "ulActionType": "0x0103 [Stop_E_O]",
+     "TransitionTime": "50",
+     "nodes": [
+      {
+       "id": 745980992,
+       "kind": "CAkRanSeqCntr",
+       "DirectParentID": "693514432",
+       "eRandomMode": "0x01 [Shuffle]",
+       "eMode": "0x00 [Random]",
+       "sLoopCount": "1",
+       "wAvoidRepeatCount": "4",
+       "MakeUpGain": "-13.0",
+       "nodes": [
+        {
+         "id": 8332036,
+         "kind": "CAkSound",
+         "sourceID": "705239",
+         "DirectParentID": "745980992"
+        },
+        {
+         "id": 392063265,
+         "kind": "CAkSound",
+         "sourceID": "121155051",
+         "DirectParentID": "745980992"
+        },
+        {
+         "id": 575878630,
+         "kind": "CAkSound",
+         "sourceID": "47011954",
+         "DirectParentID": "745980992"
+        },
+        {
+         "id": 679320691,
+         "kind": "CAkSound",
+         "sourceID": "77536789",
+         "DirectParentID": "745980992"
+        },
+        {
+         "id": 718144801,
+         "kind": "CAkSound",
+         "sourceID": "437111149",
+         "DirectParentID": "745980992"
+        }
+       ]
+      }
+     ]
+    }
+   ]
+  },
+  "Play_sfx_Reksai_Death3D_cast": {
+   "id": 454474607,
+   "kind": "CAkEvent",
+   "nodes": [
+    {
+     "id": 494604407,
+     "kind": "CAkActionPlay",
+     "eFadeCurve": "4 [Linear]",
+     "ulActionType": "0x0403 [Play]",
+     "DelayTime": "400",
+     "nodes": [
+      {
+       "id": 717213872,
+       "kind": "CAkRanSeqCntr",
+       "DirectParentID": "826879704",
+       "eRandomMode": "0x00 [Normal]",
+       "eMode": "0x00 [Random]",
+       "sLoopCount": "1",
+       "wAvoidRepeatCount": "0",
+       "MakeUpGain": "-13.0",
+       "nodes": [
+        {
+         "id": 775953350,
+         "kind": "CAkSound",
+         "sourceID": "416929979",
+         "DirectParentID": "717213872",
+         "Priority": "55.0"
+        }
+       ]
+      }
+     ]
+    }
+   ]
+  },
+  "Play_sfx_Reksai_RekSaiW_hit": {
+   "id": 846590760,
+   "kind": "CAkEvent",
+   "nodes": [
+    {
+     "id": 259989057,
+     "kind": "CAkActionPlay",
+     "eFadeCurve": "4 [Linear]",
+     "ulActionType": "0x0403 [Play]",
+     "nodes": [
+      {
+       "id": 1066956571,
+       "kind": "CAkRanSeqCntr",
+       "DirectParentID": "623454201",
+       "eRandomMode": "0x01 [Shuffle]",
+       "eMode": "0x00 [Random]",
+       "sLoopCount": "1",
+       "wAvoidRepeatCount": "0",
+       "MakeUpGain": "-9.0",
+       "Priority": "60.0",
+       "nodes": [
+        {
+         "id": 37418469,
+         "kind": "CAkSound",
+         "sourceID": "493424595",
+         "DirectParentID": "1066956571"
+        },
+        {
+         "id": 54683419,
+         "kind": "CAkSound",
+         "sourceID": "946826053",
+         "DirectParentID": "1066956571"
+        },
+        {
+         "id": 277033175,
+         "kind": "CAkSound",
+         "sourceID": "630377992",
+         "DirectParentID": "1066956571"
+        }
+       ]
+      }
+     ]
+    },
+    {
+     "id": 235718027,
+     "kind": "CAkActionStop",
+     "eFadeCurve": "4 [Linear]",
+     "ulActionType": "0x0102 [Stop_E]",
+     "nodes": [
+      {
+       "id": 579076244,
+       "kind": "CAkRanSeqCntr",
+       "DirectParentID": "623454201",
+       "eRandomMode": "0x01 [Shuffle]",
+       "eMode": "0x00 [Random]",
+       "sLoopCount": "1",
+       "wAvoidRepeatCount": "0",
+       "MakeUpGain": "-9.0",
+       "nodes": [
+        {
+         "id": 757053562,
+         "kind": "CAkSound",
+         "sourceID": "123101730",
+         "DirectParentID": "579076244"
+        },
+        {
+         "id": 880841535,
+         "kind": "CAkSound",
+         "sourceID": "599520280",
+         "DirectParentID": "579076244"
+        },
+        {
+         "id": 1001261696,
+         "kind": "CAkSound",
+         "sourceID": "83068305",
+         "DirectParentID": "579076244"
+        }
+       ]
+      }
+     ]
+    }
+   ]
+  },
+  "Play_sfx_Reksai_ReksaiQ_OnCast": {
+   "id": 979417421,
+   "kind": "CAkEvent",
+   "nodes": [
+    {
+     "id": 703709808,
+     "kind": "CAkActionPlay",
+     "eFadeCurve": "4 [Linear]",
+     "ulActionType": "0x0403 [Play]",
+     "nodes": [
+      {
+       "id": 648643755,
+       "kind": "CAkRanSeqCntr",
+       "DirectParentID": "1007868116",
+       "eRandomMode": "0x00 [Normal]",
+       "eMode": "0x00 [Random]",
+       "sLoopCount": "1",
+       "wAvoidRepeatCount": "2",
+       "MakeUpGain": "-13.0",
+       "Priority": "60.0",
+       "nodes": [
+        {
+         "id": 653732974,
+         "kind": "CAkSound",
+         "sourceID": "209540356",
+         "DirectParentID": "648643755"
+        },
+        {
+         "id": 846529713,
+         "kind": "CAkSound",
+         "sourceID": "518084091",
+         "DirectParentID": "648643755"
+        },
+        {
+         "id": 1049004249,
+         "kind": "CAkSound",
+         "sourceID": "90107454",
+         "DirectParentID": "648643755"
+        }
+       ]
+      }
+     ]
+    }
+   ]
+  },
+  "Play_sfx_Reksai_ReksaiQ_OnBuffActivate": {
+   "id": 1463967964,
+   "kind": "CAkEvent",
+   "nodes": [
+    {
+     "id": 1028252405,
+     "kind": "CAkActionPlay",
+     "eFadeCurve": "4 [Linear]",
+     "ulActionType": "0x0403 [Play]",
+     "nodes": [
+      {
+       "id": 690319908,
+       "kind": "CAkRanSeqCntr",
+       "DirectParentID": "1007868116",
+       "eRandomMode": "0x01 [Shuffle]",
+       "eMode": "0x00 [Random]",
+       "sLoopCount": "1",
+       "wAvoidRepeatCount": "2",
+       "MakeUpGain": "-16.0",
+       "Priority": "60.0",
+       "nodes": [
+        {
+         "id": 381302920,
+         "kind": "CAkSound",
+         "sourceID": "818642523",
+         "DirectParentID": "690319908"
+        },
+        {
+         "id": 958624109,
+         "kind": "CAkSound",
+         "sourceID": "1038958482",
+         "DirectParentID": "690319908"
+        },
+        {
+         "id": 967933574,
+         "kind": "CAkSound",
+         "sourceID": "889547326",
+         "DirectParentID": "690319908"
+        }
+       ]
+      }
+     ]
+    }
+   ]
+  },
+  "Play_sfx_Reksai_ReksaiBasicAttack_OnCast": {
+   "id": 1704371948,
+   "kind": "CAkEvent",
+   "nodes": [
+    {
+     "id": 115949316,
+     "kind": "CAkActionPlay",
+     "eFadeCurve": "4 [Linear]",
+     "ulActionType": "0x0403 [Play]",
+     "nodes": [
+      {
+       "id": 745980992,
+       "kind": "CAkRanSeqCntr",
+       "DirectParentID": "693514432",
+       "eRandomMode": "0x01 [Shuffle]",
+       "eMode": "0x00 [Random]",
+       "sLoopCount": "1",
+       "wAvoidRepeatCount": "4",
+       "MakeUpGain": "-13.0",
+       "nodes": [
+        {
+         "id": 8332036,
+         "kind": "CAkSound",
+         "sourceID": "705239",
+         "DirectParentID": "745980992"
+        },
+        {
+         "id": 392063265,
+         "kind": "CAkSound",
+         "sourceID": "121155051",
+         "DirectParentID": "745980992"
+        },
+        {
+         "id": 575878630,
+         "kind": "CAkSound",
+         "sourceID": "47011954",
+         "DirectParentID": "745980992"
+        },
+        {
+         "id": 679320691,
+         "kind": "CAkSound",
+         "sourceID": "77536789",
+         "DirectParentID": "745980992"
+        },
+        {
+         "id": 718144801,
+         "kind": "CAkSound",
+         "sourceID": "437111149",
+         "DirectParentID": "745980992"
+        }
+       ]
+      }
+     ]
+    }
+   ]
+  },
+  "Play_sfx_Reksai_ReksaiQAttack2_OnHit": {
+   "id": 1915445273,
+   "kind": "CAkEvent",
+   "nodes": [
+    {
+     "id": 662934786,
+     "kind": "CAkActionPlay",
+     "eFadeCurve": "4 [Linear]",
+     "ulActionType": "0x0403 [Play]",
+     "nodes": [
+      {
+       "id": 931153303,
+       "kind": "CAkRanSeqCntr",
+       "DirectParentID": "1007868116",
+       "eRandomMode": "0x01 [Shuffle]",
+       "eMode": "0x00 [Random]",
+       "sLoopCount": "1",
+       "wAvoidRepeatCount": "3",
+       "MakeUpGain": "-13.0",
+       "Priority": "60.0",
+       "nodes": [
+        {
+         "id": 86983989,
+         "kind": "CAkSound",
+         "sourceID": "120571503",
+         "DirectParentID": "931153303"
+        },
+        {
+         "id": 105796917,
+         "kind": "CAkSound",
+         "sourceID": "12133246",
+         "DirectParentID": "931153303"
+        },
+        {
+         "id": 586341294,
+         "kind": "CAkSound",
+         "sourceID": "16606952",
+         "DirectParentID": "931153303"
+        },
+        {
+         "id": 761118845,
+         "kind": "CAkSound",
+         "sourceID": "44015375",
+         "DirectParentID": "931153303"
+        }
+       ]
+      }
+     ]
+    }
+   ]
+  },
+  "Play_sfx_Reksai_ReksaiBasicAttack_OnHit": {
+   "id": 2064278916,
+   "kind": "CAkEvent",
+   "nodes": [
+    {
+     "id": 420606741,
+     "kind": "CAkActionPlay",
+     "eFadeCurve": "4 [Linear]",
+     "ulActionType": "0x0403 [Play]",
+     "nodes": [
+      {
+       "id": 244309960,
+       "kind": "CAkSwitchCntr",
+       "DirectParentID": "693514432",
+       "MakeUpGain": "-10.0",
+       "nodes": [
+        {
+         "id": 180660530,
+         "kind": "CAkRanSeqCntr",
+         "DirectParentID": "244309960",
+         "eRandomMode": "0x01 [Shuffle]",
+         "eMode": "0x00 [Random]",
+         "sLoopCount": "1",
+         "wAvoidRepeatCount": "3",
+         "Priority": "56.0",
+         "nodes": [
+          {
+           "id": 39921922,
+           "kind": "CAkSound",
+           "sourceID": "669701",
+           "DirectParentID": "180660530"
+          },
+          {
+           "id": 493899491,
+           "kind": "CAkSound",
+           "sourceID": "56479912",
+           "DirectParentID": "180660530"
+          },
+          {
+           "id": 498786666,
+           "kind": "CAkSound",
+           "sourceID": "71047616",
+           "DirectParentID": "180660530"
+          },
+          {
+           "id": 525387010,
+           "kind": "CAkSound",
+           "sourceID": "18586304",
+           "DirectParentID": "180660530"
+          }
+         ]
+        },
+        {
+         "id": 380231713,
+         "kind": "CAkRanSeqCntr",
+         "DirectParentID": "244309960",
+         "eRandomMode": "0x01 [Shuffle]",
+         "eMode": "0x00 [Random]",
+         "sLoopCount": "1",
+         "wAvoidRepeatCount": "3",
+         "Priority": "56.0",
+         "nodes": [
+          {
+           "id": 146026599,
+           "kind": "CAkSound",
+           "sourceID": "258370367",
+           "DirectParentID": "380231713"
+          },
+          {
+           "id": 666219232,
+           "kind": "CAkSound",
+           "sourceID": "169686602",
+           "DirectParentID": "380231713"
+          },
+          {
+           "id": 730789379,
+           "kind": "CAkSound",
+           "sourceID": "91356983",
+           "DirectParentID": "380231713"
+          },
+          {
+           "id": 1040663019,
+           "kind": "CAkSound",
+           "sourceID": "54601120",
+           "DirectParentID": "380231713"
+          }
+         ]
+        },
+        {
+         "id": 387649110,
+         "kind": "CAkRanSeqCntr",
+         "DirectParentID": "244309960",
+         "eRandomMode": "0x01 [Shuffle]",
+         "eMode": "0x00 [Random]",
+         "sLoopCount": "1",
+         "wAvoidRepeatCount": "3",
+         "MakeUpGain": "-3.0",
+         "Priority": "56.0",
+         "nodes": [
+          {
+           "id": 295811811,
+           "kind": "CAkSound",
+           "sourceID": "43461395",
+           "DirectParentID": "387649110"
+          },
+          {
+           "id": 494648299,
+           "kind": "CAkSound",
+           "sourceID": "125731092",
+           "DirectParentID": "387649110"
+          },
+          {
+           "id": 653961769,
+           "kind": "CAkSound",
+           "sourceID": "138523762",
+           "DirectParentID": "387649110"
+          },
+          {
+           "id": 904348391,
+           "kind": "CAkSound",
+           "sourceID": "8581485",
+           "DirectParentID": "387649110"
+          }
+         ]
+        },
+        {
+         "id": 1002948472,
+         "kind": "CAkRanSeqCntr",
+         "DirectParentID": "244309960",
+         "eRandomMode": "0x01 [Shuffle]",
+         "eMode": "0x00 [Random]",
+         "sLoopCount": "1",
+         "wAvoidRepeatCount": "3",
+         "MakeUpGain": "-3.0",
+         "Priority": "56.0",
+         "nodes": [
+          {
+           "id": 99544313,
+           "kind": "CAkSound",
+           "sourceID": "44015375",
+           "DirectParentID": "1002948472"
+          },
+          {
+           "id": 166776504,
+           "kind": "CAkSound",
+           "sourceID": "120571503",
+           "DirectParentID": "1002948472"
+          },
+          {
+           "id": 566238941,
+           "kind": "CAkSound",
+           "sourceID": "12133246",
+           "DirectParentID": "1002948472"
+          },
+          {
+           "id": 770423801,
+           "kind": "CAkSound",
+           "sourceID": "16606952",
+           "DirectParentID": "1002948472"
+          }
+         ]
+        }
+       ]
+      }
+     ]
+    },
+    {
+     "id": 326175501,
+     "kind": "CAkActionStop",
+     "eFadeCurve": "4 [Linear]",
+     "ulActionType": "0x0103 [Stop_E_O]",
+     "TransitionTime": "50",
+     "nodes": [
+      {
+       "id": 745980992,
+       "kind": "CAkRanSeqCntr",
+       "DirectParentID": "693514432",
+       "eRandomMode": "0x01 [Shuffle]",
+       "eMode": "0x00 [Random]",
+       "sLoopCount": "1",
+       "wAvoidRepeatCount": "4",
+       "MakeUpGain": "-13.0",
+       "nodes": [
+        {
+         "id": 8332036,
+         "kind": "CAkSound",
+         "sourceID": "705239",
+         "DirectParentID": "745980992"
+        },
+        {
+         "id": 392063265,
+         "kind": "CAkSound",
+         "sourceID": "121155051",
+         "DirectParentID": "745980992"
+        },
+        {
+         "id": 575878630,
+         "kind": "CAkSound",
+         "sourceID": "47011954",
+         "DirectParentID": "745980992"
+        },
+        {
+         "id": 679320691,
+         "kind": "CAkSound",
+         "sourceID": "77536789",
+         "DirectParentID": "745980992"
+        },
+        {
+         "id": 718144801,
+         "kind": "CAkSound",
+         "sourceID": "437111149",
+         "DirectParentID": "745980992"
+        }
+       ]
+      }
+     ]
+    }
+   ]
+  },
+  "Play_sfx_Reksai_ReksaiBasicAttack2_OnCast": {
+   "id": 2405133428,
+   "kind": "CAkEvent",
+   "nodes": [
+    {
+     "id": 508598231,
+     "kind": "CAkActionPlay",
+     "eFadeCurve": "4 [Linear]",
+     "ulActionType": "0x0403 [Play]",
+     "nodes": [
+      {
+       "id": 745980992,
+       "kind": "CAkRanSeqCntr",
+       "DirectParentID": "693514432",
+       "eRandomMode": "0x01 [Shuffle]",
+       "eMode": "0x00 [Random]",
+       "sLoopCount": "1",
+       "wAvoidRepeatCount": "4",
+       "MakeUpGain": "-13.0",
+       "nodes": [
+        {
+         "id": 8332036,
+         "kind": "CAkSound",
+         "sourceID": "705239",
+         "DirectParentID": "745980992"
+        },
+        {
+         "id": 392063265,
+         "kind": "CAkSound",
+         "sourceID": "121155051",
+         "DirectParentID": "745980992"
+        },
+        {
+         "id": 575878630,
+         "kind": "CAkSound",
+         "sourceID": "47011954",
+         "DirectParentID": "745980992"
+        },
+        {
+         "id": 679320691,
+         "kind": "CAkSound",
+         "sourceID": "77536789",
+         "DirectParentID": "745980992"
+        },
+        {
+         "id": 718144801,
+         "kind": "CAkSound",
+         "sourceID": "437111149",
+         "DirectParentID": "745980992"
+        }
+       ]
+      }
+     ]
+    }
+   ]
+  },
+  "Play_sfx_Reksai_ReksaiQAttack_OnHit": {
+   "id": 2611210675,
+   "kind": "CAkEvent",
+   "nodes": [
+    {
+     "id": 576983530,
+     "kind": "CAkActionPlay",
+     "eFadeCurve": "4 [Linear]",
+     "ulActionType": "0x0403 [Play]",
+     "nodes": [
+      {
+       "id": 931153303,
+       "kind": "CAkRanSeqCntr",
+       "DirectParentID": "1007868116",
+       "eRandomMode": "0x01 [Shuffle]",
+       "eMode": "0x00 [Random]",
+       "sLoopCount": "1",
+       "wAvoidRepeatCount": "3",
+       "MakeUpGain": "-13.0",
+       "Priority": "60.0",
+       "nodes": [
+        {
+         "id": 86983989,
+         "kind": "CAkSound",
+         "sourceID": "120571503",
+         "DirectParentID": "931153303"
+        },
+        {
+         "id": 105796917,
+         "kind": "CAkSound",
+         "sourceID": "12133246",
+         "DirectParentID": "931153303"
+        },
+        {
+         "id": 586341294,
+         "kind": "CAkSound",
+         "sourceID": "16606952",
+         "DirectParentID": "931153303"
+        },
+        {
+         "id": 761118845,
+         "kind": "CAkSound",
+         "sourceID": "44015375",
+         "DirectParentID": "931153303"
+        }
+       ]
+      }
+     ]
+    }
+   ]
+  },
+  "Play_sfx_Reksai_ReksaiQAttack_OnCast": {
+   "id": 2781888297,
+   "kind": "CAkEvent",
+   "nodes": [
+    {
+     "id": 266589196,
+     "kind": "CAkActionPlay",
+     "eFadeCurve": "4 [Linear]",
+     "ulActionType": "0x0403 [Play]",
+     "nodes": [
+      {
+       "id": 403552160,
+       "kind": "CAkRanSeqCntr",
+       "DirectParentID": "1007868116",
+       "eRandomMode": "0x00 [Normal]",
+       "eMode": "0x00 [Random]",
+       "sLoopCount": "1",
+       "wAvoidRepeatCount": "2",
+       "MakeUpGain": "-11.0",
+       "Priority": "60.0",
+       "nodes": [
+        {
+         "id": 350561289,
+         "kind": "CAkSound",
+         "sourceID": "783661760",
+         "DirectParentID": "403552160"
+        },
+        {
+         "id": 431717289,
+         "kind": "CAkSound",
+         "sourceID": "879470492",
+         "DirectParentID": "403552160"
+        },
+        {
+         "id": 464766639,
+         "kind": "CAkSound",
+         "sourceID": "134323030",
+         "DirectParentID": "403552160"
+        }
+       ]
+      }
+     ]
+    }
+   ]
+  },
+  "Stop_sfx_Reksai_RekSaiW_movement_trail": {
+   "id": 3038506913,
+   "kind": "CAkEvent",
+   "nodes": [
+    {
+     "id": 582040542,
+     "kind": "CAkActionStop",
+     "eFadeCurve": "7 [SineRecip]",
+     "ulActionType": "0x0103 [Stop_E_O]",
+     "TransitionTime": "1000",
+     "nodes": [
+      {
+       "id": 1044610582,
+       "kind": "CAkRanSeqCntr",
+       "DirectParentID": "623454201",
+       "eRandomMode": "0x01 [Shuffle]",
+       "eMode": "0x00 [Random]",
+       "sLoopCount": "0",
+       "wAvoidRepeatCount": "0",
+       "HPF": "10.0",
+       "MakeUpGain": "-24.0",
+       "Priority": "60.0",
+       "nodes": [
+        {
+         "id": 1028953964,
+         "kind": "CAkSound",
+         "sourceID": "248598973",
+         "DirectParentID": "1044610582"
+        }
+       ]
+      }
+     ]
+    }
+   ]
+  },
+  "Play_sfx_Reksai_RekSaiW_movement_trail": {
+   "id": 3268679235,
+   "kind": "CAkEvent",
+   "nodes": [
+    {
+     "id": 595705819,
+     "kind": "CAkActionPlay",
+     "eFadeCurve": "4 [Linear]",
+     "ulActionType": "0x0403 [Play]",
+     "nodes": [
+      {
+       "id": 1044610582,
+       "kind": "CAkRanSeqCntr",
+       "DirectParentID": "623454201",
+       "eRandomMode": "0x01 [Shuffle]",
+       "eMode": "0x00 [Random]",
+       "sLoopCount": "0",
+       "wAvoidRepeatCount": "0",
+       "HPF": "10.0",
+       "MakeUpGain": "-24.0",
+       "Priority": "60.0",
+       "nodes": [
+        {
+         "id": 1028953964,
+         "kind": "CAkSound",
+         "sourceID": "248598973",
+         "DirectParentID": "1044610582"
+        }
+       ]
+      }
+     ]
+    }
+   ]
+  },
+  "Play_sfx_Reksai_RekSaiW_buffdeactivate": {
+   "id": 3377643752,
+   "kind": "CAkEvent",
+   "nodes": [
+    {
+     "id": 303947243,
+     "kind": "CAkActionPlay",
+     "eFadeCurve": "4 [Linear]",
+     "ulActionType": "0x0403 [Play]",
+     "nodes": [
+      {
+       "id": 579076244,
+       "kind": "CAkRanSeqCntr",
+       "DirectParentID": "623454201",
+       "eRandomMode": "0x01 [Shuffle]",
+       "eMode": "0x00 [Random]",
+       "sLoopCount": "1",
+       "wAvoidRepeatCount": "0",
+       "MakeUpGain": "-9.0",
+       "nodes": [
+        {
+         "id": 757053562,
+         "kind": "CAkSound",
+         "sourceID": "123101730",
+         "DirectParentID": "579076244"
+        },
+        {
+         "id": 880841535,
+         "kind": "CAkSound",
+         "sourceID": "599520280",
+         "DirectParentID": "579076244"
+        },
+        {
+         "id": 1001261696,
+         "kind": "CAkSound",
+         "sourceID": "83068305",
+         "DirectParentID": "579076244"
+        }
+       ]
+      }
+     ]
+    }
+   ]
+  },
+  "Play_sfx_Reksai_ReksaiQAttack2_OnCast": {
+   "id": 3531577651,
+   "kind": "CAkEvent",
+   "nodes": [
+    {
+     "id": 1040408066,
+     "kind": "CAkActionPlay",
+     "eFadeCurve": "4 [Linear]",
+     "ulActionType": "0x0403 [Play]",
+     "nodes": [
+      {
+       "id": 900760662,
+       "kind": "CAkRanSeqCntr",
+       "DirectParentID": "1007868116",
+       "eRandomMode": "0x01 [Shuffle]",
+       "eMode": "0x00 [Random]",
+       "sLoopCount": "1",
+       "wAvoidRepeatCount": "2",
+       "MakeUpGain": "-12.0",
+       "Priority": "60.0",
+       "nodes": [
+        {
+         "id": 296201508,
+         "kind": "CAkSound",
+         "sourceID": "351033679",
+         "DirectParentID": "900760662"
+        },
+        {
+         "id": 316392484,
+         "kind": "CAkSound",
+         "sourceID": "121480008",
+         "DirectParentID": "900760662"
+        },
+        {
+         "id": 641036556,
+         "kind": "CAkSound",
+         "sourceID": "257769457",
+         "DirectParentID": "900760662"
+        }
+       ]
+      }
+     ]
+    }
+   ]
+  },
+  "Play_sfx_Reksai_ReksaiQAttack3_OnCast": {
+   "id": 3599707664,
+   "kind": "CAkEvent",
+   "nodes": [
+    {
+     "id": 277189022,
+     "kind": "CAkActionPlay",
+     "eFadeCurve": "4 [Linear]",
+     "ulActionType": "0x0403 [Play]",
+     "nodes": [
+      {
+       "id": 358459874,
+       "kind": "CAkRanSeqCntr",
+       "DirectParentID": "1007868116",
+       "eRandomMode": "0x00 [Normal]",
+       "eMode": "0x00 [Random]",
+       "sLoopCount": "1",
+       "wAvoidRepeatCount": "2",
+       "MakeUpGain": "-11.0",
+       "Priority": "60.0",
+       "nodes": [
+        {
+         "id": 134784112,
+         "kind": "CAkSound",
+         "sourceID": "934168591",
+         "DirectParentID": "358459874"
+        },
+        {
+         "id": 220059077,
+         "kind": "CAkSound",
+         "sourceID": "886488458",
+         "DirectParentID": "358459874"
+        },
+        {
+         "id": 620411860,
+         "kind": "CAkSound",
+         "sourceID": "641915288",
+         "DirectParentID": "358459874"
+        }
+       ]
+      }
+     ]
+    }
+   ]
+  },
+  "Play_sfx_Reksai_ReksaiQ_OnBuffDeactivate": {
+   "id": 3795868653,
+   "kind": "CAkEvent",
+   "nodes": [
+    {
+     "id": 380065228,
+     "kind": "CAkActionPlay",
+     "eFadeCurve": "4 [Linear]",
+     "ulActionType": "0x0403 [Play]",
+     "nodes": [
+      {
+       "id": 23265959,
+       "kind": "CAkRanSeqCntr",
+       "DirectParentID": "1007868116",
+       "eRandomMode": "0x01 [Shuffle]",
+       "eMode": "0x00 [Random]",
+       "sLoopCount": "1",
+       "wAvoidRepeatCount": "0",
+       "MakeUpGain": "-28.0",
+       "Priority": "60.0",
+       "nodes": [
+        {
+         "id": 487600714,
+         "kind": "CAkSound",
+         "sourceID": "1045650984",
+         "DirectParentID": "23265959"
+        }
+       ]
+      }
+     ]
+    }
+   ]
+  },
+  "Play_sfx_Reksai_ReksaiQAttack3_OnHit": {
+   "id": 4058441680,
+   "kind": "CAkEvent",
+   "nodes": [
+    {
+     "id": 54185149,
+     "kind": "CAkActionPlay",
+     "eFadeCurve": "4 [Linear]",
+     "ulActionType": "0x0403 [Play]",
+     "nodes": [
+      {
+       "id": 931153303,
+       "kind": "CAkRanSeqCntr",
+       "DirectParentID": "1007868116",
+       "eRandomMode": "0x01 [Shuffle]",
+       "eMode": "0x00 [Random]",
+       "sLoopCount": "1",
+       "wAvoidRepeatCount": "3",
+       "MakeUpGain": "-13.0",
+       "Priority": "60.0",
+       "nodes": [
+        {
+         "id": 86983989,
+         "kind": "CAkSound",
+         "sourceID": "120571503",
+         "DirectParentID": "931153303"
+        },
+        {
+         "id": 105796917,
+         "kind": "CAkSound",
+         "sourceID": "12133246",
+         "DirectParentID": "931153303"
+        },
+        {
+         "id": 586341294,
+         "kind": "CAkSound",
+         "sourceID": "16606952",
+         "DirectParentID": "931153303"
+        },
+        {
+         "id": 761118845,
+         "kind": "CAkSound",
+         "sourceID": "44015375",
+         "DirectParentID": "931153303"
+        }
+       ]
+      }
+     ]
+    }
+   ]
+  },
+  "Stop_sfx_Reksai_ReksaiQ_OnBuffActivate": {
+   "id": 4116344910,
+   "kind": "CAkEvent",
+   "nodes": [
+    {
+     "id": 357317778,
+     "kind": "CAkActionStop",
+     "eFadeCurve": "4 [Linear]",
+     "ulActionType": "0x0103 [Stop_E_O]",
+     "TransitionTime": "500",
+     "nodes": [
+      {
+       "id": 690319908,
+       "kind": "CAkRanSeqCntr",
+       "DirectParentID": "1007868116",
+       "eRandomMode": "0x01 [Shuffle]",
+       "eMode": "0x00 [Random]",
+       "sLoopCount": "1",
+       "wAvoidRepeatCount": "2",
+       "MakeUpGain": "-16.0",
+       "Priority": "60.0",
+       "nodes": [
+        {
+         "id": 381302920,
+         "kind": "CAkSound",
+         "sourceID": "818642523",
+         "DirectParentID": "690319908"
+        },
+        {
+         "id": 958624109,
+         "kind": "CAkSound",
+         "sourceID": "1038958482",
+         "DirectParentID": "690319908"
+        },
+        {
+         "id": 967933574,
+         "kind": "CAkSound",
+         "sourceID": "889547326",
+         "DirectParentID": "690319908"
+        }
+       ]
+      }
+     ]
+    }
+   ]
+  },
+  "2662973291": {
+   "id": 2662973291,
+   "kind": "CAkEvent",
+   "nodes": [
+    {
+     "id": 187712487,
+     "kind": "CAkActionPlay",
+     "eFadeCurve": "4 [Linear]",
+     "ulActionType": "0x0403 [Play]",
+     "DelayTime": "500",
+     "nodes": [
+      {
+       "id": 486951186,
+       "kind": "CAkRanSeqCntr",
+       "DirectParentID": "525121496",
+       "eRandomMode": "0x01 [Shuffle]",
+       "eMode": "0x00 [Random]",
+       "sLoopCount": "1",
+       "wAvoidRepeatCount": "1",
+       "MakeUpGain": "-7.0",
+       "Priority": "85.0",
+       "nodes": [
+        {
+         "id": 232448625,
+         "kind": "CAkSound",
+         "sourceID": "484888036",
+         "DirectParentID": "486951186",
+         "Priority": "80.0"
+        },
+        {
+         "id": 518467492,
+         "kind": "CAkSound",
+         "sourceID": "176903446",
+         "DirectParentID": "486951186",
+         "Priority": "80.0"
+        }
+       ]
+      }
+     ]
+    }
+   ]
+  },
+  "487591962": {
+   "id": 487591962,
+   "kind": "CAkEvent",
+   "nodes": [
+    {
+     "id": 414483103,
+     "kind": "CAkActionPlay",
+     "eFadeCurve": "4 [Linear]",
+     "ulActionType": "0x0403 [Play]",
+     "Probability": "65.0",
+     "nodes": [
+      {
+       "id": 758892251,
+       "kind": "CAkSwitchCntr",
+       "DirectParentID": "525121496",
+       "nodes": [
+        {
+         "id": 527219254,
+         "kind": "CAkRanSeqCntr",
+         "DirectParentID": "758892251",
+         "eRandomMode": "0x00 [Normal]",
+         "eMode": "0x00 [Random]",
+         "sLoopCount": "1",
+         "wAvoidRepeatCount": "1",
+         "MakeUpGain": "-9.0",
+         "Priority": "80.0",
+         "nodes": [
+          {
+           "id": 243058377,
+           "kind": "CAkSound",
+           "sourceID": "874047226",
+           "DirectParentID": "527219254",
+           "Priority": "80.0"
+          },
+          {
+           "id": 650773142,
+           "kind": "CAkSound",
+           "sourceID": "196351589",
+           "DirectParentID": "527219254",
+           "Priority": "80.0"
+          }
+         ]
+        }
+       ]
+      }
+     ]
+    }
+   ]
+  }
+ }
+}

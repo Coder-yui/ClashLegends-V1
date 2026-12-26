@@ -1,0 +1,2865 @@
+{
+ "scenes": {
+  "crowd-0": {
+   "seat": 0,
+   "mode": "crowd",
+   "shownTick": 24,
+   "effects": [
+    {
+     "key": "emerge",
+     "target": 8,
+     "age": 0.15,
+     "pos": [
+      -60,
+      0,
+      93
+     ],
+     "scale": 0.4,
+     "count": 8,
+     "layers": [
+      "Lightning_Flash",
+      "Tornado"
+     ]
+    },
+    {
+     "key": "emerge",
+     "target": 9,
+     "age": 0.15,
+     "pos": [
+      -16.8695,
+      0,
+      93.73901
+     ],
+     "scale": 0.4,
+     "count": 8,
+     "layers": [
+      "Lightning_Flash",
+      "Tornado"
+     ]
+    },
+    {
+     "key": "knockup",
+     "age": 0.15,
+     "pos": [
+      -60,
+      0,
+      180
+     ],
+     "scale": 0.4,
+     "count": 61,
+     "layers": [
+      "Glowing_Dirt",
+      "Line1",
+      "ground_crack",
+      "line",
+      "smoke"
+     ]
+    }
+   ],
+   "clip": "Spell2_Knockup",
+   "shards": 20,
+   "seekTicks": [
+    20,
+    21,
+    22,
+    23,
+    24,
+    25,
+    26,
+    28,
+    30,
+    34,
+    38,
+    41,
+    48,
+    54,
+    61,
+    68,
+    80,
+    81
+   ],
+   "seekDifferences": [],
+   "sounds": [
+    {
+     "action": "layerStart",
+     "clip": 971,
+     "tick": 5,
+     "sound": {
+      "form": false,
+      "key": 5,
+      "kind": "reksai",
+      "loop": true,
+      "owner": 7,
+      "phase": "pre_deploy:sustain",
+      "position": {
+       "x": 344.44621,
+       "y": 1071.86187
+      },
+      "team": 0
+     }
+    },
+    {
+     "action": "layerEnd",
+     "tick": 21,
+     "sound": {
+      "form": false,
+      "key": 5,
+      "kind": "reksai",
+      "loop": true,
+      "owner": 7,
+      "phase": "pre_deploy:sustain",
+      "position": {
+       "x": 302.77789,
+       "y": 835.74137
+      },
+      "team": 0
+     }
+    },
+    {
+     "action": "play",
+     "tick": 21,
+     "sound": {
+      "form": false,
+      "key": 21,
+      "kind": "reksai",
+      "owner": 7,
+      "phase": "deploy:hit",
+      "position": {
+       "x": 300,
+       "y": 820
+      },
+      "released": true,
+      "team": 0
+     },
+     "clip": 965
+    }
+   ],
+   "contacts": [
+    8,
+    9
+   ],
+   "targets": [
+    {
+     "id": 8,
+     "kind": "training_unit_dummy",
+     "hp": 999920,
+     "knockedBack": true
+    },
+    {
+     "id": 9,
+     "kind": "training_unit_dummy",
+     "hp": 999920,
+     "knockedBack": true
+    }
+   ]
+  },
+  "crowd-1": {
+   "seat": 1,
+   "mode": "crowd",
+   "shownTick": 24,
+   "effects": [
+    {
+     "key": "emerge",
+     "target": 8,
+     "age": 0.15,
+     "pos": [
+      60,
+      0,
+      -93
+     ],
+     "scale": 0.4,
+     "count": 8,
+     "layers": [
+      "Lightning_Flash",
+      "Tornado"
+     ]
+    },
+    {
+     "key": "emerge",
+     "target": 9,
+     "age": 0.15,
+     "pos": [
+      16.8695,
+      0,
+      -93.73901
+     ],
+     "scale": 0.4,
+     "count": 8,
+     "layers": [
+      "Lightning_Flash",
+      "Tornado"
+     ]
+    },
+    {
+     "key": "knockup",
+     "age": 0.15,
+     "pos": [
+      60,
+      0,
+      -180
+     ],
+     "scale": 0.4,
+     "count": 61,
+     "layers": [
+      "Glowing_Dirt",
+      "Line1",
+      "ground_crack",
+      "line",
+      "smoke"
+     ]
+    }
+   ],
+   "clip": "Spell2_Knockup",
+   "shards": 20,
+   "seekTicks": [
+    20,
+    21,
+    22,
+    23,
+    24,
+    25,
+    26,
+    28,
+    30,
+    34,
+    38,
+    41,
+    48,
+    54,
+    61,
+    68,
+    80,
+    81
+   ],
+   "seekDifferences": [],
+   "sounds": [
+    {
+     "action": "layerStart",
+     "clip": 971,
+     "tick": 5,
+     "sound": {
+      "form": false,
+      "key": 5,
+      "kind": "reksai",
+      "loop": true,
+      "owner": 7,
+      "phase": "pre_deploy:sustain",
+      "position": {
+       "x": 344.44621,
+       "y": 1071.86187
+      },
+      "team": 0
+     }
+    },
+    {
+     "action": "layerEnd",
+     "tick": 21,
+     "sound": {
+      "form": false,
+      "key": 5,
+      "kind": "reksai",
+      "loop": true,
+      "owner": 7,
+      "phase": "pre_deploy:sustain",
+      "position": {
+       "x": 302.77789,
+       "y": 835.74137
+      },
+      "team": 0
+     }
+    },
+    {
+     "action": "play",
+     "tick": 21,
+     "sound": {
+      "form": false,
+      "key": 21,
+      "kind": "reksai",
+      "owner": 7,
+      "phase": "deploy:hit",
+      "position": {
+       "x": 300,
+       "y": 820
+      },
+      "released": true,
+      "team": 0
+     },
+     "clip": 965
+    }
+   ],
+   "contacts": [
+    8,
+    9
+   ],
+   "targets": [
+    {
+     "id": 8,
+     "kind": "training_unit_dummy",
+     "hp": 999920,
+     "knockedBack": true
+    },
+    {
+     "id": 9,
+     "kind": "training_unit_dummy",
+     "hp": 999920,
+     "knockedBack": true
+    }
+   ]
+  },
+  "empty-0": {
+   "seat": 0,
+   "mode": "empty",
+   "shownTick": 24,
+   "effects": [
+    {
+     "key": "emerge_cast",
+     "age": 0.15,
+     "pos": [
+      -60,
+      0,
+      180
+     ],
+     "scale": 0.4,
+     "count": 54,
+     "layers": [
+      "Basic",
+      "Groundglow",
+      "Groundhole",
+      "Line",
+      "rockshards",
+      "smoke"
+     ]
+    }
+   ],
+   "clip": "Spell2_Knockup",
+   "shards": 0,
+   "seekTicks": [
+    20,
+    21,
+    22,
+    23,
+    24,
+    25,
+    26,
+    28,
+    30,
+    34,
+    38,
+    41,
+    48,
+    54,
+    61,
+    68,
+    80,
+    81
+   ],
+   "seekDifferences": [],
+   "sounds": [
+    {
+     "action": "layerStart",
+     "clip": 971,
+     "tick": 5,
+     "sound": {
+      "form": false,
+      "key": 5,
+      "kind": "reksai",
+      "loop": true,
+      "owner": 7,
+      "phase": "pre_deploy:sustain",
+      "position": {
+       "x": 344.44621,
+       "y": 1071.86187
+      },
+      "team": 0
+     }
+    },
+    {
+     "action": "layerEnd",
+     "tick": 21,
+     "sound": {
+      "form": false,
+      "key": 5,
+      "kind": "reksai",
+      "loop": true,
+      "owner": 7,
+      "phase": "pre_deploy:sustain",
+      "position": {
+       "x": 302.77789,
+       "y": 835.74137
+      },
+      "team": 0
+     }
+    },
+    {
+     "action": "play",
+     "tick": 21,
+     "sound": {
+      "cycle": 1,
+      "deploy": true,
+      "group": 7,
+      "key": 7,
+      "kind": "reksai",
+      "owner": 7,
+      "phase": "spawn",
+      "position": {
+       "x": 300,
+       "y": 820
+      },
+      "segment": 0,
+      "team": 0
+     },
+     "clip": 778
+    }
+   ],
+   "contacts": [],
+   "targets": []
+  },
+  "empty-1": {
+   "seat": 1,
+   "mode": "empty",
+   "shownTick": 24,
+   "effects": [
+    {
+     "key": "emerge_cast",
+     "age": 0.15,
+     "pos": [
+      60,
+      0,
+      -180
+     ],
+     "scale": 0.4,
+     "count": 54,
+     "layers": [
+      "Basic",
+      "Groundglow",
+      "Groundhole",
+      "Line",
+      "rockshards",
+      "smoke"
+     ]
+    }
+   ],
+   "clip": "Spell2_Knockup",
+   "shards": 0,
+   "seekTicks": [
+    20,
+    21,
+    22,
+    23,
+    24,
+    25,
+    26,
+    28,
+    30,
+    34,
+    38,
+    41,
+    48,
+    54,
+    61,
+    68,
+    80,
+    81
+   ],
+   "seekDifferences": [],
+   "sounds": [
+    {
+     "action": "layerStart",
+     "clip": 971,
+     "tick": 5,
+     "sound": {
+      "form": false,
+      "key": 5,
+      "kind": "reksai",
+      "loop": true,
+      "owner": 7,
+      "phase": "pre_deploy:sustain",
+      "position": {
+       "x": 344.44621,
+       "y": 1071.86187
+      },
+      "team": 0
+     }
+    },
+    {
+     "action": "layerEnd",
+     "tick": 21,
+     "sound": {
+      "form": false,
+      "key": 5,
+      "kind": "reksai",
+      "loop": true,
+      "owner": 7,
+      "phase": "pre_deploy:sustain",
+      "position": {
+       "x": 302.77789,
+       "y": 835.74137
+      },
+      "team": 0
+     }
+    },
+    {
+     "action": "play",
+     "tick": 21,
+     "sound": {
+      "cycle": 1,
+      "deploy": true,
+      "group": 7,
+      "key": 7,
+      "kind": "reksai",
+      "owner": 7,
+      "phase": "spawn",
+      "position": {
+       "x": 300,
+       "y": 820
+      },
+      "segment": 0,
+      "team": 0
+     },
+     "clip": 778
+    }
+   ],
+   "contacts": [],
+   "targets": []
+  },
+  "immune-0": {
+   "seat": 0,
+   "mode": "immune",
+   "shownTick": 24,
+   "effects": [
+    {
+     "key": "emerge",
+     "target": 8,
+     "age": 0.15,
+     "pos": [
+      -60,
+      0,
+      100
+     ],
+     "scale": 0.4,
+     "count": 8,
+     "layers": [
+      "Lightning_Flash",
+      "Tornado"
+     ]
+    },
+    {
+     "key": "knockup",
+     "age": 0.15,
+     "pos": [
+      -60,
+      0,
+      180
+     ],
+     "scale": 0.4,
+     "count": 61,
+     "layers": [
+      "Glowing_Dirt",
+      "Line1",
+      "ground_crack",
+      "line",
+      "smoke"
+     ]
+    }
+   ],
+   "clip": "Spell2_Knockup",
+   "shards": 20,
+   "seekTicks": [
+    20,
+    21,
+    22,
+    23,
+    24,
+    25,
+    26,
+    28,
+    30,
+    34,
+    38,
+    41,
+    48,
+    54,
+    61,
+    68,
+    80,
+    81
+   ],
+   "seekDifferences": [],
+   "sounds": [
+    {
+     "action": "layerStart",
+     "clip": 971,
+     "tick": 5,
+     "sound": {
+      "form": false,
+      "key": 5,
+      "kind": "reksai",
+      "loop": true,
+      "owner": 7,
+      "phase": "pre_deploy:sustain",
+      "position": {
+       "x": 344.44621,
+       "y": 1071.86187
+      },
+      "team": 0
+     }
+    },
+    {
+     "action": "layerEnd",
+     "tick": 21,
+     "sound": {
+      "form": false,
+      "key": 5,
+      "kind": "reksai",
+      "loop": true,
+      "owner": 7,
+      "phase": "pre_deploy:sustain",
+      "position": {
+       "x": 302.77789,
+       "y": 835.74137
+      },
+      "team": 0
+     }
+    },
+    {
+     "action": "play",
+     "tick": 21,
+     "sound": {
+      "form": false,
+      "key": 21,
+      "kind": "reksai",
+      "owner": 7,
+      "phase": "deploy:hit",
+      "position": {
+       "x": 300,
+       "y": 820
+      },
+      "released": true,
+      "team": 0
+     },
+     "clip": 965
+    }
+   ],
+   "contacts": [
+    8
+   ],
+   "targets": [
+    {
+     "id": 8,
+     "kind": "training_unit_dummy",
+     "hp": 999920,
+     "knockedBack": null
+    }
+   ]
+  },
+  "immune-1": {
+   "seat": 1,
+   "mode": "immune",
+   "shownTick": 24,
+   "effects": [
+    {
+     "key": "emerge",
+     "target": 8,
+     "age": 0.15,
+     "pos": [
+      60,
+      0,
+      -100
+     ],
+     "scale": 0.4,
+     "count": 8,
+     "layers": [
+      "Lightning_Flash",
+      "Tornado"
+     ]
+    },
+    {
+     "key": "knockup",
+     "age": 0.15,
+     "pos": [
+      60,
+      0,
+      -180
+     ],
+     "scale": 0.4,
+     "count": 61,
+     "layers": [
+      "Glowing_Dirt",
+      "Line1",
+      "ground_crack",
+      "line",
+      "smoke"
+     ]
+    }
+   ],
+   "clip": "Spell2_Knockup",
+   "shards": 20,
+   "seekTicks": [
+    20,
+    21,
+    22,
+    23,
+    24,
+    25,
+    26,
+    28,
+    30,
+    34,
+    38,
+    41,
+    48,
+    54,
+    61,
+    68,
+    80,
+    81
+   ],
+   "seekDifferences": [],
+   "sounds": [
+    {
+     "action": "layerStart",
+     "clip": 971,
+     "tick": 5,
+     "sound": {
+      "form": false,
+      "key": 5,
+      "kind": "reksai",
+      "loop": true,
+      "owner": 7,
+      "phase": "pre_deploy:sustain",
+      "position": {
+       "x": 344.44621,
+       "y": 1071.86187
+      },
+      "team": 0
+     }
+    },
+    {
+     "action": "layerEnd",
+     "tick": 21,
+     "sound": {
+      "form": false,
+      "key": 5,
+      "kind": "reksai",
+      "loop": true,
+      "owner": 7,
+      "phase": "pre_deploy:sustain",
+      "position": {
+       "x": 302.77789,
+       "y": 835.74137
+      },
+      "team": 0
+     }
+    },
+    {
+     "action": "play",
+     "tick": 21,
+     "sound": {
+      "form": false,
+      "key": 21,
+      "kind": "reksai",
+      "owner": 7,
+      "phase": "deploy:hit",
+      "position": {
+       "x": 300,
+       "y": 820
+      },
+      "released": true,
+      "team": 0
+     },
+     "clip": 965
+    }
+   ],
+   "contacts": [
+    8
+   ],
+   "targets": [
+    {
+     "id": 8,
+     "kind": "training_unit_dummy",
+     "hp": 999920,
+     "knockedBack": null
+    }
+   ]
+  },
+  "lethal-0": {
+   "seat": 0,
+   "mode": "lethal",
+   "shownTick": 24,
+   "effects": [
+    {
+     "key": "emerge",
+     "target": 8,
+     "age": 0.15,
+     "pos": [
+      -60,
+      0,
+      100
+     ],
+     "scale": 0.4,
+     "count": 8,
+     "layers": [
+      "Lightning_Flash",
+      "Tornado"
+     ]
+    },
+    {
+     "key": "knockup",
+     "age": 0.15,
+     "pos": [
+      -60,
+      0,
+      180
+     ],
+     "scale": 0.4,
+     "count": 61,
+     "layers": [
+      "Glowing_Dirt",
+      "Line1",
+      "ground_crack",
+      "line",
+      "smoke"
+     ]
+    }
+   ],
+   "clip": "Spell2_Knockup",
+   "shards": 20,
+   "seekTicks": [
+    20,
+    21,
+    22,
+    23,
+    24,
+    25,
+    26,
+    28,
+    30,
+    34,
+    38,
+    41,
+    48,
+    54,
+    61,
+    68,
+    80,
+    81
+   ],
+   "seekDifferences": [],
+   "sounds": [
+    {
+     "action": "layerStart",
+     "clip": 971,
+     "tick": 5,
+     "sound": {
+      "form": false,
+      "key": 5,
+      "kind": "reksai",
+      "loop": true,
+      "owner": 7,
+      "phase": "pre_deploy:sustain",
+      "position": {
+       "x": 344.44621,
+       "y": 1071.86187
+      },
+      "team": 0
+     }
+    },
+    {
+     "action": "layerEnd",
+     "tick": 21,
+     "sound": {
+      "form": false,
+      "key": 5,
+      "kind": "reksai",
+      "loop": true,
+      "owner": 7,
+      "phase": "pre_deploy:sustain",
+      "position": {
+       "x": 302.77789,
+       "y": 835.74137
+      },
+      "team": 0
+     }
+    },
+    {
+     "action": "play",
+     "tick": 21,
+     "sound": {
+      "form": false,
+      "key": 21,
+      "kind": "reksai",
+      "owner": 7,
+      "phase": "deploy:hit",
+      "position": {
+       "x": 300,
+       "y": 820
+      },
+      "released": true,
+      "team": 0
+     },
+     "clip": 965
+    }
+   ],
+   "contacts": [
+    8
+   ],
+   "targets": []
+  },
+  "lethal-1": {
+   "seat": 1,
+   "mode": "lethal",
+   "shownTick": 24,
+   "effects": [
+    {
+     "key": "emerge",
+     "target": 8,
+     "age": 0.15,
+     "pos": [
+      60,
+      0,
+      -100
+     ],
+     "scale": 0.4,
+     "count": 8,
+     "layers": [
+      "Lightning_Flash",
+      "Tornado"
+     ]
+    },
+    {
+     "key": "knockup",
+     "age": 0.15,
+     "pos": [
+      60,
+      0,
+      -180
+     ],
+     "scale": 0.4,
+     "count": 61,
+     "layers": [
+      "Glowing_Dirt",
+      "Line1",
+      "ground_crack",
+      "line",
+      "smoke"
+     ]
+    }
+   ],
+   "clip": "Spell2_Knockup",
+   "shards": 20,
+   "seekTicks": [
+    20,
+    21,
+    22,
+    23,
+    24,
+    25,
+    26,
+    28,
+    30,
+    34,
+    38,
+    41,
+    48,
+    54,
+    61,
+    68,
+    80,
+    81
+   ],
+   "seekDifferences": [],
+   "sounds": [
+    {
+     "action": "layerStart",
+     "clip": 971,
+     "tick": 5,
+     "sound": {
+      "form": false,
+      "key": 5,
+      "kind": "reksai",
+      "loop": true,
+      "owner": 7,
+      "phase": "pre_deploy:sustain",
+      "position": {
+       "x": 344.44621,
+       "y": 1071.86187
+      },
+      "team": 0
+     }
+    },
+    {
+     "action": "layerEnd",
+     "tick": 21,
+     "sound": {
+      "form": false,
+      "key": 5,
+      "kind": "reksai",
+      "loop": true,
+      "owner": 7,
+      "phase": "pre_deploy:sustain",
+      "position": {
+       "x": 302.77789,
+       "y": 835.74137
+      },
+      "team": 0
+     }
+    },
+    {
+     "action": "play",
+     "tick": 21,
+     "sound": {
+      "form": false,
+      "key": 21,
+      "kind": "reksai",
+      "owner": 7,
+      "phase": "deploy:hit",
+      "position": {
+       "x": 300,
+       "y": 820
+      },
+      "released": true,
+      "team": 0
+     },
+     "clip": 965
+    }
+   ],
+   "contacts": [
+    8
+   ],
+   "targets": []
+  },
+  "mixed-0": {
+   "seat": 0,
+   "mode": "mixed",
+   "shownTick": 24,
+   "effects": [
+    {
+     "key": "emerge",
+     "target": 9,
+     "age": 0.15,
+     "pos": [
+      -16.8695,
+      0,
+      93.73901
+     ],
+     "scale": 0.4,
+     "count": 8,
+     "layers": [
+      "Lightning_Flash",
+      "Tornado"
+     ]
+    },
+    {
+     "key": "knockup",
+     "age": 0.15,
+     "pos": [
+      -60,
+      0,
+      180
+     ],
+     "scale": 0.4,
+     "count": 61,
+     "layers": [
+      "Glowing_Dirt",
+      "Line1",
+      "ground_crack",
+      "line",
+      "smoke"
+     ]
+    }
+   ],
+   "clip": "Spell2_Knockup",
+   "shards": 20,
+   "seekTicks": [
+    20,
+    21,
+    22,
+    23,
+    24,
+    25,
+    26,
+    28,
+    30,
+    34,
+    38,
+    41,
+    48,
+    54,
+    61,
+    68,
+    80,
+    81
+   ],
+   "seekDifferences": [],
+   "sounds": [
+    {
+     "action": "layerStart",
+     "clip": 971,
+     "tick": 5,
+     "sound": {
+      "form": false,
+      "key": 5,
+      "kind": "reksai",
+      "loop": true,
+      "owner": 7,
+      "phase": "pre_deploy:sustain",
+      "position": {
+       "x": 344.44621,
+       "y": 1071.86187
+      },
+      "team": 0
+     }
+    },
+    {
+     "action": "layerEnd",
+     "tick": 21,
+     "sound": {
+      "form": false,
+      "key": 5,
+      "kind": "reksai",
+      "loop": true,
+      "owner": 7,
+      "phase": "pre_deploy:sustain",
+      "position": {
+       "x": 302.77789,
+       "y": 835.74137
+      },
+      "team": 0
+     }
+    },
+    {
+     "action": "play",
+     "tick": 21,
+     "sound": {
+      "form": false,
+      "key": 21,
+      "kind": "reksai",
+      "owner": 7,
+      "phase": "deploy:hit",
+      "position": {
+       "x": 300,
+       "y": 820
+      },
+      "released": true,
+      "team": 0
+     },
+     "clip": 965
+    }
+   ],
+   "contacts": [
+    9
+   ],
+   "targets": [
+    {
+     "id": 8,
+     "kind": "training_unit_dummy",
+     "hp": 1000000,
+     "knockedBack": null
+    },
+    {
+     "id": 9,
+     "kind": "training_unit_dummy",
+     "hp": 999920,
+     "knockedBack": true
+    }
+   ]
+  },
+  "mixed-1": {
+   "seat": 1,
+   "mode": "mixed",
+   "shownTick": 24,
+   "effects": [
+    {
+     "key": "emerge",
+     "target": 9,
+     "age": 0.15,
+     "pos": [
+      16.8695,
+      0,
+      -93.73901
+     ],
+     "scale": 0.4,
+     "count": 8,
+     "layers": [
+      "Lightning_Flash",
+      "Tornado"
+     ]
+    },
+    {
+     "key": "knockup",
+     "age": 0.15,
+     "pos": [
+      60,
+      0,
+      -180
+     ],
+     "scale": 0.4,
+     "count": 61,
+     "layers": [
+      "Glowing_Dirt",
+      "Line1",
+      "ground_crack",
+      "line",
+      "smoke"
+     ]
+    }
+   ],
+   "clip": "Spell2_Knockup",
+   "shards": 20,
+   "seekTicks": [
+    20,
+    21,
+    22,
+    23,
+    24,
+    25,
+    26,
+    28,
+    30,
+    34,
+    38,
+    41,
+    48,
+    54,
+    61,
+    68,
+    80,
+    81
+   ],
+   "seekDifferences": [],
+   "sounds": [
+    {
+     "action": "layerStart",
+     "clip": 971,
+     "tick": 5,
+     "sound": {
+      "form": false,
+      "key": 5,
+      "kind": "reksai",
+      "loop": true,
+      "owner": 7,
+      "phase": "pre_deploy:sustain",
+      "position": {
+       "x": 344.44621,
+       "y": 1071.86187
+      },
+      "team": 0
+     }
+    },
+    {
+     "action": "layerEnd",
+     "tick": 21,
+     "sound": {
+      "form": false,
+      "key": 5,
+      "kind": "reksai",
+      "loop": true,
+      "owner": 7,
+      "phase": "pre_deploy:sustain",
+      "position": {
+       "x": 302.77789,
+       "y": 835.74137
+      },
+      "team": 0
+     }
+    },
+    {
+     "action": "play",
+     "tick": 21,
+     "sound": {
+      "form": false,
+      "key": 21,
+      "kind": "reksai",
+      "owner": 7,
+      "phase": "deploy:hit",
+      "position": {
+       "x": 300,
+       "y": 820
+      },
+      "released": true,
+      "team": 0
+     },
+     "clip": 965
+    }
+   ],
+   "contacts": [
+    9
+   ],
+   "targets": [
+    {
+     "id": 8,
+     "kind": "training_unit_dummy",
+     "hp": 1000000,
+     "knockedBack": null
+    },
+    {
+     "id": 9,
+     "kind": "training_unit_dummy",
+     "hp": 999920,
+     "knockedBack": true
+    }
+   ]
+  },
+  "nest-0": {
+   "seat": 0,
+   "mode": "nest",
+   "shownTick": 37,
+   "effects": [],
+   "clip": "Attack1",
+   "shards": 0,
+   "seekTicks": [
+    36,
+    37,
+    38,
+    41,
+    44,
+    59
+   ],
+   "seekDifferences": [],
+   "sounds": [
+    {
+     "action": "play",
+     "tick": 5,
+     "sound": {
+      "cycle": 1,
+      "deploy": true,
+      "group": 7,
+      "key": 7,
+      "kind": "queen_nest",
+      "owner": 7,
+      "phase": "spawn",
+      "position": {
+       "x": 300,
+       "y": 820
+      },
+      "segment": 0,
+      "team": 0
+     },
+     "clip": 945
+    },
+    {
+     "action": "play",
+     "tick": 36,
+     "sound": {
+      "cycle": 1,
+      "key": 36,
+      "kind": "queen_nest",
+      "owner": 7,
+      "phase": "death",
+      "position": {
+       "x": 300,
+       "y": 820
+      },
+      "segment": 0,
+      "team": 0
+     },
+     "clip": 944
+    },
+    {
+     "action": "play",
+     "tick": 37,
+     "sound": {
+      "cycle": 1,
+      "key": 37,
+      "kind": "nest_reksai",
+      "owner": 9,
+      "phase": "windup",
+      "position": {
+       "x": 300,
+       "y": 820
+      },
+      "release": 41,
+      "segment": 0,
+      "team": 0
+     },
+     "clip": 775
+    },
+    {
+     "action": "play",
+     "tick": 41,
+     "sound": {
+      "cycle": 1,
+      "key": 41,
+      "kind": "nest_reksai",
+      "owner": 9,
+      "phase": "hit",
+      "position": {
+       "x": 300,
+       "y": 740
+      },
+      "segment": 0,
+      "team": 0
+     },
+     "clip": 220
+    }
+   ],
+   "readyTick": 37,
+   "deployStart": 37,
+   "hpAfterFirstAttack": 999940
+  },
+  "nest-1": {
+   "seat": 1,
+   "mode": "nest",
+   "shownTick": 37,
+   "effects": [],
+   "clip": "Attack1",
+   "shards": 0,
+   "seekTicks": [
+    36,
+    37,
+    38,
+    41,
+    44,
+    59
+   ],
+   "seekDifferences": [],
+   "sounds": [
+    {
+     "action": "play",
+     "tick": 5,
+     "sound": {
+      "cycle": 1,
+      "deploy": true,
+      "group": 7,
+      "key": 7,
+      "kind": "queen_nest",
+      "owner": 7,
+      "phase": "spawn",
+      "position": {
+       "x": 300,
+       "y": 820
+      },
+      "segment": 0,
+      "team": 0
+     },
+     "clip": 945
+    },
+    {
+     "action": "play",
+     "tick": 36,
+     "sound": {
+      "cycle": 1,
+      "key": 36,
+      "kind": "queen_nest",
+      "owner": 7,
+      "phase": "death",
+      "position": {
+       "x": 300,
+       "y": 820
+      },
+      "segment": 0,
+      "team": 0
+     },
+     "clip": 944
+    },
+    {
+     "action": "play",
+     "tick": 37,
+     "sound": {
+      "cycle": 1,
+      "key": 37,
+      "kind": "nest_reksai",
+      "owner": 9,
+      "phase": "windup",
+      "position": {
+       "x": 300,
+       "y": 820
+      },
+      "release": 41,
+      "segment": 0,
+      "team": 0
+     },
+     "clip": 775
+    },
+    {
+     "action": "play",
+     "tick": 41,
+     "sound": {
+      "cycle": 1,
+      "key": 41,
+      "kind": "nest_reksai",
+      "owner": 9,
+      "phase": "hit",
+      "position": {
+       "x": 300,
+       "y": 740
+      },
+      "segment": 0,
+      "team": 0
+     },
+     "clip": 220
+    }
+   ],
+   "readyTick": 37,
+   "deployStart": 37,
+   "hpAfterFirstAttack": 999940
+  },
+  "one-0": {
+   "seat": 0,
+   "mode": "one",
+   "shownTick": 24,
+   "effects": [
+    {
+     "key": "emerge",
+     "target": 8,
+     "age": 0.15,
+     "pos": [
+      -60,
+      0,
+      93
+     ],
+     "scale": 0.4,
+     "count": 8,
+     "layers": [
+      "Lightning_Flash",
+      "Tornado"
+     ]
+    },
+    {
+     "key": "knockup",
+     "age": 0.15,
+     "pos": [
+      -60,
+      0,
+      180
+     ],
+     "scale": 0.4,
+     "count": 61,
+     "layers": [
+      "Glowing_Dirt",
+      "Line1",
+      "ground_crack",
+      "line",
+      "smoke"
+     ]
+    }
+   ],
+   "clip": "Spell2_Knockup",
+   "shards": 20,
+   "seekTicks": [
+    20,
+    21,
+    22,
+    23,
+    24,
+    25,
+    26,
+    28,
+    30,
+    34,
+    38,
+    41,
+    48,
+    54,
+    61,
+    68,
+    80,
+    81
+   ],
+   "seekDifferences": [],
+   "sounds": [
+    {
+     "action": "layerStart",
+     "clip": 971,
+     "tick": 5,
+     "sound": {
+      "form": false,
+      "key": 5,
+      "kind": "reksai",
+      "loop": true,
+      "owner": 7,
+      "phase": "pre_deploy:sustain",
+      "position": {
+       "x": 344.44621,
+       "y": 1071.86187
+      },
+      "team": 0
+     }
+    },
+    {
+     "action": "layerEnd",
+     "tick": 21,
+     "sound": {
+      "form": false,
+      "key": 5,
+      "kind": "reksai",
+      "loop": true,
+      "owner": 7,
+      "phase": "pre_deploy:sustain",
+      "position": {
+       "x": 302.77789,
+       "y": 835.74137
+      },
+      "team": 0
+     }
+    },
+    {
+     "action": "play",
+     "tick": 21,
+     "sound": {
+      "form": false,
+      "key": 21,
+      "kind": "reksai",
+      "owner": 7,
+      "phase": "deploy:hit",
+      "position": {
+       "x": 300,
+       "y": 820
+      },
+      "released": true,
+      "team": 0
+     },
+     "clip": 965
+    }
+   ],
+   "contacts": [
+    8
+   ],
+   "targets": [
+    {
+     "id": 8,
+     "kind": "training_unit_dummy",
+     "hp": 999920,
+     "knockedBack": true
+    }
+   ]
+  },
+  "one-1": {
+   "seat": 1,
+   "mode": "one",
+   "shownTick": 24,
+   "effects": [
+    {
+     "key": "emerge",
+     "target": 8,
+     "age": 0.15,
+     "pos": [
+      60,
+      0,
+      -93
+     ],
+     "scale": 0.4,
+     "count": 8,
+     "layers": [
+      "Lightning_Flash",
+      "Tornado"
+     ]
+    },
+    {
+     "key": "knockup",
+     "age": 0.15,
+     "pos": [
+      60,
+      0,
+      -180
+     ],
+     "scale": 0.4,
+     "count": 61,
+     "layers": [
+      "Glowing_Dirt",
+      "Line1",
+      "ground_crack",
+      "line",
+      "smoke"
+     ]
+    }
+   ],
+   "clip": "Spell2_Knockup",
+   "shards": 20,
+   "seekTicks": [
+    20,
+    21,
+    22,
+    23,
+    24,
+    25,
+    26,
+    28,
+    30,
+    34,
+    38,
+    41,
+    48,
+    54,
+    61,
+    68,
+    80,
+    81
+   ],
+   "seekDifferences": [],
+   "sounds": [
+    {
+     "action": "layerStart",
+     "clip": 971,
+     "tick": 5,
+     "sound": {
+      "form": false,
+      "key": 5,
+      "kind": "reksai",
+      "loop": true,
+      "owner": 7,
+      "phase": "pre_deploy:sustain",
+      "position": {
+       "x": 344.44621,
+       "y": 1071.86187
+      },
+      "team": 0
+     }
+    },
+    {
+     "action": "layerEnd",
+     "tick": 21,
+     "sound": {
+      "form": false,
+      "key": 5,
+      "kind": "reksai",
+      "loop": true,
+      "owner": 7,
+      "phase": "pre_deploy:sustain",
+      "position": {
+       "x": 302.77789,
+       "y": 835.74137
+      },
+      "team": 0
+     }
+    },
+    {
+     "action": "play",
+     "tick": 21,
+     "sound": {
+      "form": false,
+      "key": 21,
+      "kind": "reksai",
+      "owner": 7,
+      "phase": "deploy:hit",
+      "position": {
+       "x": 300,
+       "y": 820
+      },
+      "released": true,
+      "team": 0
+     },
+     "clip": 965
+    }
+   ],
+   "contacts": [
+    8
+   ],
+   "targets": [
+    {
+     "id": 8,
+     "kind": "training_unit_dummy",
+     "hp": 999920,
+     "knockedBack": true
+    }
+   ]
+  },
+  "rage-0": {
+   "seat": 0,
+   "mode": "rage",
+   "shownTick": 37,
+   "effects": [],
+   "clip": "Spell1",
+   "shards": 0,
+   "seekTicks": [
+    36,
+    37,
+    38,
+    41,
+    44,
+    59
+   ],
+   "seekDifferences": [],
+   "sounds": [
+    {
+     "action": "play",
+     "tick": 5,
+     "sound": {
+      "cycle": 1,
+      "deploy": true,
+      "group": 7,
+      "key": 7,
+      "kind": "queen_nest",
+      "owner": 7,
+      "phase": "spawn",
+      "position": {
+       "x": 300,
+       "y": 820
+      },
+      "segment": 0,
+      "team": 0
+     },
+     "clip": 945
+    },
+    {
+     "action": "play",
+     "tick": 36,
+     "sound": {
+      "cycle": 1,
+      "key": 36,
+      "kind": "queen_nest",
+      "owner": 7,
+      "phase": "active:cast",
+      "position": {
+       "x": 300,
+       "y": 820
+      },
+      "segment": 0,
+      "team": 0
+     },
+     "clip": 943
+    },
+    {
+     "action": "play",
+     "tick": 37,
+     "sound": {
+      "cycle": 1,
+      "key": 37,
+      "kind": "enraged_reksai",
+      "owner": 9,
+      "phase": "windup",
+      "position": {
+       "x": 300,
+       "y": 754.5
+      },
+      "release": 41,
+      "segment": 0,
+      "team": 0
+     },
+     "clip": 223
+    },
+    {
+     "action": "play",
+     "tick": 41,
+     "sound": {
+      "cycle": 1,
+      "key": 41,
+      "kind": "enraged_reksai",
+      "owner": 9,
+      "phase": "hit",
+      "position": {
+       "x": 300,
+       "y": 722.15501
+      },
+      "segment": 0,
+      "team": 0
+     },
+     "clip": 220
+    }
+   ],
+   "readyTick": 36,
+   "deployStart": 36,
+   "hpAfterFirstAttack": 999910
+  },
+  "rage-1": {
+   "seat": 1,
+   "mode": "rage",
+   "shownTick": 37,
+   "effects": [],
+   "clip": "Spell1",
+   "shards": 0,
+   "seekTicks": [
+    36,
+    37,
+    38,
+    41,
+    44,
+    59
+   ],
+   "seekDifferences": [],
+   "sounds": [
+    {
+     "action": "play",
+     "tick": 5,
+     "sound": {
+      "cycle": 1,
+      "deploy": true,
+      "group": 7,
+      "key": 7,
+      "kind": "queen_nest",
+      "owner": 7,
+      "phase": "spawn",
+      "position": {
+       "x": 300,
+       "y": 820
+      },
+      "segment": 0,
+      "team": 0
+     },
+     "clip": 945
+    },
+    {
+     "action": "play",
+     "tick": 36,
+     "sound": {
+      "cycle": 1,
+      "key": 36,
+      "kind": "queen_nest",
+      "owner": 7,
+      "phase": "active:cast",
+      "position": {
+       "x": 300,
+       "y": 820
+      },
+      "segment": 0,
+      "team": 0
+     },
+     "clip": 943
+    },
+    {
+     "action": "play",
+     "tick": 37,
+     "sound": {
+      "cycle": 1,
+      "key": 37,
+      "kind": "enraged_reksai",
+      "owner": 9,
+      "phase": "windup",
+      "position": {
+       "x": 300,
+       "y": 754.5
+      },
+      "release": 41,
+      "segment": 0,
+      "team": 0
+     },
+     "clip": 223
+    },
+    {
+     "action": "play",
+     "tick": 41,
+     "sound": {
+      "cycle": 1,
+      "key": 41,
+      "kind": "enraged_reksai",
+      "owner": 9,
+      "phase": "hit",
+      "position": {
+       "x": 300,
+       "y": 722.15501
+      },
+      "segment": 0,
+      "team": 0
+     },
+     "clip": 220
+    }
+   ],
+   "readyTick": 36,
+   "deployStart": 36,
+   "hpAfterFirstAttack": 999910
+  },
+  "shield-0": {
+   "seat": 0,
+   "mode": "shield",
+   "shownTick": 24,
+   "effects": [
+    {
+     "key": "emerge_cast",
+     "age": 0.15,
+     "pos": [
+      -60,
+      0,
+      180
+     ],
+     "scale": 0.4,
+     "count": 54,
+     "layers": [
+      "Basic",
+      "Groundglow",
+      "Groundhole",
+      "Line",
+      "rockshards",
+      "smoke"
+     ]
+    }
+   ],
+   "clip": "Spell2_Knockup",
+   "shards": 0,
+   "seekTicks": [
+    20,
+    21,
+    22,
+    23,
+    24,
+    25,
+    26,
+    28,
+    30,
+    34,
+    38,
+    41,
+    48,
+    54,
+    61,
+    68,
+    80,
+    81
+   ],
+   "seekDifferences": [],
+   "sounds": [
+    {
+     "action": "layerStart",
+     "clip": 971,
+     "tick": 5,
+     "sound": {
+      "form": false,
+      "key": 5,
+      "kind": "reksai",
+      "loop": true,
+      "owner": 7,
+      "phase": "pre_deploy:sustain",
+      "position": {
+       "x": 344.44621,
+       "y": 1071.86187
+      },
+      "team": 0
+     }
+    },
+    {
+     "action": "layerEnd",
+     "tick": 21,
+     "sound": {
+      "form": false,
+      "key": 5,
+      "kind": "reksai",
+      "loop": true,
+      "owner": 7,
+      "phase": "pre_deploy:sustain",
+      "position": {
+       "x": 302.77789,
+       "y": 835.74137
+      },
+      "team": 0
+     }
+    },
+    {
+     "action": "play",
+     "tick": 21,
+     "sound": {
+      "cycle": 1,
+      "deploy": true,
+      "group": 7,
+      "key": 7,
+      "kind": "reksai",
+      "owner": 7,
+      "phase": "spawn",
+      "position": {
+       "x": 300,
+       "y": 820
+      },
+      "segment": 0,
+      "team": 0
+     },
+     "clip": 778
+    }
+   ],
+   "contacts": [],
+   "targets": [
+    {
+     "id": 8,
+     "kind": "training_unit_dummy",
+     "hp": 1000000,
+     "knockedBack": null
+    }
+   ]
+  },
+  "shield-1": {
+   "seat": 1,
+   "mode": "shield",
+   "shownTick": 24,
+   "effects": [
+    {
+     "key": "emerge_cast",
+     "age": 0.15,
+     "pos": [
+      60,
+      0,
+      -180
+     ],
+     "scale": 0.4,
+     "count": 54,
+     "layers": [
+      "Basic",
+      "Groundglow",
+      "Groundhole",
+      "Line",
+      "rockshards",
+      "smoke"
+     ]
+    }
+   ],
+   "clip": "Spell2_Knockup",
+   "shards": 0,
+   "seekTicks": [
+    20,
+    21,
+    22,
+    23,
+    24,
+    25,
+    26,
+    28,
+    30,
+    34,
+    38,
+    41,
+    48,
+    54,
+    61,
+    68,
+    80,
+    81
+   ],
+   "seekDifferences": [],
+   "sounds": [
+    {
+     "action": "layerStart",
+     "clip": 971,
+     "tick": 5,
+     "sound": {
+      "form": false,
+      "key": 5,
+      "kind": "reksai",
+      "loop": true,
+      "owner": 7,
+      "phase": "pre_deploy:sustain",
+      "position": {
+       "x": 344.44621,
+       "y": 1071.86187
+      },
+      "team": 0
+     }
+    },
+    {
+     "action": "layerEnd",
+     "tick": 21,
+     "sound": {
+      "form": false,
+      "key": 5,
+      "kind": "reksai",
+      "loop": true,
+      "owner": 7,
+      "phase": "pre_deploy:sustain",
+      "position": {
+       "x": 302.77789,
+       "y": 835.74137
+      },
+      "team": 0
+     }
+    },
+    {
+     "action": "play",
+     "tick": 21,
+     "sound": {
+      "cycle": 1,
+      "deploy": true,
+      "group": 7,
+      "key": 7,
+      "kind": "reksai",
+      "owner": 7,
+      "phase": "spawn",
+      "position": {
+       "x": 300,
+       "y": 820
+      },
+      "segment": 0,
+      "team": 0
+     },
+     "clip": 778
+    }
+   ],
+   "contacts": [],
+   "targets": [
+    {
+     "id": 8,
+     "kind": "training_unit_dummy",
+     "hp": 1000000,
+     "knockedBack": null
+    }
+   ]
+  },
+  "tower-0": {
+   "seat": 0,
+   "mode": "tower",
+   "shownTick": 24,
+   "effects": [
+    {
+     "key": "emerge",
+     "target": 8,
+     "age": 0.15,
+     "pos": [
+      -60,
+      0,
+      100
+     ],
+     "scale": 0.4,
+     "count": 8,
+     "layers": [
+      "Lightning_Flash",
+      "Tornado"
+     ]
+    },
+    {
+     "key": "knockup",
+     "age": 0.15,
+     "pos": [
+      -60,
+      0,
+      180
+     ],
+     "scale": 0.4,
+     "count": 61,
+     "layers": [
+      "Glowing_Dirt",
+      "Line1",
+      "ground_crack",
+      "line",
+      "smoke"
+     ]
+    }
+   ],
+   "clip": "Spell2_Knockup",
+   "shards": 20,
+   "seekTicks": [
+    20,
+    21,
+    22,
+    23,
+    24,
+    25,
+    26,
+    28,
+    30,
+    34,
+    38,
+    41,
+    48,
+    54,
+    61,
+    68,
+    80,
+    81
+   ],
+   "seekDifferences": [],
+   "sounds": [
+    {
+     "action": "layerStart",
+     "clip": 971,
+     "tick": 5,
+     "sound": {
+      "form": false,
+      "key": 5,
+      "kind": "reksai",
+      "loop": true,
+      "owner": 7,
+      "phase": "pre_deploy:sustain",
+      "position": {
+       "x": 344.44621,
+       "y": 1071.86187
+      },
+      "team": 0
+     }
+    },
+    {
+     "action": "layerEnd",
+     "tick": 21,
+     "sound": {
+      "form": false,
+      "key": 5,
+      "kind": "reksai",
+      "loop": true,
+      "owner": 7,
+      "phase": "pre_deploy:sustain",
+      "position": {
+       "x": 302.77789,
+       "y": 835.74137
+      },
+      "team": 0
+     }
+    },
+    {
+     "action": "play",
+     "tick": 21,
+     "sound": {
+      "form": false,
+      "key": 21,
+      "kind": "reksai",
+      "owner": 7,
+      "phase": "deploy:hit",
+      "position": {
+       "x": 300,
+       "y": 820
+      },
+      "released": true,
+      "team": 0
+     },
+     "clip": 965
+    }
+   ],
+   "contacts": [
+    8
+   ],
+   "targets": [
+    {
+     "id": 8,
+     "kind": "training_dummy",
+     "hp": 999920,
+     "knockedBack": null
+    }
+   ]
+  },
+  "tower-1": {
+   "seat": 1,
+   "mode": "tower",
+   "shownTick": 24,
+   "effects": [
+    {
+     "key": "emerge",
+     "target": 8,
+     "age": 0.15,
+     "pos": [
+      60,
+      0,
+      -100
+     ],
+     "scale": 0.4,
+     "count": 8,
+     "layers": [
+      "Lightning_Flash",
+      "Tornado"
+     ]
+    },
+    {
+     "key": "knockup",
+     "age": 0.15,
+     "pos": [
+      60,
+      0,
+      -180
+     ],
+     "scale": 0.4,
+     "count": 61,
+     "layers": [
+      "Glowing_Dirt",
+      "Line1",
+      "ground_crack",
+      "line",
+      "smoke"
+     ]
+    }
+   ],
+   "clip": "Spell2_Knockup",
+   "shards": 20,
+   "seekTicks": [
+    20,
+    21,
+    22,
+    23,
+    24,
+    25,
+    26,
+    28,
+    30,
+    34,
+    38,
+    41,
+    48,
+    54,
+    61,
+    68,
+    80,
+    81
+   ],
+   "seekDifferences": [],
+   "sounds": [
+    {
+     "action": "layerStart",
+     "clip": 971,
+     "tick": 5,
+     "sound": {
+      "form": false,
+      "key": 5,
+      "kind": "reksai",
+      "loop": true,
+      "owner": 7,
+      "phase": "pre_deploy:sustain",
+      "position": {
+       "x": 344.44621,
+       "y": 1071.86187
+      },
+      "team": 0
+     }
+    },
+    {
+     "action": "layerEnd",
+     "tick": 21,
+     "sound": {
+      "form": false,
+      "key": 5,
+      "kind": "reksai",
+      "loop": true,
+      "owner": 7,
+      "phase": "pre_deploy:sustain",
+      "position": {
+       "x": 302.77789,
+       "y": 835.74137
+      },
+      "team": 0
+     }
+    },
+    {
+     "action": "play",
+     "tick": 21,
+     "sound": {
+      "form": false,
+      "key": 21,
+      "kind": "reksai",
+      "owner": 7,
+      "phase": "deploy:hit",
+      "position": {
+       "x": 300,
+       "y": 820
+      },
+      "released": true,
+      "team": 0
+     },
+     "clip": 965
+    }
+   ],
+   "contacts": [
+    8
+   ],
+   "targets": [
+    {
+     "id": 8,
+     "kind": "training_dummy",
+     "hp": 999920,
+     "knockedBack": null
+    }
+   ]
+  }
+ },
+ "guide": [
+  {
+   "stage": "reksai/knockup",
+   "mounted": false,
+   "radius": 80.0,
+   "centerZ": 0.0
+  },
+  {
+   "stage": "reksai/knockup",
+   "mounted": true,
+   "radius": 80.0,
+   "centerZ": 0.0
+  },
+  {
+   "stage": "reksai/emerge_cast",
+   "mounted": false,
+   "radius": 80.0,
+   "centerZ": 0.0
+  },
+  {
+   "stage": "reksai/emerge_cast",
+   "mounted": true,
+   "radius": 80.0,
+   "centerZ": 0.0
+  },
+  {
+   "stage": "reksai/emerge",
+   "mounted": false,
+   "radius": 80.0,
+   "centerZ": 80.0
+  },
+  {
+   "stage": "reksai/emerge",
+   "mounted": true,
+   "radius": 80.0,
+   "centerZ": 80.0
+  },
+  {
+   "stage": "reksai/swipe",
+   "mounted": false,
+   "radius": 60.0,
+   "centerZ": 85.0
+  },
+  {
+   "stage": "reksai/swipe",
+   "mounted": true,
+   "radius": 60.0,
+   "centerZ": 85.0
+  },
+  {
+   "stage": "reksai/swipe_second",
+   "mounted": false,
+   "radius": 60.0,
+   "centerZ": 85.0
+  },
+  {
+   "stage": "reksai/swipe_second",
+   "mounted": true,
+   "radius": 60.0,
+   "centerZ": 85.0
+  },
+  {
+   "stage": "reksai/q_main_tar",
+   "mounted": false,
+   "radius": 60.0,
+   "centerZ": 0.0
+  },
+  {
+   "stage": "reksai/q_main_tar",
+   "mounted": true,
+   "radius": 60.0,
+   "centerZ": 0.0
+  },
+  {
+   "stage": "reksai/q_aoe_tar",
+   "mounted": false,
+   "radius": 60.0,
+   "centerZ": 60.0
+  },
+  {
+   "stage": "reksai/q_aoe_tar",
+   "mounted": true,
+   "radius": 60.0,
+   "centerZ": 60.0
+  }
+ ],
+ "seekSamples": 312,
+ "host4317": [
+  {
+   "mode": "burrow",
+   "tick": 7,
+   "effects": [
+    "reksai/travel"
+   ],
+   "actors": [
+    {
+     "kind": "reksai",
+     "team": 0,
+     "born": 16,
+     "ready": 31
+    }
+   ]
+  },
+  {
+   "mode": "emerge",
+   "tick": 19,
+   "effects": [
+    "reksai/travel",
+    "reksai/emerge",
+    "reksai/knockup"
+   ],
+   "actors": [
+    {
+     "kind": "reksai",
+     "team": 0,
+     "born": 16,
+     "ready": 31
+    }
+   ]
+  },
+  {
+   "mode": "activation",
+   "tick": 51,
+   "effects": [
+    "reksai/buff",
+    "reksai/buff",
+    "reksai/swipe"
+   ],
+   "actors": [
+    {
+     "kind": "reksai",
+     "team": 0,
+     "born": 16,
+     "ready": 31
+    }
+   ]
+  },
+  {
+   "mode": "blinded",
+   "tick": 54,
+   "effects": [
+    "reksai/buff",
+    "reksai/buff",
+    "reksai/swipe"
+   ],
+   "actors": [
+    {
+     "kind": "reksai",
+     "team": 0,
+     "born": 16,
+     "ready": 31
+    }
+   ]
+  },
+  {
+   "mode": "second",
+   "tick": 78,
+   "effects": [
+    "reksai/buff",
+    "reksai/buff",
+    "reksai/swipe_second"
+   ],
+   "actors": [
+    {
+     "kind": "reksai",
+     "team": 0,
+     "born": 16,
+     "ready": 31
+    }
+   ]
+  },
+  {
+   "mode": "confirmed",
+   "tick": 80,
+   "effects": [
+    "reksai/buff",
+    "reksai/buff",
+    "reksai/q_main_tar",
+    "reksai/swipe_second"
+   ],
+   "actors": [
+    {
+     "kind": "reksai",
+     "team": 0,
+     "born": 16,
+     "ready": 31
+    }
+   ]
+  },
+  {
+   "mode": "twoPushed",
+   "tick": 21,
+   "effects": [
+    "reksai/travel",
+    "reksai/emerge",
+    "reksai/emerge",
+    "reksai/emerge",
+    "reksai/knockup"
+   ],
+   "actors": [
+    {
+     "kind": "reksai",
+     "team": 0,
+     "born": 16,
+     "ready": 31
+    }
+   ]
+  },
+  {
+   "mode": "nest",
+   "tick": 35,
+   "effects": [
+    "reksai/anim_ba1_trail_cas"
+   ],
+   "actors": [
+    {
+     "kind": "nest_reksai",
+     "team": 0,
+     "born": 31,
+     "ready": 31
+    }
+   ]
+  },
+  {
+   "mode": "rage",
+   "tick": 35,
+   "effects": [
+    "reksai/buff",
+    "reksai/buff",
+    "reksai/swipe"
+   ],
+   "actors": [
+    {
+     "kind": "enraged_reksai",
+     "team": 0,
+     "born": 30,
+     "ready": 30
+    }
+   ]
+  },
+  {
+   "mode": "permanent",
+   "tick": 129,
+   "effects": [
+    "reksai/buff",
+    "reksai/buff",
+    "reksai/swipe"
+   ],
+   "actors": [
+    {
+     "kind": "enraged_reksai",
+     "team": 0,
+     "born": 30,
+     "ready": 30
+    }
+   ]
+  },
+  {
+   "mode": "burrow",
+   "tick": 7,
+   "effects": [
+    "reksai/travel"
+   ],
+   "actors": [
+    {
+     "kind": "reksai",
+     "team": 1,
+     "born": 16,
+     "ready": 31
+    }
+   ]
+  },
+  {
+   "mode": "emerge",
+   "tick": 19,
+   "effects": [
+    "reksai/travel",
+    "reksai/emerge_cast"
+   ],
+   "actors": [
+    {
+     "kind": "reksai",
+     "team": 1,
+     "born": 16,
+     "ready": 31
+    }
+   ]
+  },
+  {
+   "mode": "activation",
+   "tick": 51,
+   "effects": [
+    "reksai/buff",
+    "reksai/buff",
+    "reksai/swipe"
+   ],
+   "actors": [
+    {
+     "kind": "reksai",
+     "team": 1,
+     "born": 16,
+     "ready": 31
+    }
+   ]
+  },
+  {
+   "mode": "blinded",
+   "tick": 54,
+   "effects": [
+    "reksai/buff",
+    "reksai/buff",
+    "reksai/swipe"
+   ],
+   "actors": [
+    {
+     "kind": "reksai",
+     "team": 1,
+     "born": 16,
+     "ready": 31
+    }
+   ]
+  },
+  {
+   "mode": "second",
+   "tick": 78,
+   "effects": [
+    "reksai/buff",
+    "reksai/buff",
+    "reksai/swipe_second"
+   ],
+   "actors": [
+    {
+     "kind": "reksai",
+     "team": 1,
+     "born": 16,
+     "ready": 31
+    }
+   ]
+  },
+  {
+   "mode": "confirmed",
+   "tick": 80,
+   "effects": [
+    "reksai/buff",
+    "reksai/buff",
+    "reksai/q_main_tar",
+    "reksai/swipe_second"
+   ],
+   "actors": [
+    {
+     "kind": "reksai",
+     "team": 1,
+     "born": 16,
+     "ready": 31
+    }
+   ]
+  },
+  {
+   "mode": "twoPushed",
+   "tick": 21,
+   "effects": [
+    "reksai/travel",
+    "reksai/emerge",
+    "reksai/emerge",
+    "reksai/knockup"
+   ],
+   "actors": [
+    {
+     "kind": "reksai",
+     "team": 1,
+     "born": 16,
+     "ready": 31
+    }
+   ]
+  },
+  {
+   "mode": "nest",
+   "tick": 35,
+   "effects": [],
+   "actors": [
+    {
+     "kind": "nest_reksai",
+     "team": 1,
+     "born": 31,
+     "ready": 31
+    }
+   ]
+  },
+  {
+   "mode": "rage",
+   "tick": 35,
+   "effects": [
+    "reksai/buff",
+    "reksai/buff",
+    "reksai/swipe"
+   ],
+   "actors": [
+    {
+     "kind": "enraged_reksai",
+     "team": 1,
+     "born": 30,
+     "ready": 30
+    }
+   ]
+  },
+  {
+   "mode": "permanent",
+   "tick": 129,
+   "effects": [
+    "reksai/buff",
+    "reksai/buff",
+    "reksai/swipe"
+   ],
+   "actors": [
+    {
+     "kind": "enraged_reksai",
+     "team": 1,
+     "born": 30,
+     "ready": 30
+    }
+   ]
+  }
+ ]
+}

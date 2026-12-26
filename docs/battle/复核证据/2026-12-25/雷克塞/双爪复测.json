@@ -1,0 +1,217 @@
+{
+ "host": "127.0.0.1:4317",
+ "index": "/play/assets/index-C5Wg_JhQ.js",
+ "samples": [
+  {
+   "team": 0,
+   "form": "reksai",
+   "stage": "burrow",
+   "tick": 7,
+   "effects": {
+    "burrow/8/0": "reksai/travel"
+   },
+   "retainedCasts": []
+  },
+  {
+   "team": 0,
+   "form": "reksai",
+   "stage": "emerge",
+   "tick": 19,
+   "effects": {
+    "burrow/8/0": "reksai/travel",
+    "phase/10": "reksai/emerge",
+    "travel/8/0/reksai/knockup": "reksai/knockup",
+    "travel/8/0/reksai/emerge_cast": "reksai/emerge_cast"
+   },
+   "retainedCasts": []
+  },
+  {
+   "team": 0,
+   "form": "reksai",
+   "stage": "activation",
+   "tick": 51,
+   "effects": {
+    "unit/8/reksai/buff/L_Buffbone_Glb_Hand_Loc": "reksai/buff",
+    "unit/8/reksai/buff/R_Buffbone_Glb_Hand_Loc": "reksai/buff",
+    "unit/8/reksai/swipe": "reksai/swipe"
+   },
+   "retainedCasts": []
+  },
+  {
+   "team": 0,
+   "form": "reksai",
+   "stage": "blinded",
+   "tick": 54,
+   "effects": {
+    "unit/8/reksai/buff/L_Buffbone_Glb_Hand_Loc": "reksai/buff",
+    "unit/8/reksai/buff/R_Buffbone_Glb_Hand_Loc": "reksai/buff",
+    "unit/8/reksai/swipe": "reksai/swipe"
+   },
+   "retainedCasts": []
+  },
+  {
+   "team": 0,
+   "form": "reksai",
+   "stage": "second",
+   "tick": 78,
+   "effects": {
+    "unit/8/reksai/buff/L_Buffbone_Glb_Hand_Loc": "reksai/buff",
+    "unit/8/reksai/buff/R_Buffbone_Glb_Hand_Loc": "reksai/buff",
+    "unit/8/reksai/swipe_second": "reksai/swipe_second"
+   },
+   "retainedCasts": []
+  },
+  {
+   "team": 0,
+   "form": "reksai",
+   "stage": "confirmed",
+   "tick": 80,
+   "effects": {
+    "unit/8/reksai/buff/L_Buffbone_Glb_Hand_Loc": "reksai/buff",
+    "unit/8/reksai/buff/R_Buffbone_Glb_Hand_Loc": "reksai/buff",
+    "contact/30": "reksai/q_main_tar",
+    "unit/8/reksai/swipe_second": "reksai/swipe_second"
+   },
+   "retainedCasts": []
+  },
+  {
+   "team": 0,
+   "form": "nest_reksai",
+   "stage": "nest",
+   "tick": 35,
+   "effects": {
+    "travel/9/31/reksai/emerge_cast": "reksai/emerge_cast"
+   },
+   "retainedCasts": []
+  },
+  {
+   "team": 0,
+   "form": "enraged_reksai",
+   "stage": "rage",
+   "tick": 35,
+   "effects": {
+    "unit/9/reksai/buff/L_Buffbone_Glb_Hand_Loc": "reksai/buff",
+    "unit/9/reksai/buff/R_Buffbone_Glb_Hand_Loc": "reksai/buff",
+    "unit/9/reksai/swipe": "reksai/swipe"
+   },
+   "retainedCasts": []
+  },
+  {
+   "team": 0,
+   "form": "enraged_reksai",
+   "stage": "permanent",
+   "tick": 129,
+   "effects": {
+    "unit/9/reksai/buff/L_Buffbone_Glb_Hand_Loc": "reksai/buff",
+    "unit/9/reksai/buff/R_Buffbone_Glb_Hand_Loc": "reksai/buff",
+    "unit/9/reksai/swipe": "reksai/swipe"
+   },
+   "retainedCasts": []
+  },
+  {
+   "team": 1,
+   "form": "reksai",
+   "stage": "burrow",
+   "tick": 7,
+   "effects": {
+    "burrow/8/0": "reksai/travel"
+   },
+   "retainedCasts": []
+  },
+  {
+   "team": 1,
+   "form": "reksai",
+   "stage": "emerge",
+   "tick": 19,
+   "effects": {
+    "burrow/8/0": "reksai/travel",
+    "travel/8/0/reksai/knockup": "reksai/knockup",
+    "travel/8/0/reksai/emerge_cast": "reksai/emerge_cast"
+   },
+   "retainedCasts": []
+  },
+  {
+   "team": 1,
+   "form": "reksai",
+   "stage": "activation",
+   "tick": 51,
+   "effects": {
+    "unit/8/reksai/buff/L_Buffbone_Glb_Hand_Loc": "reksai/buff",
+    "unit/8/reksai/buff/R_Buffbone_Glb_Hand_Loc": "reksai/buff",
+    "unit/8/reksai/swipe": "reksai/swipe"
+   },
+   "retainedCasts": []
+  },
+  {
+   "team": 1,
+   "form": "reksai",
+   "stage": "blinded",
+   "tick": 54,
+   "effects": {
+    "unit/8/reksai/buff/L_Buffbone_Glb_Hand_Loc": "reksai/buff",
+    "unit/8/reksai/buff/R_Buffbone_Glb_Hand_Loc": "reksai/buff",
+    "unit/8/reksai/swipe": "reksai/swipe"
+   },
+   "retainedCasts": []
+  },
+  {
+   "team": 1,
+   "form": "reksai",
+   "stage": "second",
+   "tick": 78,
+   "effects": {
+    "unit/8/reksai/buff/L_Buffbone_Glb_Hand_Loc": "reksai/buff",
+    "unit/8/reksai/buff/R_Buffbone_Glb_Hand_Loc": "reksai/buff",
+    "unit/8/reksai/swipe_second": "reksai/swipe_second"
+   },
+   "retainedCasts": []
+  },
+  {
+   "team": 1,
+   "form": "reksai",
+   "stage": "confirmed",
+   "tick": 80,
+   "effects": {
+    "unit/8/reksai/buff/L_Buffbone_Glb_Hand_Loc": "reksai/buff",
+    "unit/8/reksai/buff/R_Buffbone_Glb_Hand_Loc": "reksai/buff",
+    "contact/29": "reksai/q_main_tar",
+    "unit/8/reksai/swipe_second": "reksai/swipe_second"
+   },
+   "retainedCasts": []
+  },
+  {
+   "team": 1,
+   "form": "nest_reksai",
+   "stage": "nest",
+   "tick": 35,
+   "effects": {
+    "travel/9/31/reksai/emerge_cast": "reksai/emerge_cast"
+   },
+   "retainedCasts": []
+  },
+  {
+   "team": 1,
+   "form": "enraged_reksai",
+   "stage": "rage",
+   "tick": 35,
+   "effects": {
+    "unit/9/reksai/buff/L_Buffbone_Glb_Hand_Loc": "reksai/buff",
+    "unit/9/reksai/buff/R_Buffbone_Glb_Hand_Loc": "reksai/buff",
+    "unit/9/reksai/swipe": "reksai/swipe"
+   },
+   "retainedCasts": []
+  },
+  {
+   "team": 1,
+   "form": "enraged_reksai",
+   "stage": "permanent",
+   "tick": 129,
+   "effects": {
+    "unit/9/reksai/buff/L_Buffbone_Glb_Hand_Loc": "reksai/buff",
+    "unit/9/reksai/buff/R_Buffbone_Glb_Hand_Loc": "reksai/buff",
+    "unit/9/reksai/swipe": "reksai/swipe"
+   },
+   "retainedCasts": []
+  }
+ ]
+}

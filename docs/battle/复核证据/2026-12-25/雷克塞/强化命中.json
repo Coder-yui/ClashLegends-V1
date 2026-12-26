@@ -1,0 +1,1570 @@
+{
+ "build": {
+  "version": "16.24.8451217+branch.releases-16-24.content.release"
+ },
+ "emitters": {
+  "q_main_tar": {
+   "chunk": "b677c64abca28482",
+   "path": "Characters/RekSai/Skins/Skin0/Particles/RekSai_Base_Q_main_tar",
+   "key": "0xbe0cf512",
+   "sourceLine": 10873,
+   "file": "b9d2c96b1b74509cd22127f6.vfx.gz",
+   "stepHz": 60,
+   "layers": [
+    {
+     "index": 0,
+     "emitter": "ring",
+     "sourceLine": 10875,
+     "source": {
+      "rate": "1",
+      "particleLifetime": "0.05",
+      "particleLinger": "{ 0.5 }",
+      "lifetime": "{ 1 }",
+      "isSingleParticle": "true",
+      "bindWeight": "1",
+      "miscRenderFlags": "1",
+      "birthRotation0": [
+       "{ 1, 0, 0 }",
+       "{ 0, 360, }"
+      ],
+      "birthScale0": [
+       "{ 150, 150, 150 }"
+      ],
+      "texture": "\"ASSETS/Characters/RekSai/Skins/Base/Particles/RekSai_Base_BA_tar_gather.tex\"",
+      "emitOffset": "{ 0, 50, 0 }",
+      "scaleBirthScaleByBoundObjectSize": "0.005",
+      "scaleEmitOffsetByBoundObjectSize": "0.005"
+     },
+     "published": {
+      "rank": 2,
+      "pass": 0,
+      "bind": 1,
+      "quadType": 0,
+      "blendMode": 4,
+      "miscRenderFlags": 1,
+      "groundLayer": false,
+      "phases": {
+       "colour": "over",
+       "warpsEarly": false,
+       "warpsLate": false
+      },
+      "depthBias": [
+       0,
+       0
+      ],
+      "depthPushPull": 0,
+      "meshDraw": false,
+      "billboard": true,
+      "cell": [
+       1,
+       1
+      ],
+      "uv": {
+       "center": [
+        0.5,
+        0.5
+       ],
+       "flipU": false,
+       "flipV": false,
+       "addressMode": 0
+      },
+      "multUv": {},
+      "alphaRef": 0.0196078431372549,
+      "textureFile": "e89f7aa164c5f994ad98ea8b.png"
+     },
+     "binding": {
+      "size": 0.004999999888241291,
+      "offset": 0.004999999888241291
+     },
+     "pixelProbe": {
+      "t": 98,
+      "n": 656,
+      "m": 49,
+      "longest": 13
+     },
+     "visibleSamples": [
+      98
+     ]
+    },
+    {
+     "index": 1,
+     "emitter": "flash",
+     "sourceLine": 10936,
+     "source": {
+      "timeBeforeFirstEmission": "0.075",
+      "rate": "1",
+      "particleLifetime": "0.15",
+      "particleLinger": "{ 0.2 }",
+      "lifetime": "{ 1.075 }",
+      "isSingleParticle": "true",
+      "bindWeight": "1",
+      "miscRenderFlags": "1",
+      "birthRotation0": [
+       "{ 1, 0, 0 }",
+       "{ 0, 360, }"
+      ],
+      "birthScale0": [
+       "{ 150, 150, 150 }"
+      ],
+      "texture": "\"ASSETS/Characters/RekSai/Skins/Base/Particles/RekSai_Base_BA_tar_impact.tex\"",
+      "emitOffset": "{ 0, 50, 0 }",
+      "scaleBirthScaleByBoundObjectSize": "0.005",
+      "scaleEmitOffsetByBoundObjectSize": "0.005"
+     },
+     "published": {
+      "rank": 3,
+      "pass": 0,
+      "bind": 1,
+      "quadType": 0,
+      "blendMode": 1,
+      "miscRenderFlags": 1,
+      "groundLayer": false,
+      "phases": {
+       "colour": "over",
+       "warpsEarly": false,
+       "warpsLate": false
+      },
+      "depthBias": [
+       0,
+       0
+      ],
+      "depthPushPull": 0,
+      "meshDraw": false,
+      "billboard": true,
+      "cell": [
+       1,
+       1
+      ],
+      "uv": {
+       "center": [
+        0.5,
+        0.5
+       ],
+       "flipU": false,
+       "flipV": false,
+       "addressMode": 0
+      },
+      "multUv": {},
+      "alphaRef": 0.0196078431372549,
+      "textureFile": "d67ed30584e539688a836543.png"
+     },
+     "binding": {
+      "size": 0.004999999888241291,
+      "offset": 0.004999999888241291
+     },
+     "pixelProbe": {
+      "t": 147,
+      "n": 20707,
+      "m": 195,
+      "longest": 122
+     },
+     "visibleSamples": [
+      99,
+      100,
+      101,
+      123,
+      125,
+      147,
+      149
+     ]
+    },
+    {
+     "index": 2,
+     "emitter": "flash1",
+     "sourceLine": 10998,
+     "source": {
+      "timeBeforeFirstEmission": "0.075",
+      "rate": "1",
+      "particleLifetime": "0.45",
+      "particleLinger": "{ 0.2 }",
+      "lifetime": "{ 1.075 }",
+      "isSingleParticle": "true",
+      "bindWeight": "1",
+      "miscRenderFlags": "1",
+      "birthRotation0": [
+       "{ 1, 0, 0 }",
+       "{ 0, 360, }"
+      ],
+      "birthScale0": [
+       "{ 130, 130, 130 }"
+      ],
+      "texture": "\"ASSETS/Characters/RekSai/Skins/Base/Particles/RekSai_Base_Q_Hit_Spark.tex\"",
+      "emitOffset": "{ 0, 50, 0 }",
+      "scaleBirthScaleByBoundObjectSize": "0.005",
+      "scaleEmitOffsetByBoundObjectSize": "0.005"
+     },
+     "published": {
+      "rank": 0,
+      "pass": -1,
+      "bind": 1,
+      "quadType": 0,
+      "blendMode": 1,
+      "miscRenderFlags": 1,
+      "groundLayer": false,
+      "phases": {
+       "colour": "under",
+       "warpsEarly": false,
+       "warpsLate": false
+      },
+      "depthBias": [
+       0,
+       0
+      ],
+      "depthPushPull": 0,
+      "meshDraw": false,
+      "billboard": true,
+      "cell": [
+       1,
+       1
+      ],
+      "uv": {
+       "center": [
+        0.5,
+        0.5
+       ],
+       "flipU": false,
+       "flipV": false,
+       "addressMode": 0
+      },
+      "multUv": {},
+      "alphaRef": 0.0196078431372549,
+      "textureFile": "87226bc69da5b717d6a28751.png"
+     },
+     "binding": {
+      "size": 0.004999999888241291,
+      "offset": 0.004999999888241291
+     },
+     "pixelProbe": {
+      "t": 103,
+      "n": 20652,
+      "m": 93,
+      "longest": 100
+     },
+     "visibleSamples": [
+      99,
+      100,
+      101,
+      103,
+      123,
+      125,
+      147,
+      149
+     ]
+    },
+    {
+     "index": 3,
+     "emitter": "Basic",
+     "sourceLine": 11056,
+     "source": {
+      "rate": "8",
+      "particleLifetime": "1",
+      "particleLinger": "{ 11 }",
+      "lifetime": "{ 0.1 }",
+      "isSingleParticle": "true",
+      "birthVelocity": [
+       "{ 1, 0, 0 }",
+       "{ 200, 500, 850, }"
+      ],
+      "isDirectionOriented": "true",
+      "birthRotation0": [
+       "{ 90, 0, 0 }"
+      ],
+      "birthScale0": [
+       "{ 1, 45, 0 }",
+       "{ 10, 25, }"
+      ],
+      "texture": "\"ASSETS/Characters/RekSai/Skins/Base/Particles/Reksai_Base_Burrowed_E_tunnel_Spark.tex\"",
+      "EmitterPosition": [
+       "{ 0, 80, 0 }"
+      ],
+      "emitRotationAngles": [
+       "1",
+       "{ 0, 360, }",
+       "1",
+       "{ 0, 360, }",
+       "{ 0, 80, 0 }"
+      ],
+      "emitRotationAxes": "{ { 1.0000001, 0, 0 }, { 0, 1.0000001, 0 }, }"
+     },
+     "published": {
+      "rank": 1,
+      "pass": 0,
+      "bind": 0,
+      "quadType": 0,
+      "blendMode": 1,
+      "miscRenderFlags": 0,
+      "groundLayer": false,
+      "phases": {
+       "colour": "over",
+       "warpsEarly": false,
+       "warpsLate": false
+      },
+      "depthBias": [
+       0,
+       0
+      ],
+      "depthPushPull": 0,
+      "meshDraw": false,
+      "billboard": true,
+      "cell": [
+       1,
+       1
+      ],
+      "uv": {
+       "center": [
+        0.5,
+        0.5
+       ],
+       "flipU": false,
+       "flipV": false,
+       "addressMode": 0
+      },
+      "multUv": {},
+      "alphaRef": 0.0196078431372549,
+      "textureFile": "56a6a706314493b1f7d323ad.png"
+     },
+     "pixelProbe": {
+      "t": 98,
+      "n": 7960,
+      "m": 196,
+      "longest": 85
+     },
+     "visibleSamples": [
+      98,
+      99,
+      100,
+      101,
+      103,
+      123,
+      125,
+      147,
+      149
+     ]
+    }
+   ]
+  },
+  "q_aoe_tar": {
+   "chunk": "b677c64abca28482",
+   "path": "Characters/RekSai/Skins/Skin0/Particles/RekSai_Base_Q_Aoe_tar",
+   "key": "0x512c58d2",
+   "sourceLine": 3401,
+   "file": "b8641011be546c67eff7c16c.vfx.gz",
+   "stepHz": 60,
+   "layers": [
+    {
+     "index": 0,
+     "emitter": "flash1",
+     "sourceLine": 3403,
+     "source": {
+      "timeBeforeFirstEmission": "0.075",
+      "rate": "1",
+      "particleLifetime": "0.45",
+      "particleLinger": "{ 0.2 }",
+      "lifetime": "{ 1.075 }",
+      "isSingleParticle": "true",
+      "bindWeight": "1",
+      "miscRenderFlags": "1",
+      "birthRotation0": [
+       "{ 1, 0, 0 }",
+       "{ 0, 360, }"
+      ],
+      "birthScale0": [
+       "{ 80, 80, 80 }"
+      ],
+      "texture": "\"ASSETS/Characters/RekSai/Skins/Base/Particles/RekSai_Base_Q_Hit_Spark.tex\"",
+      "emitOffset": "{ 0, 50, 0 }",
+      "scaleBirthScaleByBoundObjectSize": "0.005",
+      "scaleEmitOffsetByBoundObjectSize": "0.005"
+     },
+     "published": {
+      "rank": 0,
+      "pass": -1,
+      "bind": 1,
+      "quadType": 0,
+      "blendMode": 1,
+      "miscRenderFlags": 1,
+      "groundLayer": false,
+      "phases": {
+       "colour": "under",
+       "warpsEarly": false,
+       "warpsLate": false
+      },
+      "depthBias": [
+       0,
+       0
+      ],
+      "depthPushPull": 0,
+      "meshDraw": false,
+      "billboard": true,
+      "cell": [
+       1,
+       1
+      ],
+      "uv": {
+       "center": [
+        0.5,
+        0.5
+       ],
+       "flipU": false,
+       "flipV": false,
+       "addressMode": 0
+      },
+      "multUv": {},
+      "alphaRef": 0.0196078431372549,
+      "textureFile": "87226bc69da5b717d6a28751.png"
+     },
+     "binding": {
+      "size": 0.004999999888241291,
+      "offset": 0.004999999888241291
+     },
+     "pixelProbe": {
+      "t": 103,
+      "n": 8900,
+      "m": 55,
+      "longest": 56
+     },
+     "visibleSamples": [
+      100,
+      101,
+      103,
+      125,
+      149
+     ]
+    },
+    {
+     "index": 1,
+     "emitter": "flash",
+     "sourceLine": 3461,
+     "source": {
+      "timeBeforeFirstEmission": "0.075",
+      "rate": "1",
+      "particleLifetime": "0.15",
+      "particleLinger": "{ 0.2 }",
+      "lifetime": "{ 1.075 }",
+      "isSingleParticle": "true",
+      "bindWeight": "1",
+      "miscRenderFlags": "1",
+      "birthRotation0": [
+       "{ 1, 0, 0 }",
+       "{ 0, 360, }"
+      ],
+      "birthScale0": [
+       "{ 150, 150, 150 }"
+      ],
+      "texture": "\"ASSETS/Characters/RekSai/Skins/Base/Particles/RekSai_Base_BA_tar_impact.tex\"",
+      "emitOffset": "{ 0, 50, 0 }",
+      "scaleBirthScaleByBoundObjectSize": "0.005",
+      "scaleEmitOffsetByBoundObjectSize": "0.005"
+     },
+     "published": {
+      "rank": 1,
+      "pass": 0,
+      "bind": 1,
+      "quadType": 0,
+      "blendMode": 1,
+      "miscRenderFlags": 1,
+      "groundLayer": false,
+      "phases": {
+       "colour": "over",
+       "warpsEarly": false,
+       "warpsLate": false
+      },
+      "depthBias": [
+       0,
+       0
+      ],
+      "depthPushPull": 0,
+      "meshDraw": false,
+      "billboard": true,
+      "cell": [
+       1,
+       1
+      ],
+      "uv": {
+       "center": [
+        0.5,
+        0.5
+       ],
+       "flipU": false,
+       "flipV": false,
+       "addressMode": 0
+      },
+      "multUv": {},
+      "alphaRef": 0.0196078431372549,
+      "textureFile": "d67ed30584e539688a836543.png"
+     },
+     "binding": {
+      "size": 0.004999999888241291,
+      "offset": 0.004999999888241291
+     },
+     "pixelProbe": {
+      "t": 100,
+      "n": 21894,
+      "m": 105,
+      "longest": 118
+     },
+     "visibleSamples": [
+      99,
+      100,
+      101,
+      123,
+      125,
+      147,
+      149
+     ]
+    },
+    {
+     "index": 2,
+     "emitter": "flash2",
+     "sourceLine": 3523,
+     "source": {
+      "timeBeforeFirstEmission": "0.075",
+      "rate": "1",
+      "particleLifetime": "0.3",
+      "particleLinger": "{ 0.2 }",
+      "lifetime": "{ 1.075 }",
+      "isSingleParticle": "true",
+      "bindWeight": "1",
+      "miscRenderFlags": "1",
+      "birthRotation0": [
+       "{ 1, 0, 0 }",
+       "{ 0, 360, }"
+      ],
+      "birthScale0": [
+       "{ 100, 100, 100 }"
+      ],
+      "texture": "\"ASSETS/Characters/RekSai/Skins/Base/Particles/Reksai_Base_Burrowed_E_tunnel_Spark.tex\"",
+      "emitOffset": "{ 0, 50, 0 }",
+      "scaleBirthScaleByBoundObjectSize": "0.005",
+      "scaleEmitOffsetByBoundObjectSize": "0.005"
+     },
+     "published": {
+      "rank": 2,
+      "pass": 0,
+      "bind": 1,
+      "quadType": 0,
+      "blendMode": 1,
+      "miscRenderFlags": 1,
+      "groundLayer": false,
+      "phases": {
+       "colour": "over",
+       "warpsEarly": false,
+       "warpsLate": false
+      },
+      "depthBias": [
+       0,
+       0
+      ],
+      "depthPushPull": 0,
+      "meshDraw": false,
+      "billboard": true,
+      "cell": [
+       1,
+       1
+      ],
+      "uv": {
+       "center": [
+        0.5,
+        0.5
+       ],
+       "flipU": false,
+       "flipV": false,
+       "addressMode": 0
+      },
+      "multUv": {},
+      "alphaRef": 0.0196078431372549,
+      "textureFile": "56a6a706314493b1f7d323ad.png"
+     },
+     "binding": {
+      "size": 0.004999999888241291,
+      "offset": 0.004999999888241291
+     },
+     "pixelProbe": {
+      "t": 103,
+      "n": 9304,
+      "m": 56,
+      "longest": 91
+     },
+     "visibleSamples": [
+      99,
+      100,
+      101,
+      103,
+      123,
+      125,
+      147,
+      149
+     ]
+    }
+   ]
+  }
+ },
+ "frames": {
+  "card-0": {
+   "releases": [
+    {
+     "tick": 42,
+     "events": [
+      [
+       "damage",
+       8
+      ]
+     ],
+     "visibleAtPlus2": []
+    },
+    {
+     "tick": 66,
+     "events": [
+      [
+       "damage",
+       8
+      ]
+     ],
+     "visibleAtPlus2": []
+    },
+    {
+     "tick": 90,
+     "events": [
+      [
+       "damage",
+       8
+      ]
+     ],
+     "visibleAtPlus2": []
+    },
+    {
+     "tick": 97,
+     "events": [
+      [
+       "damage",
+       8
+      ],
+      [
+       "damage",
+       9
+      ]
+     ],
+     "visibleAtPlus2": [
+      [
+       "q_main_tar",
+       8,
+       10
+      ],
+      [
+       "q_aoe_tar",
+       9,
+       3
+      ]
+     ]
+    },
+    {
+     "tick": 121,
+     "events": [
+      [
+       "damage",
+       8
+      ],
+      [
+       "damage",
+       9
+      ]
+     ],
+     "visibleAtPlus2": [
+      [
+       "q_main_tar",
+       8,
+       10
+      ],
+      [
+       "q_aoe_tar",
+       9,
+       3
+      ]
+     ]
+    },
+    {
+     "tick": 145,
+     "events": [
+      [
+       "damage",
+       8
+      ],
+      [
+       "damage",
+       9
+      ]
+     ],
+     "visibleAtPlus2": [
+      [
+       "q_main_tar",
+       8,
+       10
+      ],
+      [
+       "q_aoe_tar",
+       9,
+       3
+      ]
+     ]
+    },
+    {
+     "tick": 169,
+     "events": [
+      [
+       "damage",
+       8
+      ]
+     ],
+     "visibleAtPlus2": []
+    }
+   ],
+   "matchingSeekTicks": [
+    42,
+    44,
+    66,
+    68,
+    97,
+    98,
+    99,
+    100,
+    101,
+    103,
+    121,
+    123,
+    125,
+    145,
+    147,
+    149,
+    169,
+    171
+   ]
+  },
+  "card-1": {
+   "releases": [
+    {
+     "tick": 42,
+     "events": [
+      [
+       "damage",
+       8
+      ]
+     ],
+     "visibleAtPlus2": []
+    },
+    {
+     "tick": 66,
+     "events": [
+      [
+       "damage",
+       8
+      ]
+     ],
+     "visibleAtPlus2": []
+    },
+    {
+     "tick": 90,
+     "events": [
+      [
+       "damage",
+       8
+      ]
+     ],
+     "visibleAtPlus2": []
+    },
+    {
+     "tick": 97,
+     "events": [
+      [
+       "damage",
+       8
+      ],
+      [
+       "damage",
+       9
+      ]
+     ],
+     "visibleAtPlus2": [
+      [
+       "q_main_tar",
+       8,
+       10
+      ],
+      [
+       "q_aoe_tar",
+       9,
+       3
+      ]
+     ]
+    },
+    {
+     "tick": 121,
+     "events": [
+      [
+       "damage",
+       8
+      ],
+      [
+       "damage",
+       9
+      ]
+     ],
+     "visibleAtPlus2": [
+      [
+       "q_main_tar",
+       8,
+       10
+      ],
+      [
+       "q_aoe_tar",
+       9,
+       3
+      ]
+     ]
+    },
+    {
+     "tick": 145,
+     "events": [
+      [
+       "damage",
+       8
+      ],
+      [
+       "damage",
+       9
+      ]
+     ],
+     "visibleAtPlus2": [
+      [
+       "q_main_tar",
+       8,
+       10
+      ],
+      [
+       "q_aoe_tar",
+       9,
+       3
+      ]
+     ]
+    },
+    {
+     "tick": 169,
+     "events": [
+      [
+       "damage",
+       8
+      ]
+     ],
+     "visibleAtPlus2": []
+    }
+   ],
+   "matchingSeekTicks": [
+    42,
+    44,
+    66,
+    68,
+    97,
+    98,
+    99,
+    100,
+    101,
+    103,
+    121,
+    123,
+    125,
+    145,
+    147,
+    149,
+    169,
+    171
+   ]
+  },
+  "rage-0": {
+   "releases": [
+    {
+     "tick": 41,
+     "events": [
+      [
+       "damage",
+       8
+      ],
+      [
+       "damage",
+       9
+      ]
+     ],
+     "visibleAtPlus2": [
+      [
+       "q_main_tar",
+       8,
+       10
+      ],
+      [
+       "q_aoe_tar",
+       9,
+       3
+      ]
+     ]
+    },
+    {
+     "tick": 65,
+     "events": [
+      [
+       "damage",
+       8
+      ],
+      [
+       "damage",
+       9
+      ]
+     ],
+     "visibleAtPlus2": [
+      [
+       "q_main_tar",
+       8,
+       10
+      ],
+      [
+       "q_aoe_tar",
+       9,
+       3
+      ]
+     ]
+    },
+    {
+     "tick": 89,
+     "events": [
+      [
+       "damage",
+       8
+      ],
+      [
+       "damage",
+       9
+      ]
+     ],
+     "visibleAtPlus2": [
+      [
+       "q_main_tar",
+       8,
+       10
+      ],
+      [
+       "q_aoe_tar",
+       9,
+       3
+      ]
+     ]
+    },
+    {
+     "tick": 113,
+     "events": [
+      [
+       "damage",
+       8
+      ],
+      [
+       "damage",
+       9
+      ]
+     ],
+     "visibleAtPlus2": [
+      [
+       "q_main_tar",
+       8,
+       10
+      ],
+      [
+       "q_aoe_tar",
+       9,
+       3
+      ]
+     ]
+    },
+    {
+     "tick": 137,
+     "events": [
+      [
+       "damage",
+       8
+      ],
+      [
+       "damage",
+       9
+      ]
+     ],
+     "visibleAtPlus2": [
+      [
+       "q_main_tar",
+       8,
+       10
+      ],
+      [
+       "q_aoe_tar",
+       9,
+       3
+      ]
+     ]
+    },
+    {
+     "tick": 161,
+     "events": [
+      [
+       "damage",
+       8
+      ],
+      [
+       "damage",
+       9
+      ]
+     ],
+     "visibleAtPlus2": [
+      [
+       "q_main_tar",
+       8,
+       10
+      ],
+      [
+       "q_aoe_tar",
+       9,
+       3
+      ]
+     ]
+    }
+   ],
+   "matchingSeekTicks": [
+    41,
+    43,
+    45,
+    65,
+    67,
+    89,
+    91,
+    113,
+    115,
+    137,
+    139,
+    161,
+    163,
+    165
+   ]
+  },
+  "rage-1": {
+   "releases": [
+    {
+     "tick": 41,
+     "events": [
+      [
+       "damage",
+       8
+      ],
+      [
+       "damage",
+       9
+      ]
+     ],
+     "visibleAtPlus2": [
+      [
+       "q_main_tar",
+       8,
+       10
+      ],
+      [
+       "q_aoe_tar",
+       9,
+       3
+      ]
+     ]
+    },
+    {
+     "tick": 65,
+     "events": [
+      [
+       "damage",
+       8
+      ],
+      [
+       "damage",
+       9
+      ]
+     ],
+     "visibleAtPlus2": [
+      [
+       "q_main_tar",
+       8,
+       10
+      ],
+      [
+       "q_aoe_tar",
+       9,
+       3
+      ]
+     ]
+    },
+    {
+     "tick": 89,
+     "events": [
+      [
+       "damage",
+       8
+      ],
+      [
+       "damage",
+       9
+      ]
+     ],
+     "visibleAtPlus2": [
+      [
+       "q_main_tar",
+       8,
+       10
+      ],
+      [
+       "q_aoe_tar",
+       9,
+       3
+      ]
+     ]
+    },
+    {
+     "tick": 113,
+     "events": [
+      [
+       "damage",
+       8
+      ],
+      [
+       "damage",
+       9
+      ]
+     ],
+     "visibleAtPlus2": [
+      [
+       "q_main_tar",
+       8,
+       10
+      ],
+      [
+       "q_aoe_tar",
+       9,
+       3
+      ]
+     ]
+    },
+    {
+     "tick": 137,
+     "events": [
+      [
+       "damage",
+       8
+      ],
+      [
+       "damage",
+       9
+      ]
+     ],
+     "visibleAtPlus2": [
+      [
+       "q_main_tar",
+       8,
+       10
+      ],
+      [
+       "q_aoe_tar",
+       9,
+       3
+      ]
+     ]
+    },
+    {
+     "tick": 161,
+     "events": [
+      [
+       "damage",
+       8
+      ],
+      [
+       "damage",
+       9
+      ]
+     ],
+     "visibleAtPlus2": [
+      [
+       "q_main_tar",
+       8,
+       10
+      ],
+      [
+       "q_aoe_tar",
+       9,
+       3
+      ]
+     ]
+    }
+   ],
+   "matchingSeekTicks": [
+    41,
+    43,
+    45,
+    65,
+    67,
+    89,
+    91,
+    113,
+    115,
+    137,
+    139,
+    161,
+    163,
+    165
+   ]
+  },
+  "nest-0": {
+   "releases": [
+    {
+     "tick": 63,
+     "events": [
+      [
+       "damage",
+       8
+      ]
+     ],
+     "visibleAtPlus2": []
+    },
+    {
+     "tick": 87,
+     "events": [
+      [
+       "damage",
+       8
+      ]
+     ],
+     "visibleAtPlus2": []
+    },
+    {
+     "tick": 111,
+     "events": [
+      [
+       "damage",
+       8
+      ]
+     ],
+     "visibleAtPlus2": []
+    },
+    {
+     "tick": 135,
+     "events": [
+      [
+       "damage",
+       8
+      ]
+     ],
+     "visibleAtPlus2": []
+    },
+    {
+     "tick": 159,
+     "events": [
+      [
+       "damage",
+       8
+      ]
+     ],
+     "visibleAtPlus2": []
+    }
+   ],
+   "matchingSeekTicks": [
+    63,
+    65,
+    87,
+    89
+   ]
+  },
+  "nest-1": {
+   "releases": [
+    {
+     "tick": 63,
+     "events": [
+      [
+       "damage",
+       8
+      ]
+     ],
+     "visibleAtPlus2": []
+    },
+    {
+     "tick": 87,
+     "events": [
+      [
+       "damage",
+       8
+      ]
+     ],
+     "visibleAtPlus2": []
+    },
+    {
+     "tick": 111,
+     "events": [
+      [
+       "damage",
+       8
+      ]
+     ],
+     "visibleAtPlus2": []
+    },
+    {
+     "tick": 135,
+     "events": [
+      [
+       "damage",
+       8
+      ]
+     ],
+     "visibleAtPlus2": []
+    },
+    {
+     "tick": 159,
+     "events": [
+      [
+       "damage",
+       8
+      ]
+     ],
+     "visibleAtPlus2": []
+    }
+   ],
+   "matchingSeekTicks": [
+    63,
+    65,
+    87,
+    89
+   ]
+  },
+  "exceptions-0": {
+   "releases": [
+    {
+     "tick": 42,
+     "events": [
+      [
+       "damage",
+       8
+      ]
+     ],
+     "visibleAtPlus2": []
+    },
+    {
+     "tick": 66,
+     "events": [
+      [
+       "damage",
+       8
+      ]
+     ],
+     "visibleAtPlus2": []
+    },
+    {
+     "tick": 90,
+     "events": [
+      [
+       "damage",
+       8
+      ]
+     ],
+     "visibleAtPlus2": []
+    },
+    {
+     "tick": 97,
+     "events": [
+      [
+       "missed",
+       8
+      ]
+     ],
+     "visibleAtPlus2": []
+    },
+    {
+     "tick": 121,
+     "events": [
+      [
+       "resisted",
+       8
+      ],
+      [
+       "damage",
+       9
+      ]
+     ],
+     "visibleAtPlus2": [
+      [
+       "q_aoe_tar",
+       9,
+       3
+      ]
+     ]
+    },
+    {
+     "tick": 145,
+     "events": [
+      [
+       "damage",
+       8
+      ],
+      [
+       "resisted",
+       9
+      ]
+     ],
+     "visibleAtPlus2": [
+      [
+       "q_main_tar",
+       8,
+       10
+      ]
+     ]
+    },
+    {
+     "tick": 169,
+     "events": [
+      [
+       "damage",
+       8
+      ]
+     ],
+     "visibleAtPlus2": []
+    }
+   ],
+   "matchingSeekTicks": [
+    42,
+    44,
+    66,
+    68,
+    97,
+    98,
+    99,
+    100,
+    101,
+    103,
+    121,
+    123,
+    125,
+    145,
+    147,
+    149,
+    169,
+    171
+   ]
+  },
+  "exceptions-1": {
+   "releases": [
+    {
+     "tick": 42,
+     "events": [
+      [
+       "damage",
+       8
+      ]
+     ],
+     "visibleAtPlus2": []
+    },
+    {
+     "tick": 66,
+     "events": [
+      [
+       "damage",
+       8
+      ]
+     ],
+     "visibleAtPlus2": []
+    },
+    {
+     "tick": 90,
+     "events": [
+      [
+       "damage",
+       8
+      ]
+     ],
+     "visibleAtPlus2": []
+    },
+    {
+     "tick": 97,
+     "events": [
+      [
+       "missed",
+       8
+      ]
+     ],
+     "visibleAtPlus2": []
+    },
+    {
+     "tick": 121,
+     "events": [
+      [
+       "resisted",
+       8
+      ],
+      [
+       "damage",
+       9
+      ]
+     ],
+     "visibleAtPlus2": [
+      [
+       "q_aoe_tar",
+       9,
+       3
+      ]
+     ]
+    },
+    {
+     "tick": 145,
+     "events": [
+      [
+       "damage",
+       8
+      ],
+      [
+       "resisted",
+       9
+      ]
+     ],
+     "visibleAtPlus2": [
+      [
+       "q_main_tar",
+       8,
+       10
+      ]
+     ]
+    },
+    {
+     "tick": 169,
+     "events": [
+      [
+       "damage",
+       8
+      ]
+     ],
+     "visibleAtPlus2": []
+    }
+   ],
+   "matchingSeekTicks": [
+    42,
+    44,
+    66,
+    68,
+    97,
+    98,
+    99,
+    100,
+    101,
+    103,
+    121,
+    123,
+    125,
+    145,
+    147,
+    149,
+    169,
+    171
+   ]
+  }
+ }
+}

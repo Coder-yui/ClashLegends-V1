@@ -1,0 +1,914 @@
+{
+ "host": "127.0.0.1:4317",
+ "sessions": [
+  {
+   "mode": "burrow",
+   "tick": 7,
+   "units": [
+    {
+     "kind": "training_dummy",
+     "team": 1,
+     "x": 380,
+     "y": 740,
+     "hp": 1000000,
+     "ready": 0,
+     "form": false,
+     "attack": null,
+     "visual": {}
+    },
+    {
+     "kind": "reksai",
+     "team": 0,
+     "x": 380,
+     "y": 820,
+     "hp": 900,
+     "ready": 31,
+     "form": false,
+     "attack": null,
+     "visual": {}
+    }
+   ],
+   "effects": [
+    "reksai/travel"
+   ],
+   "facts": []
+  },
+  {
+   "mode": "emerge",
+   "tick": 19,
+   "units": [
+    {
+     "kind": "training_dummy",
+     "team": 1,
+     "x": 380,
+     "y": 740,
+     "hp": 999920,
+     "ready": 0,
+     "form": false,
+     "attack": null,
+     "visual": {}
+    },
+    {
+     "kind": "reksai",
+     "team": 0,
+     "x": 380,
+     "y": 820,
+     "hp": 900,
+     "ready": 31,
+     "form": false,
+     "attack": null,
+     "visual": {}
+    }
+   ],
+   "effects": [
+    "reksai/travel",
+    "reksai/emerge",
+    "reksai/knockup",
+    "reksai/emerge_cast"
+   ],
+   "facts": [
+    [
+     16,
+     "damage",
+     {
+      "absorbed": 0,
+      "killed": false,
+      "lost": 80,
+      "requested": 80,
+      "source": 8,
+      "target": 7
+     }
+    ]
+   ]
+  },
+  {
+   "mode": "blinded",
+   "tick": 54,
+   "units": [
+    {
+     "kind": "training_dummy",
+     "team": 1,
+     "x": 380,
+     "y": 740,
+     "hp": 999860,
+     "ready": 0,
+     "form": false,
+     "attack": null,
+     "visual": {}
+    },
+    {
+     "kind": "reksai",
+     "team": 0,
+     "x": 380,
+     "y": 820,
+     "hp": 900,
+     "ready": 31,
+     "form": false,
+     "attack": {
+      "cycle": 2,
+      "empowered": true,
+      "end": 75,
+      "phaseTick": 54,
+      "progress": 1000,
+      "release": 54,
+      "released": true,
+      "role": "empowered_attack",
+      "segment": 0,
+      "start": 50,
+      "structureTarget": true
+     },
+     "visual": {
+      "empowered": true
+     }
+    }
+   ],
+   "effects": [
+    "reksai/buff",
+    "reksai/buff",
+    "reksai/buff",
+    "reksai/swipe"
+   ],
+   "facts": [
+    [
+     35,
+     "damage",
+     {
+      "absorbed": 0,
+      "contact": {
+       "buff": false,
+       "cycle": 1,
+       "empowered": false,
+       "first": false,
+       "form": false,
+       "immune": false,
+       "segment": 0
+      },
+      "killed": false,
+      "lost": 60,
+      "requested": 60,
+      "source": 8,
+      "target": 7
+     }
+    ],
+    [
+     49,
+     "cast",
+     {
+      "caster": 8,
+      "direction": {
+       "x": 0,
+       "y": -1
+      },
+      "origin": {
+       "x": 380,
+       "y": 820
+      },
+      "skill": "reksai.queen-s-wrath"
+     }
+    ],
+    [
+     54,
+     "missed",
+     {
+      "source": 8,
+      "target": 7
+     }
+    ]
+   ]
+  },
+  {
+   "mode": "second",
+   "tick": 78,
+   "units": [
+    {
+     "kind": "training_dummy",
+     "team": 1,
+     "x": 380,
+     "y": 740,
+     "hp": 999770,
+     "ready": 0,
+     "form": false,
+     "attack": null,
+     "visual": {}
+    },
+    {
+     "kind": "reksai",
+     "team": 0,
+     "x": 380,
+     "y": 820,
+     "hp": 900,
+     "ready": 31,
+     "form": false,
+     "attack": {
+      "cycle": 3,
+      "empowered": true,
+      "end": 99,
+      "phaseTick": 78,
+      "progress": 1000,
+      "release": 78,
+      "released": true,
+      "role": "empowered_attack",
+      "segment": 1,
+      "start": 74,
+      "structureTarget": true
+     },
+     "visual": {
+      "empowered": true
+     }
+    }
+   ],
+   "effects": [
+    "reksai/buff",
+    "reksai/buff",
+    "reksai/swipe_second"
+   ],
+   "facts": [
+    [
+     54,
+     "missed",
+     {
+      "source": 8,
+      "target": 7
+     }
+    ],
+    [
+     78,
+     "damage",
+     {
+      "absorbed": 0,
+      "contact": {
+       "buff": false,
+       "cycle": 3,
+       "empowered": true,
+       "first": false,
+       "form": false,
+       "immune": false,
+       "segment": 1
+      },
+      "killed": false,
+      "lost": 90,
+      "requested": 90,
+      "source": 8,
+      "target": 7
+     }
+    ]
+   ]
+  },
+  {
+   "mode": "nest",
+   "tick": 35,
+   "units": [
+    {
+     "kind": "training_dummy",
+     "team": 1,
+     "x": 380,
+     "y": 740,
+     "hp": 1000000,
+     "ready": 0,
+     "form": false,
+     "attack": null,
+     "visual": {}
+    },
+    {
+     "kind": "nest_reksai",
+     "team": 0,
+     "x": 380,
+     "y": 820,
+     "hp": 900,
+     "ready": 53,
+     "form": false,
+     "attack": null,
+     "visual": {}
+    }
+   ],
+   "effects": [
+    "reksai/emerge_cast"
+   ],
+   "facts": []
+  },
+  {
+   "mode": "rage",
+   "tick": 35,
+   "units": [
+    {
+     "kind": "training_dummy",
+     "team": 1,
+     "x": 380,
+     "y": 740,
+     "hp": 999910,
+     "ready": 0,
+     "form": false,
+     "attack": null,
+     "visual": {}
+    },
+    {
+     "kind": "queen_nest",
+     "team": 0,
+     "x": 380,
+     "y": 820,
+     "hp": 581,
+     "ready": 20,
+     "form": true,
+     "attack": null,
+     "visual": {
+      "activeForm": true,
+      "formStart": 30,
+      "formTicks": 0
+     }
+    },
+    {
+     "kind": "enraged_reksai",
+     "team": 0,
+     "x": 415.58968742935014,
+     "y": 765.01249725,
+     "hp": 900,
+     "ready": 30,
+     "form": false,
+     "attack": {
+      "cycle": 1,
+      "end": 56,
+      "phaseTick": 35,
+      "progress": 1000,
+      "release": 35,
+      "released": true,
+      "role": "attack",
+      "segment": 0,
+      "start": 31,
+      "structureTarget": true
+     },
+     "visual": {}
+    }
+   ],
+   "effects": [
+    "reksai/buff",
+    "reksai/buff",
+    "reksai/swipe"
+   ],
+   "facts": [
+    [
+     30,
+     "cast",
+     {
+      "caster": 8,
+      "direction": {
+       "x": 0,
+       "y": -1
+      },
+      "origin": {
+       "x": 380,
+       "y": 820
+      },
+      "skill": "queen_nest.queen-s-wrath"
+     }
+    ],
+    [
+     35,
+     "damage",
+     {
+      "absorbed": 0,
+      "contact": {
+       "buff": false,
+       "cycle": 1,
+       "empowered": false,
+       "first": false,
+       "form": false,
+       "immune": false,
+       "segment": 0
+      },
+      "killed": false,
+      "lost": 90,
+      "requested": 90,
+      "source": 9,
+      "target": 7
+     }
+    ]
+   ]
+  },
+  {
+   "mode": "permanent",
+   "tick": 129,
+   "units": [
+    {
+     "kind": "training_dummy",
+     "team": 1,
+     "x": 380,
+     "y": 740,
+     "hp": 999640,
+     "ready": 0,
+     "form": false,
+     "attack": null,
+     "visual": {}
+    },
+    {
+     "kind": "queen_nest",
+     "team": 0,
+     "x": 380,
+     "y": 820,
+     "hp": 468,
+     "ready": 20,
+     "form": true,
+     "attack": null,
+     "visual": {}
+    },
+    {
+     "kind": "enraged_reksai",
+     "team": 0,
+     "x": 415.58968742935014,
+     "y": 765.01249725,
+     "hp": 900,
+     "ready": 30,
+     "form": false,
+     "attack": {
+      "cycle": 5,
+      "end": 152,
+      "phaseTick": 129,
+      "progress": 500,
+      "release": 131,
+      "released": false,
+      "role": "attack",
+      "segment": 4,
+      "start": 127,
+      "structureTarget": true
+     },
+     "visual": {}
+    }
+   ],
+   "effects": [
+    "reksai/buff",
+    "reksai/buff",
+    "reksai/swipe"
+   ],
+   "facts": [
+    [
+     107,
+     "damage",
+     {
+      "absorbed": 0,
+      "contact": {
+       "buff": false,
+       "cycle": 4,
+       "empowered": false,
+       "first": false,
+       "form": false,
+       "immune": false,
+       "segment": 3
+      },
+      "killed": false,
+      "lost": 90,
+      "requested": 90,
+      "source": 9,
+      "target": 7
+     }
+    ]
+   ]
+  },
+  {
+   "mode": "burrow",
+   "tick": 7,
+   "units": [
+    {
+     "kind": "training_dummy",
+     "team": 0,
+     "x": 380,
+     "y": 580,
+     "hp": 1000000,
+     "ready": 0,
+     "form": false,
+     "attack": null,
+     "visual": {}
+    },
+    {
+     "kind": "reksai",
+     "team": 1,
+     "x": 380,
+     "y": 460,
+     "hp": 900,
+     "ready": 31,
+     "form": false,
+     "attack": null,
+     "visual": {}
+    }
+   ],
+   "effects": [
+    "reksai/travel"
+   ],
+   "facts": []
+  },
+  {
+   "mode": "emerge",
+   "tick": 19,
+   "units": [
+    {
+     "kind": "training_dummy",
+     "team": 0,
+     "x": 380,
+     "y": 580,
+     "hp": 1000000,
+     "ready": 0,
+     "form": false,
+     "attack": null,
+     "visual": {}
+    },
+    {
+     "kind": "reksai",
+     "team": 1,
+     "x": 380,
+     "y": 460,
+     "hp": 900,
+     "ready": 31,
+     "form": false,
+     "attack": null,
+     "visual": {}
+    }
+   ],
+   "effects": [
+    "reksai/travel",
+    "reksai/knockup",
+    "reksai/emerge_cast"
+   ],
+   "facts": []
+  },
+  {
+   "mode": "blinded",
+   "tick": 54,
+   "units": [
+    {
+     "kind": "training_dummy",
+     "team": 0,
+     "x": 380,
+     "y": 580,
+     "hp": 999940,
+     "ready": 0,
+     "form": false,
+     "attack": null,
+     "visual": {}
+    },
+    {
+     "kind": "reksai",
+     "team": 1,
+     "x": 380,
+     "y": 498,
+     "hp": 900,
+     "ready": 31,
+     "form": false,
+     "attack": {
+      "cycle": 2,
+      "empowered": true,
+      "end": 75,
+      "phaseTick": 54,
+      "progress": 1000,
+      "release": 54,
+      "released": true,
+      "role": "empowered_attack",
+      "segment": 0,
+      "start": 50,
+      "structureTarget": true
+     },
+     "visual": {
+      "empowered": true
+     }
+    }
+   ],
+   "effects": [
+    "reksai/buff",
+    "reksai/buff",
+    "reksai/buff",
+    "reksai/swipe"
+   ],
+   "facts": [
+    [
+     48,
+     "damage",
+     {
+      "absorbed": 0,
+      "contact": {
+       "buff": false,
+       "cycle": 1,
+       "empowered": false,
+       "first": false,
+       "form": false,
+       "immune": false,
+       "segment": 0
+      },
+      "killed": false,
+      "lost": 60,
+      "requested": 60,
+      "source": 8,
+      "target": 7
+     }
+    ],
+    [
+     49,
+     "cast",
+     {
+      "caster": 8,
+      "direction": {
+       "x": 0,
+       "y": 1
+      },
+      "origin": {
+       "x": 380,
+       "y": 498
+      },
+      "skill": "reksai.queen-s-wrath"
+     }
+    ],
+    [
+     54,
+     "missed",
+     {
+      "source": 8,
+      "target": 7
+     }
+    ]
+   ]
+  },
+  {
+   "mode": "second",
+   "tick": 78,
+   "units": [
+    {
+     "kind": "training_dummy",
+     "team": 0,
+     "x": 380,
+     "y": 580,
+     "hp": 999850,
+     "ready": 0,
+     "form": false,
+     "attack": null,
+     "visual": {}
+    },
+    {
+     "kind": "reksai",
+     "team": 1,
+     "x": 380,
+     "y": 498,
+     "hp": 900,
+     "ready": 31,
+     "form": false,
+     "attack": {
+      "cycle": 3,
+      "empowered": true,
+      "end": 99,
+      "phaseTick": 78,
+      "progress": 1000,
+      "release": 78,
+      "released": true,
+      "role": "empowered_attack",
+      "segment": 1,
+      "start": 74,
+      "structureTarget": true
+     },
+     "visual": {
+      "empowered": true
+     }
+    }
+   ],
+   "effects": [
+    "reksai/buff",
+    "reksai/buff",
+    "reksai/swipe_second"
+   ],
+   "facts": [
+    [
+     54,
+     "missed",
+     {
+      "source": 8,
+      "target": 7
+     }
+    ],
+    [
+     78,
+     "damage",
+     {
+      "absorbed": 0,
+      "contact": {
+       "buff": false,
+       "cycle": 3,
+       "empowered": true,
+       "first": false,
+       "form": false,
+       "immune": false,
+       "segment": 1
+      },
+      "killed": false,
+      "lost": 90,
+      "requested": 90,
+      "source": 8,
+      "target": 7
+     }
+    ]
+   ]
+  },
+  {
+   "mode": "nest",
+   "tick": 35,
+   "units": [
+    {
+     "kind": "training_dummy",
+     "team": 0,
+     "x": 380,
+     "y": 580,
+     "hp": 1000000,
+     "ready": 0,
+     "form": false,
+     "attack": null,
+     "visual": {}
+    },
+    {
+     "kind": "nest_reksai",
+     "team": 1,
+     "x": 380,
+     "y": 460,
+     "hp": 900,
+     "ready": 53,
+     "form": false,
+     "attack": null,
+     "visual": {}
+    }
+   ],
+   "effects": [
+    "reksai/emerge_cast"
+   ],
+   "facts": []
+  },
+  {
+   "mode": "rage",
+   "tick": 35,
+   "units": [
+    {
+     "kind": "training_dummy",
+     "team": 0,
+     "x": 380,
+     "y": 580,
+     "hp": 999910,
+     "ready": 0,
+     "form": false,
+     "attack": null,
+     "visual": {}
+    },
+    {
+     "kind": "queen_nest",
+     "team": 1,
+     "x": 380,
+     "y": 460,
+     "hp": 581,
+     "ready": 20,
+     "form": true,
+     "attack": null,
+     "visual": {
+      "activeForm": true,
+      "formStart": 30,
+      "formTicks": 0
+     }
+    },
+    {
+     "kind": "enraged_reksai",
+     "team": 1,
+     "x": 380,
+     "y": 525.50001,
+     "hp": 900,
+     "ready": 30,
+     "form": false,
+     "attack": {
+      "cycle": 1,
+      "end": 56,
+      "phaseTick": 35,
+      "progress": 1000,
+      "release": 35,
+      "released": true,
+      "role": "attack",
+      "segment": 0,
+      "start": 31,
+      "structureTarget": true
+     },
+     "visual": {}
+    }
+   ],
+   "effects": [
+    "reksai/buff",
+    "reksai/buff",
+    "reksai/swipe"
+   ],
+   "facts": [
+    [
+     30,
+     "cast",
+     {
+      "caster": 8,
+      "direction": {
+       "x": 0,
+       "y": 1
+      },
+      "origin": {
+       "x": 380,
+       "y": 460
+      },
+      "skill": "queen_nest.queen-s-wrath"
+     }
+    ],
+    [
+     35,
+     "damage",
+     {
+      "absorbed": 0,
+      "contact": {
+       "buff": false,
+       "cycle": 1,
+       "empowered": false,
+       "first": false,
+       "form": false,
+       "immune": false,
+       "segment": 0
+      },
+      "killed": false,
+      "lost": 90,
+      "requested": 90,
+      "source": 9,
+      "target": 7
+     }
+    ]
+   ]
+  },
+  {
+   "mode": "permanent",
+   "tick": 129,
+   "units": [
+    {
+     "kind": "training_dummy",
+     "team": 0,
+     "x": 380,
+     "y": 580,
+     "hp": 999640,
+     "ready": 0,
+     "form": false,
+     "attack": null,
+     "visual": {}
+    },
+    {
+     "kind": "queen_nest",
+     "team": 1,
+     "x": 380,
+     "y": 460,
+     "hp": 468,
+     "ready": 20,
+     "form": true,
+     "attack": null,
+     "visual": {}
+    },
+    {
+     "kind": "enraged_reksai",
+     "team": 1,
+     "x": 380,
+     "y": 525.50001,
+     "hp": 900,
+     "ready": 30,
+     "form": false,
+     "attack": {
+      "cycle": 5,
+      "end": 152,
+      "phaseTick": 129,
+      "progress": 500,
+      "release": 131,
+      "released": false,
+      "role": "attack",
+      "segment": 4,
+      "start": 127,
+      "structureTarget": true
+     },
+     "visual": {}
+    }
+   ],
+   "effects": [
+    "reksai/buff",
+    "reksai/buff",
+    "reksai/swipe"
+   ],
+   "facts": [
+    [
+     107,
+     "damage",
+     {
+      "absorbed": 0,
+      "contact": {
+       "buff": false,
+       "cycle": 4,
+       "empowered": false,
+       "first": false,
+       "form": false,
+       "immune": false,
+       "segment": 3
+      },
+      "killed": false,
+      "lost": 90,
+      "requested": 90,
+      "source": 9,
+      "target": 7
+     }
+    ]
+   ]
+  }
+ ],
+ "index": "/play/assets/index-B3pC2L66.js"
+}

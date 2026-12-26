@@ -1,0 +1,310 @@
+{
+  "host": "127.0.0.1:4317",
+  "entry": "/play/assets/index-D4KZEh6t.js",
+  "ruleset": "classic-43",
+  "method": "暂停工作台，双方各自部署卡牌和唤醒巢穴。卡牌 T31 施法，暴怒取第二爪。对照出手步伤害事件和两步后的逐目标特效。木桩半径 18，edgeDistance 为攻击者中心到木桩近缘的距离。展台记录按战场单位换算。",
+  "sessions": [
+    {
+      "team": 0,
+      "kind": "reksai",
+      "attacker": [
+        380,
+        820
+      ],
+      "release": 36,
+      "frame": 38,
+      "targets": [
+        {
+          "id": 7,
+          "x": 380,
+          "y": 740,
+          "edgeDistance": 62.0,
+          "lost": 90,
+          "role": "primary"
+        },
+        {
+          "id": 9,
+          "x": 340,
+          "y": 900,
+          "edgeDistance": 71.4427,
+          "lost": 90,
+          "role": "secondary"
+        },
+        {
+          "id": 10,
+          "x": 460,
+          "y": 860,
+          "edgeDistance": 71.4427,
+          "lost": 90,
+          "role": "secondary"
+        },
+        {
+          "id": 11,
+          "x": 340,
+          "y": 700,
+          "edgeDistance": 108.4911,
+          "lost": 0,
+          "role": null
+        }
+      ],
+      "effects": [
+        [
+          "reksai/q_main_tar",
+          "contact/35"
+        ],
+        [
+          "reksai/q_aoe_tar",
+          "contact/37"
+        ],
+        [
+          "reksai/q_aoe_tar",
+          "contact/39"
+        ]
+      ]
+    },
+    {
+      "team": 0,
+      "kind": "enraged_reksai",
+      "attacker": [
+        415.58968742935014,
+        765.01249725
+      ],
+      "release": 59,
+      "frame": 61,
+      "targets": [
+        {
+          "id": 7,
+          "x": 380,
+          "y": 740,
+          "edgeDistance": 25.5,
+          "lost": 90,
+          "role": "primary"
+        },
+        {
+          "id": 10,
+          "x": 500,
+          "y": 780,
+          "edgeDistance": 67.7305,
+          "lost": 90,
+          "role": "secondary"
+        },
+        {
+          "id": 11,
+          "x": 300,
+          "y": 700,
+          "edgeDistance": 114.6183,
+          "lost": 0,
+          "role": null
+        }
+      ],
+      "effects": [
+        [
+          "reksai/q_main_tar",
+          "contact/41"
+        ],
+        [
+          "reksai/q_aoe_tar",
+          "contact/43"
+        ]
+      ]
+    },
+    {
+      "team": 1,
+      "kind": "reksai",
+      "attacker": [
+        380,
+        463
+      ],
+      "release": 36,
+      "frame": 38,
+      "targets": [
+        {
+          "id": 7,
+          "x": 380,
+          "y": 580,
+          "edgeDistance": 99.0,
+          "lost": 0,
+          "role": null
+        },
+        {
+          "id": 9,
+          "x": 340,
+          "y": 380,
+          "edgeDistance": 74.1358,
+          "lost": 90,
+          "role": "secondary"
+        },
+        {
+          "id": 10,
+          "x": 460,
+          "y": 420,
+          "edgeDistance": 72.824,
+          "lost": 90,
+          "role": "primary"
+        },
+        {
+          "id": 11,
+          "x": 300,
+          "y": 540,
+          "edgeDistance": 93.036,
+          "lost": 0,
+          "role": null
+        }
+      ],
+      "effects": [
+        [
+          "reksai/q_aoe_tar",
+          "contact/31"
+        ],
+        [
+          "reksai/q_main_tar",
+          "contact/33"
+        ]
+      ]
+    },
+    {
+      "team": 1,
+      "kind": "enraged_reksai",
+      "attacker": [
+        380,
+        525.50001
+      ],
+      "release": 59,
+      "frame": 61,
+      "targets": [
+        {
+          "id": 7,
+          "x": 380,
+          "y": 580,
+          "edgeDistance": 36.5,
+          "lost": 90,
+          "role": "primary"
+        },
+        {
+          "id": 10,
+          "x": 300,
+          "y": 500,
+          "edgeDistance": 65.9658,
+          "lost": 90,
+          "role": "secondary"
+        },
+        {
+          "id": 11,
+          "x": 460,
+          "y": 500,
+          "edgeDistance": 65.9658,
+          "lost": 90,
+          "role": "secondary"
+        },
+        {
+          "id": 12,
+          "x": 260,
+          "y": 580,
+          "edgeDistance": 113.7962,
+          "lost": 0,
+          "role": null
+        }
+      ],
+      "effects": [
+        [
+          "reksai/q_main_tar",
+          "contact/55"
+        ],
+        [
+          "reksai/q_aoe_tar",
+          "contact/57"
+        ],
+        [
+          "reksai/q_aoe_tar",
+          "contact/59"
+        ]
+      ]
+    }
+  ],
+  "guide": [
+    {
+      "effect": "knockup",
+      "mounted": false,
+      "radius": 80.0,
+      "centerZ": 0.0
+    },
+    {
+      "effect": "knockup",
+      "mounted": true,
+      "radius": 80.0,
+      "centerZ": 0.0
+    },
+    {
+      "effect": "emerge_cast",
+      "mounted": false,
+      "radius": 80.0,
+      "centerZ": 0.0
+    },
+    {
+      "effect": "emerge_cast",
+      "mounted": true,
+      "radius": 80.0,
+      "centerZ": 0.0
+    },
+    {
+      "effect": "emerge",
+      "mounted": false,
+      "radius": 80.0,
+      "centerZ": 80.0
+    },
+    {
+      "effect": "emerge",
+      "mounted": true,
+      "radius": 80.0,
+      "centerZ": 80.0
+    },
+    {
+      "effect": "swipe",
+      "mounted": false,
+      "radius": 80.0,
+      "centerZ": 0.0
+    },
+    {
+      "effect": "swipe",
+      "mounted": true,
+      "radius": 80.0,
+      "centerZ": 0.0
+    },
+    {
+      "effect": "swipe_second",
+      "mounted": false,
+      "radius": 80.0,
+      "centerZ": 0.0
+    },
+    {
+      "effect": "swipe_second",
+      "mounted": true,
+      "radius": 80.0,
+      "centerZ": 0.0
+    },
+    {
+      "effect": "q_main_tar",
+      "mounted": false,
+      "radius": 80.0,
+      "centerZ": 80.0
+    },
+    {
+      "effect": "q_main_tar",
+      "mounted": true,
+      "radius": 80.0,
+      "centerZ": 80.0
+    },
+    {
+      "effect": "q_aoe_tar",
+      "mounted": false,
+      "radius": 80.0,
+      "centerZ": 80.0
+    },
+    {
+      "effect": "q_aoe_tar",
+      "mounted": true,
+      "radius": 80.0,
+      "centerZ": 80.0
+    }
+  ]
+}
