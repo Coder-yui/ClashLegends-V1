@@ -512,9 +512,6 @@ impl ClassicMatch {
         })
     }
 
-    pub fn deployment_regions(&self, team: Team) -> [Vec<Tiles>; 4] {
-        self.deployment_regions_for(team.index())
-    }
     pub fn deployment_regions_for(&self, seat: usize) -> [Vec<Tiles>; 4] {
         let side = &self.map.sides[super::seat_team(seat).index()];
         self.deployment_zones_for(seat).map(|zone| match zone {
@@ -539,14 +536,10 @@ impl ClassicMatch {
     pub fn deployment_zones_for(&self, seat: usize) -> [DeploymentZone; 4] {
         let player = &self.players[seat];
         let open = self.open_pockets(super::seat_team(seat));
-        std::array::from_fn(|slot| {
-            let mut card = player.deck[player.lookup(slot as u8, player.version).unwrap()];
-            if matches!(card.play, super::Play::Mirror) {
-                let Some(last) = player.last_card() else {
-                    return DeploymentZone::Empty;
-                };
-                card = last;
-            }
+        player.deployment_cards().map(|selection| {
+            let Some(card) = selection else {
+                return DeploymentZone::Empty;
+            };
             if !card.home_deployment() {
                 return DeploymentZone::Field;
             }

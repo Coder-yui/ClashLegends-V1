@@ -35,7 +35,7 @@ fn play_mode(
     enhanced: bool,
 ) -> Result<(), MatchError> {
     for _ in 0..5 {
-        let view = g.players[0].view();
+        let view = g.hand_view(0);
         if let Some(slot) = view.hand.iter().position(|&c| c == key) {
             return g.step_immediate(&[Input {
                 team: Team::Blue,

@@ -29,17 +29,8 @@ pub struct MatchView {
 }
 
 impl ClassicMatch {
-    pub fn hand_forms(&self, team: Team) -> [Option<&'static str>; 4] {
-        self.hand_forms_for(team.index())
-    }
-    pub fn hand_forms_for(&self, seat: usize) -> [Option<&'static str>; 4] {
-        let player = &self.players[seat];
-        std::array::from_fn(|slot| {
-            let card = player.deck[player.lookup(slot as u8, player.version).ok()?];
-            let mirror = matches!(card.play, Play::Mirror);
-            let source = if mirror { player.last_card()? } else { card };
-            Some(self.play_form(player, source, seat, mirror))
-        })
+    pub(super) fn hand_view(&self, seat: usize) -> HandView {
+        self.players[seat].view(&self.battle, seat)
     }
 
     pub fn view(&self, team: Team) -> MatchView {
@@ -51,7 +42,7 @@ impl ClassicMatch {
         let sources = player
             .active
             .map(|active| active.and_then(|a| self.battle.actors.get(&a.caster)));
-        let mut own = player.view();
+        let mut own = self.hand_view(seat);
         for (carried, source) in own.active.iter_mut().zip(sources) {
             if let (Some(carried), Some(a)) = (carried, source) {
                 if a.card_state.status.free_execute {

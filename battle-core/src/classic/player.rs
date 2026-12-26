@@ -1,4 +1,4 @@
-use super::{Card, MatchError};
+use super::{Card, MatchError, Play};
 use crate::Id;
 use std::collections::BTreeSet;
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]
@@ -16,6 +16,7 @@ pub struct SpellOption {
 #[derive(Clone, Debug, PartialEq, Eq)]
 pub struct HandView {
     pub hand: [&'static str; 4],
+    pub forms: [Option<&'static str>; 4],
     pub costs: [u8; 4],
     pub spell_options: [Option<SpellOption>; 4],
     pub last: Option<&'static str>,
@@ -27,6 +28,16 @@ pub struct HandView {
     pub acknowledged: u64,
     pub active: [Option<Active>; 2],
 }
+/// A preview and a reservation use the same form, price and enhancement.
+#[derive(Clone, Copy)]
+pub(super) struct Offer {
+    pub card: Card,
+    pub form: &'static str,
+    pub cost: u8,
+    pub mirror: bool,
+    pub spell: Option<SpellOption>,
+}
+
 #[derive(Clone, Copy)]
 struct Source {
     sequence: u64,
@@ -112,7 +123,10 @@ impl Player {
             let j = pick(i as u64 + 1);
             order.swap(i, j)
         }
-        if let Some(i) = order[..4].iter().position(|&idx| deck[idx].key == "mirror") {
+        if let Some(i) = order[..4]
+            .iter()
+            .position(|&idx| matches!(deck[idx].play, Play::Mirror))
+        {
             order.swap(i, 4 + pick(4));
         }
         let cycle = Cycle {
@@ -133,49 +147,61 @@ impl Player {
             active: [None; 2],
         })
     }
-    pub(super) fn deploy_cost(&self, card: Card) -> u8 {
-        if let Some(upgrade) = super::roster::rules()[card.key]["deployment_upgrade_id"].as_str() {
-            let cost = super::roster::rules()[upgrade]["cost"].as_u64().unwrap() as u8;
-            if self.gold >= cost {
-                return cost;
-            }
+    // The hand and deployment map must refer to the same projected source.
+    fn selection(&self, index: usize) -> Option<(Card, Option<Source>)> {
+        let card = self.deck[index];
+        if matches!(card.play, Play::Mirror) {
+            let source = self.projected.source?;
+            Some((self.deck[source.index], Some(source)))
+        } else {
+            Some((card, None))
         }
-        card.cost
     }
-    pub(super) fn spell_option(&self, index: usize) -> Option<SpellOption> {
-        if index >= self.active.len() {
-            return None;
-        }
-        let card = match self.deck[index].play {
-            super::Play::Mirror => self.last_card()?,
-            _ => self.deck[index],
+    pub(super) fn deployment_cards(&self) -> [Option<Card>; 4] {
+        self.projected
+            .hand
+            .map(|index| self.selection(index).map(|(c, _)| c))
+    }
+    pub(super) fn offer(&self, index: usize, battle: &crate::Battle, seat: usize) -> Option<Offer> {
+        let (card, copy) = self.selection(index)?;
+        // A copy retains the original deployment, even if gold or growth changed.
+        let (form, cost) = match copy {
+            Some(source) => (source.form, source.cost),
+            None => battle.deployment_terms(card.key, seat, self.gold, card.cost),
         };
-        if !matches!(card.play, super::Play::CardSpell(..)) || card.skill_uses == 0 {
-            return None;
-        }
-        Some(SpellOption {
-            slot: index,
-            skill: card.skill_key?,
-            cost: card.skill_cost,
+        let spell = if index < self.active.len()
+            && matches!(card.play, Play::CardSpell(..))
+            && card.skill_uses > 0
+        {
+            card.skill_key.map(|skill| SpellOption {
+                slot: index,
+                skill,
+                cost: card.skill_cost,
+            })
+        } else {
+            None
+        };
+        Some(Offer {
+            card,
+            form,
+            cost,
+            mirror: copy.is_some(),
+            spell,
         })
     }
-    pub fn view(&self) -> HandView {
-        let cost = |i: usize| {
-            let card = self.deck[i];
-            if matches!(card.play, super::Play::Mirror) {
-                self.last_card().map_or(99, |source| source.cost)
-            } else {
-                self.deploy_cost(card)
-            }
-        };
+    pub(super) fn view(&self, battle: &crate::Battle, seat: usize) -> HandView {
+        let offer = |index| self.offer(index, battle, seat);
+        let price = |value: Option<Offer>| value.map_or(99, |item| item.cost);
+        let offers = self.projected.hand.map(offer);
         HandView {
             hand: self.projected.hand.map(|i| self.deck[i].key),
-            costs: self.projected.hand.map(cost),
-            spell_options: self.projected.hand.map(|i| self.spell_option(i)),
-            last: self.last_card().map(|card| card.key),
+            forms: offers.map(|o| o.map(|o| o.form)),
+            costs: offers.map(price),
+            spell_options: offers.map(|o| o.and_then(|o| o.spell)),
+            last: self.projected.source.map(|s| self.deck[s.index].key),
             active_keys: self.active_cards.map(|card| card.map(|c| c.key)),
             next: self.deck[self.projected.queue[0]].key,
-            next_cost: cost(self.projected.queue[0]),
+            next_cost: price(offer(self.projected.queue[0])),
             gold: self.gold,
             version: self.version,
             acknowledged: self.ack,
@@ -203,39 +229,28 @@ impl Player {
             .copied()
             .ok_or(MatchError::Slot)
     }
-    pub(super) fn last_card(&self) -> Option<Card> {
-        self.projected.source.map(|s| Card {
-            cost: s.cost,
-            ..self.deck[s.index]
-        })
-    }
-    pub(super) fn last_form(&self) -> Option<&'static str> {
-        self.projected.source.map(|s| s.form)
-    }
     pub(super) fn reserve_rotation(
         &mut self,
         slot: u8,
         index: usize,
-        form: &'static str,
-        copy_cost: u8,
+        offer: Offer,
         paid: u8,
     ) -> Rotation {
-        let mirror = matches!(self.deck[index].play, super::Play::Mirror);
-        let source = if mirror {
+        let source = if offer.mirror {
             self.projected.source.expect("mirror source validated")
         } else {
             Source {
                 sequence: self.ack,
                 index,
-                form,
-                cost: copy_cost,
+                form: offer.form,
+                cost: offer.cost,
             }
         };
         let rotation = Rotation {
             slot: usize::from(slot),
             index,
             source,
-            mirror,
+            mirror: offer.mirror,
         };
         assert!(self.projected.apply(rotation));
         self.gold -= paid;

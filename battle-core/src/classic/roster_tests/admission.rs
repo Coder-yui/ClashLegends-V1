@@ -9,7 +9,7 @@ fn pantheon_cost_and_both_deployment_hits_survive_replay() {
         // catches its base (50 + 36). No laboratory-only targets in the log.
         let tower = g.towers[Team::Red.index()][0];
         let hp = g.battle.actors[&tower].hp;
-        let hand = g.players[0].view();
+        let hand = g.hand_view(0);
         let slot = hand.hand.iter().position(|k| *k == "pantheon").unwrap();
         assert_eq!(hand.costs[slot], 5);
         let input = Input {
@@ -92,11 +92,22 @@ fn mixed_formation_costs_once_and_only_transfers_to_its_survivors() {
 #[test]
 fn scheduled_deploy_binds_price_and_form_before_the_tenth_tick() {
     let mut game = game("kayle", 0);
-    while !game.players[0].view().hand.contains(&"kayle") {
+    while !game.hand_view(0).hand.contains(&"kayle") {
         game.players[0].rotate(0, 0)
     }
-    let hand = game.players[0].view();
+    let hand = game.hand_view(0);
     let slot = hand.hand.iter().position(|k| *k == "kayle").unwrap();
+    assert_eq!(
+        (hand.forms[slot], hand.costs[slot]),
+        (Some("kayle_ranged"), 6)
+    );
+    game.players[0].gold = 5;
+    let cheaper = game.hand_view(0);
+    assert_eq!(
+        (cheaper.forms[slot], cheaper.costs[slot]),
+        (Some("kayle"), 3)
+    );
+    game.players[0].gold = 10;
     let input = Input {
         team: Team::Blue,
         sequence: 1,
@@ -137,7 +148,7 @@ fn queued_skill_cancels_on_control_and_refunds_only_a_living_owner() {
         for _ in 0..24 {
             g.step(&[]);
         }
-        let before = g.players[0].view();
+        let before = g.hand_view(0);
         let active = before.active[0].unwrap();
         let input = Input {
             team: Team::Blue,

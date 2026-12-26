@@ -178,10 +178,15 @@ fn mirror_repeats_the_paid_kayle_form_even_with_a_different_balance() {
             .key,
         "kayle_ranged"
     );
-    assert_eq!(g.players[0].last_card().unwrap().cost, 6);
     let mirror = *battle_cards().iter().find(|c| c.key == "mirror").unwrap();
     g.players[0].deck[1] = mirror;
     assert_eq!(play(&mut g, "mirror", p), Err(MatchError::Gold));
+    let hand = g.hand_view(0);
+    let slot = hand.hand.iter().position(|&key| key == "mirror").unwrap();
+    assert_eq!(
+        (hand.forms[slot], hand.costs[slot]),
+        (Some("kayle_ranged"), 6)
+    );
     assert!(g
         .battle
         .effect_paths

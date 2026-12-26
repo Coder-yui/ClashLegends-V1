@@ -19,12 +19,12 @@ fn doubles(first: &'static str) -> ClassicMatch {
 fn deploy(game: &mut ClassicMatch, seat: usize, key: &str, point: Point) {
     let p = &mut game.players[seat];
     for _ in 0..5 {
-        if p.view().hand.contains(&key) {
+        if p.view(&game.battle, seat).hand.contains(&key) {
             break;
         }
         p.rotate(0, 0);
     }
-    let view = p.view();
+    let view = p.view(&game.battle, seat);
     let command = Input {
         team: seat_team(seat),
         sequence: view.acknowledged + 1,
@@ -57,9 +57,9 @@ fn gold(game: &ClassicMatch) -> Vec<u8> {
 fn teammates_have_independent_commands_skills_and_ward_income() {
     let mut game = doubles("gold_ward");
     game.players[2].gold = 10;
-    let ally_hand = game.players[0].view();
+    let ally_hand = game.hand_view(0);
     deploy(&mut game, 2, "gold_ward", Point::new(220., 860.));
-    assert_eq!(game.players[0].view(), ally_hand);
+    assert_eq!(game.hand_view(0), ally_hand);
     let ward = game.players[2].active[0].unwrap().caster;
     let ready = game.battle.actors[&ward].ready_tick;
     game.battle.tick = ready + 100;

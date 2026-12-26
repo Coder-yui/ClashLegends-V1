@@ -111,22 +111,26 @@ impl Battle {
         }
     }
     pub(super) fn deployment_form(&self, key: &'static str, team: Team, gold: u8) -> &'static str {
-        self.seat_deployment_form(key, team.index(), gold)
+        self.deployment_terms(key, team.index(), gold, 0).0
     }
-    pub(super) fn seat_deployment_form(
+    pub(super) fn deployment_terms(
         &self,
         key: &'static str,
         seat: usize,
         gold: u8,
-    ) -> &'static str {
+        cost: u8,
+    ) -> (&'static str, u8) {
         if key == "kayn" {
-            return self.classic.kayn_forms[seat].unlocked.unwrap_or(key);
+            return (self.classic.kayn_forms[seat].unlocked.unwrap_or(key), cost);
         }
-        let s = &super::roster::rules()[key];
-        s["deployment_upgrade_id"]
-            .as_str()
-            .filter(|k| stat(&super::roster::rules()[*k], "cost", 11.) <= f64::from(gold))
-            .unwrap_or(key)
+        let rules = super::roster::rules();
+        if let Some(upgrade) = rules[key]["deployment_upgrade_id"].as_str() {
+            let price = rules[upgrade]["cost"].as_u64().unwrap() as u8;
+            if gold >= price {
+                return (upgrade, price);
+            }
+        }
+        (key, cost)
     }
 }
 #[derive(Clone, Copy, Default)]

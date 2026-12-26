@@ -82,7 +82,7 @@ pub(super) fn field_frame(
         "effectPaths": view.field.effect_paths, "areas": view.field.areas, "waves": view.field.waves, "summons": view.field.summons,
         "spells": game.spell_views(&view.field).collect::<Vec<_>>(), "soundLayers": stream.layers(),
         "pending": game.pending_for(seat).collect::<Vec<_>>(), "ack": hand.acknowledged,
-        "hand": hand.hand, "handForms": game.hand_forms_for(seat), "costs": hand.costs, "spellOptions": hand.spell_options, "lastCard": hand.last, "activeCards": hand.active_keys,
+        "hand": hand.hand, "handForms": hand.forms, "costs": hand.costs, "spellOptions": hand.spell_options, "lastCard": hand.last, "activeCards": hand.active_keys,
         "next": hand.next, "nextCost": hand.next_cost, "gold": hand.gold, "version": hand.version,
         "skillResource": view.skill_resource, "activeWait": view.active_wait, "activeCost": view.active_cost,
         "active": hand.active.map(|a| a.map(|v| json!({"caster":v.caster, "uses":v.uses}))),

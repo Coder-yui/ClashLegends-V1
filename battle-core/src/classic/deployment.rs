@@ -77,45 +77,32 @@ impl ClassicMatch {
                 point,
             } => {
                 let index = p.lookup(slot, version)?;
-                let mirror = matches!(p.deck[index].play, Play::Mirror);
-                let mut card = if mirror {
-                    p.last_card().ok_or(MatchError::NoAbility)?
-                } else {
-                    p.deck[index]
-                };
-                let original = card;
-                let p = &self.players[seat];
-                let form = self.play_form(p, card, seat, mirror);
-                let base = if mirror {
-                    card.cost
-                } else {
-                    p.deploy_cost(card)
-                };
+                let offer = p
+                    .offer(index, &self.battle, seat)
+                    .ok_or(MatchError::NoAbility)?;
                 let supplement = if enhanced {
-                    p.spell_option(index).ok_or(MatchError::NoAbility)?.cost
+                    offer.spell.ok_or(MatchError::NoAbility)?.cost
                 } else {
                     0
                 };
-                let paid = base.checked_add(supplement).ok_or(MatchError::Gold)?;
+                let paid = offer.cost.checked_add(supplement).ok_or(MatchError::Gold)?;
                 if p.gold < paid {
                     return Err(MatchError::Gold);
                 }
-                if index >= 2 {
+                let mut card = offer.card;
+                if index >= p.active.len() {
                     card.skill_uses = 0;
                 }
                 let play = Deployment {
                     card,
-                    form,
+                    form: offer.form,
                     point,
-                    mirror,
+                    mirror: offer.mirror,
                     enhanced,
                 };
                 self.deployment_center(play, i.team, PlacementPhase::Admission)?;
                 let player = &mut self.players[seat];
-                let copy_cost = roster::rules()[form]["cost"]
-                    .as_u64()
-                    .map_or(original.cost, |cost| cost as u8);
-                let draw = player.reserve_rotation(slot, index, form, copy_cost, paid);
+                let draw = player.reserve_rotation(slot, index, offer, paid);
                 Ok(Reserved::Deploy { draw, play, paid })
             }
             Intent::Activate { slot, aim } => {

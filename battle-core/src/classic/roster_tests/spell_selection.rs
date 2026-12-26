@@ -79,7 +79,7 @@ fn rejected_enhancement_cannot_spend_rotate_or_silently_downgrade() {
         g.schedule(0, command(&hand, slot, true)),
         Err(MatchError::Gold)
     );
-    let after = g.players[0].view();
+    let after = g.hand_view(0);
     assert_eq!(
         (after.gold, after.version, after.last),
         (2, hand.version, None)
@@ -402,7 +402,7 @@ fn mirror_waits_twice_without_blocking_following_cards() {
         }
         assert_eq!(played, [("zap", false, 13), ("heal", enhanced, 20)]);
         assert_eq!(completed, [(order.sequence + 1, 13), (order.sequence, 20)]);
-        assert_eq!(g.players[0].last_card().unwrap().key, "zap");
+        assert_eq!(g.hand_view(0).last, Some("zap"));
     }
 }
 

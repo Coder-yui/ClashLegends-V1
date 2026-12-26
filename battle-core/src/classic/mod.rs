@@ -427,15 +427,6 @@ impl ClassicMatch {
     pub fn result(&self) -> Option<Outcome> {
         self.result
     }
-    fn play_form(&self, player: &Player, card: Card, seat: usize, mirror: bool) -> &'static str {
-        if mirror {
-            player.last_form().unwrap_or(card.key)
-        } else {
-            self.battle
-                .seat_deployment_form(card.key, seat, player.gold)
-        }
-    }
-
     pub fn drain_events(&mut self) -> impl Iterator<Item = Event> + '_ {
         self.battle.drain_events()
     }

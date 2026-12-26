@@ -9,10 +9,10 @@ fn scheduled_lulu_releases_two_fixed_flights_before_pix_are_born() {
         Some(Control::Stasis),
     ] {
         let mut g = game("lulu", 0);
-        while !g.players[0].view().hand.contains(&"lulu") {
+        while !g.hand_view(0).hand.contains(&"lulu") {
             g.players[0].rotate(0, 0);
         }
-        let hand = g.players[0].view();
+        let hand = g.hand_view(0);
         let slot = hand.hand.iter().position(|k| *k == "lulu").unwrap() as u8;
         let receipt = g.step(&[Input {
             team: Team::Blue,
