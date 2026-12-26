@@ -1,0 +1,624 @@
+{
+  "sampleRate": 44100,
+  "sourceArgs": [
+    "bankOffsetSeconds",
+    "durationSeconds"
+  ],
+  "measured": "Web Audio source.start, ended, master peak L/R in the first 180 ms including concurrent sounds",
+  "files": [
+    {
+      "clip": 911,
+      "file": "units/powder_keg/death_1.wav",
+      "bank": "units-powder_keg-1657ed130a8a.flac",
+      "flacPcmMatch": true,
+      "start": 0,
+      "frames": 66150,
+      "channels": 1,
+      "seconds": 1.5,
+      "peakDbFS": -10.395,
+      "rmsDbFS": -24.2,
+      "firstAboveMinus60Ms": 0.5,
+      "lastSample": 0
+    },
+    {
+      "clip": 912,
+      "file": "units/powder_keg/death_2.wav",
+      "bank": "units-powder_keg-1657ed130a8a.flac",
+      "flacPcmMatch": true,
+      "start": 66591,
+      "frames": 66150,
+      "channels": 1,
+      "seconds": 1.5,
+      "peakDbFS": -8.748,
+      "rmsDbFS": -23.162,
+      "firstAboveMinus60Ms": 0.02,
+      "lastSample": 0
+    },
+    {
+      "clip": 913,
+      "file": "units/powder_keg/death_3.wav",
+      "bank": "units-powder_keg-1657ed130a8a.flac",
+      "flacPcmMatch": true,
+      "start": 133182,
+      "frames": 66150,
+      "channels": 1,
+      "seconds": 1.5,
+      "peakDbFS": -11.282,
+      "rmsDbFS": -23.895,
+      "firstAboveMinus60Ms": 0.57,
+      "lastSample": 0
+    },
+    {
+      "clip": 914,
+      "file": "units/powder_keg/deploy_start_1.wav",
+      "bank": "units-powder_keg-1657ed130a8a.flac",
+      "flacPcmMatch": true,
+      "start": 199773,
+      "frames": 74211,
+      "channels": 1,
+      "seconds": 1.68279,
+      "peakDbFS": -15.4,
+      "rmsDbFS": -27.35,
+      "firstAboveMinus60Ms": 0.45,
+      "lastSample": 0
+    },
+    {
+      "clip": 915,
+      "file": "units/powder_keg/deploy_start_2.wav",
+      "bank": "units-powder_keg-1657ed130a8a.flac",
+      "flacPcmMatch": true,
+      "start": 274425,
+      "frames": 61486,
+      "channels": 1,
+      "seconds": 1.39424,
+      "peakDbFS": -15.753,
+      "rmsDbFS": -27.463,
+      "firstAboveMinus60Ms": 0.34,
+      "lastSample": -2
+    },
+    {
+      "clip": 916,
+      "file": "units/powder_keg/deploy_start_3.wav",
+      "bank": "units-powder_keg-1657ed130a8a.flac",
+      "flacPcmMatch": true,
+      "start": 336352,
+      "frames": 63812,
+      "channels": 1,
+      "seconds": 1.44698,
+      "peakDbFS": -14.322,
+      "rmsDbFS": -27.329,
+      "firstAboveMinus60Ms": 0.41,
+      "lastSample": 0
+    },
+    {
+      "clip": 917,
+      "file": "units/powder_keg/hit_1.wav",
+      "bank": "units-powder_keg-1657ed130a8a.flac",
+      "flacPcmMatch": true,
+      "start": 400605,
+      "frames": 48371,
+      "channels": 1,
+      "seconds": 1.09685,
+      "peakDbFS": -26.419,
+      "rmsDbFS": -41.335,
+      "firstAboveMinus60Ms": 0.68,
+      "lastSample": 0
+    },
+    {
+      "clip": 918,
+      "file": "units/powder_keg/hit_2.wav",
+      "bank": "units-powder_keg-1657ed130a8a.flac",
+      "flacPcmMatch": true,
+      "start": 449417,
+      "frames": 37338,
+      "channels": 1,
+      "seconds": 0.84667,
+      "peakDbFS": -25.71,
+      "rmsDbFS": -39.672,
+      "firstAboveMinus60Ms": 0.59,
+      "lastSample": 0
+    },
+    {
+      "clip": 919,
+      "file": "units/powder_keg/hit_3.wav",
+      "bank": "units-powder_keg-1657ed130a8a.flac",
+      "flacPcmMatch": true,
+      "start": 487196,
+      "frames": 33935,
+      "channels": 1,
+      "seconds": 0.7695,
+      "peakDbFS": -27.034,
+      "rmsDbFS": -41.275,
+      "firstAboveMinus60Ms": 1.95,
+      "lastSample": 3
+    },
+    {
+      "clip": 335,
+      "file": "units/scuttle_crab/gold0.wav",
+      "bank": "units-scuttle_crab-b02f56a971c3.flac",
+      "flacPcmMatch": true,
+      "start": 0,
+      "frames": 57133,
+      "channels": 2,
+      "seconds": 1.29553,
+      "peakDbFS": -26.167,
+      "rmsDbFS": -42.983,
+      "firstAboveMinus60Ms": 0.0,
+      "lastSample": 0
+    },
+    {
+      "clip": 336,
+      "file": "units/scuttle_crab/gold1.wav",
+      "bank": "units-scuttle_crab-b02f56a971c3.flac",
+      "flacPcmMatch": true,
+      "start": 57574,
+      "frames": 74380,
+      "channels": 2,
+      "seconds": 1.68662,
+      "peakDbFS": -23.844,
+      "rmsDbFS": -37.332,
+      "firstAboveMinus60Ms": 0.0,
+      "lastSample": 0
+    },
+    {
+      "clip": 337,
+      "file": "units/scuttle_crab/gold2.wav",
+      "bank": "units-scuttle_crab-b02f56a971c3.flac",
+      "flacPcmMatch": true,
+      "start": 132395,
+      "frames": 59192,
+      "channels": 2,
+      "seconds": 1.34222,
+      "peakDbFS": -25.736,
+      "rmsDbFS": -42.429,
+      "firstAboveMinus60Ms": 0.0,
+      "lastSample": 0
+    }
+  ],
+  "sessions": [
+    {
+      "active": true,
+      "viewer": 0,
+      "afterReset": [],
+      "events": [
+        {
+          "tick": 5,
+          "phase": "spawn",
+          "owner": 7,
+          "pos": {
+            "x": 280,
+            "y": 800
+          },
+          "pan": -0.14444,
+          "offset": 0,
+          "clip": 914,
+          "source": {
+            "contextAt": 0.42667,
+            "args": [
+              4.53,
+              1.68279
+            ],
+            "rate": 1,
+            "loop": false,
+            "elapsed": 1.68533
+          },
+          "masterPeak180ms": [
+            0.06821,
+            0.06295
+          ]
+        },
+        {
+          "tick": 32,
+          "phase": "hurt",
+          "owner": 7,
+          "pos": {
+            "x": 280,
+            "y": 800
+          },
+          "pan": -0.14444,
+          "offset": 0,
+          "clip": 917,
+          "source": {
+            "contextAt": 1.776,
+            "args": [
+              9.08401,
+              1.09685
+            ],
+            "rate": 1,
+            "loop": false,
+            "elapsed": 1.09867
+          },
+          "masterPeak180ms": [
+            0.05816,
+            0.04671
+          ]
+        },
+        {
+          "tick": 64,
+          "phase": "death",
+          "owner": 7,
+          "pos": {
+            "x": 280,
+            "y": 800
+          },
+          "pan": -0.14444,
+          "offset": 0,
+          "clip": 912,
+          "source": {
+            "contextAt": 3.376,
+            "args": [
+              1.51,
+              1.5
+            ],
+            "rate": 1,
+            "loop": false,
+            "elapsed": 1.50133
+          },
+          "masterPeak180ms": [
+            0.19719,
+            0.15115
+          ]
+        },
+        {
+          "tick": 64,
+          "phase": "bounty:gain",
+          "owner": 7,
+          "pos": {
+            "x": 280,
+            "y": 800
+          },
+          "pan": -0.14444,
+          "offset": 0,
+          "clip": 336,
+          "source": {
+            "contextAt": 3.376,
+            "args": [
+              1.30553,
+              1.68662
+            ],
+            "rate": 1,
+            "loop": false,
+            "elapsed": 1.69067
+          },
+          "masterPeak180ms": [
+            0.19719,
+            0.15115
+          ]
+        }
+      ]
+    },
+    {
+      "active": true,
+      "viewer": 1,
+      "afterReset": [],
+      "events": [
+        {
+          "tick": 5,
+          "phase": "spawn",
+          "owner": 7,
+          "pos": {
+            "x": 280,
+            "y": 800
+          },
+          "pan": 0.14444,
+          "offset": 0,
+          "clip": 914,
+          "source": {
+            "contextAt": 0.42133,
+            "args": [
+              4.53,
+              1.68279
+            ],
+            "rate": 1,
+            "loop": false,
+            "elapsed": 1.68533
+          },
+          "masterPeak180ms": [
+            0.06363,
+            0.06673
+          ]
+        },
+        {
+          "tick": 32,
+          "phase": "hurt",
+          "owner": 7,
+          "pos": {
+            "x": 280,
+            "y": 800
+          },
+          "pan": 0.14444,
+          "offset": 0,
+          "clip": 917,
+          "source": {
+            "contextAt": 1.77067,
+            "args": [
+              9.08401,
+              1.09685
+            ],
+            "rate": 1,
+            "loop": false,
+            "elapsed": 1.09867
+          },
+          "masterPeak180ms": [
+            0.05984,
+            0.06688
+          ]
+        },
+        {
+          "tick": 64,
+          "phase": "death",
+          "owner": 7,
+          "pos": {
+            "x": 280,
+            "y": 800
+          },
+          "pan": 0.14444,
+          "offset": 0,
+          "clip": 912,
+          "source": {
+            "contextAt": 3.376,
+            "args": [
+              1.51,
+              1.5
+            ],
+            "rate": 1,
+            "loop": false,
+            "elapsed": 1.49867
+          },
+          "masterPeak180ms": [
+            0.13802,
+            0.17622
+          ]
+        },
+        {
+          "tick": 64,
+          "phase": "bounty:gain",
+          "owner": 7,
+          "pos": {
+            "x": 280,
+            "y": 800
+          },
+          "pan": 0.14444,
+          "offset": 0,
+          "clip": 336,
+          "source": {
+            "contextAt": 3.376,
+            "args": [
+              1.30553,
+              1.68662
+            ],
+            "rate": 1,
+            "loop": false,
+            "elapsed": 1.69067
+          },
+          "masterPeak180ms": [
+            0.13802,
+            0.17622
+          ]
+        }
+      ]
+    },
+    {
+      "active": false,
+      "viewer": 0,
+      "afterReset": [],
+      "events": [
+        {
+          "tick": 5,
+          "phase": "spawn",
+          "owner": 7,
+          "pos": {
+            "x": 280,
+            "y": 800
+          },
+          "pan": -0.14444,
+          "offset": 0,
+          "clip": 914,
+          "source": {
+            "contextAt": 0.43733,
+            "args": [
+              4.53,
+              1.68279
+            ],
+            "rate": 1,
+            "loop": false,
+            "elapsed": 1.68533
+          },
+          "masterPeak180ms": [
+            0.06821,
+            0.06295
+          ]
+        },
+        {
+          "tick": 32,
+          "phase": "hurt",
+          "owner": 7,
+          "pos": {
+            "x": 280,
+            "y": 800
+          },
+          "pan": -0.14444,
+          "offset": 0,
+          "clip": 917,
+          "source": {
+            "contextAt": 1.792,
+            "args": [
+              9.08401,
+              1.09685
+            ],
+            "rate": 1,
+            "loop": false,
+            "elapsed": 1.09867
+          },
+          "masterPeak180ms": [
+            0.05013,
+            0.0486
+          ]
+        },
+        {
+          "tick": 64,
+          "phase": "death",
+          "owner": 7,
+          "pos": {
+            "x": 280,
+            "y": 800
+          },
+          "pan": -0.14444,
+          "offset": 0,
+          "clip": 912,
+          "source": {
+            "contextAt": 3.38667,
+            "args": [
+              1.51,
+              1.5
+            ],
+            "rate": 1,
+            "loop": false,
+            "elapsed": 1.49867
+          },
+          "masterPeak180ms": [
+            0.20101,
+            0.16062
+          ]
+        },
+        {
+          "tick": 64,
+          "phase": "bounty:gain",
+          "owner": 7,
+          "pos": {
+            "x": 280,
+            "y": 800
+          },
+          "pan": -0.14444,
+          "offset": 0,
+          "clip": 336,
+          "source": {
+            "contextAt": 3.38667,
+            "args": [
+              1.30553,
+              1.68662
+            ],
+            "rate": 1,
+            "loop": false,
+            "elapsed": 1.688
+          },
+          "masterPeak180ms": [
+            0.20101,
+            0.16062
+          ]
+        }
+      ]
+    },
+    {
+      "active": false,
+      "viewer": 1,
+      "afterReset": [],
+      "events": [
+        {
+          "tick": 5,
+          "phase": "spawn",
+          "owner": 7,
+          "pos": {
+            "x": 280,
+            "y": 800
+          },
+          "pan": 0.14444,
+          "offset": 0,
+          "clip": 914,
+          "source": {
+            "contextAt": 0.42667,
+            "args": [
+              4.53,
+              1.68279
+            ],
+            "rate": 1,
+            "loop": false,
+            "elapsed": 1.68533
+          },
+          "masterPeak180ms": [
+            0.06363,
+            0.06673
+          ]
+        },
+        {
+          "tick": 32,
+          "phase": "hurt",
+          "owner": 7,
+          "pos": {
+            "x": 280,
+            "y": 800
+          },
+          "pan": 0.14444,
+          "offset": 0,
+          "clip": 917,
+          "source": {
+            "contextAt": 1.776,
+            "args": [
+              9.08401,
+              1.09685
+            ],
+            "rate": 1,
+            "loop": false,
+            "elapsed": 1.09867
+          },
+          "masterPeak180ms": [
+            0.06055,
+            0.06443
+          ]
+        },
+        {
+          "tick": 64,
+          "phase": "death",
+          "owner": 7,
+          "pos": {
+            "x": 280,
+            "y": 800
+          },
+          "pan": 0.14444,
+          "offset": 0,
+          "clip": 912,
+          "source": {
+            "contextAt": 3.38133,
+            "args": [
+              1.51,
+              1.5
+            ],
+            "rate": 1,
+            "loop": false,
+            "elapsed": 1.50133
+          },
+          "masterPeak180ms": [
+            0.1386,
+            0.17671
+          ]
+        },
+        {
+          "tick": 64,
+          "phase": "bounty:gain",
+          "owner": 7,
+          "pos": {
+            "x": 280,
+            "y": 800
+          },
+          "pan": 0.14444,
+          "offset": 0,
+          "clip": 336,
+          "source": {
+            "contextAt": 3.38133,
+            "args": [
+              1.30553,
+              1.68662
+            ],
+            "rate": 1,
+            "loop": false,
+            "elapsed": 1.69067
+          },
+          "masterPeak180ms": [
+            0.1386,
+            0.17671
+          ]
+        }
+      ]
+    }
+  ]
+}

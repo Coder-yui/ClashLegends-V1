@@ -1,0 +1,263 @@
+{
+  "host": "127.0.0.1:4317",
+  "sessions": [
+    {
+      "team": 0,
+      "pre": {
+        "tick": 25,
+        "selected": 8,
+        "fx": [
+          {
+            "key": "keg-warning/8",
+            "system": "powder_keg/warning_ally",
+            "start": 0,
+            "scale": [
+              0.2475685234305924,
+              0.2475685234305924,
+              0.2475685234305924
+            ],
+            "position": [
+              40,
+              0,
+              200
+            ],
+            "orientation": [
+              0,
+              1,
+              0,
+              6.123233995736766e-17
+            ],
+            "particles": 1
+          }
+        ]
+      },
+      "post": {
+        "tick": 27,
+        "fx": [
+          {
+            "key": "spell-contact/13",
+            "system": "powder_keg/hit",
+            "hitReceiver": 7,
+            "start": 25,
+            "scale": [
+              0.4,
+              0.4,
+              0.4
+            ],
+            "position": [
+              20,
+              53.479494215779255,
+              100
+            ],
+            "orientation": [
+              0,
+              -0.9951333266680702,
+              0,
+              0.09853761796664207
+            ],
+            "particles": 5
+          },
+          {
+            "key": "structure/8/25/powder_keg/explosion",
+            "system": "powder_keg/explosion",
+            "start": 25,
+            "scale": [
+              0.5,
+              0.5,
+              0.5
+            ],
+            "position": [
+              40,
+              0,
+              200
+            ],
+            "orientation": [
+              0,
+              1,
+              0,
+              6.123233995736766e-17
+            ],
+            "particles": 80
+          }
+        ],
+        "contact": [
+          {
+            "direction": {
+              "x": -0.19611613513818404,
+              "y": -0.9805806756909202
+            },
+            "key": "powder_keg",
+            "position": {
+              "x": 380,
+              "y": 740
+            },
+            "radius": 18,
+            "target": 7
+          }
+        ]
+      }
+    },
+    {
+      "team": 1,
+      "pre": {
+        "tick": 25,
+        "selected": 8,
+        "fx": [
+          {
+            "key": "keg-warning/8",
+            "system": "powder_keg/warning_enemy",
+            "start": 0,
+            "scale": [
+              0.2475685234305924,
+              0.2475685234305924,
+              0.2475685234305924
+            ],
+            "position": [
+              40,
+              0,
+              -160
+            ],
+            "orientation": [
+              0,
+              0,
+              0,
+              1
+            ],
+            "particles": 1
+          }
+        ]
+      },
+      "post": {
+        "tick": 27,
+        "fx": [
+          {
+            "key": "spell-contact/13",
+            "system": "powder_keg/hit",
+            "hitReceiver": 7,
+            "start": 25,
+            "scale": [
+              0.4,
+              0.4,
+              0.4
+            ],
+            "position": [
+              20,
+              53.479494215779255,
+              -60
+            ],
+            "orientation": [
+              0,
+              -0.09853761796664216,
+              0,
+              0.9951333266680702
+            ],
+            "particles": 5
+          },
+          {
+            "key": "structure/8/25/powder_keg/explosion",
+            "system": "powder_keg/explosion",
+            "start": 25,
+            "scale": [
+              0.5,
+              0.5,
+              0.5
+            ],
+            "position": [
+              40,
+              0,
+              -160
+            ],
+            "orientation": [
+              0,
+              0,
+              0,
+              1
+            ],
+            "particles": 80
+          }
+        ],
+        "contact": [
+          {
+            "direction": {
+              "x": -0.19611613513818404,
+              "y": 0.9805806756909202
+            },
+            "key": "powder_keg",
+            "position": {
+              "x": 380,
+              "y": 580
+            },
+            "radius": 18,
+            "target": 7
+          }
+        ]
+      }
+    }
+  ],
+  "effects": [
+    {
+      "engine": "three.js r185",
+      "model": "powder_keg",
+      "scale": "0.2475685234305924",
+      "boundSize": "200",
+      "system": "powder_keg/warning_ally",
+      "particles": "1"
+    },
+    {
+      "engine": "three.js r185",
+      "model": "powder_keg",
+      "scale": "0.2475685234305924",
+      "boundSize": "200",
+      "system": "powder_keg/warning_enemy",
+      "particles": "1"
+    },
+    {
+      "engine": "three.js r185",
+      "model": "powder_keg",
+      "scale": "0.5",
+      "boundSize": "200",
+      "system": "powder_keg/explosion",
+      "particles": "64"
+    },
+    {
+      "engine": "three.js r185",
+      "model": "super-order",
+      "scale": "0.4",
+      "boundSize": "220.35742654379757",
+      "system": "powder_keg/hit",
+      "particles": "3"
+    }
+  ],
+  "index": "/play/assets/index-Cfjm5anb.js",
+  "mask": {
+    "tick": 23,
+    "fx": []
+  },
+  "resume": {
+    "tick": 83,
+    "fx": [
+      {
+        "key": "keg-warning/8",
+        "system": "powder_keg/warning_ally",
+        "start": 0,
+        "scale": [
+          0.2475685234305924,
+          0.2475685234305924,
+          0.2475685234305924
+        ],
+        "position": [
+          40,
+          0,
+          200
+        ],
+        "orientation": [
+          0,
+          1,
+          0,
+          6.123233995736766e-17
+        ],
+        "particles": 1
+      }
+    ]
+  }
+}

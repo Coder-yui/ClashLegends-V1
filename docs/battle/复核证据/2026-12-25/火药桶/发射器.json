@@ -1,0 +1,976 @@
+{
+  "camera": "620x484, field width 404, map projection, high",
+  "measure": "Turn off one batch, compare RGB max channel difference >=2/255. n = affected pixels, m = maximum channel delta, longest = longest run >= 8, t = authority tick. For hit use target 8 only.",
+  "ringTest": "1200x1200 overhead, 0.3 map units per pixel, grass #688060. Peak and half-height indices from radial mean.",
+  "rim": {
+    "warning_ally": [
+      {
+        "t": 0,
+        "n": 1,
+        "peak": 27.212773224043715,
+        "at": 466,
+        "half": [
+          462,
+          468
+        ],
+        "v": [
+          [
+            456,
+            5.7
+          ],
+          [
+            464,
+            18.5
+          ]
+        ]
+      },
+      {
+        "t": 0.016666666666666666,
+        "n": 1,
+        "peak": 27.212773224043715,
+        "at": 466,
+        "half": [
+          462,
+          468
+        ],
+        "v": [
+          [
+            456,
+            5.7
+          ],
+          [
+            464,
+            18.5
+          ]
+        ]
+      },
+      {
+        "t": 0.05,
+        "n": 1,
+        "peak": 27.21243169398907,
+        "at": 466,
+        "half": [
+          462,
+          468
+        ],
+        "v": [
+          [
+            456,
+            5.7
+          ],
+          [
+            464,
+            18.5
+          ]
+        ]
+      },
+      {
+        "t": 1,
+        "n": 1,
+        "peak": 27.223702185792348,
+        "at": 466,
+        "half": [
+          462,
+          468
+        ],
+        "v": [
+          [
+            456,
+            5.7
+          ],
+          [
+            464,
+            18.5
+          ]
+        ]
+      },
+      {
+        "t": 3.98,
+        "n": 1,
+        "peak": 27.208674863387976,
+        "at": 466,
+        "half": [
+          462,
+          468
+        ],
+        "v": [
+          [
+            456,
+            5.7
+          ],
+          [
+            464,
+            18.5
+          ]
+        ]
+      },
+      {
+        "t": 4.02,
+        "n": 1,
+        "peak": 27.20935792349727,
+        "at": 466,
+        "half": [
+          462,
+          468
+        ],
+        "v": [
+          [
+            456,
+            5.7
+          ],
+          [
+            464,
+            18.5
+          ]
+        ]
+      },
+      {
+        "t": 8,
+        "n": 1,
+        "peak": 27.188524590163933,
+        "at": 466,
+        "half": [
+          462,
+          468
+        ],
+        "v": [
+          [
+            456,
+            5.7
+          ],
+          [
+            464,
+            18.6
+          ]
+        ]
+      },
+      {
+        "t": 20.9,
+        "n": 1,
+        "peak": 27.211748633879782,
+        "at": 466,
+        "half": [
+          462,
+          468
+        ],
+        "v": [
+          [
+            456,
+            5.7
+          ],
+          [
+            464,
+            18.5
+          ]
+        ]
+      }
+    ],
+    "warning_enemy": [
+      {
+        "t": 0,
+        "n": 1,
+        "peak": 63.65539617486339,
+        "at": 466,
+        "half": [
+          462,
+          468
+        ],
+        "v": [
+          [
+            456,
+            13.3
+          ],
+          [
+            464,
+            43.4
+          ]
+        ]
+      },
+      {
+        "t": 0.016666666666666666,
+        "n": 1,
+        "peak": 63.65539617486339,
+        "at": 466,
+        "half": [
+          462,
+          468
+        ],
+        "v": [
+          [
+            456,
+            13.3
+          ],
+          [
+            464,
+            43.4
+          ]
+        ]
+      },
+      {
+        "t": 0.05,
+        "n": 1,
+        "peak": 63.65539617486339,
+        "at": 466,
+        "half": [
+          462,
+          468
+        ],
+        "v": [
+          [
+            456,
+            13.3
+          ],
+          [
+            464,
+            43.4
+          ]
+        ]
+      },
+      {
+        "t": 1,
+        "n": 1,
+        "peak": 63.657786885245905,
+        "at": 466,
+        "half": [
+          462,
+          468
+        ],
+        "v": [
+          [
+            456,
+            13.3
+          ],
+          [
+            464,
+            43.3
+          ]
+        ]
+      },
+      {
+        "t": 3.98,
+        "n": 1,
+        "peak": 63.64002732240437,
+        "at": 466,
+        "half": [
+          462,
+          468
+        ],
+        "v": [
+          [
+            456,
+            13.3
+          ],
+          [
+            464,
+            43.4
+          ]
+        ]
+      },
+      {
+        "t": 4.02,
+        "n": 1,
+        "peak": 63.63353825136612,
+        "at": 466,
+        "half": [
+          462,
+          468
+        ],
+        "v": [
+          [
+            456,
+            13.3
+          ],
+          [
+            464,
+            43.4
+          ]
+        ]
+      },
+      {
+        "t": 8,
+        "n": 1,
+        "peak": 63.61441256830601,
+        "at": 466,
+        "half": [
+          462,
+          468
+        ],
+        "v": [
+          [
+            456,
+            13.3
+          ],
+          [
+            464,
+            43.4
+          ]
+        ]
+      },
+      {
+        "t": 20.9,
+        "n": 1,
+        "peak": 63.67247267759563,
+        "at": 466,
+        "half": [
+          462,
+          468
+        ],
+        "v": [
+          [
+            456,
+            13.3
+          ],
+          [
+            464,
+            43.4
+          ]
+        ]
+      }
+    ]
+  },
+  "layers": [
+    {
+      "system": "warning_ally",
+      "entryHash": "5bbdf5c8",
+      "binChunk": "2c7695e8cf273e19",
+      "index": 0,
+      "name": "Aoe_ring",
+      "bind": 1,
+      "pass": 100,
+      "quadType": 3,
+      "blendMode": 0,
+      "miscRenderFlags": 1,
+      "groundLayer": false,
+      "texturePath": "ASSETS/Characters/Gangplank/Skins/Base/Particles/Gangplank_Base_Aoe_outerring.tex",
+      "meshPath": "ASSETS/Characters/Gangplank/Skins/Base/Particles/Gangplank_Base_Aoe_Ring_mesh.scb",
+      "fixedAlphaUV": true,
+      "atlas": {
+        "divisions": [
+          1,
+          1
+        ],
+        "frames": 1,
+        "start": 0,
+        "rate": 0,
+        "birthRate": {
+          "constant": [
+            1
+          ],
+          "keys": [],
+          "tables": []
+        },
+        "randomStart": false
+      },
+      "scaleFields": {},
+      "maxPixelDelta": {
+        "0": {
+          "t": 31,
+          "n": 8558,
+          "m": 29,
+          "longest": 88
+        }
+      }
+    },
+    {
+      "system": "warning_enemy",
+      "entryHash": "fc98b938",
+      "binChunk": "2c7695e8cf273e19",
+      "index": 0,
+      "name": "Aoe_Ring",
+      "bind": 1,
+      "pass": 100,
+      "quadType": 3,
+      "blendMode": 0,
+      "miscRenderFlags": 1,
+      "groundLayer": false,
+      "texturePath": "ASSETS/Characters/Gangplank/Skins/Base/Particles/Gangplank_Base_Aoe_outerring.tex",
+      "meshPath": "ASSETS/Characters/Gangplank/Skins/Base/Particles/Gangplank_Base_Aoe_Ring_mesh.scb",
+      "fixedAlphaUV": true,
+      "atlas": {
+        "divisions": [
+          1,
+          1
+        ],
+        "frames": 1,
+        "start": 0,
+        "rate": 0,
+        "birthRate": {
+          "constant": [
+            1
+          ],
+          "keys": [],
+          "tables": []
+        },
+        "randomStart": false
+      },
+      "scaleFields": {},
+      "maxPixelDelta": {
+        "1": {
+          "t": 31,
+          "n": 8558,
+          "m": 68,
+          "longest": 112
+        }
+      }
+    },
+    {
+      "system": "explosion",
+      "entryHash": "12ebf2c8",
+      "binChunk": "6b8c224eeb105a75",
+      "index": 0,
+      "name": "aoe_outerring",
+      "bind": 1,
+      "pass": 0,
+      "quadType": 3,
+      "blendMode": 4,
+      "miscRenderFlags": 0,
+      "groundLayer": false,
+      "texturePath": "ASSETS/Characters/Gangplank/Skins/Base/Particles/Gangplank_Base_AoE_outerring_tex.tex",
+      "meshPath": "ASSETS/Characters/Gangplank/Skins/Base/Particles/Gangplank_Base_outerring_aoe_mesh.scb",
+      "fixedAlphaUV": true,
+      "atlas": {
+        "divisions": [
+          0.8,
+          1
+        ],
+        "frames": 1,
+        "start": 0,
+        "rate": 0,
+        "birthRate": {
+          "constant": [
+            1
+          ],
+          "keys": [],
+          "tables": []
+        },
+        "randomStart": false
+      },
+      "scaleFields": {},
+      "maxPixelDelta": {
+        "0": {
+          "t": 70,
+          "n": 64456,
+          "m": 5,
+          "longest": 0
+        },
+        "1": {
+          "t": 70,
+          "n": 86458,
+          "m": 5,
+          "longest": 0
+        }
+      }
+    },
+    {
+      "system": "explosion",
+      "entryHash": "12ebf2c8",
+      "binChunk": "6b8c224eeb105a75",
+      "index": 1,
+      "name": "flash_image",
+      "bind": 1,
+      "pass": 9,
+      "quadType": 0,
+      "blendMode": 1,
+      "miscRenderFlags": 0,
+      "groundLayer": false,
+      "texturePath": "ASSETS/Characters/Gangplank/Skins/Base/Particles/Gangplank_Base_E_barrel_image.tex",
+      "atlas": {
+        "divisions": [
+          1,
+          1
+        ],
+        "frames": 1,
+        "start": 0,
+        "rate": 0,
+        "birthRate": {
+          "constant": [
+            1
+          ],
+          "keys": [],
+          "tables": []
+        },
+        "randomStart": false
+      },
+      "scaleFields": {},
+      "maxPixelDelta": {
+        "0": {
+          "t": 66,
+          "n": 14867,
+          "m": 89,
+          "longest": 110
+        },
+        "1": {
+          "t": 66,
+          "n": 15736,
+          "m": 91,
+          "longest": 103
+        }
+      }
+    },
+    {
+      "system": "explosion",
+      "entryHash": "12ebf2c8",
+      "binChunk": "6b8c224eeb105a75",
+      "index": 2,
+      "name": "wood_pieces",
+      "bind": 0,
+      "pass": 5,
+      "quadType": 0,
+      "blendMode": 1,
+      "miscRenderFlags": 0,
+      "groundLayer": false,
+      "texturePath": "ASSETS/Characters/Gangplank/Skins/Base/Particles/Gangplank_Base_E_crit_woodpieces.tex",
+      "atlas": {
+        "divisions": [
+          2,
+          2
+        ],
+        "frames": 4,
+        "start": 0,
+        "rate": 0,
+        "birthRate": {
+          "constant": [
+            1
+          ],
+          "keys": [],
+          "tables": []
+        },
+        "randomStart": true
+      },
+      "scaleFields": {},
+      "maxPixelDelta": {
+        "0": {
+          "t": 70,
+          "n": 3704,
+          "m": 81,
+          "longest": 35
+        },
+        "1": {
+          "t": 70,
+          "n": 3887,
+          "m": 101,
+          "longest": 39
+        }
+      }
+    },
+    {
+      "system": "explosion",
+      "entryHash": "12ebf2c8",
+      "binChunk": "6b8c224eeb105a75",
+      "index": 3,
+      "name": "ground_firering",
+      "bind": 0,
+      "pass": 1,
+      "quadType": 1,
+      "blendMode": 0,
+      "miscRenderFlags": 0,
+      "groundLayer": false,
+      "texturePath": "ASSETS/Characters/Gangplank/Skins/Base/Particles/Gangplank_Base_E_barrel_lightflash.tex",
+      "atlas": {
+        "divisions": [
+          1,
+          1
+        ],
+        "frames": 1,
+        "start": 0,
+        "rate": 0,
+        "birthRate": {
+          "constant": [
+            1
+          ],
+          "keys": [],
+          "tables": []
+        },
+        "randomStart": false
+      },
+      "scaleFields": {},
+      "maxPixelDelta": {
+        "0": {
+          "t": 66,
+          "n": 38586,
+          "m": 127,
+          "longest": 134
+        },
+        "1": {
+          "t": 66,
+          "n": 36588,
+          "m": 152,
+          "longest": 248
+        }
+      }
+    },
+    {
+      "system": "explosion",
+      "entryHash": "12ebf2c8",
+      "binChunk": "6b8c224eeb105a75",
+      "index": 4,
+      "name": "sparks",
+      "bind": 0,
+      "pass": 10,
+      "quadType": 0,
+      "blendMode": 0,
+      "miscRenderFlags": 0,
+      "groundLayer": false,
+      "texturePath": "ASSETS/Characters/Gangplank/Skins/Base/Particles/common_FB_brazierFire_Ash_01.tex",
+      "atlas": {
+        "divisions": [
+          2,
+          2
+        ],
+        "frames": 4,
+        "start": 0,
+        "rate": 0,
+        "birthRate": {
+          "constant": [
+            1
+          ],
+          "keys": [],
+          "tables": []
+        },
+        "randomStart": true
+      },
+      "scaleFields": {},
+      "maxPixelDelta": {
+        "0": {
+          "t": 66,
+          "n": 24292,
+          "m": 219,
+          "longest": 182
+        },
+        "1": {
+          "t": 66,
+          "n": 24591,
+          "m": 215,
+          "longest": 223
+        }
+      }
+    },
+    {
+      "system": "explosion",
+      "entryHash": "12ebf2c8",
+      "binChunk": "6b8c224eeb105a75",
+      "index": 5,
+      "name": "pop_spikes",
+      "bind": 0,
+      "pass": 1,
+      "quadType": 2,
+      "blendMode": 1,
+      "miscRenderFlags": 0,
+      "groundLayer": false,
+      "texturePath": "ASSETS/Characters/Gangplank/Skins/Base/Particles/Gangplank_Base_E_barrel_spikes.tex",
+      "atlas": {
+        "divisions": [
+          4,
+          1
+        ],
+        "frames": 4,
+        "start": 0,
+        "rate": 0,
+        "birthRate": {
+          "constant": [
+            1
+          ],
+          "keys": [],
+          "tables": []
+        },
+        "randomStart": true
+      },
+      "scaleFields": {},
+      "maxPixelDelta": {
+        "0": {
+          "t": 68,
+          "n": 20552,
+          "m": 111,
+          "longest": 145
+        },
+        "1": {
+          "t": 66,
+          "n": 18057,
+          "m": 226,
+          "longest": 91
+        }
+      }
+    },
+    {
+      "system": "explosion",
+      "entryHash": "12ebf2c8",
+      "binChunk": "6b8c224eeb105a75",
+      "index": 6,
+      "name": "smoke",
+      "bind": 0,
+      "pass": 2,
+      "quadType": 0,
+      "blendMode": 1,
+      "miscRenderFlags": 0,
+      "groundLayer": false,
+      "texturePath": "ASSETS/Characters/Gangplank/Skins/Base/Particles/common_SRU_explosion_smoke.tex",
+      "fixedAlphaUV": true,
+      "atlas": {
+        "divisions": [
+          1,
+          1
+        ],
+        "frames": 1,
+        "start": 0,
+        "rate": 0,
+        "birthRate": {
+          "constant": [
+            1
+          ],
+          "keys": [],
+          "tables": []
+        },
+        "randomStart": false
+      },
+      "scaleFields": {},
+      "maxPixelDelta": {
+        "0": {
+          "t": 70,
+          "n": 103275,
+          "m": 233,
+          "longest": 405
+        },
+        "1": {
+          "t": 70,
+          "n": 108982,
+          "m": 181,
+          "longest": 375
+        }
+      }
+    },
+    {
+      "system": "explosion",
+      "entryHash": "12ebf2c8",
+      "binChunk": "6b8c224eeb105a75",
+      "index": 7,
+      "name": "clouds_flipbook",
+      "bind": 0,
+      "pass": 4,
+      "quadType": 0,
+      "blendMode": 1,
+      "miscRenderFlags": 0,
+      "groundLayer": false,
+      "texturePath": "ASSETS/Characters/Gangplank/Skins/Base/Particles/Gangplank_Base_E_barrel_smoke.tex",
+      "atlas": {
+        "divisions": [
+          4,
+          3
+        ],
+        "frames": 12,
+        "start": 0,
+        "rate": 32,
+        "birthRate": {
+          "constant": [
+            1
+          ],
+          "keys": [],
+          "tables": []
+        },
+        "randomStart": false
+      },
+      "scaleFields": {},
+      "maxPixelDelta": {
+        "0": {
+          "t": 68,
+          "n": 36661,
+          "m": 148,
+          "longest": 205
+        },
+        "1": {
+          "t": 68,
+          "n": 36060,
+          "m": 89,
+          "longest": 185
+        }
+      }
+    },
+    {
+      "system": "explosion",
+      "entryHash": "12ebf2c8",
+      "binChunk": "6b8c224eeb105a75",
+      "index": 8,
+      "name": "center_ground_flash",
+      "bind": 0,
+      "pass": 3,
+      "quadType": 1,
+      "blendMode": 4,
+      "miscRenderFlags": 0,
+      "groundLayer": false,
+      "texturePath": "ASSETS/Characters/Gangplank/Skins/Base/Particles/common_FB_explosion_centerFlare.tex",
+      "atlas": {
+        "divisions": [
+          1,
+          1
+        ],
+        "frames": 1,
+        "start": 0,
+        "rate": 0,
+        "birthRate": {
+          "constant": [
+            1
+          ],
+          "keys": [],
+          "tables": []
+        },
+        "randomStart": false
+      },
+      "scaleFields": {},
+      "maxPixelDelta": {
+        "0": {
+          "t": 65,
+          "n": 72784,
+          "m": 178,
+          "longest": 169
+        },
+        "1": {
+          "t": 65,
+          "n": 75831,
+          "m": 176,
+          "longest": 323
+        }
+      }
+    },
+    {
+      "system": "explosion",
+      "entryHash": "12ebf2c8",
+      "binChunk": "6b8c224eeb105a75",
+      "index": 9,
+      "name": "ground_burn_decal",
+      "bind": 0,
+      "pass": 0,
+      "quadType": 1,
+      "blendMode": 1,
+      "miscRenderFlags": 1,
+      "groundLayer": true,
+      "texturePath": "ASSETS/Characters/Gangplank/Skins/Base/Particles/Gangplank_Base_E_ground_shadow.tex",
+      "atlas": {
+        "divisions": [
+          1,
+          1
+        ],
+        "frames": 1,
+        "start": 0,
+        "rate": 0,
+        "birthRate": {
+          "constant": [
+            1
+          ],
+          "keys": [],
+          "tables": []
+        },
+        "randomStart": false
+      },
+      "scaleFields": {},
+      "maxPixelDelta": {
+        "0": {
+          "t": 74,
+          "n": 67455,
+          "m": 155,
+          "longest": 298
+        },
+        "1": {
+          "t": 74,
+          "n": 72301,
+          "m": 147,
+          "longest": 311
+        }
+      }
+    },
+    {
+      "system": "hit",
+      "entryHash": "6f8ab3a9",
+      "binChunk": "b133a5210a0d871c",
+      "index": 0,
+      "name": "flash",
+      "bind": 0,
+      "pass": -1000,
+      "quadType": 0,
+      "blendMode": 0,
+      "miscRenderFlags": 1,
+      "groundLayer": false,
+      "texturePath": "ASSETS/Characters/Gangplank/Skins/Base/Particles/Gangplank_Base_hit_flash.tex",
+      "atlas": {
+        "divisions": [
+          1,
+          1
+        ],
+        "frames": 1,
+        "start": 0,
+        "rate": 0,
+        "birthRate": {
+          "constant": [
+            1
+          ],
+          "keys": [],
+          "tables": []
+        },
+        "randomStart": false
+      },
+      "scaleFields": {
+        "offset": 0.004999999888241291
+      },
+      "maxPixelDelta": {
+        "0": {
+          "t": 65,
+          "n": 62812,
+          "m": 181,
+          "longest": 221
+        },
+        "1": {
+          "t": 65,
+          "n": 62014,
+          "m": 225,
+          "longest": 225
+        }
+      }
+    },
+    {
+      "system": "hit",
+      "entryHash": "6f8ab3a9",
+      "binChunk": "b133a5210a0d871c",
+      "index": 1,
+      "name": "sparks",
+      "bind": 1,
+      "pass": 0,
+      "quadType": 0,
+      "blendMode": 4,
+      "miscRenderFlags": 0,
+      "groundLayer": false,
+      "texturePath": "ASSETS/Characters/Gangplank/Skins/Base/Particles/Gangplank_Base_hit_spark.tex",
+      "atlas": {
+        "divisions": [
+          1,
+          1
+        ],
+        "frames": 1,
+        "start": 0,
+        "rate": 0,
+        "birthRate": {
+          "constant": [
+            1
+          ],
+          "keys": [],
+          "tables": []
+        },
+        "randomStart": false
+      },
+      "scaleFields": {
+        "offset": 0.004999999888241291
+      },
+      "maxPixelDelta": {
+        "0": {
+          "t": 66,
+          "n": 488,
+          "m": 88,
+          "longest": 22
+        },
+        "1": {
+          "t": 70,
+          "n": 584,
+          "m": 134,
+          "longest": 14
+        }
+      }
+    }
+  ]
+}
