@@ -241,8 +241,10 @@ def calibrate(source, profile):
                 name, marker, ref = "LuluFaerie", 0.4 * window, "LuluFaerie / project pose 40%"
             elif asset == "soul_tentacle":
                 attack = graph.split('"Attack1_BASE" = AtomicClipData {', 1)[1].split("mAnimationResourceData:", 1)[0]
-                assert "mStartFrame: f32 = 22" in attack
-                name, marker, ref = "IllaoiMinion", 22 / 30, "IllaoiMinion Attack1_BASE ground impact 22/30"
+                assert "mStartFrame: f32 = 22" in attack and "IllaoiTentacleAttack_Ground_Hit" in attack
+                # Frame 22 schedules audio while the tip is still behind the base.
+                # At frame 28 Tentacle7 and Tentacle10 first lie along the strike.
+                name, marker, ref = "IllaoiMinion", 28 / 30, "IllaoiMinion Attack1_BASE sound 22/30 / project contact pose 28/30"
             else:
                 name, marker, ref, spell = sample(source, owner, asset, binding, graph, clip)
             if asset == "tryndamere":

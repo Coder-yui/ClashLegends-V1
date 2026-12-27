@@ -535,6 +535,8 @@ pub struct VisualState {
     #[serde(skip_serializing_if = "Option::is_none")]
     pub void_birth_origin: Option<Point>,
     #[serde(skip_serializing_if = "Option::is_none")]
+    pub void_gate_origin: Option<Point>,
+    #[serde(skip_serializing_if = "Option::is_none")]
     pub lifesteal_start: Option<u64>,
     #[serde(skip_serializing_if = "Option::is_none")]
     pub sand_ward_until: Option<u64>,

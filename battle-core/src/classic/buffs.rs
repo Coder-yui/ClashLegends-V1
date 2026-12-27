@@ -1,7 +1,7 @@
 //! Active modifiers and their expiration. A channel releases control first,
 //! then individual buffs expire before the next aura pass.
 use super::units::stat;
-use crate::{time::ceil_ticks, timeline::Origin, Actor, Battle, Control, Effect, Point, Role};
+use crate::{time::ceil_ticks, timeline::Origin, Actor, Battle, Control, Role};
 
 impl Actor {
     pub(crate) fn slow_field_radius(&self, tick: u64) -> Option<f64> {
@@ -141,8 +141,12 @@ impl Battle {
             }
             if let Some((due, _, s)) = a.card_state.status.reduction {
                 if due <= self.tick {
-                    bursts.push((a.id, a.team, a.pos, s));
+                    // The timer runs through stasis, but an expiry inside it
+                    // produces neither damage nor a deferred burst on release.
                     a.card_state.status.reduction = None;
+                    if a.can_trigger_expiry() {
+                        bursts.push((a.id, s));
+                    }
                 }
             }
         }
@@ -156,22 +160,9 @@ impl Battle {
                 &mut changes,
             );
         }
-        for (id, team, pos, s) in bursts {
+        for (id, s) in bursts {
             self.unit_phase(id, "aftershock:explode", None);
-            self.resolve_effects(
-                Origin {
-                    caster: id,
-                    team,
-                    origin: pos,
-                    source_pos: pos,
-                    direction: Point::new(0., 1.),
-                },
-                crate::Shape::Circle {
-                    radius: stat(s, "radius", 0.),
-                },
-                &[Effect::Damage(stat(s, "damage", 0.) as i32)],
-                &mut changes,
-            );
+            self.nova(self.context(id), s, &mut changes);
         }
         if !changes.is_empty() {
             self.commit(changes);

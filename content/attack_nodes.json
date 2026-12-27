@@ -712,7 +712,7 @@
     },
     "soul_tentacle": {
       "attack": [
-        {"clip": "illaoiminion_attack1", "markerUs": 733333, "source": "IllaoiMinion Attack1_BASE ground impact 22/30"}
+        {"clip": "illaoiminion_attack1", "markerUs": 933333, "source": "IllaoiMinion Attack1_BASE sound 22/30 / project contact pose 28/30"}
       ]
     },
     "thorn_spitter": {

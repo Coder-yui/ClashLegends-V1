@@ -119,18 +119,25 @@ impl Battle {
         let to = &self.actors[&target];
         let from = &self.actors[&source];
         let dir = (to.pos - from.pos).unit().unwrap_or(from.facing);
+        let landing = to.pos - dir * to.def.radius;
         let impact = self.tick
             + u64::from(ceil_ticks(
                 from.def.rules.unwrap()["sacrifice_delay"].as_f64().unwrap(),
             ));
         self.effect_paths.push(crate::model::EffectPath {
-            source_kind: None,
+            source_kind: Some(from.def.key),
             owner: source,
             team: from.team,
             kind: "sacrifice",
-            pose: None,
+            // The jumper can grow and leave the field in the same step.
+            // Its preceding body snapshot need not have the launch radius.
+            pose: Some(crate::model::ReleasedPose {
+                facing: dir,
+                radius: from.def.radius,
+                cast_end: impact,
+            }),
             target: Some(target),
-            path: vec![from.pos, to.pos - dir * to.def.radius],
+            path: vec![from.pos, landing],
             start: self.tick,
             impact,
             end: impact + 1,
@@ -141,9 +148,9 @@ impl Battle {
             ctx: Origin {
                 caster: source,
                 team: a.team,
-                origin: a.pos,
+                origin: landing,
                 source_pos: a.pos,
-                direction: a.facing,
+                direction: dir,
             },
             spec: s,
             due: impact,
@@ -260,27 +267,21 @@ impl Battle {
                 continue;
             }
             match job.stage {
-                Stage::Sacrifice(id, damage, mut origin) => {
-                    if self.actors.get(&id).is_some_and(|b| {
+                Stage::Sacrifice(id, damage, origin) => {
+                    // A committed jump lands at its original point even if the
+                    // building is gone or protected. Only a hit has a receiver.
+                    let hit = self.actors.get(&id).is_some_and(|b| {
                         b.def.role.structure()
                             && Body::from(b).allows(job.ctx.team, job.ctx.source_pos)
-                    }) {
-                        origin.owner = id;
-                        let position = self
-                            .effect_paths
-                            .iter()
-                            .find(|p| {
-                                p.owner == job.ctx.caster
-                                    && p.kind == "sacrifice"
-                                    && p.impact == self.tick
-                            })
-                            .and_then(|p| p.path.last())
-                            .copied()
-                            .unwrap_or(self.actors[&id].pos);
-                        if !self.consume_effect_shield(id, &mut changes) {
-                            self.action_phase(origin, "sacrifice:impact", position, Some(id));
-                            changes.push(Change::delivered(job.ctx.caster, id, -damage));
-                        }
+                    }) && !self.consume_effect_shield(id, &mut changes);
+                    self.action_phase(
+                        origin,
+                        "sacrifice:impact",
+                        job.ctx.origin,
+                        hit.then_some(id),
+                    );
+                    if hit {
+                        changes.push(Change::delivered(job.ctx.caster, id, -damage));
                     }
                 }
                 Stage::Snip(n, phase) => {

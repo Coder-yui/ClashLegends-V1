@@ -74,7 +74,9 @@ pub(crate) struct FormsState {
     pub(crate) hit_form: crate::control_rules::DeferredTrigger,
     pub(crate) timed_form: crate::control_rules::DeferredTrigger,
     pub(crate) haste: Option<super::forms::FormHaste>,
+    // Wild Growth and Void Empowerment can each grant health once, in either order.
     pub(super) permanent_growth: Option<crate::forms::BodyGrowth>,
+    pub(super) void_empowerment: Option<(u64, crate::forms::BodyGrowth)>,
     // Expiry, temporary bonus health and temporary radius multiplier.
     pub(super) growth: Option<(u64, i32, f64)>,
 }
@@ -144,8 +146,8 @@ pub(crate) struct LifecycleState {
     pub(crate) alert_lost_at: Option<u64>,
     pub(crate) blast_ratio: Option<f64>,
     pub(crate) skip_reward: bool,
-    pub(crate) void_empower_start: Option<u64>,
     pub(crate) void_birth_origin: Option<Point>,
+    pub(crate) void_gate_origin: Option<Point>,
     pub(crate) burning_aura: bool,
 }
 
@@ -160,6 +162,10 @@ pub(crate) struct PresentationState {
 impl CardState {
     pub(crate) fn body_growth(&self) -> crate::forms::BodyGrowth {
         let mut growth = self.forms.permanent_growth.unwrap_or_default();
+        if let Some((_, own)) = self.forms.void_empowerment {
+            growth.bonus_hp += own.bonus_hp;
+            growth.radius_scale *= own.radius_scale;
+        }
         if let Some((_, bonus_hp, scale)) = self.forms.growth {
             growth.bonus_hp += bonus_hp;
             growth.radius_scale *= scale;

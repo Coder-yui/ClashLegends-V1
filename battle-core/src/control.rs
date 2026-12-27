@@ -8,6 +8,16 @@ pub(crate) enum ControlOutcome {
 }
 
 impl Actor {
+    /// Stasis isolates the unit from combat. Expiry, action interruption and
+    /// deferred triggers have their own clocks and must not use this as a pause.
+    pub(crate) fn effects_enabled(&self) -> bool {
+        !self.has(Control::Stasis)
+    }
+
+    pub(crate) fn can_trigger_expiry(&self) -> bool {
+        self.hp > 0 && self.effects_enabled()
+    }
+
     pub(crate) fn accepts_status(&self, tick: u64) -> bool {
         self.def.role != Role::Nexus && self.untargetable_until() <= tick
     }

@@ -204,6 +204,22 @@ impl Battle {
     }
     fn summoned(&mut self, source: Id, child: Id) {
         self.inherit_owner(source, child);
+        // Void Burst removes the gate on this very step. Keep the departure
+        // point for the entrance animation without moving the collision body.
+        if let Some(gate) = self
+            .actors
+            .get(&source)
+            .filter(|a| a.def.key == "void_gate")
+        {
+            let origin = gate.pos;
+            if let Some(a) = self
+                .actors
+                .get_mut(&child)
+                .filter(|a| a.def.key == "void_spawn_single")
+            {
+                a.card_state.lifecycle.void_gate_origin = Some(origin);
+            }
+        }
         self.emit(Fact::Summoned { source, child });
     }
     fn emit(&mut self, fact: Fact) {

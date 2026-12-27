@@ -128,12 +128,18 @@ impl Battle {
                 // Recasting a timed form in the workbench closes the current
                 // form. Its exit owns this cast's deadline, just as on expiry.
                 let closing = ability.kind == SkillKind::TimedForm && a.card_state.forms.changed;
-                if self.change_card_form(ctx.caster, true, Some(ability.cast.windows[0].duration))
-                    && closing
-                {
-                    let state = &mut self.actors.get_mut(&ctx.caster).unwrap().card_state;
-                    if let Some(exit) = state.forms.transition {
-                        state.cast.end = exit.end();
+                if self.change_card_form(ctx.caster, true, Some(ability.cast.windows[0].duration)) {
+                    let actor = self.actors.get_mut(&ctx.caster).unwrap();
+                    if closing {
+                        let state = &mut actor.card_state;
+                        if let Some(exit) = state.forms.transition {
+                            state.cast.end = exit.end();
+                        }
+                    } else if ability.kind == SkillKind::ToggleForm && s["max_uses"] == 1 {
+                        // One-way transformations retire the old form's action.
+                        // Repeatable toggles such as Switcheroo keep theirs.
+                        actor.def.skill = None;
+                        actor.card_state.equipped_skill = None;
                     }
                 }
             }
@@ -170,10 +176,10 @@ impl Battle {
                 }
             }
             SkillKind::SacrificeEmpower => {
-                if !a.apply_permanent_growth(s) {
+                if a.card_state.forms.void_empowerment.is_some() {
                     return;
                 }
-                a.card_state.lifecycle.void_empower_start = Some(tick);
+                a.card_state.forms.void_empowerment = Some((tick, a.grant_growth(s)));
                 a.empowerment = Some(crate::status::Empowerment {
                     until: u64::MAX,
                     damage: (1000. * stat(s, "damage_multiplier", 1.)).round() as u16,

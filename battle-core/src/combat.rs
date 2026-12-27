@@ -108,7 +108,10 @@ pub(crate) fn decide(
         }
         a.reload_left = 0;
     }
-    if a.drain.active_left == 0 {
+    // An effigy never turns to a recipient. Its mobile form faces the
+    // initial target until the next round, unless movement takes over.
+    let fixed_drain = a.def.role.structure() && matches!(a.def.action, Action::Drain { .. });
+    if !fixed_drain && a.drain.active_left == 0 && a.drain.pause_left == 0 {
         a.facing = (b.pos - a.pos).unit().unwrap_or(a.facing);
     }
     match a.def.action {

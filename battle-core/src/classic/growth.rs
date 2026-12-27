@@ -9,6 +9,11 @@ impl Actor {
         if self.card_state.forms.permanent_growth.is_some() {
             return false;
         }
+        self.card_state.forms.permanent_growth = Some(self.grant_growth(spec));
+        true
+    }
+
+    pub(super) fn grant_growth(&mut self, spec: &Value) -> crate::forms::BodyGrowth {
         let growth = crate::forms::BodyGrowth {
             bonus_hp: (f64::from(self.def.hp) * stat(spec, "health_bonus_ratio", 0.)).round()
                 as i32,
@@ -18,9 +23,8 @@ impl Actor {
         self.contact.requested = None;
         growth.apply(&mut self.def);
         self.hp += growth.bonus_hp;
-        self.card_state.forms.permanent_growth = Some(growth);
         self.route_goal = None;
-        true
+        growth
     }
 }
 impl Battle {
