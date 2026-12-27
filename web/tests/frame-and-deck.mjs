@@ -6,6 +6,7 @@ import { baselineCursor, endsFlight, firstContactBlast, flightContact, FrameStre
 import { BattleClock } from "../src/battle/clock.ts";
 import { entranceShake } from "../src/field/entrance-shake.ts";
 import { drawCombatNotices } from "../src/field/combat-text.ts";
+import { drawSummonFlight } from "../src/battle/summon-flight.ts";
 import { bodyOpacity, controlRow, WalkPath, moveStatus, restoreSlowStrips, rewindHidesBody, showUntargetable, slowLifetime } from "../src/battle/status-effects.ts";
 import {
   activeSlots,
@@ -19,6 +20,29 @@ import {
 import { cardSources } from "../src/bindings/loadout.ts";
 import { activeSkillState } from "../src/match/active-skill.ts";
 import { readySkillMarks } from "../src/models/skill-mark.ts";
+
+test("the two Pix flights keep their fixed endpoints and bright core after Lulu leaves", () => {
+  for (const side of [0, 1]) for (const sign of [-1, 1]) {
+    const x = v => side ? 720 - v : v;
+    const y = v => side ? 1280 - v : v;
+    const flight = {source: 7, sourceScale: 1, sourceAirborne: false, airborne: true,
+      origin: { x: 300, y: 820 }, destination: { x: 300 + sign * 60, y: 820 }, start: 165, arrival: 170};
+    const projection = Math.cos(Math.PI / 5);
+    const lift = 40 * Math.tan(Math.PI / 5);
+    for (const age of [0, 3, 4.5, 5]) {
+      const circles = [];
+      const ctx = { save() {}, restore() {}, beginPath() {}, moveTo() {}, lineTo() {}, stroke() {}, fill() {},
+        arc(px, py, r) { circles.push([px, py, r, this.fillStyle]); } };
+      drawSummonFlight(ctx, flight, 165 + age, projection, x, y);
+      const head = circles.slice(-3);
+      assert.deepEqual(head.map(c => c[2]), [9, 4, 1.8]);
+      for (const [px, py] of head) {
+        assert.ok(Math.abs(px - x(300 + sign * 12 * age)) < 1e-6);
+        assert.ok(Math.abs(py - (y(820) - lift * (.7 + (2.55 - .7) * age / 5))) < 1e-6);
+      }
+    }
+  }
+});
 
 test("only a usable private unit skill marks its current caster", () => {
   const card = { type: "unit" }, skill = { id: "ashe.volley", cost: 2 };
@@ -478,6 +502,11 @@ test("impact triggers distinguish a defended flight, a burst and an actual recip
   assert.equal(attackImpact("jayce", { first: true, form: false }, 0), "jayce/first_hit_r");
   assert.equal(attackImpact("daisy", { cycle: 3 }, 0), "ivern/slam");
   assert.equal(attackImpact("hecarim", {}, 0), "hecarim/qtar");
+  for (const kind of ["soul_tentacle", "thorn_spitter", "vine_lasher"]) {
+    assert.equal(attackImpact(kind, {}, 0), undefined);
+    assert.equal(attackImpact(kind, { empowered: true }, 0), undefined);
+    assert.equal(attackImpact(kind, { buff: true }, 0), kind + "/hit");
+  }
   const first = { segment: 2, cycle: 3 };
   assert.equal(attackImpact("masteryi", first, 0), attackImpact("masteryi", { ...first, hitIndex: 1 }, 0));
 });

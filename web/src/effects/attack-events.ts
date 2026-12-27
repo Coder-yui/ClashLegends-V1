@@ -8,8 +8,8 @@ import { eventHeight } from "../geometry/anchors";
 import battleRules from "../../../content/battle_rules.json" with { type: "json" };
 import { sourceSize } from "./size/spell-references";
 import { worldPerParticleUnit } from "./size/dimensions";
-import { nativeAreaRadius } from "./size/calibration";
-import { attackImpact, contactBlasts, impactAnchor } from "./bindings/attack-impact";
+import { nativeAreaRadius, ruleEffectDimensions } from "./size/calibration";
+import { attackImpact, baronMeleeHits, baronRangedHit, corkiRocket, impactAnchor, rangedFishHit, tibbersHit } from "./bindings/attack-impact";
 import { fitTentacleArea } from "./bindings/tentacle";
 import { jinxEmptyCastLayers, jinxParticleScale, jinxWeapon, jinxRocket, jinxShotForm, jinxMinigunCast } from "./bindings/jinx-effects";
 import { castBindings, impacts, missiles, volleyImpacts } from "./bindings/units";
@@ -36,7 +36,7 @@ export function applyAttackCue(
       const owner = actor(release.source);
       const at = release.position ?? owner;
       if (at) for (const b of castBindings(release.skill, owner?.kind)) {
-        if (!b.trigger || (b.trigger === "area" && release.missed)) continue;
+        if (b.trigger !== "swing" && !(b.trigger === "area" && !release.missed)) continue;
         const effect = scene.place("release/" + event.seq + "/" + b.system, b.system, event.tick,
           b.scale, at, release.direction ?? owner?.facing ?? scene.facing(0), frame);
         if (effect) {
@@ -123,9 +123,12 @@ export function applyAttackCue(
     if (firstContactBlast(d)) {
       // The interceptor is only a collision point. Never attach a burst
       // to its model or play another successful hit for each recipient.
-      const blast = contactBlasts[d.source_kind];
-      if (blast) scene.place("blast/" + event.seq, blast.system, event.tick, worldPerParticleUnit,
-        d.splash?.[0] ?? d.position, scene.facing(d.team === "Red" ? 1 : 0), frame, blast.height);
+      if (d.source_kind === "corki") {
+        const { blast } = corkiRocket(d.action);
+        const [radius, native] = ruleEffectDimensions[blast];
+        scene.place("blast/" + event.seq, blast, event.tick, (d.splash?.[1] ?? radius) / native,
+          d.splash?.[0] ?? d.position, scene.facing(d.team === "Red" ? 1 : 0), frame, 0);
+      }
       return;
     }
     if (d.source_kind === "siege_minion" && d.splash) {
@@ -162,9 +165,9 @@ export function applyAttackCue(
           ? volleyImpacts[d.source_kind]
           : nativeHit ?? impacts[d.source_kind];
     if (sys && d.position) {
-      const receiverFacing = sys === "baron/ranged_hit" || sys === "sun_disc/hit" ||
+      const receiverFacing = sys === baronRangedHit || sys === rangedFishHit || sys === "sun_disc/hit" ||
         sys === "turret/blue_hit" || sys === "turret/red_hit";
-      const direction = receiverFacing ? d.direction ?? target?.facing : sys === "baron/siege_hit" ? siegeDirection : undefined;
+      const direction = receiverFacing ? d.direction ?? receiver?.facing ?? target?.facing : sys === "baron/siege_hit" ? siegeDirection : undefined;
       const hit = scene.placeHit(d.target,
         "hit/" + event.seq,
         sys,
@@ -178,8 +181,7 @@ export function applyAttackCue(
       if (hit) {
         // Older single-target cannon recordings used the receiver for their offset channels.
         if (sys === "baron/siege_hit") hit.sizePolicy = "targetLayers";
-        hit.sizeOwner = d.target;
-        if (target) attachHit(hit, target);
+        attachHit(hit, target, d.target);
         if (flight && impactAnchor(sys) === "world") hit.position.y = flight.position.y;
       }
     }
@@ -188,10 +190,19 @@ export function applyAttackCue(
       u = actor(d.source),
       target = actor(d.target);
     const hit = d.contact;
+    const point = d.position ?? target;
     let system = u && !missiles[u.kind] ? impacts[u.kind] : undefined;
     const owner = d.source_kind ?? u?.kind;
     const nativeHit = owner && hit && attackImpact(owner, hit, viewTeam(d.sourceTeam ?? u?.team ?? 0, scene.seat),
       receiver?.structure ?? target?.structure, d.secondary);
+    if (nativeHit === "soul_tentacle/hit") {
+      // P_tarMinion ejects sparks along local -Z. Every victim shares the
+      // released strip's axis, including those off its centre line.
+      const facing = d.sourceFacing ?? u?.facing;
+      if (point && facing)
+        recordedHit("contact/" + event.seq, nativeHit, d.target, point, { x: -facing.x, y: -facing.y });
+      return;
+    }
     if (nativeHit && d.position && d.direction && (owner === "reksai" || owner === "enraged_reksai")) {
       recordedHit("contact/" + event.seq, nativeHit, d.target, d.position, d.direction);
       return;
@@ -213,11 +224,11 @@ export function applyAttackCue(
         beam.beamTo = target.id;
       }
     }
-    const point = d.position ?? target;
     if (system && point && d.contact) {
       // Legacy frames have positions but no committed contact vector.
       const facing = d.sourceFacing ?? u?.facing ?? scene.facing(d.sourceTeam ?? 0);
-      const direction = system === "aatrox/passive_hit"
+      const direction = baronMeleeHits.includes(system) || system === tibbersHit ? receiver?.facing ?? target?.facing ?? facing
+        : system === "aatrox/passive_hit"
         ? d.direction ?? (u && (u.x !== point.x || u.y !== point.y) ? { x: point.x - u.x, y: point.y - u.y } : facing)
         : facing;
       const impact = scene.placeHit(d.target,
@@ -230,7 +241,7 @@ export function applyAttackCue(
         frame,
         target || impactAnchor(system) === "world" ? 0 : restHeight,
       );
-      if (impact && target) attachHit(impact, target);
+      if (impact) attachHit(impact, target, d.target);
     }
   }
 }

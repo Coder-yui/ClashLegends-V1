@@ -1,6 +1,9 @@
 import art from "../../model-art-scales.json" with { type: "json" };
 import { slowLifetime, slowSystem } from "../../battle/status-effects";
+import { secondsAt, ticksAt } from "../../battle/time";
 import { sourceSize } from "./spell-references";
+import { tentacleEnemy } from "../bindings/tentacle";
+import { nestTeamGlow } from "../../bindings/reksai";
 import rules from "../../../../content/battle_rules.json" with { type: "json" };
 
 export const electrocute = "lightning_spells/electrocute";
@@ -36,6 +39,7 @@ export const particleOwners = {
   "evolution_turret/missile": "evolution_turret",
   "evolution_turret/spawn": "evolution_turret",
   "ivern/spawn": "daisy", "ivern/slam": "daisy", "malzahar/spawn": "voidling",
+  "jack_in_the_box/spawn": "jack_in_the_box",
   "void_gate/death": "void_gate", "void_gate/idle": "void_gate",
   "void_gate/spawn": "void_gate", "void_gate/spit": "void_gate",
   "void_spawn/burst": "void_spawn", "void_spawn/death": "void_spawn",
@@ -43,6 +47,7 @@ export const particleOwners = {
   "void_spawn/spawn": "void_spawn", "void_spawn/trail": "void_spawn",
   "blitzcrank/qcas": "blitzcrank", "blitzcrank/qmis": "blitzcrank", "blitzcrank/qreturn": "blitzcrank",
   "reksai/travel": "reksai", "reksai/knockup": "reksai", "reksai/emerge_cast": "reksai",
+  [nestTeamGlow[0]]: "queen_nest", [nestTeamGlow[1]]: "queen_nest",
   "malphite/break": "malphite", "malzahar/portal_start": "malzahar", "malzahar/portal_end": "malzahar",
   "aurelionsol_q": "aurelionsol", "malzahar/grasp": "malzahar", "fiddlesticks/tether": "scarecrow",
   "demacian_standard/landing": "demacian_standard", "demacian_standard/fall": "demacian_standard",
@@ -52,6 +57,7 @@ export const particleOwners = {
   "missfortune/bullet": "missfortune", "sona/cast": "sona", "darius/execute": "darius",
   "ornn/charge": "ornn", "kayn/assassin_dash": "kayn_assassin",
   "soul_tentacle/activation": "soul_tentacle", "soul_tentacle/base_active": "soul_tentacle",
+  [tentacleEnemy]: "soul_tentacle",
 } satisfies Record<string, keyof typeof art>;
 export const ownerScale: Readonly<Record<string, number>> = Object.fromEntries(
   Object.entries(particleOwners).map(([name, owner]) => [name, art[owner] * 40]),
@@ -96,6 +102,26 @@ export const nativeAreaRadius = {
 };
 export const nativeLuxBeamWidth = sourceSize.luxWidth.value;
 
+// Both Calamity variants use teamring_circle3. The first 60 Hz particle
+// step creates the ring, then its size grows from 8 to 100 over three seconds.
+export function nativeShockwaveRadius(seconds: number) {
+  const step = Math.floor(seconds * 60 + 1e-8);
+  const life = Math.max(0, Math.min(1, (step - 1) / (60 * 3)));
+  return 30.553667 * 2 * (8 + (100 - 8) * life);
+}
+
+// Zone::view reports the radius scheduled for next_tick. Reconstruct
+// the current front on both continuous playback and a first paint mid-ring.
+export function fallingStarWave(nextRadius: number, nextTick: number, tick: number) {
+  const skill = rules.aurelionsol.active_skills[0];
+  const steps = Math.ceil(ticksAt(skill.shockwave_duration));
+  const speed = skill.shockwave_end_radius / steps;
+  const start = nextTick - Math.round(nextRadius / speed);
+  const elapsed = Math.max(0, Math.min(steps, tick - start));
+  const radius = elapsed * speed;
+  return { start, radius, scale: radius / nativeShockwaveRadius(secondsAt(elapsed)) };
+}
+
 export const phaseScales: Record<string, number> = {
   [electrocute]: electrocuteHeight / 1500, // Native bolt top above the impact, shared scale for all eight layers.
   [stormsurge]: rules.zap.radius / nativeAreaRadius.zap,
@@ -112,6 +138,8 @@ const hecarimCleave = [rules.hecarim.attack_self_radius, (199.7413454464 * 1.6)]
 // Peak of the rendered Aoe_Ring stroke, including birthScale 1.15.
 const kegWarning = [rules.powder_keg.death_burst_radius, 565.5] as const;
 export const ruleEffectDimensions: Readonly<Record<string, readonly [number, number]>> = {
+  "corki/blast": [rules.corki.active_skills[0].projectile_explosion_radius, sourceSize.corkiRocket.value],
+  "corki/big_blast": [rules.corki.active_skills[0].projectile_explosion_radius, sourceSize.corkiBigRocket.value],
   "hecarim/aoe": hecarimAura,
   "hecarim/cas": hecarimAura,
   "hecarim/qcas": hecarimCleave,
@@ -176,7 +204,9 @@ const holds: Record<string, number> = {
 // These attachments emit throughout their owning state, beyond the preview window.
 export function continuousEmission(name: string) {
   return name === "fiddlesticks/hand_sparks" ||
-    name === "soul_tentacle/base_active" ||
+    name === "nocturne/idle_trail" || name === "nocturne/idle_trail_head_01" ||
+    name === "nocturne/idle_trail_eye_01" || name === "aurelionsol_q/end" ||
+    name === "soul_tentacle/base_active" || name === tentacleEnemy || nestTeamGlow.includes(name) ||
     name === "powder_keg/warning_ally" || name === "powder_keg/warning_enemy" ||
     name === "pillar_of_ice/pillar" || name === "pantheon/enraged" || name === "jayce/stance_m" || name === "jayce/stance_r" || name === "jayce/stance_hammer" ||
     name === "voidfish/idle_teeth" || name === "voidfish_ranged/idle_teeth" ||

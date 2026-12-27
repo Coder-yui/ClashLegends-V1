@@ -4,6 +4,11 @@ import type { FlightPath } from "../effects/particles/index";
 import type { Motion } from "../motion/timing.ts";
 
 export const clawBones = ["L_Buffbone_Glb_Hand_Loc", "R_Buffbone_Glb_Hand_Loc"];
+// Skin0 calls the cyan ally variant "green". The tunnel mesh is shared.
+export const nestTeamGlow = ["queen_nest/team_green", "queen_nest/team_red"];
+// The mouth and both emitters point along model -Z. Root supplies the position
+// but its idle bone rotation would turn the smoke back towards the rocks.
+export const nestGlowMount = { bone: "Root", useModelRotation: true };
 // Both forms use only the sustained hand emitters of Skin0 Q_cas_frenzy.
 export const frenzyClaws = new Set(["Bright_glow", "Dark_Spark", "Dark_Swirl"]);
 

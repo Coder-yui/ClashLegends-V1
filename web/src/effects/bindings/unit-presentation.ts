@@ -1,4 +1,6 @@
 import { tapHits, tapRange } from "./pantheon.ts";
+import { nestTeamGlow } from "../../bindings/reksai.ts";
+import { tibbersHit } from "./attack-impact.ts";
 import { jinxBaseAttachments, jinxMinigunSystems } from "./jinx-effects.ts";
 
 interface UnitPresentation {
@@ -34,9 +36,9 @@ export const unitPresentation: Record<string, UnitPresentation | undefined> = {
   enraged_reksai: { baseEffects: enragedClaws },
   tibbers: {
     baseEffects: ["body", "arm", "hand", "leg", "foot"].map(part => "airdrop_bear/" + part),
-    skillEffects: { "airdrop_bear.furious-arrival": ["airdrop_bear/aura"] },
+    skillEffects: { "airdrop_bear.furious-arrival": ["airdrop_bear/aura", tibbersHit] },
   },
-  queen_nest: { skillEffects: { "queen_nest.queen-s-wrath": enragedClaws } },
+  queen_nest: { baseEffects: nestTeamGlow, skillEffects: { "queen_nest.queen-s-wrath": enragedClaws } },
   jayce: {
     baseEffects: ["ready_m", "ready_r", "stance_m", "stance_r", "stance_hammer",
       "first_hit_m", "first_hit_r", "swap_m", "swap_r"].map(name => "jayce/" + name),

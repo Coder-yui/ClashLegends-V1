@@ -70,7 +70,7 @@ const releaseSpeeds: Partial<Record<string, number>> = {
   gnar: gnar.projectile_speed, jayce: jayce.projectile_speed,
   ranged_minion: ranged_minion.projectile_speed, siege_minion: siege_minion.projectile_speed,
 };
-export function homingPosition(s: Frame["shots"][number], target: Unit, aim: Vector3,
+export function homingPosition(s: Frame["shots"][number], target: Pick<Unit, "x" | "y">, aim: Vector3,
   muzzle: Vector3 | undefined, height: number, tick: number, map: Frame["map"], seat: number, out: Vector3) {
   // In the hit interval, interpolate once from the previous rendered position to the body centre.
   const pos = s.contact?.from ?? s.position;

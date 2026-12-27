@@ -23,6 +23,7 @@ import { RestorationHeal, restorationDuration, restorationSystem } from "./speci
 import { regenerationSystem, VoidRegeneration } from "./special/void-regeneration";
 import { RewindHistory } from "./special/rewind-history";
 import type { Frame, Unit } from "../battle/frame";
+import type { TrailPose } from "./frame";
 import type { Point } from "../battle/presentation";
 import { jinxRocket } from "./bindings/jinx-effects";
 import {
@@ -60,7 +61,7 @@ export interface Instance {
   position: Vector3;
   rotation: Quaternion;
   muzzle?: Vector3;
-  trailStart?: { age: number; position: Vector3; orientation: Quaternion }[];
+  trailStart?: TrailPose[];
   homing?: boolean;
   followAnchor?: { id: number; slot: BodyAnchor | "ground" };
   attachment?: TargetAttachment;
@@ -86,7 +87,7 @@ export interface Instance {
   beamTo?: number;
   sampleAge?: number;
   walk?: WalkPath["points"];
-  animation?: { lastTick: number; finish: boolean; bone?: string };
+  animation?: { lastTick: number; finish: boolean; bone?: string; swing?: number };
   innerFraction?: number;
   lingerAtRest?: boolean;
   fieldRadius?: number;
@@ -308,7 +309,7 @@ export class EffectScene {
       for (const layer of spellLayers(spell, this.seat)) this.warm(layer.system);
       for (const member of cardMembers[spell.key] ?? []) this.warmUnit(member);
       if (spell.key === "tidal_wave" && spell.enhanced) this.warm("tidal_wave/haste");
-      if (spell.key === "airdrop_bear" && spell.enhanced) this.warm("airdrop_bear/aura");
+      if (spell.key === "airdrop_bear" && spell.enhanced) this.warmUnit(spell.key, "airdrop_bear.furious-arrival");
       if (spell.key === "severing_bolt") this.warm(spell.enhanced ? "severing_bolt/passive_hit" : "severing_bolt/hit");
       if (spell.enhanced && enhancedSpellHits.has(spell.key))
         this.warm(spell.key + "/hit");

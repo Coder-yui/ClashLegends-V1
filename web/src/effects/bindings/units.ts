@@ -1,5 +1,8 @@
 import { arrivalSystems } from "../../bindings/pantheon-arrival";
+import { nestGlowMount, nestTeamGlow } from "../../bindings/reksai";
 import { tapHits } from "./pantheon";
+import { tentacleAreaSystems, tentacleAmbient } from "./tentacle";
+import { voidlingBirth } from "./voidling";
 import { towerDisableSystem, towerHitSystems } from "./medium-lightning";
 import { previewSpell, spellLayers, type Spell } from "./spells";
 import artScales from "../../model-art-scales.json" with { type: "json" };
@@ -7,7 +10,7 @@ import { structureSystems } from "./structure-effects";
 import battleRules from "../../../../content/battle_rules.json" with { type: "json" };
 import { apexBeamScale, gnarMiniScale, gnarMegaScale, ruleEffectScale, voidfishBirth } from "../size/calibration";
 import { factionMissiles, unitPresentation } from "./unit-presentation";
-import { attackHitSystems, attackImpactSystems, baronRangedHit, baronSiegeHit, impactAnchor } from "./attack-impact";
+import { attackHitSystems, attackImpactSystems, baronImpact, baronSiegeHit, corkiRocket, corkiRockets, impactAnchor } from "./attack-impact";
 import { animationEffectSystems } from "./animation-effects";
 import { profileFor } from "../../motion/index";
 import modelScales from "../../model-effect-scales.json" with { type: "json" };
@@ -27,6 +30,10 @@ const {
 } = battleRules;
 
 export const unitEffectSockets: Record<string, string> = {
+  [nestTeamGlow[0]]: nestGlowMount.bone,
+  [nestTeamGlow[1]]: nestGlowMount.bone,
+  "fiddlesticks/awaken": "Chest",
+  "fiddlesticks/eye_flash": "Head",
   "fiddlesticks/channel": "Buffbone_Glb_Ground_Loc",
   "sun_disc/cast": "joint2",
   "xin_dash/buff": "Weapon_Main",
@@ -72,13 +79,13 @@ function baronSystems(kind: string) {
     const aura = baronAura(kind, team);
     if (aura) names.add(aura);
   }
-  if (kind === "siege_minion") {
-    names.add(baronSiegeHit);
-    names.add(siegeCharge.cast);
-  }
+  if (kind === "siege_minion") names.add(siegeCharge.cast);
   const flight = baronFlights[kind];
   if (flight) names.add(flight);
-  if (kind === "ranged_minion") names.add(baronRangedHit);
+  for (const team of [0, 1]) {
+    const impact = baronImpact(kind, team);
+    if (impact) names.add(impact);
+  }
   return [...names];
 }
 
@@ -122,7 +129,7 @@ export const cardAttachments: Readonly<Partial<Record<string, CardAttachments>>>
   },
 };
 
-type Binding = { system: string; scale: number; trigger?: "swing" | "area" };
+type Binding = { system: string; scale: number; trigger?: "swing" | "area" | "buff" };
 type SkinIdle = { system: string; bone: string; targetBone?: string };
 const skinIdles: Record<string, SkinIdle[]> = skinIdleData;
 export function skinIdleEffects(kind: string) {
@@ -174,7 +181,7 @@ const alternateShots = {
   teemo: ["teemo/blind"],
   twitch: ["twitch/pierce"],
   twisted_fate: ["twistedfate/fan", "twistedfate/red", "twistedfate/blue"],
-  corki: ["corki/rocket"],
+  corki: corkiRockets.map(r => r.flight),
   ashe: ["ashe/volley"],
   ziggs: ["ziggs/missile", "ziggs/missile2", "ziggs/missile3"],
 };
@@ -184,10 +191,16 @@ export const projectileScales: Readonly<Record<string, number>> = Object.fromEnt
   ].map(name => [name, shot.scale])),
 );
 
+// Crescendo remains offset by the instrument. Other straight shots
+// converge on the simulation's centreline over their first two ticks.
+export function muzzleWeight(kind: string, volley: boolean, ageTicks: number) {
+  return kind === "sona" && volley ? 1 : Math.max(0, 1 - ageTicks / 2);
+}
+
 export function missile(
   shot: Pick<
     Frame["shots"][number],
-    "sourceKind" | "baron" | "volley" | "form" | "empowered" | "bounce" | "direction" | "releaseRadius"
+    "sourceKind" | "baron" | "volley" | "form" | "empowered" | "bounce" | "direction" | "releaseRadius" | "action"
   > & { id?: number; group?: number | null; team?: number },
   viewer = 0,
 ) {
@@ -212,7 +225,9 @@ export function missile(
   }
   if (kind === "apex_turret" && shot.empowered)
     return { system: alternateShots[kind][0], scale: apexBeamScale };
-  if (((kind === "corki" || kind === "ashe") && shot.volley) ||
+  if (kind === "corki" && shot.volley)
+    return { system: corkiRocket(shot.action).flight, scale: missiles.corki.scale };
+  if ((kind === "ashe" && shot.volley) ||
       (kind === "teemo" && shot.empowered) || (kind === "twitch" && shot.direction))
     return { system: alternateShots[kind][0], scale: missiles[kind].scale };
   return missiles[shot.sourceKind];
@@ -238,10 +253,11 @@ export const castEffects: Record<string, Binding[]> = {
   "lulu.wild-growth": [{ system: "lulu/growth", scale: 0.4 }],
   "masteryi.highlander": [{ system: "masteryi/rush", scale: 0.4 }],
   "malzahar.void-swarm": [{ system: "malzahar/cast", scale: 0.4 }],
-  "nocturne.shroud-of-darkness": [{ system: "nocturne/shield", scale: 0.4 }],
+  // A shield broken on its cast step must not reappear as a one-shot cast.
+  "nocturne.shroud-of-darkness": [{ system: "nocturne/shield", scale: 0.4, trigger: "buff" }],
   "nocturne.umbra-blades": [{ system: "nocturne/cleave", scale: ruleEffectScale["nocturne/cleave"], trigger: "area" }],
   "scuttle_crab.humility": [{ system: "scuttle_crab/randuin", scale: 0.4 }],
-  "sivir.spell-shield": [{ system: "sivir/shield", scale: 0.4 }],
+  "sivir.spell-shield": [{ system: "sivir/shield", scale: 0.4, trigger: "buff" }],
   "target_dummy.aftershock": [{ system: "aftershock/native/Buff", scale: 0.4 }],
   "thorn_spitter.deadly-spines": [{ system: "thorn_spitter/buff", scale: 0.4 }],
   "tristana.rapid-fire": [{ system: "gwen_tristana/rapid", scale: 0.4 }],
@@ -274,12 +290,13 @@ export const buffEffects: Record<string, string> = {
   soul_tentacle: "soul_tentacle/activation",
 };
 export const spawnEffects: Record<string, string> = {
-  voidling: "malzahar/spawn",
+  voidling: voidlingBirth.flash,
   sand_soldier: "azir/spawn",
   shurima_guard: "azir/spawn",
 };
 // These births follow the unit's deployment clock and can be restored from a snapshot.
 export const deploymentEffects: Record<string, string> = {
+  jack_in_the_box: "jack_in_the_box/spawn",
   void_gate: "void_gate/spawn",
   voidfish: voidfishBirth.system,
   voidfish_ranged: voidfishBirth.system,
@@ -292,7 +309,7 @@ export const deathEffects: Record<string, string> = {
   void_spawn_single: "void_spawn/death",
 };
 export const ambientEffects: Record<string, string[]> = {
-  soul_tentacle: ["soul_tentacle/base_active", "soul_tentacle/avatar"],
+  soul_tentacle: tentacleAmbient(1),
   void_gate: ["void_gate/idle"],
   pillar_of_ice: ["pillar_of_ice/pillar"],
   powder_keg: ["powder_keg/warning_ally", "powder_keg/warning_enemy"],
@@ -321,12 +338,17 @@ export function castBindings(skill: string, kind?: string): Binding[] {
   return castEffects[skill] ?? [];
 }
 export const phaseEffects: Record<string, Record<string, string>> = {
-  jack_in_the_box: { "stealth:exit": "jack_in_the_box/aoe", "active:impact": "jack_in_the_box/aoe" },
+  aurelionsol: { "active_strong:wave_hit": "aurelionsol_r/wave_hit" },
+  kayle_ranged: { "attack_wave:hit": "kayle/wave_hit", "attack_wave:followup": "kayle/wave_hit" },
+  jack_in_the_box: {
+    "stealth:exit": "jack_in_the_box/aoe", "active:impact": "jack_in_the_box/aoe",
+    "fright:hit": "jack_in_the_box/hit",
+  },
   pantheon: tapHits,
   lightning: { "spell:strike": "lightning_spells/electrocute" },
   zap: { "spell:strike": "lightning_spells/stormsurge" },
   jax: { "counter_strike:explode": "jax/cas", "counter_strike:hit": "jax/tar" },
-  target_dummy: { "aftershock:explode": "aftershock/native/AOE" },
+  target_dummy: { "aftershock:explode": "aftershock/native/AOE", "aftershock:hit": "aftershock/native/Tar" },
   xin: { "charge:hit": "xin_dash/hit" },
   kassadin: { "active:land": "kassadin/appear" },
   ekko: { "active:land": "ekko/r-Tar" },
@@ -358,25 +380,37 @@ export const receiverPhases = new Set([
   phaseEffects.lightning["spell:strike"], phaseEffects.jax["counter_strike:hit"], phaseEffects.xin["charge:hit"],
   phaseEffects.solar_flare["spell:sunlight"], phaseEffects.stellar_convergence["spell:execute"],
   phaseEffects.reksai["deploy:hit"],
+  phaseEffects.target_dummy["aftershock:hit"],
+  phaseEffects.jack_in_the_box["fright:hit"],
+  phaseEffects.aurelionsol["active_strong:wave_hit"],
+  phaseEffects.kayle_ranged["attack_wave:hit"],
 ]);
 
 // These bursts use the receiver for sizing or occlusion, but stay on the map.
 const groundContacts = new Set(["xin_dash/hit", "gnar/slam", jinxRocket.hit, jinxRocket.ground, baronSiegeHit,
+  "medium_lightning/hit", "medium_lightning/hit_right", "heal/hit", "corrosion/hit",
   "void_spawn/burst", "mega_inferno_bomb/hit", "stellar_convergence/execute", "lightning_spells/electrocute"]);
 export function contactAnchor(name: string) {
   if (name === "reksai/emerge") return "ground";
   return groundContacts.has(name) ? "world" : impactAnchor(name);
 }
 
+// Reserved contacts are selectable on a target in the inspector only.
+export const reservedHitSystems = new Set([
+  "convergent_pulse/hit", "tidal_wave/hit", "voidfish/melee_hit",
+  "heal/hit", "medium_lightning/hit", "medium_lightning/hit_right",
+  "corrosion/hit", "solar_flare/hit",
+]);
+
 // The standalone effect preview has no combat event from which to read the target.
 export const receiverHitSystems = new Set([
+  "fiddlesticks/drain_target",
   "stellar_convergence/suction",
   ...attackHitSystems, ...Object.values(impacts), ...Object.values(volleyImpacts), ...receiverPhases,
   "aatrox/passive_hit", "gnar/slam", "jayce/field_hit", "ekko/r-Tar_Impact",
   "explosive_cask/hit", "mega_inferno_bomb/hit", "severing_bolt/hit", "severing_bolt/passive_hit", "sivir/shield_impact",
   "final_spark/hit", "powder_keg/hit",
-  // Reserved contacts are selectable on a target in the inspector only.
-  "convergent_pulse/hit", "jack_in_the_box/hit", "tidal_wave/hit",
+  ...reservedHitSystems,
   "aurelionsol_q/end", "hecarim/qtar", "ivern/slam", jinxRocket.ground, "void_spawn/burst",
   ...towerHitSystems,
 ]);
@@ -386,6 +420,11 @@ export const channelSystems: Record<string, string> = {
   malzahar: "malzahar/grasp",
   fiddlesticks: "fiddlesticks/tether",
   scarecrow: "fiddlesticks/tether",
+};
+export const channelSockets: Record<string, { bone: string; localOffset?: [number, number, number] }> = {
+  aurelionsol_q: { bone: "Jaw" },
+  "malzahar/grasp": { bone: "head", localOffset: [0, 5, 10] },
+  "fiddlesticks/tether": { bone: "Chest" },
 };
 const sacrificeEffects = ["energy", "glow", "burst"].map(part => "void_spawn/" + part);
 export const stagedSystems: Record<string, string[]> = {
@@ -410,7 +449,8 @@ export const stagedSystems: Record<string, string[]> = {
     ...Array.from({ length: 6 }, (_, i) => "r-RewindPose" + (i + 1)),
   ].map((k) => "ekko/" + k),
   malzahar: ["malzahar/portal_start", "malzahar/portal_end", "malzahar/grasp_zone", "malzahar/grasp_zone_red"],
-  fiddlesticks: ["fiddlesticks/channel"],
+  voidling: [voidlingBirth.surface],
+  fiddlesticks: ["fiddlesticks/channel", "fiddlesticks/drain_target"],
   void_spawn: sacrificeEffects,
   void_spawn_single: ["void_spawn/spawn", "void_spawn/trail", ...sacrificeEffects],
   daisy: ["ivern/slam"],
@@ -426,7 +466,7 @@ export const stagedSystems: Record<string, string[]> = {
   hecarim: ["hecarim/qcas", "hecarim/qbuf", "hecarim/qtar"],
   kassadin: ["kassadin/idle_blade"],
   kayle: ["kayle/native/wave"],
-  kayle_ranged: ["kayle/native/wave"],
+  kayle_ranged: ["kayle/native/wave", phaseEffects.kayle_ranged["attack_wave:hit"]],
   malphite: ["malphite/shield"],
   medium_lightning: [
     ...towerHitSystems,
@@ -458,9 +498,7 @@ export const stagedSystems: Record<string, string[]> = {
   sivir: ["sivir/shield_impact"],
   solar_flare: ["solar_flare/mark"],
   sona: ["sona/heal_self"],
-  soul_tentacle: ["slam", "indicator_blue", "indicator_red"].map(
-    (k) => "soul_tentacle/" + k,
-  ),
+  soul_tentacle: tentacleAreaSystems,
   tibbers: ["airdrop_bear/aura"],
   void_scuttle_crab: [
     "scuttle_crab/void_ward_antenna_wake",
@@ -478,7 +516,7 @@ export const skillEffects: Record<string, readonly string[]> = {
   "mega_inferno_bomb.inferno-cannon": ["mega_inferno_bomb/hit"],
   "severing_bolt.severing-thunder": ["severing_bolt/passive_hit"],
   "apex_turret.hextech-piercing-laser": alternateShots.apex_turret,
-  "corki.missile-barrage": alternateShots.corki,
+  "corki.missile-barrage": corkiRockets.flatMap(r => [r.flight, r.blast]),
   "teemo.blinding-dart": alternateShots.teemo,
   "twisted_fate.wild-cards": alternateShots.twisted_fate,
   "twitch.spray-and-pray": alternateShots.twitch,
@@ -493,6 +531,7 @@ export const skillEffects: Record<string, readonly string[]> = {
   "missfortune.strut": stagedSystems.missfortune,
   "ornn.searing-charge": [phaseEffects.ornn["charge:impact"]],
   "reksai.queen-s-wrath": ["reksai/buff", "reksai/swipe", "reksai/swipe_second"],
+  "scarecrow.dread-effigy": ["fiddlesticks/awaken", "fiddlesticks/eye_flash"],
   "samira.inferno-trigger": stagedSystems.samira,
   "sett.haymaker": stagedSystems.sett,
   "sion.soul-furnace": ["sion_w/Shield", phaseEffects.sion["shield:explode"]],
@@ -515,14 +554,15 @@ export const skillEffects: Record<string, readonly string[]> = {
   "ashe.volley": [...alternateShots.ashe, volleyImpacts.ashe],
   "anivia.glacial-storm": ["anivia/storm", "anivia/storm_red"],
   "aurelionsol.falling-star-the-skies-descend": [
-    "tell", "tell_enemy", "missile", "impact", "strong_tell", "strong_missile", "strong_impact", "wave",
+    "tell", "tell_enemy", "missile", "impact", "strong_tell", "strong_missile", "strong_impact",
+    "wave", "wave_enemy", "wave_hit",
   ].map(stage => "aurelionsol_r/" + stage),
   "sona.crescendo": ["sona/wave"],
 };
 // Passive stages are reachable even with an empty active slot. Keep the
 // branch-specific systems above separate from these live dependencies.
 const passiveStages: Record<string, readonly string[]> = {
-  jack_in_the_box: [phaseEffects.jack_in_the_box["stealth:exit"]],
+  jack_in_the_box: [phaseEffects.jack_in_the_box["stealth:exit"], phaseEffects.jack_in_the_box["fright:hit"]],
   apex_turret: stagedSystems.apex_turret,
   aurelionsol: [channelSystems.aurelionsol, ...stagedSystems.aurelionsol],
   azir: stagedSystems.azir,
@@ -536,6 +576,7 @@ const passiveStages: Record<string, readonly string[]> = {
   kayle_ranged: stagedSystems.kayle_ranged,
   malphite: ["malphite/shield", phaseEffects.malphite["deployment_shield:break"]],
   malzahar: ["malzahar/portal_start", "malzahar/portal_end"],
+  voidling: stagedSystems.voidling,
   pantheon: stagedSystems.pantheon,
   reksai: ["reksai/travel", "reksai/knockup", "reksai/emerge_cast", phaseEffects.reksai["deploy:hit"]],
   scuttle_crab: stagedSystems.scuttle_crab,

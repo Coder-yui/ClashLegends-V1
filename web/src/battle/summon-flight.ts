@@ -69,6 +69,7 @@ export function drawSummonFlight(
     previous = p;
   }
   circle(previous, 9, "rgba(153,38,255,.25)");
-  circle(previous, 4, "#f0bcff");
+  circle(previous, 4, "rgba(224,135,255,.95)");
+  circle(previous, 1.8, "#ffebff");
   ctx.restore();
 }

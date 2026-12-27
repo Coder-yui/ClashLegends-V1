@@ -19,10 +19,12 @@ export function eventAnchors(scene: EffectScene, event: BattleEvent, input: Effe
     fx.moving = true;
     pointAt(target, slot, fx.position);
   };
-  const attachHit = (fx: Instance, target: Unit) => {
-    fx.sizeOwner = target.id;
+  const attachHit = (fx: Instance, target: Unit | undefined, id: number) => {
+    fx.sizeOwner = id;
     const slot = impactAnchor(fx.name);
-    if (slot !== "world") follow(fx, target, slot);
+    if (slot === "world") return;
+    if (target) follow(fx, target, slot);
+    else if (slot === "center") input.modelPoint?.(id, slot, fx.position);
   };
   // Start detached particles at the recorded contact even on a seek.
   // Bound layers keep following the receiver at the chosen height.

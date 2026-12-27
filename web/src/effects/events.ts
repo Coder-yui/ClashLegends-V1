@@ -1,4 +1,6 @@
 import { voidImpact } from "../bindings/void-spawn";
+import { ticksAt } from "../battle/time";
+import { voidlingBirth } from "./bindings/voidling";
 import { placeTap, recordedTapDirection } from "./bindings/pantheon";
 import { placeTowerDisable, towerDisableSystem } from "./bindings/medium-lightning";
 import type { Spell } from "./bindings/spells";
@@ -166,7 +168,7 @@ export function applyCue(scene: EffectScene, event: BattleEvent, input: EffectFr
         event.tick,
         0.4,
         body,
-        body.facing,
+        receiver?.facing ?? body.facing,
         frame,
         u ? 0 : restHeight,
       );
@@ -198,7 +200,7 @@ export function applyCue(scene: EffectScene, event: BattleEvent, input: EffectFr
       scene.place(
         "portal-end/" + event.seq,
         "malzahar/portal_end",
-        event.tick + 30,
+        event.tick + ticksAt(voidlingBirth.portalSeconds),
         0.4,
         d.position,
         scene.facing(team),
@@ -238,7 +240,8 @@ export function applyCue(scene: EffectScene, event: BattleEvent, input: EffectFr
           ? phase + "_red"
           : phase;
       const affected = (data as { target?: number }).target;
-      if (id === "reksai/emerge") {
+      if (id === "reksai/emerge" || id === "aftershock/native/Tar" || id === "jack_in_the_box/hit" ||
+          id === "aurelionsol_r/wave_hit" || id === "kayle/wave_hit") {
         if (affected !== undefined)
           recordedHit("phase/" + event.seq, id, affected, d.position, scene.facing(team));
         return;
@@ -276,7 +279,7 @@ export function applyCue(scene: EffectScene, event: BattleEvent, input: EffectFr
           effect.attachment = cardAttachments[d.source.kind]?.[id];
           if (effect.sizePolicy === "targetLayers")
             effect.sizeOwner = affected;
-          if (d.source.kind === "pantheon" && recipient) attachHit(effect, recipient);
+          if (d.source.kind === "pantheon" && recipient) attachHit(effect, recipient, recipient.id);
           if (id === "solar_flare/consume" && affected !== undefined) {
             effect.moving = true;
             // A lethal hit can remove the unit in the same frame as consumption.
@@ -316,7 +319,16 @@ export function applyCue(scene: EffectScene, event: BattleEvent, input: EffectFr
 
     }
   } else if (kind === "summoned") {
-    const { source } = data as { source: number };
+    const { source, child } = data as { source: number; child: number };
+    const summon = units.get(child);
+    if (summon?.kind === "voidling") {
+      const birth = scene.place("voidling/" + event.seq, voidlingBirth.surface, event.tick,
+        worldPerParticleUnit, summon, summon.facing, frame);
+      if (birth) {
+        birth.owner = child;
+        birth.stop = event.tick + ticksAt(voidlingBirth.surfaceSeconds);
+      }
+    }
     const gate = actor(source) ?? event.effectSource;
     if (gate?.kind === "void_gate") {
       // The two children of Void Burst share a single Spit animation.
@@ -330,7 +342,8 @@ export function applyCue(scene: EffectScene, event: BattleEvent, input: EffectFr
       }
     }
   } else if (kind === "spawned" || kind === "died") {
-    const unit = actor(Number(data)) ?? event.effectSource;
+    // Spawn particles stay at the recorded birth pose even after a move.
+    const unit = kind === "spawned" && event.effectSource ? event.effectSource : actor(Number(data)) ?? event.effectSource;
     const system =
       unit && (kind === "died" ? deathEffects : spawnEffects)[unit.kind];
     if (

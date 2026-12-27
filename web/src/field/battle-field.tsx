@@ -1,4 +1,5 @@
 import { pillarRims, rimTile, rimDiameter } from "../effects/special/pillar-rim";
+import { fallingStarWave } from "../effects/size/calibration";
 import { pillarFieldRadius, pillarRingOpacity } from "../bindings/pillar-of-ice";
 import { ticksPerSecond, tickMs } from "../battle/time.ts";
 import { baselineCursor } from "../battle/presentation";
@@ -133,7 +134,10 @@ function draw(
       ctx.arc(0, 0, s.radius!, -s.half_angle!, s.half_angle!);
       ctx.closePath();
     } else {
-      ctx.arc(0, 0, s.outer ?? s.radius ?? 0, 0, 2 * Math.PI);
+      const radius = area.source_kind === "aurelionsol" && area.phase === "wave"
+        ? fallingStarWave(s.radius!, area.next_tick ?? frame.tick + 1, tick).radius
+        : s.outer ?? s.radius ?? 0;
+      ctx.arc(0, 0, radius, 0, 2 * Math.PI);
       if (s.inner) {
         ctx.moveTo(s.inner, 0);
         ctx.arc(0, 0, s.inner, 0, 2 * Math.PI);

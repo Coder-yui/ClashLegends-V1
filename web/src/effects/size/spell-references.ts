@@ -28,6 +28,8 @@ export const sourceSize = {
   luxLength: { value: 3410, field: "LuxR · overrideBaseRange（指示器）" },
   baronSiege: { value: 200, field: "Hand of Baron · 强化炮车溅射半径（玩法资料）" },
   jinxRocket: { value: 250, field: "JinxQ · RocketAoERadius" },
+  corkiRocket: { value: 200, field: "MissileBarrage · RBaseMissileRadius" },
+  corkiBigRocket: { value: 300, field: "MissileBarrage · RBigOneMissileRadius" },
   jayceField: { value: 250, field: "闪电领域亮环实测约 250，每跳伤害半径待确认" },
   zap: { value: 1050, field: "风暴狂涌 Large 地面扩散边缘实测" },
 } as const;

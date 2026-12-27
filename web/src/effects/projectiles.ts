@@ -1,10 +1,11 @@
 import { homingPosition } from "../geometry/anchors";
-import { nativeAreaRadius } from "./size/calibration";
+import { fallingStarWave, nativeAreaRadius } from "./size/calibration";
 import { Quaternion, Vector3 } from "three";
 import { apexBeamFlight, beamTravelTime, beamWarmup, blastHeight } from "./special/apex-artillery";
-import { missile } from "./bindings/units";
+import { missile, muzzleWeight } from "./bindings/units";
 import { missileOrientation } from "./particles/index";
 import { ticksPerSecond } from "../battle/time";
+import { airborneCenterHeight } from "../battle/projection";
 import type { EffectFrame } from "./frame";
 import { EffectScene, up } from "./scene";
 
@@ -43,7 +44,15 @@ function aimMissile(facing: Vector3, rotation: Quaternion, forwardY: boolean) {
 
 export function updateProjectilesAndAreas(scene: EffectScene, input: EffectFrame) {
   const { frame, tick, launches, units, unitBodies, releasedBody, pointAt } = input;
-  for (const s of frame.shots) {
+  // A seek can land after a carrier disappeared but before its particles
+  // expired. Never add these visual-only samples to frame.shots or the HUD.
+  const tails = input.controlsOnly ? undefined : frame.presentation?.shotTails;
+  const count = frame.shots.length + (tails?.length ?? 0);
+  for (let i = 0; i < count; i++) {
+    const tail = i < frame.shots.length ? undefined : tails?.[i - frame.shots.length];
+    const s = tail?.shot ?? frame.shots[i];
+    if (tail && (tail.stop > tick || scene.instances.has("shot/" + s.id))) continue;
+    const atStep = tail ? tail.stop - 1 : tick;
     const launch = launches.get(s.id);
     if (s.sourceKind === "apex_turret") {
       if (!launch) continue;
@@ -108,7 +117,8 @@ export function updateProjectilesAndAreas(scene: EffectScene, input: EffectFrame
     }
     if (launch && !item.muzzle) item.muzzle = launch.world.clone();
     const sign = scene.seat ? -1 : 1;
-    const homing = !!target && !s.direction;
+    const receiver = (tail && tail.aim) || target;
+    const homing = !!receiver && !s.direction;
     // Blend straight from the animated muzzle to the swept centerline.
     const laser = s.sourceKind === "apex_turret" && s.empowered;
     if (laser && item.muzzle && s.direction) {
@@ -125,39 +135,68 @@ export function updateProjectilesAndAreas(scene: EffectScene, input: EffectFrame
       continue;
     }
     if (item.muzzle && !homing && s.sourceKind !== "ashe") {
-      const remain =
-        s.sourceKind === "sona" && s.volley
-          ? 1
-          : Math.max(0, 1 - (tick - s.born) / 2);
+      const blend = (at: number) => muzzleWeight(s.sourceKind, !!s.volley, at - s.born);
+      const remain = blend(atStep);
       item.position.x +=
         (item.muzzle.x - sign * (s.origin.x - frame.map.width / 2)) * remain;
       item.position.z +=
         (item.muzzle.z - sign * (s.origin.y - frame.map.height / 2)) * remain;
+      if (!item.actor && s.volley && frame.presentation?.shotPaths?.[s.id]) {
+        const origin = new Vector3(sign * (s.origin.x - frame.map.width / 2), height,
+          sign * (s.origin.y - frame.map.height / 2));
+        const offset = item.muzzle.clone().sub(origin);
+        item.trailStart = [];
+        for (const [at, p] of frame.presentation.shotPaths[s.id]) {
+          if (at >= tick) break;
+          const position = new Vector3(sign * (p.x - frame.map.width / 2), height, sign * (p.y - frame.map.height / 2));
+          item.trailStart.push({ age: (at - s.born) / ticksPerSecond,
+            position: position.addScaledVector(offset, blend(at)), orientation: item.rotation.clone() });
+        }
+      }
     }
 
     if (homing) {
       item.homing = true;
-      const targetPoint = pointAt(target, "center", new Vector3());
-      homingPosition(s, target, targetPoint, item.muzzle, height, tick, frame.map, scene.seat, item.position);
-      if (!item.actor && !item.trailStart && item.muzzle && s.sourceKind === "jack_in_the_box" && tick > s.born) {
+      const targetPoint = target ? pointAt(target, "center", new Vector3()) :
+        new Vector3(sign * (receiver.x - frame.map.width / 2),
+          input.modelPoint?.(s.target, "center", scene.delta)?.y ?? (receiver.air ? airborneCenterHeight : receiver.radius),
+          sign * (receiver.y - frame.map.height / 2));
+      if (target && tail) {
+        targetPoint.x += sign * (receiver.x - target.x);
+        targetPoint.z += sign * (receiver.y - target.y);
+      }
+      homingPosition(s, receiver, targetPoint, item.muzzle, height, atStep, frame.map, scene.seat, item.position);
+      if (!item.actor && !item.trailStart && item.muzzle && tick > s.born &&
+          (s.sourceKind === "jack_in_the_box" || frame.presentation?.shotPaths?.[s.id])) {
         // Recreate each visible segment with the same socket and aim as live
         // play. A late first draw without a baseline can still start at head.
         const trail = [];
         for (const [at, position, point] of frame.presentation?.shotPaths?.[s.id] ?? []) {
           if (at >= tick) break;
           const aim = targetPoint.clone();
-          aim.x += sign * (point.x - target.x);
-          aim.z += sign * (point.y - target.y);
-          const past = homingPosition({ ...s, position, contact: undefined }, { ...target, ...point },
+          aim.x += sign * (point.x - receiver.x);
+          aim.z += sign * (point.y - receiver.y);
+          const past = homingPosition({ ...s, position, contact: undefined }, point,
             aim, item.muzzle, height, at, frame.map, scene.seat, new Vector3());
           trail.push({ age: (at - s.born) / ticksPerSecond, position: past,
-            orientation: aimMissile(aim.sub(past), new Quaternion(), true) });
+            orientation: aimMissile(aim.sub(past), new Quaternion(), !zForwardShots.has(s.sourceKind)) });
         }
         if (!trail.length) trail.push({ age: 0, position: item.muzzle,
-          orientation: aimMissile(targetPoint.clone().sub(item.muzzle), new Quaternion(), true) });
+          orientation: aimMissile(targetPoint.clone().sub(item.muzzle), new Quaternion(), !zForwardShots.has(s.sourceKind)) });
         item.trailStart = trail;
       }
-      aimMissile(targetPoint.sub(item.position), item.rotation, !zForwardShots.has(s.sourceKind));
+      aimMissile(targetPoint.clone().sub(item.position), item.rotation, !zForwardShots.has(s.sourceKind));
+      if (tail) {
+        const contact = frame.presentation.contactTails?.find(e => e.tick === tail.stop &&
+          e.fact.kind === "projectileHit" && (e.fact.data as { projectile: number }).projectile === s.id);
+        if (contact) {
+          item.position.copy(targetPoint);
+          if (contact.receiver) {
+            item.position.x += sign * (contact.receiver.x - receiver.x);
+            item.position.z += sign * (contact.receiver.y - receiver.y);
+          }
+        }
+      }
     }
     // A newly published shot has already advanced one simulation step.
     if (!homing && (!s.volley || s.sourceKind === "ashe" || s.sourceKind === "jinx")) {
@@ -168,14 +207,18 @@ export function updateProjectilesAndAreas(scene: EffectScene, input: EffectFrame
         item.position.lerp(scene.point.set(sign * (s.origin.x - frame.map.width / 2),
           height, sign * (s.origin.y - frame.map.height / 2)), weight);
     }
-    if (scene.tracks.has(b.system)) scene.shots.add(s.id);
+    if (tail) {
+      item.cutoff = (tail.stop - s.born) / ticksPerSecond;
+      item.seen = false;
+    } else if (scene.tracks.has(b.system)) scene.shots.add(s.id);
   }
   for (const w of frame.waves ?? []) {
+    if (tick < w.start) continue;
     const p = {
       x: w.origin.x + w.direction.x * w.travel,
       y: w.origin.y + w.direction.y * w.travel,
     };
-    scene.place(
+    const wave = scene.place(
       "wave/" + w.caster + "/" + w.start,
       "kayle/native/wave",
       w.start,
@@ -187,6 +230,14 @@ export function updateProjectilesAndAreas(scene: EffectScene, input: EffectFrame
       true,
       true,
     );
+    if (wave && !wave.actor && tick > w.start) {
+      const position = wave.position.clone();
+      const sign = scene.seat ? -1 : 1;
+      const offset = w.travel * (tick - w.start) / (tick - w.start + 1);
+      position.x -= sign * w.direction.x * offset;
+      position.z -= sign * w.direction.y * offset;
+      wave.trailStart = [{ age: 0, position, orientation: wave.rotation.clone() }];
+    }
   }
   for (const a of frame.areas) {
     const stellar = a.source_kind === "aurelionsol";
@@ -206,7 +257,7 @@ export function updateProjectilesAndAreas(scene: EffectScene, input: EffectFrame
     const ally = (a.team === "Red" ? 1 : 0) === scene.seat;
     const name = stellar
       ? "aurelionsol_r/" +
-        (a.phase === "wave" ? "wave" : a.enhanced ? "strong_tell" : ally ? "tell" : "tell_enemy")
+        (a.phase === "wave" ? (ally ? "wave" : "wave_enemy") : a.enhanced ? "strong_tell" : ally ? "tell" : "tell_enemy")
       : shrine
         ? "scuttle_crab/" +
           (voidShrine ? "void_z_visionring_" : "shrine_") +
@@ -237,9 +288,9 @@ export function updateProjectilesAndAreas(scene: EffectScene, input: EffectFrame
     } else if (stellar) {
       scale = radius / nativeAreaRadius.fallingStarTell;
       if (a.phase === "wave") {
-        const age = (radius * 2.8) / 1500;
-        start = (a.next_tick ?? Math.floor(tick) + 1) - Math.round(age * ticksPerSecond);
-        scale = radius / (30.553667 * (14.977777 + 61.333333 * age));
+        const wave = fallingStarWave(radius, a.next_tick ?? frame.tick + 1, tick);
+        start = wave.start;
+        scale = wave.scale;
       }
     } else {
       scale = radius / nativeAreaRadius.aniviaStorm;
@@ -277,6 +328,10 @@ export function updateProjectilesAndAreas(scene: EffectScene, input: EffectFrame
       falling?.rotation.multiply(
         new Quaternion().setFromAxisAngle(new Vector3(1, 0, 0), Math.PI),
       );
+      if (falling && !falling.actor && tick > born) {
+        const position = falling.position.clone().setY(420 * q / Math.sqrt(1 - q * q));
+        falling.trailStart = [{ age: 0, position, orientation: falling.rotation.clone() }];
+      }
       scene.warm(
         a.enhanced ? "aurelionsol_r/strong_impact" : "aurelionsol_r/impact",
       );
