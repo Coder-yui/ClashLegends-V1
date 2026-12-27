@@ -249,6 +249,12 @@ def apply_damage_text(card, key, rules):
         skill(1, f"重置常规攻击，下一击对自身周围敌人追加{cleave['cleave_damage']}伤害。主目标在圈内时两份伤害叠加，圈外只受单体伤害。"
               f"按本击对非建筑敌人造成的实际生命伤害总量回复{cleave['heal_ratio']:.0%}，强化不叠加储存。")
     elif key == "reksai":
+        emergence = (f"出土时对周围{rule['deploy_sweep_radius']/40:g}格内的地面敌人造成{rule['deploy_sweep_damage']:g}点伤害，"
+                     f"在{rule['deploy_sweep_duration']:g}秒内将可击退的单位推开最多{rule['deploy_sweep_knockback']/40:g}格。"
+                     f"出土{rule['deploy_time']:g}秒后可行动。")
+        card[field] = (f"可在全图合法地面部署的近战坦克。从己方水晶外缘遁地前往落点，每秒前进{rule['pre_deploy_burrow_speed']/40:g}格，"
+                       "路程越长等待越久，遁地期间不可受击。" + emergence)
+        passive("破土而出", emergence)
         hit = rule["active_skills"][0]
         count = hit["attack_count"]
         reach = max(0, hit["radius"] - rule["radius"])

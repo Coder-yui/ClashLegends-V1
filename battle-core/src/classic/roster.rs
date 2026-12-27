@@ -338,18 +338,9 @@ impl ClassicMatch {
                 if path.is_empty() && (pos - nexus).length() > reach {
                     return Err(MatchError::Placement);
                 }
-                let mut prev = pos;
-                let length = path
-                    .iter()
-                    .map(|point| {
-                        let d = (*point - prev).length();
-                        prev = *point;
-                        d
-                    })
-                    .sum::<f64>();
-                entry_path.push(pos);
-                entry_path.extend(path);
-                entry_path.reverse();
+                let (curve, length) =
+                    super::burrow::curve(&query, path.into_iter().rev().chain([pos]));
+                entry_path = curve;
                 (length / speed).max(super::units::stat(rule, "pre_deploy_time", 0.))
             } else {
                 super::units::stat(rule, "pre_deploy_time", 0.)

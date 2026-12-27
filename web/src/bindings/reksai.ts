@@ -1,28 +1,51 @@
 import type { EffectPath } from "../battle/frame";
-import { ticksPerSecond } from "../battle/time";
+import { ticksPerSecond } from "../battle/time.ts";
 import type { FlightPath } from "../effects/particles/index";
+import type { Motion } from "../motion/timing.ts";
 
 export const clawBones = ["L_Buffbone_Glb_Hand_Loc", "R_Buffbone_Glb_Hand_Loc"];
 // Both forms use only the sustained hand emitters of Skin0 Q_cas_frenzy.
 export const frenzyClaws = new Set(["Bright_glow", "Dark_Spark", "Dark_Swirl"]);
 
-// Use the host's original polyline for the moving source and all earlier
+// Keep the native W clock independent of the deployment lock. The loaded
+// clip's actual end starts the idle pose, including on a replay seek.
+export function burrowEmergence(clip: string, start: number, end: number): Motion {
+  return { clip, key: "deploy:0", start, end,
+    playback: { tick: start, seconds: 0, secondsPerTick: 1 / ticksPerSecond } };
+}
+
+// Use the host's sampled curve for the moving source and all earlier
 // particle births. A late first frame must not pile the trail up at the tip.
 export function burrowRoute({ path, start, impact }: EffectPath) {
-  const lengths = path.slice(1).map((p, i) => Math.hypot(p.x - path[i].x, p.y - path[i].y));
-  const total = lengths.reduce((a, b) => a + b, 0);
+  const points = path.filter((p, i) => !i || p.x !== path[i - 1].x || p.y !== path[i - 1].y);
+  if (points.length < 2) return () => ({ ...path[0], dx: 0, dy: 0 });
+  const distances = [0];
+  const directions = points.slice(1).map((b, i) => {
+    const x = b.x - points[i].x, y = b.y - points[i].y;
+    const length = Math.hypot(x, y);
+    distances.push(distances[i] + length);
+    return { x: x / length, y: y / length };
+  });
+  // Interpolate the facing through each join without cutting a corner in position.
+  const tangents = points.map((_, i) => {
+    const a = directions[i - 1] ?? directions[i], b = directions[i] ?? a;
+    return { x: (a.x + b.x) / 2, y: (a.y + b.y) / 2 };
+  });
   return (tick: number) => {
-    let distance = total * Math.max(0, Math.min(1, (tick - start) / Math.max(1, impact - start)));
-    for (const [i, length] of lengths.entries()) {
-      if (distance > length && i + 1 < lengths.length) {
-        distance -= length;
-        continue;
-      }
-      const a = path[i], dx = path[i + 1].x - a.x, dy = path[i + 1].y - a.y;
-      const t = length ? Math.min(distance / length, 1) : 0;
-      return { x: a.x + dx * t, y: a.y + dy * t, dx, dy };
+    let i = 0, j = points.length - 1;
+    const distance = distances[j] * Math.max(0, Math.min(1, (tick - start) / Math.max(1, impact - start)));
+    while (i + 1 < j) {
+      const mid = (i + j) >> 1;
+      if (distances[mid] < distance) i = mid;
+      else j = mid;
     }
-    return { ...path[0], dx: 0, dy: 0 };
+    const t = (distance - distances[i]) / (distances[j] - distances[i]);
+    return {
+      x: points[i].x * (1 - t) + points[j].x * t,
+      y: points[i].y * (1 - t) + points[j].y * t,
+      dx: tangents[i].x * (1 - t) + tangents[j].x * t,
+      dy: tangents[i].y * (1 - t) + tangents[j].y * t,
+    };
   };
 }
 

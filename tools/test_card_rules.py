@@ -30,6 +30,14 @@ class CardRuleTests(unittest.TestCase):
         apply_damage_text(public, key, self.rules)
         return card, public
 
+    def test_reksai_deployment_updates_summaries_and_passive(self):
+        self.rules["reksai"].update(deploy_time=1.25, deploy_sweep_knockback=60, deploy_sweep_duration=0.35)
+        card, public = self.project("reksai")
+        for text in (card["brief"], public["description"], card["passives"][0]["description"]):
+            self.assertIn("0.35秒", text)
+            self.assertIn("1.5格", text)
+            self.assertIn("1.25秒", text)
+
     def test_combo_timing_damage_and_passive_share_one_pattern(self):
         self.rules["sett"].update(damage=80, attack_pattern=[0.5, 1.5], attack_damage_multipliers=[1, 2])
         card, _ = self.project("sett")

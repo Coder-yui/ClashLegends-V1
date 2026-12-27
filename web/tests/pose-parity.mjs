@@ -186,6 +186,32 @@ function compare(label, a, b) {
   compareBones(label, a.bones(), b.bones());
 }
 
+// Rek'Sai stays locked for one second, but the emergence clip runs at 1x.
+// Seeking into the idle fill must also restore the final blend from W.
+{
+  const start = 21, readyTick = start + rules.reksai.deploy_time * 20;
+  assert.equal(readyTick, start + 20);
+  const base = { ...unit("reksai"), activity: "Deploying", since: 5, deployStart: start, readyTick };
+  const live = await rig(base);
+  for (const offset of [0, 5, 10, 17, 17.25, 17.5, 18, 19, 19.75]) {
+    const tick = start + offset;
+    live.advance(base, tick);
+    const pose = live.player.playing(true);
+    const age = offset / 20, clipEnd = 26 / 30;
+    assert.equal(pose.clip, age < clipEnd ? "Spell2_Knockup" : "Idle1_Base");
+    assert.ok(Math.abs(pose.time - (age < clipEnd ? age : age - clipEnd)) < 1e-5);
+    if (offset === 19.75) assert.equal(pose.weight, 1);
+    if (offset === 10 || offset === 18 || offset === 19) {
+      const seek = await rig(base);
+      restoreMotion({ keys: [[start, base]] }, base, tick, seek.p, seek.seq, seek.sample);
+      seek.advance(base, tick);
+      compare("emergence / seek " + offset, live, seek);
+    }
+  }
+  live.advance({ ...base, activity: "March", since: readyTick }, readyTick);
+  assert.equal(live.view()[0], "Run1");
+}
+
 // The host owns all three phases. Only the attack after a full wake
 // responds to attack speed. Test both a direct fold-to-wake and a long sleep.
 for (const [wake, windup] of [[50, 2], [66, 3], [120, 4], [66, 9]]) {

@@ -1,4 +1,5 @@
 import { rigFor } from "./rig.ts";
+import { burrowEmergence } from "../bindings/reksai.ts";
 import type { Unit } from "../battle/frame.ts";
 import { type ModelProfile, aatroxExit } from "./profiles.ts";
 import { type Motion, phaseMotion } from "./timing.ts";
@@ -73,17 +74,20 @@ export function castMotion(u: Unit, profile: ModelProfile, tick: number): Motion
   }
   if ((u.deployStart ?? u.since) > (state?.poseStop ?? -1) && (u.activity === "Deploying" || tick < (u.readyTick ?? 0))) {
     const seq = roles.deploy;
-    if (seq?.length && u.readyTick !== undefined)
+    if (seq?.length && u.readyTick !== undefined) {
+      const start = u.deployStart ?? u.since;
+      if (u.kind === "reksai") return burrowEmergence(seq[0], start, u.readyTick);
       return {
         ...phaseMotion(
           { clips: seq, durations: profile.timing?.deploy_durations },
           "deploy",
-          u.deployStart ?? u.since,
+          start,
           u.readyTick,
           tick,
         ),
         clipRatio: profile.timing?.deploy_clip_ratio,
       };
+    }
   }
   if (cast && showsCast(u, tick)) {
     const name = state?.castAction ?? cast.action;

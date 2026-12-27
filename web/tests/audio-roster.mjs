@@ -8,6 +8,7 @@ import { tmpdir } from "node:os";
 import { join } from "node:path";
 import { fileURLToPath } from "node:url";
 import { execFileSync } from "node:child_process";
+import { burrowFlight } from "../src/bindings/reksai.ts";
 const tmp = await mkdtemp(join(tmpdir(), "clash-audio-audit-"));
 try {
   const path = process.argv[2] ?? join(tmp, "audit.json");
@@ -152,6 +153,19 @@ try {
     for (const kind of ["nest_reksai", "enraged_reksai"])
       assert(!profileForSound(kind, team).events["deploy:start"]);
     assert(profileForSound("reksai", team).events["deploy:start"]);
+    // The moving loop and trail must reach the same bend on a late first frame.
+    const tunnel = { kind: "reksai", owner: 48, start: 5, impact: 20, end: 80,
+      path: [{ x: 100, y: 100 }, { x: 160, y: 180 }, { x: 160, y: 180 }, { x: 130, y: 220 }] };
+    const frame = { ...empty, effectPaths: [tunnel],
+      soundLayers: [{ kind: "reksai", team, owner: 48, phase: "pre_deploy:sustain", loop: true }] };
+    const sign = team ? -1 : 1;
+    const trail = burrowFlight(tunnel, 5, 20, { width: 720, height: 1280 }, sign);
+    for (const [tick, x, y] of [[15, 160, 180], [8, 118, 124], [17.5, 145, 200]]) {
+      assert.deepEqual(frameLayerSounds(frame, tick)[0].position, { x, y });
+      trail.pose((tick - 5) / 20, { set: (a, b, c) =>
+        assert.deepEqual([a, b, c], [sign * (x - 360), 0, sign * (y - 640)]) }, { set() {} });
+    }
+    assert.deepEqual(frameLayerSounds(frame, tunnel.impact), []);
     const events = profileForSound("apex_turret", team).events;
     assert.equal(events.death.delay, 0.06);
     assert.equal(events["idle:sustain"].fade_in, 0.25);

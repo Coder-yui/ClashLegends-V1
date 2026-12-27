@@ -1310,7 +1310,8 @@ fn burrow_impacts_and_nest_activation_use_the_original_emitter_on_both_seats() {
             let mut phases = Vec::new();
             let mut owner = 0;
             let at = Point::new(300., 820.);
-            let last_tick = if mode == "nest" { 36 } else { 82 };
+            let impact = 5 + 16; // 255.75 units on a direct approach at 16 units per step.
+            let last_tick = if mode == "nest" { 36 } else { impact + 61 };
             for tick in 0..=last_tick {
                 if tick == 5 {
                     let (card, skill) = if mode == "nest" {
@@ -1351,28 +1352,31 @@ fn burrow_impacts_and_nest_activation_use_the_original_emitter_on_both_seats() {
                         .into_iter()
                         .flatten()
                         .filter(|s| s["owner"] == owner && owner != 0)
-                        .filter(|_| mode == "nest" || tick < 36)
+                        .filter(|_| mode == "nest" || tick < impact + 20)
                     {
                         assert_ne!(sound["form"], true);
                         assert_eq!(sound["position"], serde_json::json!(at));
                         phases.push((tick, sound["phase"].as_str().unwrap().to_string()));
                     }
                 }
-                if mode != "nest" && matches!(tick, 20 | 21 | 42 | 81 | 82) {
+                if mode != "nest"
+                    && [impact - 1, impact, impact + 21, impact + 60, impact + 61].contains(&tick)
+                {
                     let frame = field_frame(world.game(), &view, team.index(), true, &stream);
                     let paths = frame["effectPaths"].as_array().unwrap();
                     let path = paths.iter().find(|p| p["kind"] == "reksai");
-                    assert_eq!(path.is_some(), tick <= 81);
+                    assert_eq!(path.is_some(), tick <= impact + 60);
                     if let Some(p) = path {
-                        assert_eq!(p["burrowHit"] == true, mode != "empty" && tick >= 21);
+                        assert_eq!(p["impact"], impact);
+                        assert_eq!(p["burrowHit"] == true, mode != "empty" && tick >= impact);
                     }
                     let tails: Vec<_> = stream
                         .impact_tails()
                         .filter(|e| e["fact"]["data"]["phase"] == "deploy:hit")
                         .collect();
-                    let targets = match (mode, tick) {
-                        ("crowd", 21) => 2,
-                        ("structure", 21) => 1,
+                    let targets = match (mode, tick == impact) {
+                        ("crowd", true) => 2,
+                        ("structure", true) => 1,
                         _ => 0,
                     };
                     assert_eq!(tails.len(), targets);
@@ -1385,8 +1389,8 @@ fn burrow_impacts_and_nest_activation_use_the_original_emitter_on_both_seats() {
             }
             let expected = match mode {
                 "nest" => vec![(5, "spawn"), (36, "active:cast")],
-                "crowd" | "structure" => vec![(21, "deploy:hit")],
-                _ => vec![(21, "spawn")],
+                "crowd" | "structure" => vec![(impact, "deploy:hit")],
+                _ => vec![(impact, "spawn")],
             };
             assert_eq!(
                 phases,

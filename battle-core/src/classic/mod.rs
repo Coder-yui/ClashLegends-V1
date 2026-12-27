@@ -5,6 +5,7 @@ pub(crate) mod abilities;
 pub(crate) mod attack;
 mod bot;
 mod buffs;
+mod burrow;
 pub(crate) mod cast_queue;
 pub(crate) mod casts;
 mod damage;

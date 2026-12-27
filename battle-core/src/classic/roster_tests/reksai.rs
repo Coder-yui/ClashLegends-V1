@@ -47,7 +47,7 @@ fn burrow_is_only_a_mark_until_the_blast_and_never_strikes_along_the_route() {
     }
     let all = &g.battle.actors;
     assert!(contact::solid(&all[&id]) && Body::from(&all[&id]).allows(Team::Red, spot));
-    assert_eq!(all[&id].ready_tick, path.impact + 15);
+    assert_eq!(all[&id].ready_tick, path.impact + 20);
     for hit in [edge, victim] {
         assert_eq!(all[&hit].hp, 920);
         assert!(all[&hit].flight.is_some());
@@ -55,12 +55,105 @@ fn burrow_is_only_a_mark_until_the_blast_and_never_strikes_along_the_route() {
     for untouched in [air, out, trace] {
         assert_eq!(all[&untouched].hp, 1000);
     }
-    for _ in 0..14 {
+    for _ in 0..20 {
         assert!(g.battle.actors[&id].attack.is_none());
         g.step(&[]);
     }
     assert!(g.battle.actors[&edge].flight.is_none());
     assert_eq!(g.battle.actors[&edge].hp, 920);
+}
+
+#[test]
+fn emergence_pushes_one_cell_over_ten_steps_while_still_deploying() {
+    let mut g = game("reksai", 0);
+    play(&mut g, "reksai", AT).unwrap();
+    let id = g.players[0].active[0].unwrap().caster;
+    let impact = g.battle.actors[&id].deploy_start;
+    while g.tick() + 1 < impact {
+        g.step(&[]);
+    }
+    let p = AT + Point::new(60., 0.);
+    let victim = dummy(&mut g.battle, p, Layer::Ground);
+    g.battle.actors.get_mut(&victim).unwrap().def.mass = 1.;
+    for step in 1..=10 {
+        g.step(&[]);
+        let a = &g.battle.actors[&victim];
+        assert_eq!(a.pos, p + Point::new(4. * step as f64, 0.));
+        if step == 1 {
+            let flight = a.flight.unwrap();
+            assert_eq!(flight.end, p + Point::new(40., 0.));
+            assert_eq!(flight.lock_until, impact + 9);
+        }
+        assert!(g.battle.actors[&id].attack.is_none());
+    }
+    g.step(&[]);
+    assert!(g.battle.actors[&victim].flight.is_none());
+    assert_eq!(g.battle.actors[&victim].pos, p + Point::new(40., 0.));
+    // The idle pose after the W clip still belongs to deployment.
+    while g.tick() < impact + 18 {
+        g.step(&[]);
+    }
+    assert!(cast(&mut g).is_err());
+    assert_eq!(g.tick(), impact + 19);
+    cast(&mut g).unwrap();
+    assert_eq!(g.tick(), impact + 20);
+}
+
+#[test]
+fn burrow_curves_use_legal_ground_and_time_the_actual_distance() {
+    let card = *battle_cards().iter().find(|c| c.key == "reksai").unwrap();
+    for (team, spot) in [
+        (Team::Blue, AT),
+        (Team::Blue, Point::new(580., 340.)),
+        (Team::Red, Point::new(300., 820.)),
+        (Team::Blue, Point::new(60., 460.)), // Narrow bridge approach.
+        (Team::Red, Point::new(660., 940.)), // Far bank near the map edge.
+    ] {
+        let mut g = game("reksai", 0);
+        let (pos, ids) = g.deploy_formation(card, "reksai", team, spot).unwrap();
+        let def = &g.battle.actors[&ids[0]].def;
+        let blocks = g.battle.placement_blocks(None);
+        let q = g.battle.placement_query(def, &blocks);
+        let nexus = &g.battle.actors[&g.nexus[team.index()]];
+        let raw: Vec<_> =
+            crate::navigation::route(&q, pos, nexus.pos, nexus.def.radius + def.radius + 5.5)
+                .into_iter()
+                .rev()
+                .chain([pos])
+                .collect();
+        let path = g
+            .battle
+            .effect_paths
+            .iter()
+            .find(|p| p.owner == ids[0])
+            .unwrap();
+        let length = |p: &[Point]| p.windows(2).map(|w| (w[1] - w[0]).length()).sum::<f64>();
+        let (old, new) = (length(&raw), length(&path.path));
+        assert_eq!(path.path.first(), raw.first());
+        assert_eq!(path.path.last(), Some(&spot));
+        assert!(path.path.windows(2).all(|w| q.clear(w[0], w[1])));
+        assert!(new <= old + 1e-8, "{team:?} {pos:?} {old} -> {new}");
+        if raw.len() == 2 {
+            assert_eq!(path.path, raw);
+        } else {
+            // A rounded turn advances gradually, with no sharp grid corners.
+            assert!(path.path.windows(3).all(|w| {
+                let before = (w[1] - w[0]).unit().unwrap();
+                let after = (w[2] - w[1]).unit().unwrap();
+                before.dot(after) > 15f64.to_radians().cos()
+            }));
+            if team == Team::Blue {
+                // Crossing the right bridge needs just one continuous turn.
+                assert!(path.path.len() > 3);
+                assert!(path.path.windows(3).all(|w| {
+                    let a = w[1] - w[0];
+                    let b = w[2] - w[1];
+                    a.x * b.y - a.y * b.x <= 1e-8
+                }));
+            }
+        }
+        assert_eq!(path.impact - path.start, (new / 16.).ceil() as u64);
+    }
 }
 
 #[test]

@@ -61,11 +61,11 @@ export class MotionSequence {
     };
   }
 
-  // Only an uninterrupted strike can finish its tail before looping idle.
-  private continueSwing(swing: Motion, tick: number): Motion {
-    const clock = swing.playback!;
-    const end = clock.tick + (this.duration(swing.clip) - clock.seconds) / clock.secondsPerTick;
-    if (tick < end) return { ...swing, end };
+  // An uninterrupted strike or emergence can finish before its lock expires.
+  private playUntilIdle(motion: Motion, tick: number): Motion {
+    const clock = motion.playback!;
+    const end = clock.tick + (this.duration(motion.clip) - clock.seconds) / clock.secondsPerTick;
+    if (tick < end) return { ...motion, end };
     return { clip: this.profile.idle, key: "idle", start: end };
   }
 
@@ -132,7 +132,7 @@ export class MotionSequence {
       this.goal = goal.key;
       this.bridge = undefined;
       this.outBlend = undefined;
-      this.displayed = this.continueSwing(goal, tick);
+      this.displayed = this.playUntilIdle(goal, tick);
       this.lastClip = this.displayed.clip;
       return this.displayed;
     }
