@@ -34,6 +34,24 @@ function canCatchUp({ kind, phase }: BattleSound) {
   return phase === "transform_active:start" || phase === "transform:start" || phase === "revert:start";
 }
 
+// A stereo panner folds the far channel into the near one. A full-scale
+// stereo take can overload even at the default volume. Keep its near channel
+// unchanged and use the panner's L/R ratio for a centred test signal.
+function balanceStereo(input: GainNode, output: AudioNode, position: number) {
+  const { context } = input;
+  const split = context.createChannelSplitter(2), join = context.createChannelMerger(2);
+  const far = context.createGain();
+  const angle = Math.abs(position) * Math.PI / 2;
+  far.gain.value = Math.cos(angle) / (1 + Math.sin(angle));
+  const near = position < 0 ? 0 : 1;
+  input.connect(split);
+  split.connect(join, near, near);
+  split.connect(far, 1 - near);
+  far.connect(join, 0, 1 - near);
+  join.connect(output);
+  return () => { split.disconnect(); far.disconnect(); join.disconnect(); };
+}
+
 interface Voice {
   source: AudioBufferSourceNode;
   gain: GainNode;
@@ -45,6 +63,36 @@ interface Voice {
   family?: string;
   tick: number;
   pan: StereoPannerNode;
+  entrance?: { spec: ClipEvent; level: number; start: number };
+}
+
+// Use the same envelope for new cues and restored layers. AudioParam uses
+// wall time, so reschedule unfinished ramps when the replay speed changes.
+function entrance(voice: Voice, shown: number, rate: number) {
+  if (!voice.entrance) return;
+  const { spec, level, start } = voice.entrance;
+  const now = voice.source.context.currentTime;
+  const gain = voice.gain.gain;
+  const elapsed = Math.max(0, (shown - start) / ticksPerSecond);
+  gain.cancelScheduledValues(now);
+  if (spec.initial_seconds && elapsed < spec.initial_seconds && spec.initial_gain_db !== undefined) {
+    gain.setValueAtTime(level * 10 ** (spec.initial_gain_db / 20), now);
+    gain.setValueAtTime(level, now + (spec.initial_seconds - elapsed) / rate);
+  } else if (spec.fade_in && elapsed < spec.fade_in) {
+    const duration = spec.fade_in;
+    const curve = spec.fade_in_curve === "sine_recip";
+    const value = (t: number) => level * (curve ? 1 - Math.cos(t * Math.PI / 2) : t);
+    const progress = elapsed / duration;
+    gain.setValueAtTime(value(progress), now);
+    const steps = curve ? 16 : 1;
+    for (let i = Math.floor(progress * steps) + 1; i <= steps; i++) {
+      const t = i / steps;
+      gain.linearRampToValueAtTime(value(t), now + (duration * t - elapsed) / rate);
+    }
+  } else {
+    gain.setValueAtTime(level, now);
+    voice.entrance = undefined;
+  }
 }
 type SoundTrace = {
   action:
@@ -69,7 +117,7 @@ type SoundTrace = {
 
 function unitOwns(name: string, spec: ClipEvent) {
   if (spec.owner) return spec.owner === "unit";
-  if (name === "death" || name === "death:voice" || name.startsWith("spell:"))
+  if (name === "death" || name.startsWith("death:") || name.startsWith("spell:"))
     return false;
   const [family, phase] = name.split(":");
   if (
@@ -271,7 +319,11 @@ export class BattleAudio {
     this.heardLive = true;
     if (this.rate !== rate) {
       this.rate = rate;
-      for (const voice of this.voices) voice.source.playbackRate.value = rate;
+      for (const voice of this.voices) {
+        voice.source.playbackRate.value = rate;
+        entrance(voice, shown, rate);
+      }
+      for (const { voice } of this.layers.values()) if (!voice.ended) entrance(voice, shown, rate);
       for (const voice of this.tails) voice.source.playbackRate.value = rate;
     }
     const requested = frameLayerSounds(frame, shown, fragmentPosition, this.me);
@@ -292,18 +344,26 @@ export class BattleAudio {
         if (e.tick === 0 && sound.kind === "nexus" && sound.phase === "spawn") continue;
         // Stop only the matching emitter and attack, even when processing
         // several combat steps in one render frame.
-        const basicHit = (sound.kind === "reksai" || sound.kind === "nest_reksai") &&
+        // Nocturne's two hit events play the same container. Only the
+        // first also stops the caster's swing (1052), with no transition.
+        const firstBlade = sound.kind === "nocturne" &&
+          (sound.segment ?? ((sound.cycle ?? 1) - 1)) % 2 === 0;
+        const basicHit = (firstBlade || sound.kind === "reksai" || sound.kind === "nest_reksai") &&
           sound.phase === "hit" && !sound.empowered;
         const endClaws = sound.kind === "reksai" &&
           (sound.phase === "empowered_buff:end" || sound.phase === "death");
+        const endBreath = sound.kind === "aurelionsol" && sound.phase === "continuous_attack:end";
+        const starImpact = sound.kind === "aurelionsol" && sound.phase === "active_strong:impact";
         const stopPhase = basicHit ? "windup" : endClaws ? "empowered_buff:start" :
+          endBreath ? "continuous_attack:release" : starImpact ? "active_strong:start" :
           sound.kind === "event_horizon" && sound.phase === "spell:impact" ? "spell:meteor" :
           sound.kind === "powder_keg" && sound.phase === "death" ? "hurt" : undefined;
         if (stopPhase) {
           const ends = (s: BattleSound) => s.kind === sound.kind && s.owner === sound.owner &&
-            s.phase === stopPhase && (!basicHit || (!s.empowered && s.cycle === sound.cycle));
+            s.phase === stopPhase && (!endBreath || s.key === sound.key) &&
+            (!basicHit || (!s.empowered && s.cycle === sound.cycle));
           this.pending = this.pending.filter(item => !ends(item.sound));
-          const fade = (basicHit ? 0.05 : endClaws ? 0.5 : 0) / rate;
+          const fade = (basicHit && !firstBlade ? 0.05 : endClaws ? 0.5 : 0) / rate;
           for (const voice of this.voices) if (ends(voice.sound)) this.stop(voice, fade);
         }
         const profile = profileForSound(sound.kind, sound.team, sound.form, this.me);
@@ -415,7 +475,7 @@ export class BattleAudio {
     }
     const name = item.selection.name;
     const priority =
-      spec.bus === "Voice" || name === "death"
+      spec.bus === "Voice" || sound.phase === "death"
         ? 3
         : name.includes(":") && !name.startsWith("first_strike:")
           ? 2
@@ -450,7 +510,7 @@ export class BattleAudio {
       slot = victim.slot;
       this.stop(victim);
     }
-    const voice = this.voice(sound, clip, width, rate, item.family);
+    const voice = this.voice(sound, clip, width, rate, item.family, spec.stereo_balance);
     voice.tick = item.tick;
     voice.slot = slot;
     voice.priority = priority;
@@ -458,14 +518,17 @@ export class BattleAudio {
     this.voices.add(voice);
     if (item.contact) this.playedGroups.set(item.contact, item.tick);
     if (shield) this.playedGroups.set(shield + "/" + sound.phase, item.tick);
-    if (offset > 0) {
+    if (spec.fade_in || spec.initial_seconds) {
+      voice.entrance = { spec, level: clip.gain, start: shown - offset * ticksPerSecond };
+      entrance(voice, shown, rate);
+    } else if (offset > 0) {
       const now = voice.source.context.currentTime;
       voice.gain.gain.setValueAtTime(0, now);
       voice.gain.gain.linearRampToValueAtTime(clip.gain, now + 0.005);
     }
     voice.source.start(0, clip.start + offset, clip.duration - offset);
     clip.remember?.();
-    this.trace?.({ action: "play", ...item, shown, offset, clip: clip.id, audioTime: voice.source.context.currentTime, pan: voice.pan.pan.value });
+    this.trace?.({ action: "play", ...item, shown, offset, clip: clip.id, audioTime: voice.source.context.currentTime, pan: this.stereo(sound, width) });
     return true;
   }
   private stereo(sound: BattleSound, width: number) {
@@ -480,6 +543,7 @@ export class BattleAudio {
     width: number,
     rate: number,
     family?: string,
+    stereoBalance = false,
   ): Voice {
     const { context, effects } = this.mixer!;
     const source = context.createBufferSource(),
@@ -488,7 +552,7 @@ export class BattleAudio {
     source.buffer = clip.buffer;
     source.playbackRate.value = rate;
     source.detune.value = clip.detune;
-    pan.pan.value = this.stereo(sound, width);
+    const position = this.stereo(sound, width);
     gain.gain.value = clip.gain;
     const filter = clip.highpassHz ? context.createBiquadFilter() : undefined;
     if (filter && clip.highpassHz) {
@@ -498,7 +562,14 @@ export class BattleAudio {
       filter.Q.value = 20 * Math.log10(Math.SQRT1_2);
       source.connect(filter);
     }
-    (filter ?? source).connect(gain).connect(pan);
+    (filter ?? source).connect(gain);
+    let disconnectBalance: (() => void) | undefined;
+    if (stereoBalance && clip.buffer.numberOfChannels === 2 && position !== 0) {
+      disconnectBalance = balanceStereo(gain, pan, position);
+    } else {
+      pan.pan.value = position;
+      gain.connect(pan);
+    }
     const releaseBus = family ? this.connectFamily(pan, family) : undefined;
     if (!family) pan.connect(effects);
     const voice = {
@@ -521,6 +592,7 @@ export class BattleAudio {
       source.disconnect();
       filter?.disconnect();
       gain.disconnect();
+      disconnectBalance?.();
       pan.disconnect();
       releaseBus?.();
     };
@@ -613,16 +685,9 @@ export class BattleAudio {
       voice.tick = start;
       this.layers.set(id, { voice, spec });
       active++;
-      if (spec.fade_in && elapsed < spec.fade_in) {
-        const now = voice.source.context.currentTime;
-        voice.gain.gain.setValueAtTime(
-          (clip.gain * elapsed) / spec.fade_in,
-          now,
-        );
-        voice.gain.gain.linearRampToValueAtTime(
-          clip.gain,
-          now + (spec.fade_in - elapsed) / rate,
-        );
+      if (spec.fade_in || spec.initial_seconds) {
+        voice.entrance = { spec, level: clip.gain, start };
+        entrance(voice, shown, rate);
       }
       if (loop) {
         voice.source.loopStart = clip.start + loopStart;

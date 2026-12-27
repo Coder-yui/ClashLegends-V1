@@ -171,7 +171,10 @@ impl Step {
                         } else {
                             u.stage("release")
                         };
-                        local(owner, &release, tick);
+                        let mut cue = u.cue(owner, &release, u.point, tick);
+                        cue["released"] = json!(true);
+                        cue["projectile"] = json!(id);
+                        sounds.push(cue);
                     }
                 }
             }

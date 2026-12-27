@@ -12,6 +12,7 @@ import tempfile
 import wave
 from collections import defaultdict
 from audio_provenance import add_gain_evidence, build_provenance
+from air_audio import air_audio
 
 ROOT = Path(__file__).resolve().parents[1]
 SOURCE = ROOT.parent / "ClashLegends"
@@ -181,13 +182,37 @@ def skill_banks(variants, profiles, clips):
     return result
 
 
-def verify_banks(manifest, sources):
+def clip_pcm(path, cut):
+    channels, pcm = read_pcm(path)
+    if cut is not None:
+        start, count, overlap = cut
+        stride = 2 * channels
+        if start < 0 or count <= 0 or (start + count) * stride > len(pcm):
+            raise ValueError(f"Invalid source clip: {path} {cut}")
+        pcm = pcm[start * stride:(start + count) * stride]
+        if overlap:
+            if not 0 < 2 * overlap <= count:
+                raise ValueError(f"Invalid loop crossfade: {path} {cut}")
+            samples = array("h", pcm)
+            if sys.byteorder != "little":
+                samples.byteswap()
+            for i in range(overlap * channels):
+                tail = (count - overlap) * channels + i
+                t = (i // channels) / overlap
+                samples[tail] = round(samples[tail] * (1 - t) + samples[i] * t)
+            if sys.byteorder != "little":
+                samples.byteswap()
+            pcm = samples.tobytes()
+    return channels, pcm
+
+
+def verify_banks(manifest, sources, cuts):
     if len(manifest["clips"]) != len(sources):
         raise ValueError("Clip count differs from the reference project")
     groups = defaultdict(list)
     for index, source in enumerate(sources):
         bank, offset, length = manifest["clips"][index]
-        groups[bank].append((source, offset, length))
+        groups[bank].append((index, source, offset, length))
     if set(groups) != set(range(len(manifest["files"]))):
         raise ValueError("Bank references disagree with the manifest")
     for bank, entries in groups.items():
@@ -197,11 +222,11 @@ def verify_banks(manifest, sources):
             raise ValueError(f"Bank hash mismatch: {file}")
         # The lower 36 bits of this FLAC STREAMINFO field give the frame count.
         frames = int.from_bytes(data[21:26], "big") & ((1 << 36) - 1)
-        if frames < max(offset + length for _, offset, length in entries):
+        if frames < max(offset + length for _, _, offset, length in entries):
             raise ValueError(f"Incomplete FLAC sample count: {file}")
         pcm = subprocess.check_output(["ffmpeg", "-v", "error", "-i", str(file), "-f", "s16le", "-"])
-        for source, offset, length in entries:
-            channels, expected = read_pcm(source)
+        for index, source, offset, length in entries:
+            channels, expected = clip_pcm(source, cuts.get(index))
             stride = 2 * channels
             if expected != pcm[offset*stride:(offset+length)*stride]:
                 raise ValueError(f"PCM mismatch: {source}")
@@ -453,6 +478,7 @@ def main():
     provenance.append(native_source(path, "Play_sfx_JarvanIV_JarvanIVDemacianStandard_buffactivate",
                                     "WEM 253084284 · 声音层", -26))
 
+    cuts = air_audio(resolved, sources, provenance, local_audio, native_source)
     variants, profiles, unique = {}, [], {}
     for name, data in resolved.items():
         if name.split("/")[0] in ("void_spawn", "void_spawn_single"):
@@ -653,7 +679,7 @@ def main():
             raise ValueError("Workbench labels differ from the reference production records")
         if old.get("skillBanks") != skill_banks(variants, profiles, old["clips"]):
             raise ValueError("Incorrect skill-only bank assignments")
-        verify_banks(old, sources)
+        verify_banks(old, sources, cuts)
         return
     events_file.write_text(json.dumps(events, separators=(",", ":")) + "\n")
     skill_clips = world_ender_clips(variants, profiles)
@@ -667,7 +693,7 @@ def main():
     for (folder, skill), entries in sorted(groups.items()):
         buffers = {}
         for path, index in entries:
-            channels, pcm = read_pcm(path)
+            channels, pcm = clip_pcm(path, cuts.get(index))
             if channels not in (1, 2) or not pcm:
                 raise ValueError(f"Invalid audio: {path}")
             buf, offsets = buffers.setdefault(channels, (bytearray(), []))

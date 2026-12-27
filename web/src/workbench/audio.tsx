@@ -126,10 +126,13 @@ function SourceDetails({ id, spec }: { id: number; spec: ClipEvent }) {
   }
   if (spec.container) playback.push(`Wwise 容器 ${spec.container}`);
   if (spec.delay) playback.push(`起音延迟 ${spec.delay * 1000} 毫秒`);
-  if (spec.fade_in) playback.push(`进入时淡入 ${spec.fade_in} 秒`);
+  if (spec.fade_in) playback.push(`进入时${spec.fade_in_curve === "sine_recip" ? "按 SineRecip 曲线" : "线性"}淡入 ${spec.fade_in} 秒`);
+  if (spec.initial_seconds && spec.initial_gain_db !== undefined)
+    playback.push(`前 ${spec.initial_seconds} 秒叠加 ${signed(spec.initial_gain_db)} dB`);
   if (spec.stop_delay) playback.push(`退出后 ${spec.stop_delay} 秒停止`);
   if (spec.fade_out && !spec.natural_tail) {
-    const curve = spec.fade_out_curve === "exp1" ? "Exp1 曲线" : spec.fade_out_curve === "log3" ? "Log3 曲线" : "线性";
+    const curve = spec.fade_out_curve === "exp1" ? "Exp1 曲线" : spec.fade_out_curve === "log3" ? "Log3 曲线" :
+      spec.fade_out_curve === "sine_recip" ? "SineRecip 曲线" : "线性";
     playback.push(`退出时${curve}淡出 ${spec.fade_out} 秒`);
   }
   return (

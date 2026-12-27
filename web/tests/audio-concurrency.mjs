@@ -4,6 +4,7 @@ import { fileURLToPath } from "node:url";
 import { join } from "node:path";
 import { build } from "esbuild";
 import { chromium } from "playwright-core";
+import { checkAirAudio } from "./air-audio.mjs";
 
 const web = fileURLToPath(new URL("../", import.meta.url));
 const bundle = await build({
@@ -416,6 +417,19 @@ try {
     frame(2218);
     frame(2220);
     const queen = { remaining, clips: heard(traces).map(t => [t.tick, t.selection.name]) };
+    audio.prepare(base, ["nocturne"], { nocturne: "nocturne.umbra-blades" });
+    while (audio.preparing) await wait(10);
+    audio.reset(seq);
+    traces.length = 0;
+    const nightBlade = (owner, phase, segment, empowered = false) => ({
+      ...sound(owner, owner, phase, "nocturne"), cycle: segment + 1, segment, empowered,
+    });
+    frame(2300, [nightBlade(1, "windup", 2), nightBlade(2, "windup", 1), nightBlade(3, "windup", 0, true)]);
+    frame(2304, [nightBlade(1, "hit", 0), nightBlade(2, "hit", 1), nightBlade(3, "hit", 0, true)]);
+    const swings = () => [...audio.voices].filter(v => v.sound.phase === "windup").map(v => v.sound.owner);
+    const blades = [swings()];
+    frame(2305, [nightBlade(1, "hit", 2)]);
+    blades.push(swings());
     audio.prepare(base, ["aatrox"], { aatrox: "aatrox.world-ender" });
     while (audio.preparing) await wait(10);
     audio.reset(seq);
@@ -570,7 +584,7 @@ try {
     return {
       defense,
       preloaded, finished, admitted, swapped, evolution, trap,
-      solar, ward, barrel, queen, sword, pantheon, arrival,
+      solar, ward, barrel, queen, blades, sword, pantheon, arrival,
       one,
       crowd,
       pair,
@@ -584,6 +598,7 @@ try {
       stasisGain, deathGains,
     };
   });
+  await checkAirAudio(page);
   const swings = await page.evaluate(async () => {
     const kinds = ["anivia", "belveth", "sona", "tryndamere", "voidfish_ranged",
       "voidfish_ranged_army", "voidfish_ranged_single"];
@@ -721,6 +736,7 @@ try {
     ["shield:cast", "play", 0], ["shield:cast", "play", 0],
     ["shield:cast", "drop", "late"], ["hit", "drop", "late"],
   ]);
+  assert.deepEqual(result.blades, [[1, 2, 3], [2, 3]]);
   assert.deepEqual(result.queen, {
     remaining: [20, 30],
     clips: [[2200, "attack_swing"], [2200, "attack_swing"], [2200, "empowered_swing"],

@@ -140,10 +140,26 @@ impl Layers {
             }
         }
         let visible: BTreeMap<Id, Point> = field.units.iter().map(|u| (u.id, u.position)).collect();
-        for (_, mut old) in std::mem::replace(&mut self.current, next) {
+        for (key, mut old) in std::mem::replace(&mut self.current, next) {
             if let Some(&pos) = visible.get(&old.owner) {
                 if old.state.name != "sanctuary" {
                     old.state.position = pos;
+                }
+                // The 3.412 s rebirth take runs through a successful hatch.
+                // Preserve its identity and offset, including for a late join.
+                // A shattered egg never enters this tail.
+                if (old.state.kind, old.state.name) == ("anivia_egg", "revival") {
+                    if facts.iter().any(|e| {
+                        matches!(e.fact,
+                        Fact::FormChanged {id, from: "anivia_egg", to: "anivia"} if id == old.owner)
+                    }) {
+                        old.state.release = Some(old.start + 69);
+                    }
+                    if old.state.release.is_some_and(|end| field.tick < end) {
+                        old.muted = in_stasis.contains(&old.owner);
+                        self.current.insert(key, old);
+                        continue;
+                    }
                 }
                 let stopped = old.state.action && (cancelled.contains(&(old.owner, old.state.serial))
                     || facts.iter().any(|e| matches!(e.fact,

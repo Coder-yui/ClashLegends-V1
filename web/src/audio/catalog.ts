@@ -12,6 +12,7 @@ export interface ClipEvent {
   loop_samples?: number[];
   random_seek?: boolean;
   highpass_hz?: number;
+  stereo_balance?: boolean;
   pitch_cents?: number;
   pitch_range_cents?: number;
   bus?: string;
@@ -19,6 +20,9 @@ export interface ClipEvent {
   scope?: string;
   action_time?: number;
   fade_in?: number;
+  fade_in_curve?: string;
+  initial_gain_db?: number;
+  initial_seconds?: number;
   fade_out?: number;
   fade_out_curve?: string;
   delay?: number;
@@ -118,8 +122,14 @@ export function soundEvents(s: BattleSound, viewer = 0): Selection[] {
         add("deploy:voice");
       }
       break;
+    case "summon:start":
+      add(s.phase);
+      add("summon:layer");
+      add("summon:tail");
+      break;
     case "death":
       add("death");
+      add("death:layer");
       add("death:voice");
       break;
     case "windup":
@@ -229,7 +239,7 @@ export function profileSelections(profile: Profile): Selection[] {
     if (spec?.pool.length) selections.push({ name, spec });
   }
   const group = (name: string, pool?: number[], volume_db = 0) => {
-    if (pool?.length) selections.push({ name, spec: { pool, volume_db } });
+    if (pool?.length) selections.push({ name, spec: attackSpec(profile, name, 0, pool, volume_db) });
   };
   group("attack_hit", profile.attack_hit, profile.attack_hit_volume_db);
   group("empowered_hit", profile.empowered_hit, profile.attack_hit_volume_db);

@@ -434,8 +434,8 @@
     }
   },
   {
-    "file": "units/anivia/play_sfx_anivia_glacialstorm_buffactivate_m_onset.wav",
-    "edit": "截取前 0.72 秒，从 0.67 秒起线性淡出 0.05 秒",
+    "file": "units/anivia/GlacialStorm_onset_1072498615_654023714.flac",
+    "edit": "前 0.72 秒，风声单层淡入 0.6 秒，两层从 0.67 秒起共同淡出 0.05 秒",
     "native": {
       "stage": "file",
       "db": [
@@ -446,7 +446,7 @@
         1414845678
       ]
     },
-    "layers": "事件 1414845678（-18 / -15 dB）"
+    "layers": "WEM 1072498615（-15 dB）、WEM 654023714（-18 dB，600 毫秒线性淡入）"
   },
   {
     "file": "units/anivia/play_sfx_anivia_glacialstorm_onbuffdeactivate.wav",
@@ -1169,6 +1169,7 @@
   },
   {
     "file": "units/aurelionsol/play_sfx_aurelionsol_aurelionsolq_missilelaunch.wav",
+    "edit": "按原容器 CrossFadeAmp 交叠首尾 1 秒，首次播放保留完整片头",
     "native": {
       "stage": "file",
       "db": [
@@ -8285,49 +8286,46 @@
     }
   },
   {
-    "file": "units/malzahar/spawn_1_1.wav",
+    "file": "units/malzahar/MalzaharVoidling_647101460.flac",
+    "wwise": "WEM 647101460 · 原版逐层独立选片",
     "native": {
-      "stage": "file",
+      "stage": "playback",
       "db": [
-        -23,
-        -21,
         -18
       ],
+      "appliedDb": -18,
       "events": [
         1582461006
       ]
-    },
-    "layers": "事件 1582461006（-23 / -21 / -18 dB）"
+    }
   },
   {
-    "file": "units/malzahar/spawn_2_2.wav",
+    "file": "units/malzahar/MalzaharVoidling_382666983.flac",
+    "wwise": "WEM 382666983 · 原版逐层独立选片",
     "native": {
-      "stage": "file",
+      "stage": "playback",
       "db": [
-        -23,
-        -21,
         -18
       ],
+      "appliedDb": -18,
       "events": [
         1582461006
       ]
-    },
-    "layers": "事件 1582461006（-23 / -21 / -18 dB）"
+    }
   },
   {
-    "file": "units/malzahar/spawn_3_3.wav",
+    "file": "units/malzahar/MalzaharVoidling_111976488.flac",
+    "wwise": "WEM 111976488 · 原版逐层独立选片",
     "native": {
-      "stage": "file",
+      "stage": "playback",
       "db": [
-        -23,
-        -21,
         -18
       ],
+      "appliedDb": -18,
       "events": [
         1582461006
       ]
-    },
-    "layers": "事件 1582461006（-23 / -21 / -18 dB）"
+    }
   },
   {
     "file": "units/masteryi/play_sfx_masteryi_masteryibasicattack_onhit_1559186049_1153642577_r1_d.wav",
@@ -14148,6 +14146,7 @@
   },
   {
     "file": "units/sona/play_sfx_sona_sonaambientwsound_onbuffactivate.wav",
+    "edit": "分出完整 WEM 326872501，起始样本 0，共 585900 个样本",
     "native": {
       "stage": "file",
       "db": [
@@ -17521,49 +17520,49 @@
     }
   },
   {
-    "file": "units/voidling/death_1_1.wav",
-    "edit": "截取前 1.5 秒，从 1 秒起线性淡出 0.5 秒",
+    "file": "units/voidling/MalzaharVoidling_294222425.flac",
+    "wwise": "WEM 294222425 · 原版逐层独立选片",
+    "edit": "保留至多 1.5 秒，从 1 秒起线性淡出 0.5 秒",
     "native": {
-      "stage": "file",
+      "stage": "playback",
       "db": [
-        -18,
         -16
       ],
+      "appliedDb": -16,
       "events": [
         2819564303
       ]
-    },
-    "layers": "事件 2819564303（-18 / -16 dB）"
+    }
   },
   {
-    "file": "units/voidling/death_2_2.wav",
-    "edit": "截取前 1.5 秒，从 1 秒起线性淡出 0.5 秒",
+    "file": "units/voidling/MalzaharVoidling_753400308.flac",
+    "wwise": "WEM 753400308 · 原版逐层独立选片",
+    "edit": "保留至多 1.5 秒，从 1 秒起线性淡出 0.5 秒",
     "native": {
-      "stage": "file",
+      "stage": "playback",
       "db": [
-        -18,
         -16
       ],
+      "appliedDb": -16,
       "events": [
         2819564303
       ]
-    },
-    "layers": "事件 2819564303（-18 / -16 dB）"
+    }
   },
   {
-    "file": "units/voidling/death_3_1.wav",
-    "edit": "截取前 1.5 秒，从 1 秒起线性淡出 0.5 秒",
+    "file": "units/voidling/MalzaharVoidling_851225672.flac",
+    "wwise": "WEM 851225672 · 原版逐层独立选片",
+    "edit": "保留至多 1.5 秒，从 1 秒起线性淡出 0.5 秒",
     "native": {
-      "stage": "file",
+      "stage": "playback",
       "db": [
-        -18,
         -16
       ],
+      "appliedDb": -16,
       "events": [
         2819564303
       ]
-    },
-    "layers": "事件 2819564303（-18 / -16 dB）"
+    }
   },
   {
     "file": "units/voidmite/attack_hit_1_1.wav",
@@ -19378,5 +19377,169 @@
       ]
     },
     "layers": "Buff 激活（Play 3623187597）淡入循环，Buff 结束（Stop 4294466071）淡出同一音源。"
+  },
+  {
+    "file": "units/anivia/Anivia_Death3D_61081533.flac",
+    "wwise": "Play_sfx_Anivia_Death3D_cast · WEM 61081533 · 原声层 -9 dB · 共享总线 -4 dB",
+    "native": {
+      "stage": "file",
+      "db": [
+        -13
+      ],
+      "events": [
+        313754548
+      ]
+    }
+  },
+  {
+    "file": "units/aurelionsol/AurelionSol_Death3D_787230776.flac",
+    "wwise": "Play_sfx_AurelionSol_Death3D_cast · WEM 787230776 · 原声层 -12 dB · 共享总线 -4 dB",
+    "native": {
+      "stage": "file",
+      "db": [
+        -16
+      ],
+      "events": [
+        4022835935
+      ]
+    }
+  },
+  {
+    "file": "units/aurelionsol/AurelionSol_Death3D_228692433.flac",
+    "wwise": "Play_sfx_AurelionSol_Death3D_cast · WEM 228692433 · 原声层 -10 dB · 共享总线 -4 dB",
+    "native": {
+      "stage": "file",
+      "db": [
+        -14
+      ],
+      "events": [
+        4022835935
+      ]
+    }
+  },
+  {
+    "file": "units/kayle/Kayle_Recall3D_winddown_812122933.flac",
+    "wwise": "Play_sfx_Kayle_Recall3D_winddown · WEM 812122933 · 原声层 -18 dB · 共享总线 -4 dB",
+    "native": {
+      "stage": "file",
+      "db": [
+        -22
+      ],
+      "events": [
+        528291544
+      ]
+    }
+  },
+  {
+    "file": "units/sona/play_sfx_sona_sonaambientwsound_onbuffactivate.wav",
+    "edit": "分出完整 WEM 1999352，起始样本 585900，共 585900 个样本",
+    "native": {
+      "stage": "file",
+      "db": [
+        -32
+      ],
+      "events": [
+        1568347451
+      ]
+    }
+  },
+  {
+    "file": "units/sona/play_sfx_sona_sonaambientwsound_onbuffactivate.wav",
+    "edit": "分出完整 WEM 214415811，起始样本 3136350，共 526050 个样本",
+    "native": {
+      "stage": "file",
+      "db": [
+        -32
+      ],
+      "events": [
+        1568347451
+      ]
+    }
+  },
+  {
+    "file": "units/malzahar/MalzaharVoidling_584044127.flac",
+    "wwise": "WEM 584044127 · 原版逐层独立选片",
+    "native": {
+      "stage": "playback",
+      "db": [
+        -23
+      ],
+      "appliedDb": -23,
+      "events": [
+        1582461006
+      ]
+    }
+  },
+  {
+    "file": "units/malzahar/MalzaharVoidling_155184603.flac",
+    "wwise": "WEM 155184603 · 原版逐层独立选片",
+    "native": {
+      "stage": "playback",
+      "db": [
+        -23
+      ],
+      "appliedDb": -23,
+      "events": [
+        1582461006
+      ]
+    }
+  },
+  {
+    "file": "units/malzahar/MalzaharVoidling_195734212.flac",
+    "wwise": "WEM 195734212 · 原版逐层独立选片",
+    "native": {
+      "stage": "playback",
+      "db": [
+        -23
+      ],
+      "appliedDb": -23,
+      "events": [
+        1582461006
+      ]
+    }
+  },
+  {
+    "file": "units/malzahar/MalzaharVoidling_762369280.flac",
+    "wwise": "WEM 762369280 · 原版逐层独立选片",
+    "native": {
+      "stage": "playback",
+      "db": [
+        -21
+      ],
+      "appliedDb": -21,
+      "events": [
+        1582461006
+      ]
+    }
+  },
+  {
+    "file": "units/voidling/MalzaharVoidling_271035536.flac",
+    "wwise": "WEM 271035536 · 原版逐层独立选片",
+    "edit": "保留至多 1.5 秒，从 1 秒起线性淡出 0.5 秒",
+    "native": {
+      "stage": "playback",
+      "db": [
+        -18
+      ],
+      "appliedDb": -18,
+      "events": [
+        2819564303
+      ]
+    }
+  },
+  {
+    "file": "units/voidling/MalzaharVoidling_750848027.flac",
+    "wwise": "WEM 750848027 · 原版逐层独立选片",
+    "edit": "保留至多 1.5 秒，从 1 秒起线性淡出 0.5 秒",
+    "native": {
+      "stage": "playback",
+      "db": [
+        -18
+      ],
+      "appliedDb": -18,
+      "events": [
+        2819564303
+      ]
+    }
   }
 ]

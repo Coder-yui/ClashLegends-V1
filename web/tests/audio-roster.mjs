@@ -94,6 +94,19 @@ try {
     assert.equal(c.clips[aura.pool[0]][2], aura.loop_samples[1]);
     assert.equal(flag["haste_aura:start"], undefined);
     assert.equal(flag["haste_aura:end"], undefined);
+    const breath = profileForSound("aurelionsol", team).events["continuous_attack:sustain"];
+    assert.deepEqual([breath.loop_samples, breath.fade_in, breath.fade_in_curve, breath.fade_out,
+      breath.fade_out_curve], [[44100, 247916], .2, "sine_recip", .25, "exp1"]);
+    assert.equal(c.clips[breath.pool[0]][2], breath.loop_samples[1]);
+    const summon = released => soundEvents({ kind: "malzahar", team, phase: "summon:start", released });
+    assert.deepEqual(summon(false), []);
+    assert.deepEqual(summon(true).map(({ spec: s }) => [s.container, s.pool.length, s.volume_db]),
+      [[71092492, 3, -18], [157413235, 3, -23], [595972400, 1, -21]]);
+    assert.deepEqual(soundEvents({ kind: "voidling", team, phase: "death" })
+      .map(({ spec: s }) => [s.container, s.pool.length, s.volume_db]),
+      [[937095624, 3, -16], [914763309, 2, -18]]);
+    const auraTakes = profileForSound("sona", team).events["heal_aura:sustain"].pool;
+    assert.deepEqual(auraTakes.map(id => c.clips[id][2]), [585900, 585900, 526050]);
     const w = flag["golden_aegis:sustain"];
     assert.deepEqual([w.loop_samples, w.fade_out, w.fade_out_curve, w.volume_db],
       [[0, 296162], .5, "log3", -24]);
