@@ -187,8 +187,8 @@ try {
     await page.goto("http://mounts.test/");
     const result = await page.evaluate(args => window.impactMounts(...args), args);
     console.log("contacts", JSON.stringify(result));
-    assert.equal(result.contacts, 10);
-    assert.equal(result.mounted, 12);
+    assert.equal(result.contacts, 11);
+    assert.equal(result.mounted, 13);
   }
   for (const kind of [
     "pix","ranged_minion","melee_minion","ziggs","teemo","scuttle_crab","hecarim",

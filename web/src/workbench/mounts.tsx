@@ -7,13 +7,15 @@ import { isCombatText, combatTextOptions, combatTextSeconds } from "../field/com
 import type { Skill } from "../platform/api";
 import { usesTeamDisk } from "../models/unit-ground-marks";
 import { clipRoles, type ModelProfile } from "../motion/index";
-import { receiverHitSystems, controlEffects } from "../effects/bindings/units";
+import { receiverHitSystems, reservedHitSystems, controlEffects } from "../effects/bindings/units";
 import { systems } from "../effects/particles/index";
 import { sizeGroups } from "../effects/size/policy";
 import { shieldFits, type ShieldFit } from "../models/model-body";
 import { AnchorOverlay } from "./model-anchors";
 import { mountIsStructure, mountScene, type MountOptions } from "./mount-scene";
 import { receiverSocket } from "./effect-mount";
+import { tentacleAmbient } from "../effects/bindings/tentacle";
+import { nestTeamGlow } from "../bindings/reksai";
 
 type MountSection = [string, [string, string][]];
 const shields: MountSection = ["外加护盾", [["sun_disc/shield", "太阳圆盘"], ["demacian_standard/shield", "黄金圣盾"], ["pool_of_reflection/shield", "庇护清泉"], ["medium_lightning/shield", "中型雷电"],
@@ -42,7 +44,7 @@ const hits = Array.from(receiverHitSystems)
     const socket = receiverSocket(family, id);
     const where = socket.ground ? "地面" : socket.anchor === "head" ? "头部" : "静态主体中心";
     const name = aliases[family] ?? names[family]?.name ?? family;
-    const reserved = ["convergent_pulse/hit", "jack_in_the_box/hit", "tidal_wave/hit"].includes(id);
+    const reserved = reservedHitSystems.has(id);
     return { id, name: name + " · " + id, sectionLabel: reserved ? "预留素材" : where };
   }).sort((a, b) => a.sectionLabel.localeCompare(b.sectionLabel, "zh") || a.name.localeCompare(b.name, "zh"));
 
@@ -104,7 +106,10 @@ export default function MountPreview({profile, kind, team, alternateForm, skills
   }));
   const duration = Math.max(1, effectSeconds || clips.find(c => c.name === clip)?.duration || 0);
   const options = useRef<MountOptions>(null!);
-  options.current = {kind, team, alternateForm, clip, growth, playing, speed, duration, enabled: new Set(active),
+  const mounted = new Set(active);
+  if (kind === "soul_tentacle") for (const name of tentacleAmbient(team)) mounted.add(name);
+  if (kind === "queen_nest") mounted.add(nestTeamGlow[team]);
+  options.current = {kind, team, alternateForm, clip, growth, playing, speed, duration, enabled: mounted,
     combatText: active.find(isCombatText),
     skill: active.includes("skillReady") ? skill : undefined,
     shield: calibrating && (trial || guide) ? {...fit, guide} : undefined};

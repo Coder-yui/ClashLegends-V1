@@ -137,6 +137,7 @@ export function unitSkillRange(
         const binding = missile({
           sourceKind: kind,
           volley: true,
+          action: system === "corki/big_rocket" ? "active_big" : undefined,
           id: i,
           group: 0,
         });

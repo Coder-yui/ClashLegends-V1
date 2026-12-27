@@ -430,15 +430,14 @@ fn export_effect_stages() {
         } else {
             90.
         };
+        let tentacle = encounters && name == "soul_tentacle";
         if roster || (name != "ekko" && name != "twitch") {
-            world
-                .deploy(
-                    opponent,
-                    None,
-                    team.enemy(),
-                    Point::new(origin.x, origin.y - gap),
-                )
-                .unwrap();
+            let at = if tentacle {
+                origin + Point::new(80., 80.)
+            } else {
+                Point::new(origin.x, origin.y - gap)
+            };
+            world.deploy(opponent, None, team.enemy(), at).unwrap();
         }
         if roster_mode.as_deref() == Some("factions") && name == "siege_minion" {
             for offset in [-36., 66.] {
@@ -452,6 +451,39 @@ fn export_effect_stages() {
                     .unwrap();
             }
         }
+        if encounters && name == "target_dummy" {
+            // The scarecrow's near edge is 117.42 away after grid snapping.
+            // A second building stays beyond the new blast.
+            world
+                .deploy(
+                    "scarecrow",
+                    None,
+                    team.enemy(),
+                    origin + Point::new(-80., 120.),
+                )
+                .unwrap();
+            world
+                .deploy(
+                    "training_dummy",
+                    None,
+                    team.enemy(),
+                    origin + Point::new(200., 0.),
+                )
+                .unwrap();
+        }
+        // A second receiver off the centre line shares the same slam heading.
+        let extra_tentacle_target = if tentacle {
+            world
+                .deploy(
+                    "training_dummy",
+                    None,
+                    team.enemy(),
+                    origin + Point::new(120., 200.),
+                )
+                .unwrap()
+        } else {
+            None
+        };
         if name == "scarecrow" {
             world
                 .deploy("melee_minion", None, team.enemy(), Point::new(410., 760.))
@@ -665,8 +697,8 @@ fn export_effect_stages() {
             }
             if encounters
                 && ((matches!(name, "evolution_turret" | "scarecrow") && tick == 100)
-                    // Leave the first two slams intact, then lose the only
-                    // target halfway through a subsequent windup.
+                    // Leave the first two slams intact, then lose both
+                    // receivers halfway through a subsequent windup.
                     || (name == "soul_tentacle" && tick == 106))
             {
                 let field = lab.world.game().view(team).field;
@@ -677,6 +709,9 @@ fn export_effect_stages() {
                     .unwrap()
                     .id;
                 lab.world.kill(dummy).unwrap();
+                if let Some(id) = extra_tentacle_target {
+                    lab.world.kill(id).unwrap();
+                }
                 if name == "evolution_turret" {
                     lab.world
                         .deploy("garen", None, team.enemy(), origin + Point::new(150., 112.))
@@ -760,6 +795,7 @@ fn export_effect_stages() {
                         | "void_spawn"
                         | "target_dummy"
                         | "scarecrow"
+                        | "thorn_spitter"
                         | "vine_lasher"
                         | "soul_tentacle"
                 )
@@ -767,6 +803,14 @@ fn export_effect_stages() {
                 // Keep the baseline needed to check a seek past takeoff and
                 // past landing. Live one-shots still arrive only in cues.
                 v["presentation"].as_object_mut().unwrap().remove("events");
+            } else if roster_mode.as_deref() == Some("factions")
+                || (summons && name.starts_with("voidfish_ranged"))
+            {
+                // Seek into minion and fish hits with only the host's contact history.
+                v["presentation"]
+                    .as_object_mut()
+                    .unwrap()
+                    .retain(|k, _| matches!(k.as_str(), "cursor" | "contactTails"));
             } else {
                 v["presentation"] = json!({"cursor":cursor});
             }
@@ -1027,7 +1071,11 @@ fn export_card_spell_stages() {
                     let stream = &mut streams[i];
                     stream.advance(&view.field, &facts, &[]);
                     let mut f = field_frame(world.game(), &view, i, true, stream);
-                    let window = stream.window();
+                    let mut window = if key == "airdrop_bear" {
+                        stream.lab_window()
+                    } else {
+                        stream.window()
+                    };
                     f["cues"] = json!(window["events"]
                         .as_array()
                         .unwrap()
@@ -1035,7 +1083,12 @@ fn export_card_spell_stages() {
                         .filter(|e| e["seq"].as_u64().unwrap() > cursors[i])
                         .collect::<Vec<_>>());
                     cursors[i] = window["cursor"].as_u64().unwrap();
-                    f["presentation"] = json!({"cursor": cursors[i]});
+                    // Rebuild both the swipe pose and its contact on seek without live cues.
+                    window
+                        .as_object_mut()
+                        .unwrap()
+                        .retain(|k, _| matches!(k.as_str(), "cursor" | "motion" | "contactTails"));
+                    f["presentation"] = window;
                     f.as_object_mut().unwrap().retain(|k, _| {
                         matches!(
                             k.as_str(),

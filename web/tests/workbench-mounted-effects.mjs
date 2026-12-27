@@ -110,8 +110,17 @@ try {
     await attach.click();
   }
   for (const [kind, systems] of [
+    ["target_dummy", [["aftershock/native/Tar", "super", .1]]],
+    ["thorn_spitter", [
+      ["thorn_spitter/buff", "thorn_spitter", .8], ["thorn_spitter/missile", "thorn_spitter", .1],
+      ["thorn_spitter/hit", "super", .05],
+    ]],
+    ["vine_lasher", [["thorn_spitter/buff", "vine_lasher", .8], ["vine_lasher/hit", "super", .05]]],
     ["soul_tentacle", [
       ["soul_tentacle/avatar", "soul_tentacle", 1.7], ["soul_tentacle/base_active", "soul_tentacle", .6],
+      ["soul_tentacle/indicator_blue", "soul_tentacle", .32], ["soul_tentacle/indicator_red", "soul_tentacle", .32],
+      ["soul_tentacle/slam", "soul_tentacle", .12], ["soul_tentacle/activation", "soul_tentacle", .27],
+      ["soul_tentacle/hit", "super", .1],
     ]],
     ["void_gate", [
       ["void_gate/spawn", "void_gate", .25], ["void_gate/idle", "void_gate", .6],
@@ -126,21 +135,62 @@ try {
     ["scarecrow", [
       ["fiddlesticks/respawn_soul", "scarecrow", .25], ["fiddlesticks/hand_sparks", "scarecrow", .45],
       ["fiddlesticks/tendrils", "scarecrow", .6], ["fiddlesticks/healing_sparks", "scarecrow", .6],
+      ["fiddlesticks/awaken", "scarecrow", .15], ["fiddlesticks/eye_flash", "scarecrow", .25],
+      ["fiddlesticks/drain_target", "super", .4],
     ]],
   ]) {
     await button("选择对象").click();
     await dialog.locator('[data-value="' + kind + '"]').click();
     await dialog.getByRole("button", {name: "关闭"}).click();
+    if (kind === "target_dummy") {
+      await choose("原生特效", "aftershock/native/AOE");
+      const guide = button("显示作用范围");
+      if (await guide.getAttribute("aria-pressed") !== "true") await guide.click();
+      assert.match(await page.locator(".wb-fx-measure").innerText(), /半径 120（战场单位）/);
+      await seek(.1);
+      const area = page.locator('canvas[data-system="aftershock/native/AOE"]');
+      assert.ok(Number(await area.getAttribute("data-particles")) > 0);
+      await guide.click();
+    }
     for (const [system, asset, age] of systems) {
       await choose(/^(原生特效|特效选择)$/, system);
       if (await attach.getAttribute("aria-pressed") !== "true") await attach.click();
-      const canvas = page.locator('canvas[data-model="' + asset + '"][data-system="' + system + '"]');
       for (const side of ["蓝方", "红方"]) {
+        const rig = asset === "super" ? (side === "蓝方" ? "super-order" : "super-chaos") : asset;
+        const canvas = page.locator('canvas[data-model="' + rig + '"][data-system="' + system + '"]');
         await page.getByRole("combobox", {name: "挂载模型"}).click();
-        await page.getByRole("option", {name: new RegExp("^" + side + " · ")}).click();
+        const thorn = system === "thorn_spitter/missile";
+        await page.getByRole("option", {name: new RegExp("^" + side + " · " + (thorn ? "荆棘喷射者$" : ""))}).click();
         await canvas.waitFor({ timeout: 8000 });
+        if (system === "fiddlesticks/eye_flash") {
+          await seek(.15);
+          assert.equal(Number(await canvas.getAttribute("data-particles")), 0);
+        }
         await seek(age);
         assert.ok(Number(await canvas.getAttribute("data-particles")) > 0, side + " " + system + " at " + age);
+        if (thorn) {
+          const scale = await canvas.getAttribute("data-scale");
+          await choose("挂载模型", side + " · 荆棘喷射者 · 致命棘刺");
+          await canvas.waitFor({ timeout: 8000 });
+          await seek(age);
+          assert.equal(await canvas.getAttribute("data-scale"), scale);
+          assert.ok(Number(await canvas.getAttribute("data-particles")) > 0);
+        }
+        if (system === "soul_tentacle/activation") {
+          const flash = page.locator(".wb-emitter-list input[type=checkbox]");
+          await flash.uncheck();
+          await page.waitForFunction(() => document.querySelector("canvas[data-model]")?.dataset.particles === "0");
+          await flash.check();
+          await page.waitForFunction(() => document.querySelector("canvas[data-model]")?.dataset.particles === "1");
+        }
+        if (system === "fiddlesticks/hand_sparks") {
+          await seek(1.35);
+          const stride = await canvas.screenshot();
+          await seek(.1);
+          await seek(.8);
+          await seek(1.35);
+          assert.ok(stride.equals(await canvas.screenshot()), side + " hand scrape after scrubbing");
+        }
       }
     }
   }
@@ -291,6 +341,12 @@ try {
     ["airdrop_bear", "aura", 100 / 280, .4],
     ["airdrop_bear", "swipe1", art.tibbers * 40, .1],
     ["airdrop_bear", "swipe2", art.tibbers * 40, .1],
+    ["airdrop_bear", "tibbers/hit", .4, .1],
+    ["tibbers", "hit", .4, .1],
+    ["melee_minion", "baron/blue_melee_hit", .4, .15],
+    ["super_minion", "baron/red_melee_hit", .4, .15],
+    ["voidfish", "melee_hit", .4, .1],
+    ["voidfish_ranged", "hit", .4, .1],
     ["voidfish", "idle_teeth", art.voidfish * 40, 1.15],
     ["voidfish_ranged", "idle_teeth", art.voidfish_ranged * 40, 1.15],
     ["voidfish_ranged", "regeneration", art.voidfish_ranged * 40, .1],

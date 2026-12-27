@@ -10,6 +10,7 @@ import {
   missiles,
   impacts,
   receiverHitSystems,
+  reservedHitSystems,
 } from "../effects/bindings/units";
 import { skillRangePhases } from "./skill-range";
 import type { Skill } from "../platform/api";
@@ -32,6 +33,7 @@ const skillStages: Record<string, readonly string[]> = {
   "gold_ward.perfect-timing": ["stasis/native/body"],
   "inhibitor.super-reinforcements": ["inhibitor/blue_activation", "inhibitor/activation"],
   "ivern.daisy": ["ivern/spawn"],
+  "jack_in_the_box.fright": ["jack_in_the_box/hit"],
   "kayn.reaping-slash": ["kayn/sweep", "kayn/assassin_sweep"],
   "queen_nest.queen-s-wrath": ["queen_nest/anger"],
   "solar_flare.sunlight": ["solar_flare/mark", "solar_flare/consume"],
@@ -44,20 +46,20 @@ const cardGroups: Record<string, Record<string, RegExp>> = {
   airdrop_bear: { "召唤物 · 提伯斯": /\/(body|arm|hand|leg|foot)$/, "普攻 · 提伯斯": /\/swipe/ },
   evolution_turret: { "普攻": /^evolution_turret\/(cast|missile)$/ },
   apex_turret: { "普攻": /^apex_turret\/(shell|blast)$/ },
-  aurelionsol: { "普攻": /^aurelionsol_q/ },
+  aurelionsol: { "常驻": /\/stars$/, "普攻": /^aurelionsol_q/, "死亡": /\/(death_star|crumble)$/ },
   azir: { "普攻": /\/beam$/, "召唤物 · 黄沙士兵": /^(sand_soldier\/|azir\/shield)/ },
   belveth: { "召唤物 · 虚空鱼": /^voidfish/ },
   blitzcrank: { "机械飞爪": /\/q/ },
   demacian_standard: { "部署": /\/(fall|landing)/, "常驻": /\/(flag|haste_aura)$/ },
   ekko: { "被动": /\/anim_p_/ },
   enraged_reksai: { "普攻": /\/buff$/ },
-  fiddlesticks: { "部署": /\/respawn_soul$/, "移动": /\/hand_sparks$/, "普攻": /\/(channel|tether|tendrils|healing_sparks)$/ },
+  fiddlesticks: { "部署": /\/respawn_soul$/, "移动": /\/hand_sparks$/, "普攻": /\/(channel|tether|tendrils|healing_sparks)$/,
+    "换形 · 巫骇草人": /\/(awaken|eye_flash)$/ },
   garen: { "公共控制 · 沉默": /^garen\/silence$/ },
   gnar: { "变形": /\/(grow|revert|transform)$/ },
   hecarim: { "普攻": /\/q/ },
   inhibitor: { "召唤物 · 小兵": /^(minion|sru_)/ },
   ivern: { "召唤物 · 小菊": /^(daisy\/|ivern\/slam)/ },
-  jack_in_the_box: { "预留素材": /\/hit$/ },
   jayce: { "形态切换": /\/swap_/, "常驻": /\/stance_/, "被动 · 首击": /\/(ready|first_hit)_/ },
   jinx: { "普攻 · 火箭炮": /\/rocket/ },
   lulu: { "召唤物 · 皮克斯": /^(lulu\/pix|pix\/)/ },
@@ -69,16 +71,16 @@ const cardGroups: Record<string, Record<string, RegExp>> = {
   powder_keg: { "常驻 · 爆炸范围": /\/warning_/, "死亡 · 爆炸": /\/explosion$/ },
   pool_of_reflection: { "护盾": /\/(shield|break)$/ },
   princess_tower: { "受损": /\/break_[12]$/, "死亡": /\/break_3$/ },
-  queen_nest: { "常驻": /\/sleep$/, "死亡 · 普通雷克塞": /^reksai\/anim_/ },
+  queen_nest: { "常驻": /\/(sleep|team_green|team_red)$/, "死亡 · 普通雷克塞": /^reksai\/anim_/ },
   reksai: { "部署": /\/(knockup|emerge|travel)/ },
   rift_herald: { "召唤物 · 虚空蠕虫": /^voidmite\// },
   samira: { "被动": /\/ready$/ },
   scarecrow: { "部署": /\/respawn_soul$/, "移动 · 远古恐惧": /\/hand_sparks$/, "普攻": /\/(channel|tether|tendrils|healing_sparks)$/ },
   scuttle_crab: { "死亡": /\/(normal_ward|shrine)/, "虚空迅捷蟹": /\/void_/ },
   sona: { "被动 · 治疗": /\/heal_self$/ },
-  soul_tentacle: { "常驻": /\/(base_active|avatar)$/, "普攻": /\/(indicator_|slam)/ },
+  soul_tentacle: { "常驻": /\/(base_active|avatar|enemy)$/, "普攻": /\/(indicator_|slam)/ },
   stasis: { "凝滞": /\/body$/ },
-  tibbers: { "常驻": /\/(aura|body|arm|hand|leg|foot)$/ },
+  tibbers: { "常驻": /\/(aura|body|arm|hand|leg|foot)$/, "技能 · 焚怒降临": /^tibbers\/hit$/ },
   tombstone: { "召唤物 · 雾行者": /^yorick\// },
   twitch: { "被动 · 隐身": /\/stealth_/ },
   void_gate: { "召唤物 · 虚空兽": /^void_spawn\//, "召唤": /\/spit$/ },
@@ -90,12 +92,13 @@ const cardGroups: Record<string, Record<string, RegExp>> = {
 };
 
 function baseGroup(kind: string, system: string) {
+  if (reservedHitSystems.has(system)) return "预留素材";
   if (kind === "pantheon" && stagedSystems.pantheon.includes(system)) return "部署";
   for (const [name, match] of Object.entries(cardGroups[kind] ?? {}))
     if (match.test(system)) return name;
   if ((rules as Record<string, {type?: string}>)[kind]?.type === "spell") return "法术";
-  if (/\/(spawn|hatch|blue_birth|red_birth)$/.test(system)) return "部署";
-  if (/\/(death|(?:blue_|red_)?explosion)$/.test(system)) return "死亡";
+  if (/\/(spawn|spawn_override|hatch|blue_birth|red_birth)$/.test(system)) return "部署";
+  if (system === "kayle/dissolve" || /\/(death|(?:blue_|red_)?explosion)$/.test(system)) return "死亡";
   if (skinIdleHost(system) || /\/(?:blue_|red_)?idle|\/foot$/.test(system)) return "常驻";
   if (/\/passive/.test(system)) return "被动";
   if (system === "kayle/native/wave") return "普攻";

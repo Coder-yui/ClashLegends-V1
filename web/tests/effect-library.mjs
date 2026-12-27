@@ -6,6 +6,7 @@ import { gunzipSync } from "node:zlib";
 import { build } from "esbuild";
 import { fileURLToPath } from "node:url";
 import { prepareLive } from "../src/generated/ltk-particles.js";
+import { voidlingBirth } from "../src/effects/bindings/voidling.ts";
 import { chromium } from "playwright-core";
 import { inspectorGroups, members, previewEmissionEnd, systems, workbenchEffectRange } from "./effect-hosts.mjs";
 
@@ -77,11 +78,19 @@ try {
       assert.equal(b.length, 12 + 4 * Math.ceil(n / 4));
       const live = prepareLive(h.definition, h.layers, h, s.sizeLayers)(79);
       const stopAt = previewEmissionEnd(id, workbenchEffectRange(kind, id, false)) ?? Infinity;
+      // Find the peak inside the actual playback window. An unbounded portal
+      // peaks after the door has already closed and its native linger has ended.
+      const advance = frame => {
+        const time = frame / h.liveHz;
+        const age = id === "anivia/storm" || id === "anivia/storm_red" ? time + 3 :
+          id === voidlingBirth.flash ? Math.max(time, 1 / h.liveHz) + voidlingBirth.flashDelay : time;
+        live.advanceTo(age, id === "malzahar/portal_start" ? voidlingBirth.portalSeconds : undefined);
+      };
       let peakRows;
       let max = 0,
         t = 0;
       for (let f = 0; f <= Math.ceil(h.duration * h.liveHz); f++) {
-        live.advanceTo(f / h.liveHz);
+        advance(f);
         // A raw emitter can keep spawning long after the preview missile has landed.
         if ((f + 0.5) / h.liveHz >= stopAt) continue;
         let count = 0;
@@ -96,7 +105,7 @@ try {
         }
       }
       if (peakRows) {
-        live.advanceTo(t / h.liveHz);
+        advance(t);
         assert.deepEqual(live.rows.subarray(0, live.offsets.at(-1) * h.width), peakRows, id + " rewind");
       }
       if (id !== names[0]) {

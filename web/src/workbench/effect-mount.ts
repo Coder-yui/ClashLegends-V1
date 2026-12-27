@@ -1,18 +1,22 @@
-import { burrowEmergence, clawBones, frenzyClaws } from "../bindings/reksai";
+import { burrowEmergence, clawBones, frenzyClaws, nestGlowMount, nestTeamGlow } from "../bindings/reksai";
 import { standardAuraSystem } from "../bindings/demacian-standard";
 import { voidBirth, voidImpact } from "../bindings/void-spawn";
+import { voidlingBirth } from "../effects/bindings/voidling";
 import { wardDeath } from "../effects/special/gold-ward";
 import { tapRange } from "../effects/bindings/pantheon";
+import { tentacleAreas, tentacleEnemy } from "../effects/bindings/tentacle";
 import { ticksAt } from "../battle/time";
 import { jinxMinigun, jinxMinigunSystems, jinxPassive, jinxRocket } from "../effects/bindings/jinx-effects";
 import { sourceSize } from "../effects/size/spell-references";
 import rules from "../../../content/battle_rules.json" with { type: "json" };
+import attackTiming from "../../../content/attack_timing.json" with { type: "json" };
 import { animationClipEffects, animationMount } from "../effects/bindings/animation-effects";
 import { aatroxSwingEvents } from "../effects/bindings/unit-presentation";
 import { attackClipMarker, profileFor, type Motion, type ModelProfile } from "../motion/index";
+import { rigFor } from "../motion/rig";
 import {
   type TargetAttachment, ambientEffects, baronMount, effectSkill, missile, receiverHitSystems, bearFireBones, buffEffects, cardAttachments, castBindings, siegeCharge, skinIdleEffects, skinIdleHost,
-  contactAnchor, jayceEffectSockets, stagedSystems, strutBones, unitEffectSockets, wallopSwing,
+  channelSockets, channelSystems, contactAnchor, jayceEffectSockets, stagedSystems, strutBones, unitEffectSockets, wallopSwing,
 } from "../effects/bindings/units";
 import {
   fixedEffectScale,
@@ -26,11 +30,15 @@ import { sizePolicy } from "../effects/size/policy";
 import { workbenchEffectRange } from "./effect-range";
 import { stageScale } from "./effect-size";
 
-type Socket = Partial<TargetAttachment> & { ground?: boolean; x?: number; z?: number; bone?: string; targetBone?: string; yaw?: number };
+type Socket = Partial<TargetAttachment> & {
+  ground?: boolean; x?: number; z?: number; bone?: string; targetBone?: string; yaw?: number;
+  beamDistance?: number; localOffset?: [number, number, number]; useModelRotation?: boolean;
+};
 type PreviewMount = {
   kind: string; team: number; profile: ModelProfile; radius: number; growth: number;
-  flight?: { distance: number; seconds: number };
-  motion?: Motion; label?: string; alternateForm?: boolean;
+  flight?: { distance: number; seconds: number; volleyOffset?: number };
+  motion?: Motion; label?: string; alternateForm?: boolean; duration?: number;
+  continuation?: { clip: string; at: number };
   onlyLayers?: ReadonlySet<string>; scale: number; sockets: Socket[]; clip?: string; skill?: string; start?: number;
 };
 const unitRules: Record<string, { type?: string; radius?: number; transformed_stats?: { radius?: number }; range?: number; projectile_speed?: number; name?: string; active_skills?: {id?: string; kind?: string; body_scale_multiplier?: number}[] }> = rules;
@@ -52,15 +60,14 @@ for (const [side, bone] of Object.entries(strutBones)) {
   socketStages["missfortune_w/" + side] = socketStages["missfortune_w/end_" + side] = [bone];
 }
 
-const freeMotion = new Set([...stagedSystems.pantheon, "azir/beam", "aurelionsol_q", "malzahar/grasp", "fiddlesticks/tether",
-  "blitzcrank/qmis", "blitzcrank/qreturn", "reksai/travel", "sona/wave", "soul_tentacle/slam",
-  "soul_tentacle/indicator_blue", "soul_tentacle/indicator_red", "aurelionsol_r/wave",
+const freeMotion = new Set([...stagedSystems.pantheon, "azir/beam", "fiddlesticks/tether",
+  "blitzcrank/qmis", "blitzcrank/qreturn", "reksai/travel", "aurelionsol_r/wave", "aurelionsol_r/wave_enemy",
   "twistedfate/fan", "twistedfate/blue", "twistedfate/red", "teemo/blind", "twitch/pierce",
   "gwen_tristana/missile", "kayle/native/wave", "kayle/native/sword", "ziggs/basic",
   "ziggs/missile", "ziggs/missile2", "ziggs/missile3", "aurelionsol_r/missile", "aurelionsol_r/strong_missile"]);
 
 // Summons and transformations may be listed under their parent card.
-function stageHost(kind: string, name: string) {
+export function stageHost(kind: string, name: string) {
   if (name.startsWith("queen_nest/")) return "queen_nest";
   if (kind === "queen_nest" && name.startsWith("reksai/"))
     return name.includes("/anim_") ? "nest_reksai" : "enraged_reksai";
@@ -70,9 +77,9 @@ function stageHost(kind: string, name: string) {
   if (kind === "ivern" && (name.startsWith("daisy/") || name === "ivern/spawn")) return "daisy";
   if (kind === "azir" && (name.startsWith("sand_soldier/") || name === "azir/spawn")) return "sand_soldier";
   if (kind === "lulu" && name === "lulu/pix") return "pix";
-  if (kind === "kayle" && name === "kayle/native/sword") return "kayle_ranged";
+  if (kind === "kayle" && (name === "kayle/native/sword" || name.startsWith("kayle/swipe_passive"))) return "kayle_ranged";
   if (kind === "kayn" && name.startsWith("kayn/assassin_")) return "kayn_assassin";
-  if (kind === "malzahar" && name === "malzahar/spawn") return "voidling";
+  if (kind === "malzahar" && (name === voidlingBirth.flash || name === voidlingBirth.surface)) return "voidling";
   if (kind === "rift_herald" && name.startsWith("voidmite/")) return "voidmite";
   if (kind === "inhibitor" && name.endsWith("/bolt")) return name.includes("siege") ? "siege_minion" : "ranged_minion";
   return skinIdleHost(name);
@@ -122,8 +129,12 @@ export function effectMounts(kind: string, members: string[], name: string) {
     const socket = receiverSocket(kind, name);
     for (const team of [0, 1]) {
       const profile = profileFor({ kind: "super_minion", team })!;
+      // Stand in for a caster on the opposite side of the receiver. The drain
+      // returns along +Z, while the tentacle's sparks continue along -Z.
+      const faceCaster = name === "fiddlesticks/drain_target" || name === "soul_tentacle/hit";
+      const mount = faceCaster ? { ...socket, yaw: team ? 0 : Math.PI } : socket;
       choices.push({ kind: "super_minion", team, profile, radius: rules.super_minion.radius,
-        growth: 1, scale, sockets: [socket] });
+        growth: 1, scale, sockets: [mount] });
     }
     return choices;
   }
@@ -156,10 +167,12 @@ export function effectMounts(kind: string, members: string[], name: string) {
   const family = name.split("/")[0];
   const sourceHost = stageHost(kind, name);
   const candidates = sourceHost ? [sourceHost] : kind === "inhibitor" && name.startsWith("minion/") ?
-    ["melee_minion", "ranged_minion", "siege_minion", "super_minion"] : members.length ? [...members] : [kind];
+    ["melee_minion", "ranged_minion", "siege_minion", "super_minion"] : kind === "kayle" && name === "kayle/dissolve" ?
+    ["kayle", "kayle_ranged"] : members.length ? [...members] : [kind];
   if (!candidates.some(host => profileFor({ kind: host, team: 0 }))) candidates.push(family);
   const hosts = [...new Set(candidates.filter((k): k is string => !!k && !!profileFor({kind: k, team: 0})))];
   for (const host of hosts) for (const team of [0, 1]) {
+    if (name === tentacleEnemy && team === 0) continue;
     const alternateForm = jinxMinigunSystems.includes(name) || name.startsWith("jayce/swipe_") ||
       name === "jayce/stance_m" || name === "jayce/ready_m" || name === "jayce/swap_m" ||
       name === "gnar/grow" || name === "gnar/transform" ||
@@ -171,6 +184,38 @@ export function effectMounts(kind: string, members: string[], name: string) {
     const growth = name.startsWith("baron/")
       ? rule?.active_skills?.find(s => s.id?.endsWith(".hand-of-baron"))?.body_scale_multiplier ?? 1 : 1;
     const base = { kind: host, profile, team, alternateForm, radius, growth, scale };
+    if (nestTeamGlow.includes(name)) {
+      if (name === nestTeamGlow[team]) choices.push({...base, sockets: [nestGlowMount]});
+      continue;
+    }
+    if ((host === "aurelionsol" || host === "malzahar") && channelSystems[host] === name) {
+      const skill = host === "malzahar" ? rules.malzahar.active_skills.find(s => s.kind === "channeled_attack") : undefined;
+      choices.push({ ...base, skill: skill?.id, clip: profile.channel ?? profile.actions?.channel.clips[0],
+        sockets: [{ ...channelSockets[name], beamDistance: rules[host].range }] });
+      continue;
+    }
+    if (name === "thorn_spitter/buff" && (host === "thorn_spitter" || host === "vine_lasher")) {
+      const skill = rules[host].active_skills[0];
+      // Match the enlarged host and the upright star used by both plants in battle.
+      choices.push({ ...base, growth: skill.body_scale_multiplier, skill: skill.id, duration: skill.duration,
+        sockets: [{ bone: unitEffectSockets[name], yaw: 0 }] });
+      continue;
+    }
+    const area = tentacleAreas[name];
+    if (host === "soul_tentacle" && area) {
+      const clip = profile.attacks[0].clip;
+      const marker = attackClipMarker(profile, clip)!;
+      const interval = ticksAt(rules.soul_tentacle.interval);
+      // The first step already advances the windup. Both tracks meet at Attack1's contact pose.
+      const windup = Math.ceil(interval * attackTiming.soul_tentacle.base.attack[0] / 1e6) - 1;
+      const slam = name === "soul_tentacle/slam";
+      const start = slam ? -windup : 0;
+      choices.push({ ...base, clip,
+        motion: { key: "attack", clip, start, marker, release: start + windup, end: slam ? start + interval : windup },
+        sockets: [{ ground: true, yaw: team ? 0 : Math.PI, z: team ? area.offsetZ : -area.offsetZ }],
+      });
+      continue;
+    }
     if (host === "void_gate" && name.startsWith("void_gate/")) {
       const clip = name.endsWith("/death") ? profile.death.clip : name.endsWith("/spit") ?
         profile.additive : name.endsWith("/spawn") ? profile.deploy : profile.idle;
@@ -196,6 +241,12 @@ export function effectMounts(kind: string, members: string[], name: string) {
       choices.push({ ...base, clip: profile.channel, sockets: [{ bone: unitEffectSockets[name] }] });
       continue;
     }
+    if (name === "fiddlesticks/awaken" || name === "fiddlesticks/eye_flash") {
+      choices.push({ ...base, clip: profile.idle, sockets: [
+        { bone: unitEffectSockets[name], yaw: name === "fiddlesticks/awaken" ? 0 : undefined },
+      ] });
+      continue;
+    }
     if (name === "reksai/buff") {
       choices.push({ ...base, label: rule.name + " · 双爪", sockets: clawBones.map(bone => ({ bone })), onlyLayers: frenzyClaws });
       continue;
@@ -211,7 +262,7 @@ export function effectMounts(kind: string, members: string[], name: string) {
         motion: burrowEmergence(profile.deploy, 0, ticksAt(seconds)) });
       continue;
     }
-    if (name === standardAuraSystem || name.startsWith("queen_nest/")) {
+    if (name === standardAuraSystem || name === "queen_nest/sleep" || name === "queen_nest/anger") {
       choices.push({ ...base, sockets: [{ ground: true }] });
       continue;
     }
@@ -264,6 +315,17 @@ export function effectMounts(kind: string, members: string[], name: string) {
       choices.push({...base, skill: alternateForm ? "aatrox.world-ender" : undefined, clip: swing[0], start: swing[1].time, sockets: [{bone: "C_Buffbone_GLB_Layout_Loc"}]});
       continue;
     }
+    const volley = rigFor(profile.asset).volley;
+    if (volley && range?.flight && range.scale) {
+      const cast = profile.casts?.[volley.skill];
+      if (cast?.marker !== undefined) {
+        const { distance, seconds, z } = range.flight;
+        choices.push({ ...base, skill: volley.skill, clip: cast.clip, start: cast.marker,
+          sockets: [{ bone: volley.socket }], scale: range.scale,
+          flight: { distance: distance * range.scale, seconds, volleyOffset: z * range.scale } });
+        continue;
+      }
+    }
     // Ordinary projectiles leave the sampled launch bone once. A projectile
     // with no release marker stays in the standalone motion viewer.
     const shot = missile({sourceKind: host, team, form: alternateForm, baron: name.startsWith("baron/")});
@@ -278,8 +340,14 @@ export function effectMounts(kind: string, members: string[], name: string) {
           const start = clip && attackClipMarker(profile, clip);
           if (typeof start !== "number") continue;
           const label = new Set(hands).size > 1 ? (unitRules[host]?.name ?? host) + " · 普攻 " + (i + 1) : undefined;
-          choices.push({...base, clip, start, flight, label, scale: shot.scale, sockets: [{bone}],
-            skill: host === "jinx" && alternateForm ? "jinx.switcheroo" : undefined});
+          const launch = {...base, clip, start, flight, label, scale: shot.scale, sockets: [{bone}],
+            skill: host === "jinx" && alternateForm ? "jinx.switcheroo" : undefined};
+          choices.push(launch);
+          if (host === "thorn_spitter") {
+            const skill = rules.thorn_spitter.active_skills[0];
+            choices.push({ ...launch, growth: skill.body_scale_multiplier, skill: skill.id,
+              label: rules.thorn_spitter.name + " · " + skill.name });
+          }
         }
       }
       continue;
@@ -337,12 +405,19 @@ export function effectMounts(kind: string, members: string[], name: string) {
       choices.push({...base, scale: effectBody(profile.asset, 0, profile.scale).nativeScale ?? base.scale, sockets:
         [{bone: host === "princess_tower" ? "joint2" : host === "inhibitor" ? "Root" : undefined}]});
     } else if (name === "voidfish_ranged/regeneration") {
-      choices.push({...base, sockets: [{bone: unitEffectSockets[name], yaw: 0}]});
+      choices.push({...base, duration: rules.voidfish_ranged_single.active_skills[0].duration,
+        sockets: [{bone: unitEffectSockets[name], yaw: 0}]});
     } else if (idle?.length) choices.push({...base, scale: worldPerParticleUnit, sockets: idle});
     else if (action) {
+      if (action.clip === profile.death.clip) {
+        const { clip, ticks } = profile.death;
+        choices.push({ ...base, clip, sockets: action.sockets, scale: worldPerParticleUnit,
+          motion: { key: "death", clip, start: 0, end: ticks } });
+        continue;
+      }
       const skill = Object.keys(profile.packs ?? profile.casts ?? {}).find(id => effectSkill(host, id) === action.skill);
       choices.push({...base, scale: worldPerParticleUnit, sockets: action.sockets, clip: action.clip,
-        skill: skill ?? action.skill, start: action.start});
+        skill: skill ?? action.skill, start: action.start, continuation: action.continuation});
     // Personal shields without a bone start at the wearer’s model origin.
     } else if (["sion_w/Shield", "nocturne/shield", "olaf/shield", "malphite/shield", "demacian_standard/shield"].includes(name)) {
       choices.push({...base, sockets: [{}]});

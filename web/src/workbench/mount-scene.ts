@@ -22,7 +22,8 @@ import { ActorModel, loadModel, releaseAsset } from "../models/index";
 import { clipRoles, type ModelProfile } from "../motion/index";
 import { openingRadius, previewFloor } from "../terrain/terrain";
 import { AttackSlow } from "../effects/special/attack-slow";
-import { controlEffects, receiverHitSystems } from "../effects/bindings/units";
+import { ambientEffects, controlEffects, receiverHitSystems } from "../effects/bindings/units";
+import { nestGlowMount, nestTeamGlow } from "../bindings/reksai";
 import { effectPhase } from "../effects/size/calibration";
 import { discShieldRate } from "../bindings/sun-disc";
 import { attachmentHeight, particleDimensions, referenceHeight, worldPerParticleUnit } from "../effects/size/dimensions";
@@ -164,7 +165,8 @@ export function mountScene(profile: ModelProfile, canvas: HTMLCanvasElement, hud
         if (!alive) return;
         if (!options.current.enabled.has(name)) {library.release(name); return;}
         const family = name.split("/")[0];
-        const socket = receiverSocket(family, name);
+        const socket: ReturnType<typeof receiverSocket> = nestTeamGlow.includes(name) ? nestGlowMount : ambientEffects.soul_tentacle.includes(name)
+          ? { ground: true } : receiverSocket(family, name);
         const {scale} = stageSizing(family, name);
         // Match the battle instance seed for a shield granted to unit 1 at tick 0.
         const actor = new ParticleActor(name, track, socket.anchor === "dynamicCenter" ? "unit/1/" + name + "/0" : undefined);
@@ -333,7 +335,8 @@ export function mountScene(profile: ModelProfile, canvas: HTMLCanvasElement, hud
       }
       for (const [name, {actor, scale, socket}] of actors) {
         const root = actor.root;
-        root.visible = !stasis || name === controlEffects.Stasis;
+        root.visible = (!stasis || name === controlEffects.Stasis) &&
+          !(nestTeamGlow.includes(name) && clip === profile.death.clip);
         if (!root.visible) continue;
         if (name === slowSystem) {
           root.visible = status === "slow" && slowPath.points.length >= 2;
@@ -362,6 +365,13 @@ export function mountScene(profile: ModelProfile, canvas: HTMLCanvasElement, hud
             root.position.setFromMatrixColumn(camera.matrixWorld, 1).multiplyScalar(bar * projection + row.lift);
             root.position.addScaledVector(v.setFromMatrixColumn(camera.matrixWorld, 0), row.silenceX);
           }
+        } else if (socket.bone) {
+          const node = rig.socket(socket.bone);
+          if (!node) { root.visible = false; continue; }
+          node.getWorldPosition(root.position);
+          if (socket.useModelRotation) body.getWorldQuaternion(root.quaternion);
+          else if (socket.yaw !== undefined) root.rotation.set(0, socket.yaw, 0);
+          else node.getWorldQuaternion(root.quaternion);
         } else if (socket.ground) root.position.set(0,eventHeight(name, u.air),0);
         else {
           if (shield) shieldCenter(root.position);
@@ -369,9 +379,9 @@ export function mountScene(profile: ModelProfile, canvas: HTMLCanvasElement, hud
           root.position.y -= attachmentHeight(socket, dimensions);
         }
         camera.getWorldDirection(actor.viewDirection);
-        if (name === "soul_tentacle/avatar") actor.tentacleSkin = { age };
-        const phase = name === controlEffects.Stasis ? effectPhase(name, clock.current, systems[name].duration) :
-          name === "soul_tentacle/avatar" ? effectPhase(name, age, systems[name].duration) :
+        if (name === "soul_tentacle/avatar") actor.tentacleSkin = { age: clock.current };
+        const phase = name === controlEffects.Stasis || ambientEffects.soul_tentacle.includes(name) || nestTeamGlow.includes(name)
+          ? effectPhase(name, clock.current, systems[name].duration) :
           name === "sun_disc/shield" ? age * discShieldRate :
           control || socket.anchor === "dynamicCenter" && name.endsWith("/shield") ? effectPhase(name, age, systems[name].duration) : age;
         actor.sample(phase, "high", muted, true);

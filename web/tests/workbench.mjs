@@ -107,6 +107,27 @@ try {
     await page.getByRole("dialog").locator(`[data-value="${id}"]`).click();
     await button("关闭").click();
   };
+  // Both sides use the same tunnel GLB. Changing team must keep its WebGL
+  // context alive and change the light even on a zero-duration idle clip.
+  await pick("queen_nest");
+  await clip.locator('[data-value="reksaitunnel_idle1"]').click();
+  for (const side of ["蓝方", "红方"]) {
+    await button(side).waitFor();
+    await page.waitForFunction(blue => {
+      const canvas = document.querySelector('canvas[aria-label="模型观察"]');
+      const gl = canvas?.getContext("webgl2");
+      if (!gl || gl.isContextLost()) return false;
+      const pixels = new Uint8Array(canvas.width * canvas.height * 4);
+      gl.readPixels(0, 0, canvas.width, canvas.height, gl.RGBA, gl.UNSIGNED_BYTE, pixels);
+      let lit = 0;
+      for (let i = 0; i < pixels.length; i += 16) {
+        const delta = pixels[i + 2] - pixels[i];
+        if ((blue ? delta : -delta) > 45) lit++;
+      }
+      return lit > 200;
+    }, side === "蓝方", { timeout: 6000 });
+    await button(side).click();
+  }
   await pick("melee_minion");
   await button("蓝方").click();
   await button("红方").waitFor();

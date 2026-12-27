@@ -1,4 +1,5 @@
 import { worldPerParticleUnit } from "../effects/size/dimensions";
+import { tentacleAreas } from "../effects/bindings/tentacle";
 import artScales from "../model-art-scales.json" with { type: "json" };
 import { standardAuraSystem } from "../bindings/demacian-standard";
 import { arrivalIndicators, arrivalScale, spearSeconds } from "../bindings/pantheon-arrival";
@@ -11,6 +12,7 @@ import { spellLayers, type Spell } from "../effects/bindings/spells";
 import {
   electrocute, fixedEffectScale, ruleEffectScale, ruleEffectDimensions,
   nativeAreaRadius,
+  nativeShockwaveRadius,
   nativeLuxBeamWidth,
   phaseScales,
 } from "../effects/size/calibration";
@@ -121,18 +123,21 @@ export function workbenchEffectRange(
     if (system === "jax/buf" || system === "sona/cast" || system === "sett/cast_body") return;
     if (system === "kayn/assassin_dash" || system === "kayn/assassin_sweep")
       return unitSkillRange("kayn_assassin", system);
-    if (/^soul_tentacle\/(slam|indicator_blue|indicator_red)$/.test(system)) {
+    const area = tentacleAreas[system];
+    if (area) {
       const { fixed_attack_width: width, fixed_attack_length: length } = data.soul_tentacle;
-      const slam = system.endsWith("/slam"), blue = system.endsWith("_blue");
-      const w = slam ? 500 : blue ? 240 : 280, l = slam ? 1035 : blue ? 1012 : 1081;
-      const start = (slam ? 430 : 460) - l / 2;
-      return { label: `宽 ${width} · 长 ${length}`, scale: length / l, scaleX: width / w, scaleY: .4,
+      const { width: w, length: l, start, scale, scaleX, scaleY } = area;
+      return { label: `宽 ${width} · 长 ${length}`, scale, scaleX, scaleY,
+        notes: [`宽度 ${width} ÷ ${w}，长度 ${length} ÷ ${l}，高度 ${scaleY}`],
         contours: [{ points: [[-w / 2, start], [w / 2, start], [w / 2, start + l], [-w / 2, start + l]] }] };
     }
     if (["hecarim/qcas", "hecarim/qbuf", "nocturne/cleave"].includes(system))
       return circle(...ruleEffectDimensions[system]);
     const skill = unitSkillRange(kind, system);
     if (skill) return skill;
+  }
+  if (system === "corki/blast" || system === "corki/big_blast") {
+    return circle(...ruleEffectDimensions[system]);
   }
   if (system === "baron/siege_hit") {
     const radius = data.siege_minion.active_skills[0].projectile_explosion_radius;
@@ -173,9 +178,9 @@ export function workbenchEffectRange(
       return circle(r, nativeAreaRadius.malzaharZone);
     if (system === "aftershock/native/AOE" || system === "ekko/r-Tar")
       return circle(r, r / phaseScales[system]);
-    if (system === "aurelionsol_r/wave") {
+    if (system === "aurelionsol_r/wave" || system === "aurelionsol_r/wave_enemy") {
       const { shockwave_end_radius: radius, shockwave_duration: seconds } = data.aurelionsol.active_skills[0];
-      return { ...circle(radius, 30.553667 * (14.977777 + 61.333333 * seconds)), label: `最大半径 ${radius}` };
+      return { ...circle(radius, nativeShockwaveRadius(seconds)), label: `最大半径 ${radius}` };
     }
     if (/^aurelionsol_r\/(strong_)?missile$/.test(system)) return circle(r, 420);
     if (/^aurelionsol_r\/((strong_)?tell|tell_enemy)$/.test(system))

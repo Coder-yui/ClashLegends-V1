@@ -3,7 +3,7 @@ import assert from "node:assert/strict";
 import { readFileSync } from "node:fs";
 import { cardSources } from "../src/bindings/card-sources.ts";
 import {
-  equippedSystems, receiverHitSystems, sizePolicy, sharedBody, castPack, effectMounts,
+  associatedSystems, equippedSystems, receiverHitSystems, sizePolicy, sharedBody, castPack, effectMounts,
   mountLabel, workbenchEffectRange, workbenchEffectGroups, rules, members, systems, objects, previewSystems,
 } from "./effect-hosts.mjs";
 
@@ -21,6 +21,13 @@ function rig(name) {
 }
 
 let spells = 0, stages = 0, mounted = 0, receivers = 0, guides = 0;
+const spellReserves = {
+  corrosion: { hit: 7 },
+  solar_flare: { hit: 3 },
+  heal: { hit: 6 },
+  medium_lightning: { hit: 12, hit_right: 4 },
+  tidal_wave: { hit: 5 },
+};
 for (const [kind, skills] of objects) {
   const group = members[kind] ?? [];
   const names = previewSystems(kind);
@@ -37,11 +44,216 @@ for (const [kind, skills] of objects) {
   const published = [...names].filter(n => systems[n]);
   const groups = workbenchEffectGroups(kind, skills, group, published);
   const byName = Object.fromEntries(groups.map(g => [g.name, g.systems]));
+  if (spellReserves[kind]) {
+    const variants = [[], ...skills.map(s => [s.id])];
+    for (const [suffix, layers] of Object.entries(spellReserves[kind])) {
+      const name = kind + "/" + suffix;
+      assert(byName["预留素材"]?.includes(name), name);
+      assert.equal(systems[name].layers, layers, name);
+      assert(receiverHitSystems.has(name), name);
+      assert.equal(sizePolicy(name), "targetLayers", name);
+      for (const ids of variants) {
+        assert(!associatedSystems(kind, ids, group).includes(name), name);
+        assert(!equippedSystems(kind, ids[0]).includes(name), name);
+      }
+      const center = kind === "solar_flare" || kind === "tidal_wave";
+      for (const choice of effectMounts(kind, group, name)) {
+        assert.equal(choice.scale, .4, name);
+        assert.deepEqual(choice.sockets, [center ? {anchor: "center"} : {ground: true}], name);
+      }
+    }
+  }
+  if (kind === "airdrop_bear" || kind === "tibbers") {
+    assert(byName["技能 · 焚怒降临"]?.includes("tibbers/hit"), kind);
+    assert.equal(sizePolicy("tibbers/hit"), "targetLayers");
+    for (const choice of effectMounts(kind, group, "tibbers/hit")) {
+      assert.equal(choice.scale, .4);
+      assert.deepEqual(choice.sockets, [{anchor: "center"}]);
+    }
+  }
+  if (kind === "voidfish" || kind.startsWith("voidfish_ranged") || kind.endsWith("_minion")) {
+    const reserved = kind === "voidfish";
+    const hits = reserved ? ["voidfish/melee_hit"] : kind.startsWith("voidfish_ranged") ? ["voidfish_ranged/hit"] :
+      kind === "siege_minion" ? ["baron/siege_hit"] : kind === "ranged_minion" ? ["baron/ranged_hit"] :
+      ["baron/blue_melee_hit", "baron/red_melee_hit"];
+    const label = reserved ? "预留素材" : "技能 · " + skills[0].name;
+    for (const hit of hits) {
+      assert(byName[label]?.includes(hit), kind + " / " + label);
+      assert(!byName["普攻"]?.includes(hit));
+      if (kind === "siege_minion") continue;
+      assert.equal(sizePolicy(hit), "targetLayers");
+      for (const choice of effectMounts(kind, group, hit)) {
+        assert.equal(choice.scale, .4);
+        assert.deepEqual(choice.sockets, [{anchor: "center"}]);
+      }
+    }
+  }
+  if (kind === "malzahar" || kind === "voidling") {
+    const birth = "malzahar/spawn_override";
+    assert.ok(byName[kind === "malzahar" ? "召唤物 · 虚灵" : "部署"].includes(birth));
+    assert.ok(equippedSystems("voidling").includes(birth));
+    assert.equal(sizePolicy(birth), "surface");
+    for (const name of [birth, "malzahar/spawn"])
+      assert.deepEqual(effectMounts(kind, group, name).map(m => m.kind), ["voidling", "voidling"]);
+  }
+  if (kind === "corki" || kind === "sona") {
+    const rockets = kind === "corki";
+    for (const name of rockets ? ["corki/rocket", "corki/big_rocket"] : ["sona/wave"]) {
+      const hosts = effectMounts(kind, group, name);
+      assert.deepEqual(hosts.map(m => m.team), [0, 1]);
+      for (const m of hosts) {
+        assert.equal(m.clip, "Spell4");
+        assert.equal(m.sockets[0].bone, rockets ? "C_BUFFBONE_GLB_CENTER_LOC" : "WEAPON");
+        assert.equal(m.start, (rockets ? 5.17 : 8.5) / 30);
+        assert.deepEqual(m.flight, rockets ? {distance: 300, seconds: .6, volleyOffset: 20}
+          : {distance: 320, seconds: .5, volleyOffset: 24});
+      }
+    }
+    if (rockets) for (const [name, size] of [["corki/blast", 200], ["corki/big_blast", 300]]) {
+      const { radius, scale } = workbenchEffectRange(kind, name, false);
+      assert.equal(radius, size);
+      assert.equal(scale, 55 / size);
+      assert(!receiverHitSystems.has(name));
+      assert.deepEqual(effectMounts(kind, group, name).map(m => m.scale), [scale, scale]);
+    }
+  }
+  if (kind === "malzahar" || kind === "sona") {
+    const hands = kind === "malzahar" ? ["C_BUFFBONE_GLB_CHEST_LOC", "R_hand"] : ["WEAPON", "L_hand"];
+    const shots = effectMounts(kind, group, kind + "/basic");
+    for (const team of [0, 1]) assert.deepEqual(shots.filter(m => m.team === team).map(m => m.sockets[0].bone), hands);
+  }
+  if (kind === "belveth") for (const n of [1, 2]) {
+    const hosts = effectMounts(kind, group, "belveth/swipe_" + n);
+    assert.deepEqual(hosts.map(m => m.team), [0, 1]);
+    for (const m of hosts) {
+      assert.equal(m.start, 1 / 30);
+      assert.equal(m.clip, "AttackSwipe" + n + "_in_anm");
+      assert.deepEqual(m.continuation, {clip: "AttackSwipe" + n + "_anm", at: .3});
+      assert(rig(m.profile.asset).clips.has(m.continuation.clip));
+    }
+  }
+  if (kind === "kayle") {
+    const hit = "kayle/wave_hit";
+    assert(byName["普攻"].includes(hit));
+    assert(!equippedSystems("kayle").includes(hit) && equippedSystems("kayle_ranged").includes(hit));
+    assert.equal(sizePolicy(hit), "targetLayers");
+    const targets = effectMounts(kind, group, hit);
+    assert.deepEqual(targets.map(m => m.team), [0, 1]);
+    assert(targets.every(m => m.kind === "super_minion" && m.sockets[0].anchor === "center"));
+    const dying = effectMounts(kind, group, "kayle/dissolve");
+    assert.deepEqual(dying.map(m => m.profile.asset), ["kayle", "kayle", "kayle_ranged", "kayle_ranged"]);
+    assert(dying.every(m => m.motion.key === "death" && m.motion.end === 20));
+    for (const n of ["kayle/swipe_passive", "kayle/swipe_passive_2"]) {
+      assert.deepEqual(effectMounts(kind, group, n).map(m => m.profile.asset), ["kayle_ranged", "kayle_ranged"]);
+    }
+  }
+  if (kind === "aurelionsol" || kind === "malzahar") {
+    const dragon = kind === "aurelionsol";
+    const beams = effectMounts(kind, group, dragon ? "aurelionsol_q" : "malzahar/grasp");
+    assert.equal(beams.length, 2);
+    for (const beam of beams) {
+      assert.equal(beam.clip, dragon ? "AurelionSol_Spell1_loop_anm" : "Spell4");
+      assert.equal(beam.sockets[0].bone, dragon ? "Jaw" : "head");
+      assert.deepEqual(beam.sockets[0].localOffset, dragon ? undefined : [0, 5, 10]);
+      assert.equal(beam.sockets[0].beamDistance, rules[kind].range);
+      assert.equal(beam.scale, dragon ? .4 : .5);
+    }
+  }
+  if (kind === "aurelionsol") {
+    assert.deepEqual(byName["死亡"], ["aurelionsol/death_star", "aurelionsol/crumble", "aurelionsol/death"]);
+    const stars = effectMounts(kind, group, "aurelionsol/death_star");
+    assert.equal(stars.length, 2);
+    for (const m of stars) {
+      assert.deepEqual(m.sockets.map(b => [b.bone, b.endFrame]), [["Star2", 22], ["Star1", 42], ["Star3", 56], ["Star4", 59]]);
+      assert.equal(m.motion.end, 16);
+    }
+  }
+  if (kind === "thorn_spitter" || kind === "vine_lasher") {
+    const skill = rules[kind].active_skills[0];
+    const hit = kind + "/hit", buff = "thorn_spitter/buff";
+    assert(!equippedSystems(kind).includes(hit));
+    assert(equippedSystems(kind, skill.id).includes(hit));
+    assert.deepEqual(byName["技能 · " + skill.name], [buff, hit]);
+    assert.equal(sizePolicy(hit), "targetLayers");
+    assert.deepEqual(effectMounts(kind, group, hit).map(m => m.sockets[0]), [{anchor:"center"}, {anchor:"center"}]);
+    const stars = effectMounts(kind, group, buff);
+    assert.deepEqual(stars.map(m => m.team), [0, 1]);
+    assert(stars.every(m => m.kind === kind && m.duration === skill.duration && m.growth === 1.25 && m.sockets[0].yaw === 0 &&
+      m.sockets[0].bone === "C_Buffbone_Glb_Center_Loc"));
+    if (kind === "thorn_spitter") {
+      const shots = effectMounts(kind, group, "thorn_spitter/missile");
+      assert.deepEqual(shots.map(m => [m.team, m.growth]), [[0,1],[0,1.25],[1,1],[1,1.25]]);
+      assert(shots.every(m => m.sockets[0].bone === "Buffbone_Glb_Weapon_1" &&
+        m.start === .064516 && m.scale === shots[0].scale));
+    }
+  }
+  if (kind === "soul_tentacle") {
+    const hit = "soul_tentacle/hit";
+    for (const name of published) {
+      const mounts = effectMounts(kind, group, name);
+      const host = name === hit ? "super_minion" : kind;
+      assert.deepEqual(mounts.map(m => [m.team, m.kind]),
+        name === "soul_tentacle/enemy" ? [[1, host]] : [[0, host], [1, host]], name);
+    }
+    for (const part of ["indicator_blue", "indicator_red", "slam"]) {
+      const name = kind + "/" + part;
+      const guide = workbenchEffectRange(kind, name, false);
+      const [[left, near], [right], [, far]] = guide.contours[0].points;
+      assert.ok(Math.abs((right - left) * guide.scaleX - 80) < .001, name);
+      assert.equal(guide.scaleY, .4);
+      for (const { team, clip, motion, sockets: [socket] } of effectMounts(kind, group, name)) {
+        assert.equal(clip, "illaoiminion_attack1");
+        assert.equal(motion.marker, .933333);
+        assert.deepEqual([motion.start, motion.release, motion.end], part === "slam" ? [-10, 0, 43] : [0, 10, 10]);
+        assert.ok(socket.ground);
+        const z = distance => socket.z + Math.cos(socket.yaw) * distance * guide.scale;
+        assert.ok(Math.abs(z(near)) < .001, name);
+        assert.ok(Math.abs(z(far) - (team ? 360 : -360)) < .001, name);
+      }
+    }
+    assert(!equippedSystems(kind).includes(hit));
+    assert(equippedSystems(kind, "soul_tentacle.faith-beyond-bounds").includes(hit));
+    assert.deepEqual(byName["技能 · 过界信仰"], ["soul_tentacle/activation", hit]);
+    assert.equal(sizePolicy(hit), "targetLayers");
+    assert.deepEqual(effectMounts(kind, group, hit).map(r => r.sockets[0]), [
+      { anchor: "center", yaw: Math.PI }, { anchor: "center", yaw: 0 },
+    ]);
+  }
+  if (kind === "target_dummy") {
+    const [buff, blast, hit] = ["Buff", "AOE", "Tar"].map(part => "aftershock/native/" + part);
+    assert.deepEqual(byName["技能 · 余震"], [buff, blast, hit]);
+    const guide = workbenchEffectRange(kind, blast, false);
+    assert.equal(guide.label, "半径 120");
+    assert.ok(Math.abs(guide.radius * guide.scale - 120) < .001);
+    assert.equal(sizePolicy(hit), "targetLayers");
+    const receivers = effectMounts(kind, group, hit);
+    assert.deepEqual(receivers.map(r => r.team), [0, 1]);
+    for (const r of receivers) {
+      assert.equal(r.sockets[0].anchor, "center");
+      assert.equal(r.scale, .4);
+    }
+  }
   if (kind === "scarecrow" || kind === "fiddlesticks") {
     const sparks = "fiddlesticks/hand_sparks";
     assert.equal(equippedSystems(kind).includes(sparks), kind === "fiddlesticks");
     assert(equippedSystems(kind, "scarecrow.dread-effigy").includes(sparks));
+    const contact = "fiddlesticks/drain_target";
+    assert(equippedSystems(kind).includes(contact) && byName["普攻"].includes(contact));
+    assert.equal(sizePolicy(contact), "targetLayers");
+    const receiver = effectMounts(kind, group, contact);
+    assert.equal(receiver.length, 2);
+    assert(receiver.every(m => m.kind === "super_minion" && m.sockets[0].anchor === "center"));
+    assert.deepEqual(receiver.map(m => m.sockets[0].yaw), [Math.PI, 0]);
+    const burst = ["fiddlesticks/awaken", "fiddlesticks/eye_flash"];
+    assert.deepEqual(byName[kind === "scarecrow" ? "技能 · 巫骇草人" : "换形 · 巫骇草人"], burst);
+    for (const system of burst) {
+      assert(!equippedSystems(kind).includes(system));
+      assert(equippedSystems("scarecrow", "scarecrow.dread-effigy").includes(system));
+      assert.equal(sizePolicy(system), "rig");
+    }
     for (const [stage, clip, joint] of [
+      ["awaken", "fiddlesticks_idle1", "Chest"],
+      ["eye_flash", "fiddlesticks_idle1", "Head"],
       ["respawn_soul", "fiddlesticks_respawn", "Demon_Soul"],
       ["hand_sparks", "fiddlesticks_run", "R_Buffbone_Glb_Hand_Loc"],
       ["channel", "fiddlesticks_spell2_channel", "Buffbone_Glb_Ground_Loc"],
@@ -81,7 +293,13 @@ for (const [kind, skills] of objects) {
     const mounts = name => effectMounts(kind, group, "reksai/" + name);
     const nest = kind === "queen_nest";
     if (nest) {
-      assert.deepEqual(byName["常驻"], ["queen_nest/sleep"]);
+      const glows = ["queen_nest/team_green", "queen_nest/team_red"];
+      assert.deepEqual(byName["常驻"], ["queen_nest/sleep", ...glows]);
+      for (const [team, name] of glows.entries()) {
+        assert.equal(sizePolicy(name), "rig");
+        assert.deepEqual(effectMounts(kind, group, name).map(m => [m.kind, m.team, m.sockets[0], m.scale]),
+          [[kind, team, {bone: "Root", useModelRotation: true}, .48]]);
+      }
       assert.ok(byName["技能 · 女王之怒"].includes("queen_nest/anger"));
       for (const sign of ["queen_nest/sleep", "queen_nest/anger"]) {
         published.push(sign);
@@ -194,9 +412,12 @@ for (const [kind, skills] of objects) {
   }
   if (kind === "jack_in_the_box") {
     const wave = "jack_in_the_box/aoe", missile = "jack_in_the_box/missile";
-    assert.deepEqual(byName, { "普攻": [missile], "技能 · 惊吓": [wave], "预留素材": ["jack_in_the_box/hit"] });
+    const hit = "jack_in_the_box/hit", spawn = "jack_in_the_box/spawn";
+    assert.deepEqual(byName, { "部署": [spawn], "普攻": [missile], "技能 · 惊吓": [wave, hit] });
+    assert(receiverHitSystems.has(hit));
+    assert.equal(sizePolicy(hit), "targetLayers");
     for (const skill of [undefined, "jack_in_the_box.fright"])
-      assert.deepEqual(equippedSystems(kind, skill).sort(), [wave, missile]);
+      assert.deepEqual(equippedSystems(kind, skill).sort(), [wave, hit, missile, spawn]);
     const { range, radius } = rules.jack_in_the_box;
     const guide = workbenchEffectRange(kind, wave, false);
     assert.equal(guide.scale * guide.radius, range + radius);

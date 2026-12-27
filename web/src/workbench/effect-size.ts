@@ -1,4 +1,5 @@
 import { tapRange } from "../effects/bindings/pantheon";
+import { baronMeleeHits } from "../effects/bindings/attack-impact";
 import { jinxParticleScale } from "../effects/bindings/jinx-effects";
 import artScales from "../model-art-scales.json" with { type: "json" };
 import { isLaneMinion } from "../effects/bindings/structure-effects";
@@ -57,7 +58,7 @@ export function stageScale(name: string, kind: string) {
   if (name.startsWith("sun_disc/") && sizePolicy(name) === "structure") return artScales.sun_disc * 40;
   if (name === "voidfish_ranged/spawn") return artScales[fishBirthAsset(kind)] * 40;
   if (name === "voidfish/idle_teeth") return artScales.voidfish * 40;
-  if (name.startsWith("voidfish_ranged/")) return artScales.voidfish_ranged * 40;
+  if (name === "voidfish_ranged/idle_teeth" || name === "voidfish_ranged/regeneration") return artScales.voidfish_ranged * 40;
   if (name === wallopSwing.system) return wallopSwing.scale;
   if (name === "gnar/grow" || name === "gnar/transform" || name.startsWith("gnar/wallop_")) return gnarMegaScale;
   if (name === "gnar/revert" || name === "gnar/boomerang") return gnarMiniScale;
@@ -130,7 +131,15 @@ export function workbenchSizeNotes(kind: string, members: string[], name: string
       `通用受击倍率 ${formatScale(worldPerParticleUnit)}。每个被激光扫到的地面敌人触发一次。`,
       "挂点随受击者的主体中心移动。原版四层的尺寸和偏移均不随体型变化，底层蓝光在 0.3 秒内逐渐脱离。",
     ];
-  if (name === "jack_in_the_box/hit") return ["仅供展台预览。普攻保留弹体和命中声，命中时不播放粒子。"];
+  if (name === "jack_in_the_box/hit") return ["破隐或主动惊吓成功眩晕时，每个目标播放一次。挂在目标主体中心，基础倍率 0.4。普攻仅保留弹体和命中声。"];
+  if (name === "heal/hit") return ["预留 · 救赎的友方受疗特效。以目标脚下为原点，保留地面光和上升粒子的高度差，基础倍率 0.4。实战沿用通用回血。"];
+  if (name === "corrosion/hit") return ["预留 · 莫甘娜 W 的持续特效候选，逐次伤害触发条件未确认。以目标脚下为原点，按 0.4 倍预览 5 秒。"];
+  if (name === "solar_flare/hit") return ["预留 · 蕾欧娜 R 的目标特效，内外圈触发条件未确认。挂在目标主体中心，基础倍率 0.4。"];
+  if (name === "medium_lightning/hit") return ["预留 · 沃利贝尔 E 的 Hit_01，含模型覆层、焦痕和闪光。以目标脚下为原点，基础倍率 0.4。"];
+  if (name === "medium_lightning/hit_right") return ["预留 · 沃利贝尔 E 法术字段指定的右爪命中。以目标脚下为原点，基础倍率 0.4。与 E 的 Hit_01 分开预览。"];
+  if (name === "tibbers/hit") return ["焚怒降临召唤的提伯斯每次普攻命中时播放，攻速加成结束后仍保留。受击初值 0.4，挂在目标主体中心。"];
+  if (name === "voidfish/melee_hit") return ["近战虚空鱼尚无技能，仅供展台预览。受击初值 0.4，挂在目标主体中心。"];
+  if (name === "voidfish_ranged/hit") return ["仅虚空再生期间发射的弹体命中时播放。受击初值 0.4，挂在目标主体中心。"];
   if (name === "convergent_pulse/hit") return [
     "仅供展台预览，普通和强化聚合脉冲均未启用。基础倍率 0.4。",
     "前四层尺寸随目标原生绑定尺寸变化，Electricity 的出生偏移也跟随目标尺寸。",
@@ -181,6 +190,9 @@ export function workbenchSizeNotes(kind: string, members: string[], name: string
   ];
   if (name === "baron/siege_cast") return [`蓄力光 A × 40 = ${formatScale(artScales.siege_minion * 40)}，随本方 Cannon 移动和转向`,
     "球体和旋光按本次普攻前摇进度收束，离膛或中断时结束。"];
+  if (name === "corki/blast" || name === "corki/big_blast") return [
+    scaleRatio(data.corki.active_skills[0].projectile_explosion_radius, name === "corki/blast" ? "corkiRocket" : "corkiBigRocket"),
+    "首碰时在碰撞点播放一次，拦截者抵挡仍保留爆炸。飞满射程未接触目标时不播放。"];
   if (name === "baron/siege_hit") return [scaleRatio(data.siege_minion.active_skills[0].projectile_explosion_radius, "baronSiege"),
     "每发在世界落点播放一组五层爆炸，handglow 白光与紫色中心光 Glow 同高。Praxis、OmniPraxis 的原版偏移绑定对象待核实，当前保留素材偏移"];
   if (isStaffCrystalGlow(name)) {
@@ -188,6 +200,9 @@ export function workbenchSizeNotes(kind: string, members: string[], name: string
     return [`按${blue ? "蓝方右杖" : "红方左杖"}水晶大小校准杖头光，两队共用倍率 ${formatScale(staffCrystalScale)}。`,
       `两队 HitBubble 使用相同的网格尺寸。出生偏移跟随本方持杖者，体型 1 时偏移因子为 ${blue ? "0.90255" : "1.01246"}。`];
   }
+  if (baronMeleeHits.includes(name))
+    return [`近战兵与超级兵强化命中共用近战普攻闪光，跟随受击者主体中心，倍率 ${formatScale(worldPerParticleUnit)}。`,
+      "按攻击方选择蓝色原图或红色替换图，命中后 0.1 秒闪现。"];
   if (name === "baron/ranged_hit")
     return [`逐目标受击初值 ${formatScale(worldPerParticleUnit)}，跟随受击者主体中心。Motes 没有尺寸或偏移绑定。`];
   if (name === "mega_inferno_bomb/hit")
@@ -274,18 +289,23 @@ export function workbenchSizeNotes(kind: string, members: string[], name: string
   }
   if (name === "freeze/body" || name === "annie/stunned") return ["素材已收录，当前控制表现未绑定此粒子"];
   if (name === "pillar_of_ice/pillar") return [`柱身 ${formatScale(fixedEffectScale[name])}，裂纹、冷雾、暗底按光环半径分别除以 ${pillarRadii.ice_cracks}、${pillarRadii.smoke_fall}、${pillarRadii.black_circle}，其他层随柱身`];
-  if (/^soul_tentacle\/(slam|indicator_)/.test(name)) {
-    const slam = name.endsWith("slam"), blue = name.endsWith("blue");
-    return [`宽度 ${data.soul_tentacle.fixed_attack_width} ÷ ${slam ? 500 : blue ? 240 : 280}，长度 ${data.soul_tentacle.fixed_attack_length} ÷ ${slam ? 1035 : blue ? 1012 : 1081}，高度 0.4`];
+  if (name === "aurelionsol_q" || name === "malzahar/grasp") {
+    const dragon = name === "aurelionsol_q";
+    return [`起点跟随 ${dragon ? "Jaw" : "head 局部偏移 (0, 5, 10)"}，终点跟随目标主体中心。基础倍率为施法者原皮比例 × 40 = ${formatScale(ownerScale[name])}。`,
+      `挂载预览沿正前方取射程 ${dragon ? data.aurelionsol.range : data.malzahar.range}，终点高度 40。`];
   }
   if (name.startsWith("aurelionsol_r/")) {
-    if (name.endsWith("wave")) return ["半径 r 随冲击波推进。取 t = 2.8r ÷ 1500，倍率为 r ÷ [30.553667 × (14.977777 + 61.333333t)]"];
+    if (name.endsWith("wave_hit")) return ["逐人命中，基础倍率 0.4。两层亮闪的出生偏移与黑洞中心的出生尺寸分别乘目标绑定尺寸 × 0.005。"];
+    if (name.endsWith("wave") || name.endsWith("wave_enemy")) {
+      const skill = data.aurelionsol.active_skills[0];
+      return [`从落地起 ${skill.shockwave_duration} 秒内扩至半径 ${skill.shockwave_end_radius}。按当前半径除以同一时刻主环的原始外径一半。`];
+    }
     if (name.includes("missile")) return ["本次落星半径 ÷ 420"];
     if (name.includes("tell")) return ["本次落星半径 ÷ 350"];
     return [`技能半径 ${data.aurelionsol.active_skills[0].radius} ÷ 560`];
   }
   if (/^scuttle_crab\/.*(shrine|visionring|antenna)/.test(name)) return ["该次祭坛的治疗半径 ÷ 250.15558"];
-  if (/^anivia\/storm/.test(name)) return ["该次冰川风暴半径 ÷ 395.5019"];
+  if (/^anivia\/storm/.test(name)) return ["该次冰雪风暴半径 ÷ 395.5019"];
   if (name.startsWith("malzahar/grasp_zone")) return ["该次区域半径 ÷ 250"];
   const dimensions = ruleEffectDimensions[name];
   if (dimensions) {

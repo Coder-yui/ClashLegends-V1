@@ -1,18 +1,22 @@
 import { standardAuraSystem, standardFlagScale, standardLandingSeconds } from "../bindings/demacian-standard";
 import { QueenNestSigns, nestSignLayers, nestSignSeconds } from "../effects/special/queen-nest";
 import { BurrowRocks } from "../effects/special/reksai-rocks";
+import { nestTeamGlow } from "../bindings/reksai";
 import { StandardAura, auraLayers } from "../effects/special/standard-aura";
 import { MirrorPreview } from "./mirror-preview";
 import { impactCenters } from "../effects/bindings/attack-impact";
+import { muzzleWeight } from "../effects/bindings/units";
 import { plantedSpearLayers, arrivalFlight, arrivalHandoff, arrivalSampleAge } from "../effects/special/pantheon-arrival";
 import {
   arrivalIndicators, diveDistance, indicatorRadius, indicatorSeconds, spearDistance, spearHold, sweep, sweepDistance,
 } from "../bindings/pantheon-arrival";
 import { tapRange } from "../effects/bindings/pantheon";
+import { tentacleAreas } from "../effects/bindings/tentacle";
 import { secondsAt, ticksAt } from "../battle/time";
 import { discDeathRate, discShieldRate, discShieldSeconds, discSpawnSeconds } from "../bindings/sun-disc";
 import { voidBirth, voidImpact } from "../bindings/void-spawn";
 import { entrancePath } from "../effects/special/entrance-path";
+import { deathTracks } from "../effects/special/death-clip";
 import { groundElevation } from "../geometry/model-height";
 import { memo, useEffect, useMemo, useRef, useState } from "react";
 import {
@@ -73,18 +77,18 @@ import {
   attachmentHeight,
   effectBody,
   effectTuning,
-  particleDimensions, referenceHeight,
+  particleDimensions, referenceHeight, worldPerParticleUnit,
   usesNativeBoundSize,
 } from "../effects/size/dimensions";
-import { effectMounts, mountLabel } from "./effect-mount";
+import { effectMounts, mountLabel, stageHost } from "./effect-mount";
 import { modelSurfaces } from "../models/surfaces";
 import { ActorModel, discBodyClip, ModelResources } from "../models/index";
 import { attackClipMarker, castPack, clipTime, profileFor } from "../motion/index";
 import recipes from "../../../content/effect_recipes.json" with { type: "json" };
 import maps from "../../../content/maps.json" with { type: "json" };
-import { associatedSystems, receiverHitSystems, siegeCharge, skinIdleHost, wallopSwing } from "../effects/bindings/units";
+import { associatedSystems, receiverHitSystems, siegeCharge, wallopSwing } from "../effects/bindings/units";
 
-const { sun_disc, demacian_standard, tidal_wave, voidfish_ranged_single } = battleRules;
+const { sun_disc, demacian_standard, tidal_wave } = battleRules;
 
 // Let the base rim finish appearing before the enhanced preview casts.
 const pillarReady = battleRules.pillar_of_ice.deploy_time;
@@ -406,6 +410,7 @@ export function EffectInspector({
       previous = 0,
       lastRead = 0;
     const mountedActors: ParticleActor[] = [];
+    const noMutedLayers = new Set<string>();
     let artillery: ApexArtillery | undefined;
     let aura: StandardAura | undefined;
     let nestSigns: QueenNestSigns | undefined;
@@ -541,7 +546,6 @@ export function EffectInspector({
         setSkinName("demacian_standard");
         surface.dataset.model = "demacian_standard";
       }
-      const noMutedLayers = new Set<string>();
       const travel = Math.max(0, demacian_standard.deploy_time - standardLandingSeconds);
       animate(travel + demacian_standard.lifespan, () => {
         const opt = options.current;
@@ -594,16 +598,22 @@ export function EffectInspector({
         const pack = mount.clip && !asset.animations.some(c => c.name === mount.clip)
           ? castPack(mount.profile, mount.skill) : undefined;
         const extraClips = pack ? await models.pack(pack) : [];
+        const avatarName = "soul_tentacle/avatar";
+        const avatarTrack = mount.kind === "soul_tentacle" && name !== avatarName ? await library.load(avatarName) : undefined;
         if (!alive) return;
         const model = new ActorModel(mount.profile, asset);
         rig = model;
         model.resize({ kind: mount.kind, radius: mount.radius * mount.growth, alternateForm: mount.alternateForm });
         body = model.root;
         body.position.y = model.elevation;
+        const tentacleAttack = tentacleAreas[name];
+        if (tentacleAttack) body.rotation.y = mount.sockets[0].yaw ?? 0;
         const clips = [...asset.animations, ...extraClips];
         const clip = clips.find(c => c.name === mount.clip) ?? clips.find(c => c.name === mount.profile.idle);
         const timed = mount.motion?.playback && mount.motion;
         const action = clip && !timed ? model.mixer.clipAction(clip).play() : undefined;
+        const follow = mount.continuation;
+        const second = follow && model.mixer.clipAction(clips.find(c => c.name === follow.clip)!).play();
         const gateSpit = name === "void_gate/spit";
         const leap = name === "void_spawn/energy" || name === "void_spawn/glow";
         const burst = name === "void_spawn/burst";
@@ -616,6 +626,15 @@ export function EffectInspector({
           model.mixer.clipAction(discBodyClip(idle, clip)).play();
         }
         const effects = new Group();
+        // The avatar replaces the opaque source mesh. Keep its layers separate
+        // from the selected system's layer toggles and particle count.
+        const avatar = avatarTrack && new ParticleActor(avatarName, avatarTrack);
+        if (avatar) {
+          mountedActors.push(avatar);
+          avatar.sources = model.skinMeshes();
+          avatar.root.scale.setScalar(worldPerParticleUnit);
+          effects.add(avatar.root);
+        }
         if (name === "voidfish_ranged/regeneration") {
           regeneration = new VoidRegeneration();
           effects.add(regeneration.root);
@@ -623,9 +642,12 @@ export function EffectInspector({
         scene.add(body, effects, new HemisphereLight(0xffffff, 0xaec6db, 1.6));
         if (standardAura) return showStandardAura(model);
         const extent = asset.bounds.getSize(new Vector3()).multiplyScalar(body.scale.y);
-        const reach = Math.max(...[normalRange, enhancedRange].map(r => r ?
-          Math.max(extentOf(r), r.length ?? 0, ...points.map(([x, z]) => Math.hypot(x, z))) * (r.scale ?? mount.scale) : 0));
-        const distance = mount.flight?.distance ?? (custom ? mount.sockets[0].z ?? 0 : 0);
+        // Frame both warnings and the slam identically despite their different decal pivots.
+        const reach = tentacleAttack ? battleRules.soul_tentacle.fixed_attack_length :
+          Math.max(...[normalRange, enhancedRange].map(r => r ?
+            Math.max(extentOf(r), r.length ?? 0, ...points.map(([x, z]) => Math.hypot(x, z))) * (r.scale ?? mount.scale) : 0));
+        const channelDistance = mount.sockets[0].beamDistance;
+        const distance = mount.flight?.distance ?? channelDistance ?? (custom ? mount.sockets[0].z ?? 0 : 0);
         halfHeight = Math.max(28, extent.length() * .61, laser ? 0 : reach * 1.14, distance * .8);
         const focus = asset.bounds.getCenter(new Vector3()).multiplyScalar(body.scale.y).add(body.position);
         if (name === wardDeath.system) {
@@ -634,9 +656,9 @@ export function EffectInspector({
           halfHeight = Math.max(halfHeight, extent.y * 1.95);
         }
         halfWidth = halfHeight;
-        if (mount.flight || custom) focus.z = distance / 2;
+        if (mount.flight || channelDistance || custom) focus.z = distance / 2;
         orbit.target.copy(focus);
-        if (nest) {
+        if (nest || nestTeamGlow.includes(name)) {
           // Match the battlefield view of the entrance, including its direction on each side.
           body.rotation.y = mount.team * Math.PI;
           camera.position.copy(focus).add(new Vector3(0, 4000 * Math.sin(elevation), 4000 * Math.cos(elevation)));
@@ -669,6 +691,10 @@ export function EffectInspector({
         const build = name === "sun_disc/spawn";
         const destruction = name === "sun_disc/death";
         const dying = mount.motion?.key === "death";
+        const deaths = dying && clip
+          ? deathTracks(mount.profile.asset, clip, model.root, bone => model.socket(bone))
+          : undefined;
+        const deathRate = deaths && clip ? clip.duration / secondsAt(mount.profile.death.ticks) : 0;
         const bindings = mount.sockets.map(binding => {
           const node = binding.bone ? model.socket(binding.bone) : undefined;
           if (binding.bone && !node) throw new Error("模型缺少挂骨 " + binding.bone);
@@ -692,19 +718,38 @@ export function EffectInspector({
             position: node.getWorldPosition(new Vector3()),
             rotation: node.getWorldQuaternion(node.quaternion.clone()).normalize(),
           } : undefined;
-          if (entrance && clip && node) {
+          if (name === "fiddlesticks/awaken" && node)
+            native.seedTrail([{ age: 0, position: node.getWorldPosition(new Vector3()), orientation: node.quaternion.clone().identity() }], 0);
+          if ((entrance || name === "fiddlesticks/hand_sparks") && clip && node) {
             const placement = model.root.matrixWorld.clone();
-            native.setFlightPath(entrancePath(clip, model.root, node, (_, matrix) => matrix.copy(placement)));
+            const path = entrancePath(clip, model.root, node, (_, matrix) => matrix.copy(placement));
+            native.setFlightPath(entrance ? path : {
+              seconds: track.duration,
+              pose: (age, p, q) => path.pose(age % clip.duration, p, q),
+            });
           }
           const flight = release && mount.flight ? { ...mount.flight, angle: 0, x: release.x, y: release.y, z: release.z } : undefined;
           const ray = laser && release ? apexBeamFlight(release, new Vector3(0, release.y, 0),
             new Vector3(0, 0, 1), missileOrientation) : undefined;
+          const volley: FlightPath | undefined = flight && flight.volleyOffset !== undefined ? {
+            seconds: flight.seconds,
+            pose(age, position, rotation) {
+              const weight = muzzleWeight(mount.kind, true, ticksAt(age));
+              // The release frame has already advanced the swept disc one step.
+              const travel = flight.distance * Math.min(1, (age + secondsAt(1)) / flight.seconds);
+              position.set(flight.x * weight, flight.y, flight.z * weight + flight.volleyOffset! + travel);
+              rotation.copy(missileOrientation);
+            },
+          } : undefined;
+          if (volley) native.setFlightPath(volley);
           if (ray) native.setFlightPath(ray);
           if (name === wardDeath.system && clip && node)
             native.setFlightPath(wardDeathPath(clip, secondsAt(mount.profile.death.ticks), node));
           if (collapse && clip) native.setFlightPath(apexDeathPath(clip, secondsAt(mount.profile.death.ticks),
             model.root.scale.y, model.root.position.clone(), model.root.quaternion.clone()));
-          return { binding, native, node, target, flight, ray, detached };
+          const death = deaths?.find(e => e.mark.system === name && e.mark.bone === binding.bone);
+          if (death) native.setFlightPath(death.flight);
+          return { binding, native, node, target, flight, ray, volley, detached, death };
         });
         const offset = new Vector3(), up = new Vector3(0, 1, 0), zero = new Vector3(), aim = new Matrix4();
         const tuning = effectTuning[name]?.offset;
@@ -713,12 +758,14 @@ export function EffectInspector({
         surface.dataset.model = mount.profile.asset;
         surface.dataset.scale = String(dimensions.scale);
         surface.dataset.boundSize = String(dimensions.boundHeight);
-        const duration = laser ? beamTravelTime + 1 : collapse ? .95 : regeneration ? voidfish_ranged_single.active_skills[0].duration :
+        const duration = mount.duration ?? (laser ? beamTravelTime + 1 : collapse ? .95 :
+          deaths && deathRate ? Math.max(secondsAt(mount.profile.death.ticks),
+            ...bindings.map(b => (b.death?.last ?? 0) / deathRate)) :
           name === "sun_disc/shield" ? discShieldSeconds : destruction ? track.duration / discDeathRate :
           perfectTiming ? stasisSeconds : tapRange[name] ? track.duration :
           leap ? battleRules.void_spawn.sacrifice_delay : name === "fiddlesticks/respawn_soul" && clip ? clip.duration :
           mount.flight ? mount.flight.seconds : mount.motion?.end !== undefined ? secondsAt(mount.motion.end) :
-          chargeMarker && clip ? clip.duration : track.duration;
+          chargeMarker && clip ? clip.duration : track.duration);
         let lastTick = Infinity;
         animate(duration, () => {
           const opt = options.current;
@@ -734,21 +781,41 @@ export function EffectInspector({
               : time.current + (mount.start ?? 0);
             // Seeking to the last frame must not loop a one-shot back to its first pose.
             if (gateSpit && action && clip) action.enabled = clipAge < clip.duration;
-            const hold = build || dying || laser || tapRange[name] || name === "gnar/wallop_cracks" ||
+            const hold = build || dying || laser || tentacleAttack || tapRange[name] || name === "gnar/wallop_cracks" ||
               ordinaryDeath || splat || entrance || name === "void_gate/spawn" || name === "void_gate/death";
-            model.mixer.setTime(hold && clip ? Math.min(clipAge, clip.duration - 1e-6) : clipAge);
-            if (clip) model.applyClipVisibility(clip.name, action?.time ?? 0);
+            if (action && follow && second) {
+              // A single swipe spans the lead-in and contact. Sample the two
+              // clips from the same marker, including on a backward scrub.
+              second.enabled = clipAge >= follow.at;
+              action.enabled = !second.enabled;
+              const live = second.enabled ? second : action;
+              const age = second.enabled ? clipAge - follow.at : clipAge;
+              model.mixer.setTime(Math.min(age, live.getClip().duration - 1e-6));
+              model.applyClipVisibility(live.getClip().name, live.time);
+            } else {
+              model.mixer.setTime(hold && clip ? Math.min(clipAge, clip.duration - 1e-6) : clipAge);
+              if (clip) model.applyClipVisibility(clip.name, action?.time ?? 0);
+            }
           }
           if (dying || ordinaryDeath) model.root.visible = tick < mount.profile.death.ticks;
           if (burst) model.root.visible = false;
           const poseTime = action?.time ?? 0;
           model.root.updateMatrixWorld(true);
           let inputs = 0, drawn = 0;
-          for (const {binding, native, node, target, flight, ray, detached} of bindings) {
+          if (avatar) {
+            // The body is fully visible at one second. Continue its UV scroll across contact.
+            const age = 1 + time.current - secondsAt(mount.motion?.start ?? 0);
+            avatar.tentacleSkin = { age };
+            camera.getWorldDirection(avatar.viewDirection);
+            avatar.sample(effectPhase(avatarName, age, avatar.track.duration), opt.quality, noMutedLayers, true);
+            model.useTentacleAvatar(avatar.drawn > 0);
+            inputs |= avatar.inputs;
+          }
+          for (const {binding, native, node, target, flight, ray, volley, detached, death} of bindings) {
             const root = native.root;
             let particleTime = leap ? poseTime : build ? time.current * discSpawnSeconds / duration :
               name === "sun_disc/shield" ? time.current * discShieldRate : destruction ? time.current * discDeathRate : sampleTime();
-            if (name === "soul_tentacle/avatar") {
+            if (name === avatarName) {
               native.tentacleSkin = { age: time.current };
               particleTime = effectPhase(name, time.current, track.duration);
             }
@@ -763,23 +830,37 @@ export function EffectInspector({
               native.innerFraction = opt.range.innerFraction;
               native.fieldRadius = fieldRadius();
             }
-            if (ray) {
+            if (death) {
+              const local = time.current * deathRate;
+              root.visible = local >= death.first && local < death.last;
+              if (name === "kayle/dissolve")
+                model.kayleWings?.dissolve(root.visible && opt.quality !== "off", opt.muted);
+              if (!root.visible) continue;
+              particleTime = local - death.first;
+              death.flight.pose(particleTime, root.position, root.quaternion);
+              if (name === "aurelionsol/death") model.showDragonBody(false);
+            } else if (ray) {
               particleTime += beamWarmup;
               ray.pose(particleTime, root.position, root.quaternion);
-            } else if (flight) native.previewMotion(particleTime, flight);
+            } else if (volley) volley.pose(particleTime, root.position, root.quaternion);
+            else if (flight) native.previewMotion(particleTime, flight);
             else {
               if (detached) root.position.copy(detached.position);
               else if (binding.ground) root.position.set(binding.x ?? 0, 0, binding.z ?? 0);
+              else if (node && binding.localOffset) node.localToWorld(root.position.set(...binding.localOffset));
               else if (node) node.getWorldPosition(root.position);
               else if (binding.anchor) model.bodyPoint(binding.anchor, root.position);
               else root.position.copy(model.root.position);
-              if (binding.yaw !== undefined) root.rotation.set(0, binding.yaw, 0);
+              if (binding.useModelRotation) model.root.getWorldQuaternion(root.quaternion);
+              else if (binding.yaw !== undefined) root.rotation.set(0, binding.yaw, 0);
               else if (detached) root.quaternion.copy(detached.rotation);
               else if (node) node.getWorldQuaternion(root.quaternion).normalize();
               root.position.y -= attachmentHeight(binding, dimensions);
             }
-            if (target) {
-              target.getWorldPosition(offset).sub(root.position);
+            if (target || binding.beamDistance !== undefined) {
+              if (target) target.getWorldPosition(offset);
+              else offset.set(0, referenceHeight * worldPerParticleUnit / 2, binding.beamDistance!);
+              offset.sub(root.position);
               native.beamLength = offset.length() / dimensions.scale;
               if (offset.lengthSq()) root.quaternion.setFromRotationMatrix(aim.lookAt(offset, zero, up));
             }
@@ -789,7 +870,8 @@ export function EffectInspector({
               name === "void_spawn/trail" ? voidBirth.duration :
               name === "void_gate/spawn" ? battleRules.void_gate.deploy_time :
               ray && particleTime >= ray.seconds ? ray.seconds : Infinity);
-            if (name === "soul_tentacle/avatar") model.useTentacleAvatar(native.drawn > 0);
+            if (name === avatarName) model.useTentacleAvatar(native.drawn > 0);
+            if (name === "aurelionsol/death" && !native.drawn) model.showDragonBody(true);
             inputs |= native.inputs;
             drawn += native.drawn;
           }
@@ -810,7 +892,7 @@ export function EffectInspector({
       if (track.layers.some(l => l.quadType === 11)) {
         const useRecipient = receiverHitSystems.has(name) || name === "tidal_wave/haste";
         const profile =
-          profileFor({ kind: useRecipient ? "super_minion" : skinIdleHost(name) ?? members[0] ?? kind, team }) ??
+          profileFor({ kind: useRecipient ? "super_minion" : stageHost(kind, name) ?? members[0] ?? kind, team }) ??
           profileFor({ kind: "ashe", team: 0 })!;
         const model = await models.body(profile);
         if (!alive) return;
@@ -1011,6 +1093,7 @@ export function EffectInspector({
           {shell && <p>Attack1 第 12.95 帧从武器骨出弹，射程 {battleRules.apex_turret.range}，速度 {battleRules.apex_turret.projectile_speed}。</p>}
           {nest === "queen_nest/sleep" && <p>巢穴就绪后，先浮起一个 Z，再依次出现第二个和第三个。女王出巢后停止。</p>}
           {nest === "queen_nest/anger" && <p>唤醒时替换睡眠标记，持续 {nestSignSeconds[nest]} 秒。空巢不再显示标记。</p>}
+          {nestTeamGlow.includes(name) && <p>{name === nestTeamGlow[0] ? "己方青蓝" : "敌方红色"}光效从洞口根骨持续发射，女王出巢后继续显示。</p>}
           {standardAura && <p>落地时鼓舞波向外扩散，就绪后光环常驻，半径 {demacian_standard.haste_aura_radius / mapTile} 格。范围内友方部队和普通建筑攻速提升 {Math.round((demacian_standard.haste_aura_multiplier - 1) * 100)}%。</p>}
           {name === "apex_turret/blast" && <p>地面冲击环半径 {battleRules.apex_turret.splash_radius}，火团与余烬持续 0.5 秒。</p>}
           {laser && mount && <p>Attack_Beam 第 13 帧从武器骨出弹，沿炮台正前方穿透。</p>}
@@ -1023,7 +1106,7 @@ export function EffectInspector({
             {impact.offsetLayer !== undefined && ` × 第 ${impact.offsetLayer + 1} 层的出生偏移倍率`} 为基准，整组下移，保留层间高差。</p>}
           {kind === "heal" && <p>通用治疗十字 · 受治疗者当前身高 ÷ 80</p>}
           {swipe && <p>{swipe.clip === "annietibbers_attack1" ? "Attack1 · 右爪下扫" : "Attack2 · 左爪上撩"} · 挂点 {swipe.sockets[0].bone} · 动作开始后 {swipe.start} 秒</p>}
-          {kind === "airdrop_bear" && !swipe && <p>外圈标出本次施放半径。提伯斯下落时，内圈从外沿收至落点。</p>}
+          {kind === "airdrop_bear" && !swipe && name !== "tibbers/hit" && <p>外圈标出本次施放半径。提伯斯下落时，内圈从外沿收至落点。</p>}
           {kind === "lightning" && <p>地面预警圈直接取本次施放半径</p>}
           {name === "void_spawn/burst" && <p>攻城动作第 23 帧锁定引导骨。实战中爆炸位置取建筑近侧。</p>}
           {name === "void_spawn/spawn" && <p>单只虚空兽出生动作第 18 帧锁定头顶骨，地面烟尘保留原始偏移。</p>}
