@@ -39,12 +39,21 @@ export const healthColors = [
   { normal: "#f24742", ghost: "#e79a98", overflow: "#ffab54" },
 ];
 
-function objective(ctx: CanvasRenderingContext2D, u: Unit, friendly: boolean) {
-  const nexus = u.kind === "nexus";
-  const w = nexus ? 160 : 120;
-  const center = nexus ? (friendly ? 84 : -80) : friendly ? -40 : -76;
-  const x = -w / 2,
-    y = center - 9;
+let crestImage: HTMLImageElement | undefined;
+export function loadDiscCrest() {
+  if (!crestImage) {
+    crestImage = new Image();
+    crestImage.src = "/play/media/battle/sun-disc-crest.svg";
+  }
+  return crestImage;
+}
+const reducedMotion = globalThis.matchMedia?.("(prefers-reduced-motion: reduce)");
+
+function objectiveBar(
+  ctx: CanvasRenderingContext2D, u: Unit, friendly: boolean,
+  x: number, center: number, w: number,
+) {
+  const y = center - 9;
   const shield = u.shield ?? 0;
   const shieldCapacity = shield > 0 ? (u.bar?.shieldCapacity ?? shield) : 0;
   const perHp = w / (Math.max(u.hp, u.maxHp) + shieldCapacity);
@@ -64,9 +73,91 @@ function objective(ctx: CanvasRenderingContext2D, u: Unit, friendly: boolean) {
   ctx.textBaseline = "alphabetic";
   ctx.font = "13px system-ui";
   ctx.fillStyle = "rgba(0,0,0,.85)";
-  ctx.fillText(text, 1, y + 15);
+  const labelX = x + w / 2;
+  ctx.fillText(text, labelX + 1, y + 15);
   ctx.fillStyle = "white";
-  ctx.fillText(text, 0, y + 14);
+  ctx.fillText(text, labelX, y + 14);
+}
+
+const towerWidth = 120;
+const crestWidth = 36;
+// Fractions of the actual deployment, normally 10, 20 and 52 of 60 ticks.
+const sunEnd = 1 / 6, wingsEnd = 1 / 3, revealEnd = 13 / 15;
+
+function drawDiscCrest(ctx: CanvasRenderingContext2D, left: number, center: number, phase: number) {
+  const crest = loadDiscCrest();
+  if (!crest.naturalWidth || phase <= 0) return;
+  // Keep the sun at (80, 24) in the 160 × 100 SVG fixed as it grows and settles.
+  const unit = crestWidth / 160;
+  const x = left + crestWidth / 2, y = center - 26 * unit;
+  const top = center - 50 * unit;
+  ctx.save();
+  if (phase < wingsEnd) {
+    let radius = 25 * unit;
+    if (phase < sunEnd) {
+      const t = phase / sunEnd;
+      // Peak at 125% halfway through, then settle at 100% with zero velocity.
+      const scale = 1 + (4 * t - 1) * (1 - t) ** 2;
+      ctx.translate(x, y);
+      ctx.scale(scale, scale);
+      ctx.translate(-x, -y);
+    } else {
+      const t = (phase - sunEnd) / (wingsEnd - sunEnd);
+      radius += 17 * (1 - (1 - t) ** 2);
+    }
+    ctx.beginPath();
+    ctx.arc(x, y, radius, 0, 2 * Math.PI);
+    ctx.clip();
+  }
+  ctx.shadowColor = "#251205";
+  ctx.shadowBlur = 2;
+  ctx.drawImage(crest, left, top, crestWidth, 100 * unit);
+  if (phase > revealEnd && phase < 1) {
+    const light = Math.sin(Math.PI * (phase - revealEnd) / (1 - revealEnd)) ** 2;
+    ctx.globalCompositeOperation = "lighter";
+    ctx.shadowColor = "#ffbf43";
+    ctx.shadowBlur = 9;
+    ctx.globalAlpha *= .65 * light;
+    ctx.drawImage(crest, left, top, crestWidth, 100 * unit);
+  }
+  ctx.restore();
+}
+
+// The right wing overlaps the sloped end of the meter inside the tower's footprint.
+function discObjective(ctx: CanvasRenderingContext2D, u: Unit, friendly: boolean,
+  center: number, tick: number, mark?: SkillMark) {
+  const left = -towerWidth / 2;
+  const inset = crestWidth - 10;
+  const x = left + inset;
+  const width = towerWidth - inset;
+  // Follow Spawn even on pause, reconnect and replay seeks.
+  const { deployStart, readyTick } = u;
+  const phase = reducedMotion?.matches || deployStart == null || readyTick == null || readyTick <= deployStart
+    ? 1 : Math.min(1, (tick - deployStart) / (readyTick - deployStart));
+  if (phase > wingsEnd) {
+    ctx.save();
+    ctx.beginPath();
+    ctx.moveTo(x + 8, center - 9);
+    ctx.lineTo(-left, center - 9);
+    ctx.lineTo(-left, center + 9);
+    ctx.lineTo(x, center + 9);
+    ctx.closePath();
+    ctx.clip();
+    // Damage always uses the full meter. Only the right edge of the mask moves.
+    if (phase < revealEnd) {
+      const t = (phase - wingsEnd) / (revealEnd - wingsEnd);
+      ctx.beginPath();
+      ctx.rect(x, center - 9, width * t, 18);
+      ctx.clip();
+    }
+    objectiveBar(ctx, u, friendly, x, center, width);
+    ctx.restore();
+  }
+  drawDiscCrest(ctx, left, center, phase);
+  if (mark) {
+    ctx.translate(0, center - 3);
+    drawSkillMark(ctx, towerWidth / 2, mark);
+  }
 }
 
 let shell: HTMLImageElement | undefined;
@@ -234,11 +325,18 @@ export function drawHealthBar(
   )
     return;
   if (u.hp > 0) drawControlMarks(ctx, u, x, y, head ?? visualRadius(u), projection, tick, points);
-  if (u.kind === "nexus" || u.kind === "princess_tower") {
+  const rebuilt = u.kind === "sun_disc" && state?.ruinFoundation;
+  if (u.kind === "nexus" || u.kind === "princess_tower" || rebuilt) {
     ctx.save();
     ctx.translate(x, y);
     ctx.scale(1, 1 / projection);
-    objective(ctx, u, friendly);
+    if (u.kind === "nexus") {
+      objectiveBar(ctx, u, friendly, -80, friendly ? 84 : -80, 160);
+    } else {
+      const center = friendly ? -40 : -76;
+      if (rebuilt) discObjective(ctx, u, friendly, center, tick, friendly ? skillMark : undefined);
+      else objectiveBar(ctx, u, friendly, -towerWidth / 2, center, towerWidth);
+    }
     ctx.restore();
     return;
   }

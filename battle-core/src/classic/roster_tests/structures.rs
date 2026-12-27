@@ -874,6 +874,7 @@ fn sun_disc_on_own_ruins_still_snaps_and_skips_decay() {
     assert_eq!(a.pos, Point::new(140., 1020.));
     assert_eq!(a.ready_tick - a.deploy_start, 60);
     assert_eq!(a.def.lifecycle.decay_ticks, 0);
+    assert!(a.bar_indicators(g.tick()).unwrap().ruin_foundation);
     for _ in 0..900 {
         g.battle.step(&[]);
     }
@@ -881,6 +882,12 @@ fn sun_disc_on_own_ruins_still_snaps_and_skips_decay() {
     g.battle
         .commit(vec![crate::vitals::Change::new(0, caster, -75)]);
     assert_eq!(g.battle.actors[&caster].hp, 1125);
+    assert!(
+        g.battle.actors[&caster]
+            .bar_indicators(g.tick())
+            .unwrap()
+            .ruin_foundation
+    );
 }
 
 #[test]
@@ -888,6 +895,10 @@ fn mirrored_sun_disc_selects_enemy_ruins_outside_the_deployment_zone() {
     let mut g = game("sun_disc", 0);
     g.players[0].deck[1] = *battle_cards().iter().find(|c| c.key == "mirror").unwrap();
     play(&mut g, "sun_disc", Point::new(380., 820.)).unwrap();
+    let ground = &g.battle.actors[&g.players[0].active[0].unwrap().caster];
+    assert!(!ground
+        .bar_indicators(g.tick())
+        .is_some_and(|bar| bar.ruin_foundation));
     g.players[0].gold = 10;
     g.battle.actors.remove(&g.towers[1][0]);
     let tower = Point::new(140., 260.);
@@ -907,6 +918,7 @@ fn mirrored_sun_disc_selects_enemy_ruins_outside_the_deployment_zone() {
         .find(|a| a.def.key == "sun_disc" && a.pos == tower)
         .unwrap();
     assert_eq!(copy.def.lifecycle.decay_ticks, 0);
+    assert!(copy.bar_indicators(g.tick()).unwrap().ruin_foundation);
     assert_eq!(copy.ready_tick - copy.deploy_start, 60);
 }
 
@@ -935,6 +947,9 @@ fn azir_converting_a_fallen_tower_builds_a_decaying_disc_without_a_skill() {
     assert_eq!((disc.team, disc.pos), (Team::Blue, pos));
     assert_eq!(disc.ready_tick - disc.deploy_start, 60);
     assert_eq!(disc.def.lifecycle.decay_ticks, 800);
+    assert!(!disc
+        .bar_indicators(g.tick())
+        .is_some_and(|bar| bar.ruin_foundation));
     assert!(disc.card_state.equipped_skill.is_none());
     assert!(g.players[0].active.iter().all(Option::is_none));
 }

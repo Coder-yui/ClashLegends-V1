@@ -130,6 +130,7 @@ export interface Unit {
     untargetable: boolean;
     wounds: boolean;
     forged: boolean;
+    ruinFoundation?: boolean;
     resource: [number, number] | null;
     rounds: number | null;
     recoveryTicks: number;

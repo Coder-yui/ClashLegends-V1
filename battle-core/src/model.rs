@@ -464,6 +464,8 @@ pub struct BarIndicators {
     pub untargetable: bool,
     pub wounds: bool,
     pub forged: bool,
+    #[serde(skip_serializing_if = "std::ops::Not::not")]
+    pub ruin_foundation: bool,
     pub resource: Option<(f64, f64)>,
     pub rounds: Option<u8>,
     pub recovery_ticks: u64,

@@ -1,0 +1,18 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="160" height="100" viewBox="0 0 160 100">
+  <defs>
+    <linearGradient id="gold" x2="0" y2="1">
+      <stop stop-color="#fff6a2"/>
+      <stop offset=".56" stop-color="#ffcb48"/>
+      <stop offset="1" stop-color="#e18b21"/>
+    </linearGradient>
+    <path id="wings" d="M2 22H34L59 4A29 29 0 1 0 101 4L126 22H158L126 55L116 50L80 98L44 50L34 55Z"/>
+  </defs>
+  <g stroke="#542b0c" stroke-width="4" stroke-linejoin="round" paint-order="stroke" fill="url(#gold)">
+    <use href="#wings"/>
+    <circle cx="80" cy="24" r="21"/>
+  </g>
+  <path fill="#c8791d" d="M2 22L34 55L44 50L35 27ZM158 22L126 55L116 50L125 27Z"/>
+  <path fill="#fff5a4" d="M2 22H34L59 4L38 29ZM158 22H126L101 4L122 29Z"/>
+  <path fill="#fff1a0" d="M59 51Q80 64 101 51L80 88Z"/>
+  <path fill="#fffbd1" d="M63 22A17 17 0 0 1 94 14Q76 6 63 22Z"/>
+</svg>

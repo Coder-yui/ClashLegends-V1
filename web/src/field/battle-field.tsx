@@ -25,7 +25,7 @@ import { skillNotices } from "./skill-notices";
 import { fieldMargin, fieldPoint } from "../battle/projection";
 import { drawSummonFlight } from "../battle/summon-flight";
 import { useLayoutEffect, useRef, type CSSProperties } from "react";
-import { drawHealthBar } from "../models/health-bars";
+import { drawHealthBar, loadDiscCrest } from "../models/health-bars";
 import { readySkillMarks, type ReadySkill, type SkillMark } from "../models/skill-mark";
 import { BattleAudio, type DeploymentAudio } from "../audio/player";
 import { BattleClock } from "../battle/clock";
@@ -514,6 +514,7 @@ export function Battlefield({
     );
     let models: BattleModels | undefined;
     const mask = deploymentMask();
+    loadDiscCrest();
     const notices = skillNotices(cards);
     const skillMarks = readySkillMarks(notices.icon);
     const rewards = goldRewards();

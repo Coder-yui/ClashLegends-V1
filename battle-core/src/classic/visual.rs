@@ -296,6 +296,8 @@ impl Actor {
                 .map(|mark| u32::from(mark.stacks))
                 .sum(),
             forged: self.card_state.special.forged > 1.,
+            // Azir can convert a fallen tower at the same point without the deployment passive.
+            ruin_foundation: self.def.key == "sun_disc" && self.def.lifecycle.decay_ticks == 0,
             resource,
             rounds: (self.def.weapon.magazine > 0).then_some(self.rounds),
             recovery_ticks,

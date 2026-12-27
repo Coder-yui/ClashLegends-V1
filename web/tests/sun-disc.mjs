@@ -1,6 +1,8 @@
 // Use live workbench frames so layer ownership, preload, event order and actual draws agree.
 import assert from "node:assert/strict";
 import { readFileSync } from "node:fs";
+import { fileURLToPath } from "node:url";
+import { build } from "esbuild";
 import { chromium } from "playwright-core";
 import art from "../src/model-art-scales.json" with { type: "json" };
 import rig from "../src/model-effect-scales.json" with { type: "json" };
@@ -14,10 +16,57 @@ const browser = await chromium.launch({ channel: "chrome" });
 try {
   const page = await browser.newPage({
     viewport: { width: 1200, height: 854 },
+    reducedMotion: "no-preference",
   });
   const errors = [];
   page.on("pageerror", (e) => errors.push(e.message));
   await page.addInitScript((clips) => {
+    const hud = CanvasRenderingContext2D.prototype;
+    const { clearRect, drawImage, fillRect, fillText, rect } = hud;
+    // Match the bar and its overlaid crest by the unit's HUD transform.
+    const bars = new Map();
+    const masks = new Map();
+    const origin = ctx => {
+      const {e, f} = ctx.getTransform();
+      return e + "," + f;
+    };
+    hud.clearRect = function (...args) {
+      if (this.canvas.matches(".battle-overlay")) {
+        bars.clear();
+        masks.clear();
+        window.crest = null;
+      }
+      clearRect.apply(this, args);
+    };
+    hud.rect = function (x, y, w, h) {
+      if (h === 18 && this.canvas.matches(".battle-overlay")) masks.set(origin(this), [x, y, w, h]);
+      rect.call(this, x, y, w, h);
+    };
+    hud.fillRect = function (x, y, w, h) {
+      if (h === 18 && this.canvas.matches(".battle-overlay")) {
+        const key = origin(this);
+        if (this.fillStyle === "#1a1a1a") bars.set(key, {bar: [x, y, w, h]});
+        else if (bars.has(key)) bars.get(key).fill = [this.fillStyle, w];
+      }
+      fillRect.call(this, x, y, w, h);
+    };
+    hud.fillText = function (text, x, y, ...args) {
+      if (bars.size && this.fillStyle === "#ffffff" && this.canvas.matches(".battle-overlay")) {
+        const state = bars.get(origin(this));
+        if (state) state.label = [text, x, y];
+      }
+      fillText.call(this, text, x, y, ...args);
+    };
+    hud.drawImage = function (image, ...args) {
+      if (image.src?.endsWith("/sun-disc-crest.svg") && this.canvas.matches(".battle-overlay")) {
+        const [x, y, w, h] = args;
+        const key = origin(this);
+        window.crest = {...bars.get(key), mask: masks.get(key), center: [x + w / 2, y + h / 2],
+          left: x, size: [w, h], scale: this.getTransform().a, tilt: this.getTransform().b,
+          shining: this.globalCompositeOperation === "lighter"};
+      }
+      drawImage.call(this, image, ...args);
+    };
     // A loop spans both WEMs. Check the actual Web Audio boundary and scheduled stop.
     const { start, stop } = AudioBufferSourceNode.prototype;
     AudioBufferSourceNode.prototype.start = function (...args) {
@@ -80,6 +129,7 @@ try {
             window.aegis = {};
             window.sounds = [];
             window.build = [];
+            window.entrance = [];
             window.buildAudio = [];
             window.deathAudio = [];
             window.heights = [];
@@ -100,11 +150,14 @@ try {
     document.addEventListener(
       "battle-render",
       ({ detail }) => {
+        // A clear can arrive over the socket one paint before the new scene is mounted.
+        if (detail.tick > window.frame?.tick) return;
         window.shown = detail.tick;
         const disc = detail.actions?.find(a => a.asset === "sun_disc");
         if (disc?.clip && /^(Idle|Attack)/.test(disc.clip))
           heights.push([detail.tick, disc.clip, disc.rootY]);
         if (disc?.clip === "Spawn") {
+          if (window.crest) entrance.push({tick: detail.tick, ...crest});
           const dust = detail.effects?.find(e => e.system === "sun_disc/spawn");
           build.push([detail.tick, disc.time, dust?.sampleAge, dust?.particles]);
         }
@@ -197,6 +250,8 @@ try {
       frame.units.find((u) => u.kind === "sun_disc"),
     );
     assert.equal(disc.radius, 50);
+    assert.ok(!disc.bar?.ruinFoundation);
+    assert.equal(await page.evaluate(() => window.crest), null);
     assert.equal(disc.readyTick - disc.deployStart, 60);
     // Cover repeated attacks after the last deployment particles expire.
     if (!team) {
@@ -414,8 +469,45 @@ try {
   const rebuilt = await page.evaluate(() => frame.units.find(u => u.kind === "sun_disc"));
   assert.deepEqual([rebuilt.x, rebuilt.y], [tower.x, tower.y]);
   assert.equal(rebuilt.hp, 1200);
+  assert.ok(rebuilt.bar.ruinFoundation);
+  const {full, samples} = await page.evaluate(() => ({full: window.crest, samples: window.entrance}));
+  assert.equal(rebuilt.readyTick - rebuilt.deployStart, 60);
+  assert.ok(samples.every(s => s.tilt === 0));
+  const sun = samples.filter(s => s.tick < rebuilt.deployStart + 10);
+  assert.ok(sun.every(s => !s.bar));
+  assert.ok(sun.some(s => s.scale < 1) && sun.some(s => s.scale > 1.2));
+  const wings = samples.filter(s => s.tick >= rebuilt.deployStart + 10 && s.tick < rebuilt.deployStart + 20);
+  assert.ok(wings.length && wings.every(s => s.scale === 1 && !s.bar));
+  const growing = samples.filter(s => s.mask);
+  assert.ok(growing.length >= 2 && growing[0].mask[2] < growing.at(-1).mask[2]);
+  for (const {tick, bar, mask, fill} of growing) {
+    const progress = (tick - rebuilt.deployStart - 20) / 32;
+    assert.deepEqual(bar, [-34, -49, 94, 18]);
+    assert.deepEqual(fill, ["#3994ef", 94]);
+    assert.deepEqual([mask[0], mask[1], mask[3]], [-34, -49, 18]);
+    assert.ok(Math.abs(mask[2] - 94 * progress) < 1e-6);
+  }
+  assert.ok(samples.some(s => s.shining && !s.mask && s.tick > rebuilt.readyTick - 8));
+  assert.ok(!full.shining && !full.mask);
+  assert.deepEqual(full.center, [-42, -40]);
+  assert.deepEqual(full.size, [36, 22.5]);
+  assert.deepEqual(full.bar, [-34, -49, 94, 18]);
+  assert.deepEqual(full.fill, ["#3994ef", 94]);
+  assert.deepEqual(full.label, ["1200", 13, -35]);
+  assert.deepEqual([full.left, full.bar[0] + full.bar[2]], [-60, 60]);
+  if (process.env.DISC_CAPTURE) await page.screenshot({ path: process.env.DISC_CAPTURE + "/full.png" });
+  await deploy("zap", 1, tower.x, tower.y);
+  await page.waitForFunction(() => window.crest?.label?.[0] === "1145");
+  const hit = await page.evaluate(() => window.crest);
+  assert.deepEqual(hit.size, full.size);
+  assert.deepEqual(hit.center, full.center);
+  assert.deepEqual(hit.bar, full.bar);
+  assert.equal(hit.fill[0], "#3994ef");
+  assert.ok(Math.abs(hit.fill[1] - 94 * 1145 / 1200) < 1e-6);
+  if (process.env.DISC_CAPTURE) await page.screenshot({ path: process.env.DISC_CAPTURE + "/hit.png" });
   await kill(rebuilt.id);
   await page.waitForFunction(() => shown > window.fx["sun_disc/death"]?.[1] + 31);
+  assert.equal(await page.evaluate(() => window.crest), null);
   const shared = await page.evaluate(() => ({ start: fx["sun_disc/death"][1], foundations }));
   assert.ok(shared.foundations.some(([t]) => t < shared.start + 16));
   assert.ok(shared.foundations.some(([t]) => t > shared.start + 24));
@@ -425,11 +517,56 @@ try {
   }
   // After the first death, the other team can reuse the same foundation.
   await deploy("sun_disc", 1, tower.x - 40, tower.y + 40);
+  await page.waitForFunction(() => window.crest?.mask?.[2] > 12);
+  await deploy("zap", 0, tower.x, tower.y);
+  await page.waitForFunction(() => window.crest?.mask && crest.label?.[0] === "1145");
+  const damaged = await page.evaluate(() => window.crest);
+  assert.ok(damaged.mask[2] < damaged.fill[1]);
+  assert.ok(Math.abs(damaged.fill[1] - 94 * 1145 / 1200) < 1e-6);
   await page.waitForFunction(() => frame.units.some(u => u.kind === "sun_disc" && u.team === 1 &&
     shown > u.readyTick + 10));
   const enemy = await page.evaluate(() => frame.units.find(u => u.kind === "sun_disc"));
-  assert.deepEqual([enemy.x, enemy.y, enemy.hp], [tower.x, tower.y, 1200]);
+  assert.deepEqual([enemy.x, enemy.y, enemy.hp], [tower.x, tower.y, 1145]);
+  assert.ok(enemy.bar.ruinFoundation);
+  const red = await page.evaluate(() => window.crest);
+  assert.deepEqual(red.center, [-42, -76]);
+  assert.deepEqual(red.bar, [-34, -85, 94, 18]);
+  assert.equal(red.fill[0], "#f24742");
+  assert.deepEqual(red.fill, damaged.fill);
+  assert.deepEqual(red.label, ["1145", 13, -71]);
   assert.deepEqual(await page.evaluate(() => foundations.at(-1).slice(1)), [[], "Destroyed"]);
+  // A third deployment dies while the reveal is active. No completion flash may follow.
+  await kill(enemy.id);
+  await page.waitForFunction(() => !window.crest && !frame.units.some(u => u.kind === "sun_disc"));
+  await deploy("sun_disc", 0, tower.x, tower.y);
+  await page.waitForFunction(() => window.crest?.mask?.[2] > 10);
+  const interrupted = await page.evaluate(() => frame.units.find(u => u.kind === "sun_disc"));
+  await kill(interrupted.id);
+  await page.waitForFunction(() => !window.crest && !frame.units.some(u => u.kind === "sun_disc"));
+  assert.ok(await page.evaluate(ready => shown < ready, interrupted.readyTick));
+  await page.waitForFunction(ready => shown > ready + 2, interrupted.readyTick);
+  assert.equal(await page.evaluate(() => window.crest), null);
+  assert.ok(await page.evaluate(start => !entrance.some(s => s.tick >= start && s.shining), interrupted.deployStart));
+  // The workbench has no private active slot. Check the match renderer with
+  // the rebuilt disc once its skill is ready.
+  const bundle = await build({
+    entryPoints: [fileURLToPath(new URL("../src/models/health-bars.ts", import.meta.url))],
+    bundle: true, write: false, globalName: "discHud", minify: true,
+  });
+  await page.addScriptTag({content: bundle.outputFiles[0].text});
+  const marks = await page.evaluate(unit => {
+    const ctx = document.createElement("canvas").getContext("2d", {willReadFrequently: true});
+    const mark = {skill: {name: "日耀庇护"}, progress: 1};
+    const visible = (friendly, ready) => {
+      ctx.clearRect(0, 0, 300, 150);
+      discHud.drawHealthBar(ctx, unit, friendly, 100, 100, 1, 0,
+        unit.readyTick, undefined, ready ? mark : undefined);
+      // Right edge at x=160, icon center 14 pixels beyond it.
+      return ctx.getImageData(174, friendly ? 60 : 24, 1, 1).data[3] > 0;
+    };
+    return [visible(true, true), visible(false, true), visible(true, false)];
+  }, rebuilt);
+  assert.deepEqual(marks, [true, false, false]);
   if (process.env.DISC_CAPTURE)
     console.log(JSON.stringify({ tower: tower.id, rebuilt: rebuilt.id, ...shared }));
   assert.deepEqual(errors, []);
