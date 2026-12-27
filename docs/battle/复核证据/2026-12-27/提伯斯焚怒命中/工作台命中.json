@@ -1,0 +1,395 @@
+[
+  {
+    "team": "Blue",
+    "enhanced": false,
+    "epoch": 1,
+    "kind": "tibbers",
+    "flag": "buff",
+    "hits": {
+      "contact/20": {
+        "tick": 41,
+        "target": 7,
+        "buff": false
+      },
+      "contact/26": {
+        "tick": 65,
+        "target": 7,
+        "buff": false
+      },
+      "contact/32": {
+        "tick": 89,
+        "target": 7,
+        "buff": false
+      },
+      "contact/38": {
+        "tick": 113,
+        "target": 7,
+        "buff": false
+      },
+      "contact/44": {
+        "tick": 137,
+        "target": 7,
+        "buff": false
+      },
+      "contact/50": {
+        "tick": 161,
+        "target": 7,
+        "buff": false
+      },
+      "contact/56": {
+        "tick": 185,
+        "target": 7,
+        "buff": false
+      }
+    },
+    "drawn": {},
+    "burns": {},
+    "bear": 9
+  },
+  {
+    "team": "Red",
+    "enhanced": true,
+    "epoch": 2,
+    "kind": "tibbers",
+    "flag": "buff",
+    "hits": {
+      "contact/22": {
+        "tick": 38,
+        "target": 7,
+        "buff": true
+      },
+      "contact/32": {
+        "tick": 54,
+        "target": 7,
+        "buff": true
+      },
+      "contact/42": {
+        "tick": 70,
+        "target": 7,
+        "buff": true
+      },
+      "contact/50": {
+        "tick": 86,
+        "target": 7,
+        "buff": true
+      },
+      "contact/60": {
+        "tick": 102,
+        "target": 7,
+        "buff": true
+      },
+      "contact/68": {
+        "tick": 118,
+        "target": 7,
+        "buff": true
+      },
+      "contact/78": {
+        "tick": 137,
+        "target": 7,
+        "buff": true
+      },
+      "contact/90": {
+        "tick": 161,
+        "target": 7,
+        "buff": true
+      },
+      "contact/100": {
+        "tick": 185,
+        "target": 7,
+        "buff": true
+      }
+    },
+    "drawn": {
+      "contact/22": {
+        "name": "tibbers/hit",
+        "start": 38,
+        "scale": [
+          0.4,
+          0.4,
+          0.4
+        ],
+        "target": 7,
+        "particles": 15
+      },
+      "contact/32": {
+        "name": "tibbers/hit",
+        "start": 54,
+        "scale": [
+          0.4,
+          0.4,
+          0.4
+        ],
+        "target": 7,
+        "particles": 15
+      },
+      "contact/42": {
+        "name": "tibbers/hit",
+        "start": 70,
+        "scale": [
+          0.4,
+          0.4,
+          0.4
+        ],
+        "target": 7,
+        "particles": 15
+      },
+      "contact/50": {
+        "name": "tibbers/hit",
+        "start": 86,
+        "scale": [
+          0.4,
+          0.4,
+          0.4
+        ],
+        "target": 7,
+        "particles": 15
+      },
+      "contact/60": {
+        "name": "tibbers/hit",
+        "start": 102,
+        "scale": [
+          0.4,
+          0.4,
+          0.4
+        ],
+        "target": 7,
+        "particles": 15
+      },
+      "contact/68": {
+        "name": "tibbers/hit",
+        "start": 118,
+        "scale": [
+          0.4,
+          0.4,
+          0.4
+        ],
+        "target": 7,
+        "particles": 15
+      },
+      "contact/78": {
+        "name": "tibbers/hit",
+        "start": 137,
+        "scale": [
+          0.4,
+          0.4,
+          0.4
+        ],
+        "target": 7,
+        "particles": 15
+      },
+      "contact/90": {
+        "name": "tibbers/hit",
+        "start": 161,
+        "scale": [
+          0.4,
+          0.4,
+          0.4
+        ],
+        "target": 7,
+        "particles": 15
+      },
+      "contact/100": {
+        "name": "tibbers/hit",
+        "start": 185,
+        "scale": [
+          0.4,
+          0.4,
+          0.4
+        ],
+        "target": 7,
+        "particles": 15
+      }
+    },
+    "burns": {
+      "24": 40,
+      "28": 50,
+      "34": 60,
+      "38": 70,
+      "44": 80,
+      "52": 90,
+      "56": 100,
+      "62": 110,
+      "70": 120,
+      "74": 130,
+      "80": 140,
+      "82": 150,
+      "86": 160,
+      "92": 170,
+      "96": 180
+    },
+    "bear": 9
+  },
+  {
+    "team": "Blue",
+    "enhanced": true,
+    "epoch": 3,
+    "kind": "tibbers",
+    "flag": "buff",
+    "hits": {
+      "contact/22": {
+        "tick": 38,
+        "target": 7,
+        "buff": true
+      },
+      "contact/32": {
+        "tick": 54,
+        "target": 7,
+        "buff": true
+      },
+      "contact/42": {
+        "tick": 70,
+        "target": 7,
+        "buff": true
+      },
+      "contact/50": {
+        "tick": 86,
+        "target": 7,
+        "buff": true
+      },
+      "contact/60": {
+        "tick": 102,
+        "target": 7,
+        "buff": true
+      },
+      "contact/68": {
+        "tick": 118,
+        "target": 7,
+        "buff": true
+      },
+      "contact/78": {
+        "tick": 137,
+        "target": 7,
+        "buff": true
+      },
+      "contact/90": {
+        "tick": 161,
+        "target": 7,
+        "buff": true
+      },
+      "contact/100": {
+        "tick": 185,
+        "target": 7,
+        "buff": true
+      }
+    },
+    "drawn": {
+      "contact/22": {
+        "name": "tibbers/hit",
+        "start": 38,
+        "scale": [
+          0.4,
+          0.4,
+          0.4
+        ],
+        "target": 7,
+        "particles": 15
+      },
+      "contact/32": {
+        "name": "tibbers/hit",
+        "start": 54,
+        "scale": [
+          0.4,
+          0.4,
+          0.4
+        ],
+        "target": 7,
+        "particles": 15
+      },
+      "contact/42": {
+        "name": "tibbers/hit",
+        "start": 70,
+        "scale": [
+          0.4,
+          0.4,
+          0.4
+        ],
+        "target": 7,
+        "particles": 15
+      },
+      "contact/50": {
+        "name": "tibbers/hit",
+        "start": 86,
+        "scale": [
+          0.4,
+          0.4,
+          0.4
+        ],
+        "target": 7,
+        "particles": 15
+      },
+      "contact/60": {
+        "name": "tibbers/hit",
+        "start": 102,
+        "scale": [
+          0.4,
+          0.4,
+          0.4
+        ],
+        "target": 7,
+        "particles": 15
+      },
+      "contact/68": {
+        "name": "tibbers/hit",
+        "start": 118,
+        "scale": [
+          0.4,
+          0.4,
+          0.4
+        ],
+        "target": 7,
+        "particles": 15
+      },
+      "contact/78": {
+        "name": "tibbers/hit",
+        "start": 137,
+        "scale": [
+          0.4,
+          0.4,
+          0.4
+        ],
+        "target": 7,
+        "particles": 15
+      },
+      "contact/90": {
+        "name": "tibbers/hit",
+        "start": 161,
+        "scale": [
+          0.4,
+          0.4,
+          0.4
+        ],
+        "target": 7,
+        "particles": 15
+      },
+      "contact/100": {
+        "name": "tibbers/hit",
+        "start": 185,
+        "scale": [
+          0.4,
+          0.4,
+          0.4
+        ],
+        "target": 7,
+        "particles": 15
+      }
+    },
+    "burns": {
+      "24": 40,
+      "28": 50,
+      "34": 60,
+      "38": 70,
+      "44": 80,
+      "52": 90,
+      "56": 100,
+      "62": 110,
+      "70": 120,
+      "74": 130,
+      "80": 140,
+      "82": 150,
+      "86": 160,
+      "92": 170,
+      "96": 180
+    },
+    "bear": 9
+  }
+]
