@@ -10,6 +10,7 @@ import {
 import type { Frame, Unit } from "../battle/frame";
 import { bodyOpacity, bodyHudVisible } from "../battle/status-effects";
 import { profileFor } from "../motion/profiles";
+import { teamDiskExemptions } from "../motion/registry";
 import { pillarRims, rimDiameter, rimTile } from "../effects/special/pillar-rim";
 import { pillarFieldRadius, pillarRingOpacity } from "../bindings/pillar-of-ice";
 import { visualRadius } from "./health-bars";
@@ -108,6 +109,7 @@ function deployProgress(u: Unit, tick: number) {
 }
 
 export function usesTeamDisk(u: Pick<Unit, "kind" | "team" | "alternateForm" | "visual">, tick?: number) {
+  if (teamDiskExemptions.has(u.kind)) return false;
   // Hold the form and tick fixed. Only the viewer's side changes.
   return profileFor(u, tick, 0)?.asset === profileFor(u, tick, 1)?.asset;
 }
@@ -236,7 +238,7 @@ export class GroundMarks {
         this.iceRing(count++, pillarFieldRadius(u, tick), 0, me === u.team,
           sign * (u.x - width / 2), sign * (u.y - height / 2), "pillar", opacity);
       }
-      // Only shared models need a disk. Keep the deployment arc for both skins.
+      // The deployment arc is independent of the team disk.
       const disk = usesTeamDisk(u, tick);
       const progress = deployProgress(u, tick);
       if (!disk && progress < 0) continue;

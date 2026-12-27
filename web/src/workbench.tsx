@@ -761,7 +761,7 @@ function WorkbenchSession({ catalog, restarted, restart }: {
         </section>
       ) : profile ? (
         <Suspense fallback={<p>正在加载模型…</p>}>
-          <ModelPreview key={id + "/" + profile.asset} profile={profile}
+          <ModelPreview key={id + "/" + profile.asset} profile={profile} team={team}
             showAnchors={showAnchors} toggleAnchors={() => setShowAnchors(v => !v)}>
             {modelOptions}
           </ModelPreview>

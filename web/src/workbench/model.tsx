@@ -1,4 +1,8 @@
 import { secondsAt } from "../battle/time";
+import { nestGlowMount, nestTeamGlow } from "../bindings/reksai";
+import { ParticleActor, ParticleLibrary } from "../effects/particles/index";
+import { effectBody, particleDimensions } from "../effects/size/dimensions";
+import { ownerScale } from "../effects/size/calibration";
 import battleRules from "../../../content/battle_rules.json" with { type: "json" };
 import { passiveSwordMaterial, applyWorldEnderBlade, worldEnderMaterial, isWorldEnderExit } from "../models/aatrox-materials";
 import { useEffect, useRef, useState, type ReactNode } from "react";
@@ -31,15 +35,18 @@ import {
 const { aatrox: aatroxRules } = battleRules;
 
 export default function ModelPreview({
-  profile,
+  profile, team,
   children, showAnchors, toggleAnchors,
 }: {
   profile: ModelProfile;
+  team: number;
   children: ReactNode;
   showAnchors: boolean;
   toggleAnchors: () => void;
 }) {
   const surface = useRef<HTMLCanvasElement>(null);
+  const side = useRef(team);
+  side.current = team;
   const overlay = useRef<SVGSVGElement>(null);
   const state = useRef({ clip: profile.idle, playing: true, time: 0 });
   const reset = useRef<(() => void) | undefined>(undefined);
@@ -76,6 +83,8 @@ export default function ModelPreview({
     }
     scene.add(new HemisphereLight(0xffffff, 0xc5d4d1, 2));
     const orbit = new OrbitControls(camera, canvas);
+    const particles = profile.asset === "queen_nest" ? new ParticleLibrary() : undefined;
+    const glows: ParticleActor[] = [];
     orbit.enablePan = false;
     let alive = true,
       asset: GLTF | undefined,
@@ -103,6 +112,24 @@ export default function ModelPreview({
         asset = gltf;
         scene.add(asset.scene);
         const box = gltf.bounds;
+        const tunnel = particles && gltf.scene.getObjectByName(nestGlowMount.bone);
+        const muted = new Set<string>();
+        let glowAge = 0;
+        // Both teams share the same GLB and camera. Switch the emitter in place.
+        if (particles && tunnel) for (const teamGlow of nestTeamGlow) {
+          void particles.load(teamGlow).then(track => {
+            if (!alive) return;
+            const glow = new ParticleActor(teamGlow, track);
+            const body = effectBody(profile.asset, box.max.y - box.min.y, profile.scale);
+            const size = particleDimensions("rig", teamGlow, ownerScale[teamGlow], body);
+            // This viewer displays the GLB in its unscaled model coordinates.
+            glow.root.scale.setScalar(size.scale / profile.scale);
+            glow.boundHeight = size.boundHeight;
+            glow.root.visible = false;
+            glows.push(glow);
+            scene.add(glow.root);
+          }).catch(() => { if (alive) setError("巢穴阵营光效加载失败"); });
+        }
         const surfaces = modelSurfaces(asset.scene, profile);
         const sword = gltf.swordMask && passiveSwordMaterial(asset.scene, gltf.swordMask, false);
         const worldEnder = gltf.worldEnderMaps && worldEnderMaterial(asset.scene, gltf.worldEnderMaps, false);
@@ -245,6 +272,19 @@ export default function ModelPreview({
             if (blade) blade.enabled = airborne && !exit;
             worldEnder?.setActive(airborne);
             mixer!.update(0);
+            if (tunnel) {
+              const destroyed = clip.name === profile.death.clip;
+              if (destroyed) glowAge = 0;
+              else if (s.playing) glowAge += delta;
+              for (const glow of glows) {
+                glow.root.visible = !destroyed && glow.name === nestTeamGlow[side.current];
+                if (!glow.root.visible) continue;
+                tunnel.getWorldPosition(glow.root.position);
+                gltf.scene.getWorldQuaternion(glow.root.quaternion);
+                camera.getWorldDirection(glow.viewDirection);
+                glow.sample(glowAge, "high", muted, true);
+              }
+            }
             surfaces?.(clip.name, sourceTime, airborne);
             sword?.update(s.time, ["Passive_Idle", "Passive_Run", "Passive_Attack", "Passive_Attack_Ult", "ULT_out_to_passive_idle"].includes(clip.name));
             worldEnder?.update(clip.name === "Spell4" ? s.time : 2 + s.time, isWorldEnderExit(clip.name) ? -s.time : Infinity);
@@ -282,6 +322,8 @@ export default function ModelPreview({
       floor?.geometry.dispose();
       floor?.material.dispose();
       mixer?.stopAllAction();
+      for (const glow of glows) glow.dispose();
+      particles?.dispose();
       if (asset) {
         mixer?.uncacheRoot(asset.scene);
         releaseAsset(asset);
