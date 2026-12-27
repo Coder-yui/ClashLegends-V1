@@ -150,6 +150,13 @@ try {
       ["laser:release", shot.id, 28, shot.position, false]);
     const [missile] = soundEvents(layer);
     assert.deepEqual([missile.spec.fade_out, missile.spec.fade_out_curve], [0.5, "exp1"]);
+    const nest = profileForSound("queen_nest", team).events;
+    const emptyNest = profileForSound("queen_nest", team, true).events;
+    assert.deepEqual(Object.keys(nest).sort(), ["active:cast", "death", "deploy:start"]);
+    assert.deepEqual(Object.keys(emptyNest), ["death"]);
+    assert.deepEqual(emptyNest.death, nest.death);
+    for (const [phase, spec] of Object.entries(nest))
+      assert.deepEqual([spec.pool.length, spec.bus], [1, phase === "active:cast" ? "Voice" : "Combat"]);
     for (const kind of ["nest_reksai", "enraged_reksai"])
       assert(!profileForSound(kind, team).events["deploy:start"]);
     assert(profileForSound("reksai", team).events["deploy:start"]);

@@ -218,8 +218,12 @@ impl Battle {
             }
             SkillKind::DualForm | SkillKind::Frontal => self.frontal(ctx, s, changes),
             SkillKind::Summon => {
-                if s["transform_source"] == true {
-                    self.switch_card_form(ctx.caster, true);
+                if s["transform_source"] == true && self.switch_card_form(ctx.caster, true) {
+                    // The queen has left. An empty nest cannot summon again,
+                    // even in the workbench where cooldowns are waived.
+                    let nest = self.actors.get_mut(&ctx.caster).unwrap();
+                    nest.def.skill = None;
+                    nest.card_state.equipped_skill = None;
                 }
                 if s["sacrifice_source"] == true {
                     self.actors.get_mut(&ctx.caster).unwrap().hp = 0;

@@ -3,6 +3,7 @@ import { referenceHeight, worldPerParticleUnit } from "./size/dimensions";
 import { bodyHudVisible, moveStatus, slowSystem, WalkPath } from "../battle/status-effects";
 import { AttackSlow } from "./special/attack-slow";
 import { HasteWind } from "./special/movement";
+import { nestSign, QueenNestSigns } from "./special/queen-nest";
 import { restorationDuration } from "./special/restoration-heal";
 import type { Unit } from "../battle/frame";
 import { ticksPerSecond } from "../battle/time";
@@ -13,6 +14,12 @@ export function updateStatus(scene: EffectScene, input: EffectFrame) {
   const { frame, tick, units, unitBodies, pointAt } = input;
   const visible = (u: Unit | undefined): u is Unit => !!u && u.hp > 0 &&
     bodyHudVisible(u, tick);
+  for (const [id, signs] of scene.nests) {
+    const u = units.get(id);
+    if (visible(u) && u.kind === "queen_nest" && nestSign(u, tick)) continue;
+    signs.dispose();
+    scene.nests.delete(id);
+  }
   for (const [id, { effect }] of scene.attackSlow) {
     const u = units.get(id);
     if (visible(u) && u.visual?.attackSlow) continue;
@@ -31,6 +38,19 @@ export function updateStatus(scene: EffectScene, input: EffectFrame) {
   }
   for (const u of frame.units) {
     if (!visible(u)) continue;
+    const sign = !input.controlsOnly && u.kind === "queen_nest" && nestSign(u, tick);
+    if (sign) {
+      let signs = scene.nests.get(u.id);
+      if (!signs) {
+        signs = new QueenNestSigns();
+        scene.root.add(signs.root);
+        scene.nests.set(u.id, signs);
+      }
+      pointAt(u, "modelBase", signs.root.position);
+      const start = sign === "queen_nest/sleep" ? u.readyTick ?? 0 : u.castStart;
+      scene.metrics.particles += signs.sample(sign, start, tick);
+      scene.metrics.instances++;
+    }
     if (u.visual?.attackSlow) {
       let effect = scene.attackSlow.get(u.id)?.effect;
       if (!effect) {

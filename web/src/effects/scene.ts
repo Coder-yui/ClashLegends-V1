@@ -18,6 +18,7 @@ import type { MirrorCast } from "./special/mirror-cast";
 import type { AttackSlow } from "./special/attack-slow";
 import type { HasteWind } from "./special/movement";
 import { slowSystem, type WalkPath } from "../battle/status-effects";
+import type { QueenNestSigns } from "./special/queen-nest";
 import { RestorationHeal, restorationDuration, restorationSystem } from "./special/restoration-heal";
 import { regenerationSystem, VoidRegeneration } from "./special/void-regeneration";
 import { RewindHistory } from "./special/rewind-history";
@@ -117,6 +118,7 @@ export class EffectScene {
   readonly haste = new Map<number, { start: number; effect: HasteWind }>();
   readonly slowPaths = new Map<number, WalkPath>();
   readonly mirrors = new Map<number, { start: number; system: string; effect: MirrorCast }>();
+  readonly nests = new Map<number, QueenNestSigns>();
   readonly restoration = new Map<number, { start: number; pulse: RestorationHeal }>();
   readonly regeneration = new Map<number, { start: number; lights: VoidRegeneration }>();
   readonly standardAuras = new Map<number, StandardAura>();
@@ -377,6 +379,11 @@ export class EffectScene {
         scale: root.scale.toArray(), position: root.position.toArray(),
         orientation: root.quaternion.toArray(), particles: drawn, cutoff: undefined });
     }
+    for (const [id, { system, start, root, drawn }] of this.nests) {
+      active.push({ key: "nest/" + id, system, start,
+        scale: root.scale.toArray(), position: root.position.toArray(),
+        orientation: root.quaternion.toArray(), particles: drawn, cutoff: undefined });
+    }
     for (const [id, { start, pulse }] of this.restoration) {
       if (!pulse.root.visible) continue;
       active.push({ key: "heal/" + id, system: restorationSystem, start,
@@ -416,6 +423,8 @@ export class EffectScene {
     this.standardAuras.clear();
     for (const { pulse } of this.restoration.values()) pulse.dispose();
     this.restoration.clear();
+    for (const signs of this.nests.values()) signs.dispose();
+    this.nests.clear();
     for (const item of this.artillery.values()) item.dispose();
     this.artillery.clear();
     for (const i of this.instances.values()) i.actor?.dispose();

@@ -113,7 +113,13 @@ impl Battle {
         a.route_goal = None;
         a.flight = None;
         a.production = crate::classic::production::Production::from_def(&a.def);
-        a.decay_carry = 0;
+        // A nest becoming empty keeps its fractional health loss. Remainders
+        // are denominated in decay ticks and cannot cross different periods.
+        if !matches!(health, HealthOnChange::Keep)
+            || old.lifecycle.decay_ticks != a.def.lifecycle.decay_ticks
+        {
+            a.decay_carry = 0;
+        }
         a.rounds = a.def.weapon.magazine;
         a.reload_left = 0;
         a.beam_remainders.clear();

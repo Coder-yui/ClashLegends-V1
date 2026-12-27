@@ -94,6 +94,7 @@ mod movement_intent;
 mod powder_keg;
 mod production;
 mod projectile_targets;
+mod queen_nest;
 mod reksai;
 mod shared_rules;
 mod spell_outcomes;
