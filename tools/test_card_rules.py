@@ -30,6 +30,34 @@ class CardRuleTests(unittest.TestCase):
         apply_damage_text(public, key, self.rules)
         return card, public
 
+    def test_structure_summaries_do_not_reuse_old_timing_or_another_wave(self):
+        self.rules["soul_tentacle"].update(fixed_attack_length=320, fixed_attack_width=100, damage=154)
+        for text in (self.project("soul_tentacle")[0]["brief"], self.project("soul_tentacle")[1]["description"]):
+            self.assertIn("长8格、宽2.5格", text)
+            self.assertIn("154伤害", text)
+            self.assertNotIn("0.75秒", text)
+        tomb = self.rules["tombstone"]
+        tomb.update(spawn_initial_delay=2, spawn_count=3, spawn_interval=6, death_spawn_count=1)
+        tomb["active_skills"][0]["spawn_count"] = 5
+        detail, public = self.project("tombstone")
+        for text in (detail["brief"], public["description"]):
+            self.assertIn("部署完成2秒后召唤3只", text)
+            self.assertIn("每6秒", text)
+            self.assertIn("额外召唤1只", text)
+        self.assertIn("额外召唤5只", detail["skills"][0]["description"])
+        self.rules["void_spawn_single"]["deploy_time"] = 0.35
+        self.assertIn("等待0.35秒", self.project("void_gate")[0]["brief"])
+
+    def test_structure_skill_values_follow_the_selected_branch(self):
+        self.rules["target_dummy"]["active_skills"][0].update(ground_only=True, damage=95, radius=130)
+        self.rules["vine_lasher"]["active_skills"][0]["attack_speed_multiplier"] = 1.35
+        self.rules["thorn_spitter"]["damage"] = 90
+        self.rules["void_spawn"]["sacrifice_damage"] = 260
+        for key, text in [("target_dummy", "半径130内的地面敌人造成95伤害"), ("vine_lasher", "攻速提高35%"),
+                          ("thorn_spitter", "提高50%至135"), ("void_spawn", "爆炸伤害提高至390")]:
+            for card in self.project(key):
+                self.assertIn(text, card["skills"][0]["description"])
+
     def test_reksai_deployment_updates_summaries_and_passive(self):
         self.rules["reksai"].update(deploy_time=1.25, deploy_sweep_knockback=60, deploy_sweep_duration=0.35)
         card, public = self.project("reksai")

@@ -303,7 +303,56 @@ def apply_damage_text(card, key, rules):
     elif key == "aurelionsol":
         card[field] = ("持续吐息攻击空中、地面或建筑目标，每秒一段。换目标或断线重连时立即开始新段。击杀积累星辰，让星落升级为天瀑。")
         passive("持续攻击", f"持续对当前目标造成每秒{rule['damage']:g}伤害。每段开始时检查效果护盾，被挡后本段不再造成伤害。")
-    elif key in ("ziggs", "sivir", "soul_tentacle", "void_spawn"):
+    elif key == "soul_tentacle":
+        length, width = rule["fixed_attack_length"] / 40, rule["fixed_attack_width"] / 40
+        card[field] = (f"常规攻击按技能判定。起手时锁定方向并预警，前摇结束时拍击前方长{length:g}格、宽{width:g}格的区域，"
+                       f"对区域内的地面敌人造成{rule['damage']:g}伤害。")
+        passive("触手拍击", "拍下时判定命中。敌人离开预警区即可躲开，后来进入的敌人也会受到伤害。")
+        buff = rule["active_skills"][0]
+        skill(0, f"{buff['duration']:g}秒内不可选中，暂停自然衰血，攻速提高{buff['attack_speed_multiplier'] - 1:.0%}。")
+    elif key == "target_dummy":
+        burst = rule["active_skills"][0]
+        targets = "地面敌人" if burst["ground_only"] else "地面与空中敌人"
+        skill(0, f"获得{burst['damage_reduction']:.0%}减伤，持续{burst['duration']:g}秒。到期对半径{burst['radius']:g}内的{targets}造成"
+              f"{burst['damage']:g}伤害。提前死亡或凝滞中到期不爆炸。")
+    elif key in ("thorn_spitter", "vine_lasher"):
+        buff = rule["active_skills"][0]
+        growth = (f"持续{buff['duration']:g}秒。生命上限提高{buff['health_bonus_ratio']:.0%}并获得新增生命，"
+                  f"体型和碰撞半径增大{buff['body_scale_multiplier'] - 1:.0%}，")
+        if key == "thorn_spitter":
+            card[field] = f"发射追踪尖刺攻击地面和空中敌人，射程{rule['range'] / 40:g}格。"
+            skill(0, growth + f"每发伤害提高{buff['damage_multiplier'] - 1:.0%}至{rule['damage'] * buff['damage_multiplier']:g}。发射时确定伤害。")
+        else:
+            slow = f"命中使敌人减速{1 - rule['on_hit_slow_multiplier']:.0%}，持续{rule['on_hit_slow_duration']:g}秒。"
+            card[field] = "挥动藤蔓攻击地面敌人。" + slow
+            passive("攻击减速", slow + "再次命中刷新持续时间。")
+            skill(0, growth + f"攻速提高{buff['attack_speed_multiplier'] - 1:.0%}。")
+    elif key in ("tombstone", "void_gate"):
+        child = rules[rule["spawn_id"]]
+        name = child["name"].removesuffix("（单只）")
+        delay = rule.get("spawn_initial_delay", 0)
+        first = f"部署完成{delay:g}秒后" if delay else "部署完成时"
+        spawn = f"{first}召唤{rule['spawn_count']}只{name}，之后每{rule['spawn_interval']:g}秒召唤一批。"
+        passive("周期召唤", spawn + "眩晕、冰冻或凝滞中到期，解除后只补一批并重新计时。")
+        active = rule["active_skills"][0]
+        extra = rules[active["spawn_id"]]["name"].removesuffix("（单只）")
+        if key == "tombstone":
+            death = f"被摧毁或自然到期时，额外召唤{rule['death_spawn_count']}只{rules[rule['death_spawn_id']]['name']}。"
+            passive("亡语", death)
+            card[field] = spawn + death
+            skill(0, f"立即额外召唤{active['spawn_count']}只{extra}，周期召唤的时间不变。")
+        else:
+            wait = rule.get("spawn_deploy_time", child.get("deploy_time", 1))
+            card[field] = spawn + f"{name}出生后等待{wait:g}秒才能行动，不能使用虚空强化。"
+            skill(0, f"立即摧毁自身并召唤{active['spawn_count']}只{extra}。普通死亡不会额外召唤。")
+    elif key == "void_spawn":
+        buff = rule["active_skills"][0]
+        card[field] = (f"并排部署{rule['deployment_count']}只虚空兽，只追击建筑。起跳时牺牲自身，{rule['sacrifice_delay']:g}秒后"
+                       f"对锁定的建筑造成{rule['sacrifice_damage']:g}伤害，按技能判定。")
+        skill(0, f"永久强化本组存活成员，爆炸伤害提高至{rule['sacrifice_damage'] * buff['damage_multiplier']:g}，"
+              f"生命上限提高{buff['health_bonus_ratio']:.0%}并获得新增生命，体型增大{buff['body_scale_multiplier'] - 1:.0%}，"
+              f"移速提高{buff['speed_multiplier'] - 1:.0%}。已起跳的成员不受影响。")
+    elif key in ("ziggs", "sivir"):
         prefix = "常规攻击按技能判定。"
         card[field] = prefix + card[field].removeprefix(prefix)
     for index, spec in enumerate(rule.get("active_skills", [])):

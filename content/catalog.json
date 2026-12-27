@@ -1212,7 +1212,7 @@
     {
       "id": "soul_tentacle",
       "name": "灵魂触手",
-      "description": "常规攻击按技能判定。预警0.75秒后，沿起手时锁定的方向拍击地面目标，造成180范围伤害；敌人可躲开。拍击区域长9格、宽2格，建筑随时间自然衰血。",
+      "description": "常规攻击按技能判定。起手时锁定方向并预警，前摇结束时拍击前方长9格、宽2格的区域，对区域内的地面敌人造成180伤害。",
       "type": "building",
       "cost": 4,
       "image": "/play/media/soul_tentacle.webp",
@@ -1220,7 +1220,7 @@
         {
           "id": "soul_tentacle.faith-beyond-bounds",
           "name": "过界信仰",
-          "description": "8秒内不可选中，暂停自然生命衰减，攻速提高50%。",
+          "description": "8秒内不可选中，暂停自然衰血，攻速提高50%。",
           "image": "/play/media/battle/soul_tentacle_0.webp"
         }
       ]
@@ -1316,7 +1316,7 @@
         {
           "id": "target_dummy.aftershock",
           "name": "余震",
-          "description": "暂时减伤，到期后向周围爆炸；死亡取消，凝滞中到期不爆炸。",
+          "description": "获得60%减伤，持续2.5秒。到期对半径110内的地面与空中敌人造成80伤害。提前死亡或凝滞中到期不爆炸。",
           "image": "/play/media/battle/target_dummy_0.webp"
         }
       ]
@@ -1340,7 +1340,7 @@
     {
       "id": "thorn_spitter",
       "name": "荆棘喷射者",
-      "description": "射程6格的防守植物，发射尖刺攻击地面与空中敌人，标称自然寿命25秒。",
+      "description": "发射追踪尖刺攻击地面和空中敌人，射程6格。",
       "type": "building",
       "cost": 4,
       "image": "/play/media/thorn_spitter.webp",
@@ -1348,7 +1348,7 @@
         {
           "id": "thorn_spitter.deadly-spines",
           "name": "致命棘刺",
-          "description": "持续6秒：最大生命提高50%并获得新增生命，模型与碰撞增大25%，攻击伤害提高50%至每发150。",
+          "description": "持续6秒。生命上限提高50%并获得新增生命，体型和碰撞半径增大25%，每发伤害提高50%至150。发射时确定伤害。",
           "image": "/play/media/battle/thorn_spitter_0.webp"
         }
       ]
@@ -1372,7 +1372,7 @@
     {
       "id": "tombstone",
       "name": "墓碑",
-      "description": "有寿命的召唤建筑，周期生成雾行者，死亡时额外召唤。",
+      "description": "部署完成时召唤2只雾行者，之后每5秒召唤一批。被摧毁或自然到期时，额外召唤2只雾行者。",
       "type": "building",
       "cost": 3,
       "image": "/play/media/tombstone.webp",
@@ -1380,7 +1380,7 @@
         {
           "id": "tombstone.gather-the-fallen",
           "name": "亡者集结",
-          "description": "立即召唤额外的雾行者。",
+          "description": "立即额外召唤4只雾行者，周期召唤的时间不变。",
           "image": "/play/media/battle/tombstone_0.webp"
         }
       ]
@@ -1452,7 +1452,7 @@
     {
       "id": "vine_lasher",
       "name": "藤蔓鞭击者",
-      "description": "挥动藤蔓攻击地面敌人，命中使其减速30%，持续2秒；标称自然寿命24秒。",
+      "description": "挥动藤蔓攻击地面敌人。命中使敌人减速30%，持续2秒。",
       "type": "building",
       "cost": 3,
       "image": "/play/media/vine_lasher.webp",
@@ -1460,7 +1460,7 @@
         {
           "id": "vine_lasher.grasping-roots",
           "name": "缠绕之根",
-          "description": "持续6秒：最大生命提高50%并获得新增生命，模型与碰撞增大25%，攻速提高60%。",
+          "description": "持续6秒。生命上限提高50%并获得新增生命，体型和碰撞半径增大25%，攻速提高60%。",
           "image": "/play/media/battle/vine_lasher_0.webp"
         }
       ]
@@ -1468,7 +1468,7 @@
     {
       "id": "void_gate",
       "name": "兹若特传送门",
-      "description": "有寿命的召唤建筑，持续生成虚空兽，也可主动摧毁以追加召唤。",
+      "description": "部署完成时召唤1只虚空兽，之后每6秒召唤一批。虚空兽出生后等待1秒才能行动，不能使用虚空强化。",
       "type": "building",
       "cost": 6,
       "image": "/play/media/void_gate.webp",
@@ -1476,7 +1476,7 @@
         {
           "id": "void_gate.void-burst",
           "name": "虚空迸发",
-          "description": "立即摧毁传送门并召唤虚空兽。",
+          "description": "立即摧毁自身并召唤2只虚空兽。普通死亡不会额外召唤。",
           "image": "/play/media/battle/void_gate_0.webp"
         }
       ]
@@ -1500,7 +1500,7 @@
     {
       "id": "void_spawn",
       "name": "虚空兽",
-      "description": "常规攻击按技能判定。成对部署的攻城生物，接近目标后牺牲自身，跃向固定落点并爆炸伤害锁定建筑。",
+      "description": "并排部署2只虚空兽，只追击建筑。起跳时牺牲自身，0.8秒后对锁定的建筑造成240伤害，按技能判定。",
       "type": "unit",
       "cost": 3,
       "image": "/play/media/void_spawn.webp",
@@ -1508,7 +1508,7 @@
         {
           "id": "void_spawn.void-empowerment",
           "name": "虚空强化",
-          "description": "永久提高本批成员的伤害、生命、体型和移动速度。",
+          "description": "永久强化本组存活成员，爆炸伤害提高至360，生命上限提高20%并获得新增生命，体型增大25%，移速提高20%。已起跳的成员不受影响。",
           "image": "/play/media/battle/void_spawn_0.webp"
         }
       ]
