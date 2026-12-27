@@ -620,6 +620,9 @@ export class ParticleActor {
     this.impactY = center ? center.y * (center.offsetLayer === undefined
       ? 1 : 1 + (this.offsetDeltas[center.offsetLayer] ?? 0)) : 0;
     if (tapRange[this.name]) age = tapAge(age);
+    // Avatar is the visible body. Its three single-particle overlays must
+    // already exist on the first pose, including a seek to deployment.
+    if (this.name === "soul_tentacle/avatar") age = Math.max(age, 1 / t.liveHz);
     // The two single-particle ring meshes appear on the second native update.
     if (this.name === "powder_keg/warning_ally" || this.name === "powder_keg/warning_enemy")
       age += 2 / 60;
@@ -656,7 +659,7 @@ export class ParticleActor {
     const endTime = wake || continuousEmission(this.name) ? Infinity : t.duration;
     // The trench emitters have zero native linger. Clip new vertices by
     // birth time below and let the old strips live for their full lifetime.
-    const stopEmission = wake || this.name === "pantheon/spear_flight" ||
+    const stopEmission = wake || this.name === "soul_tentacle/base_active" || this.name === "pantheon/spear_flight" ||
       this.name === "pantheon/comet" || this.name === "pantheon/damage";
     this.live.advanceTo(Math.min(age, endTime), stopEmission && Number.isFinite(cutoff) ? cutoff : undefined);
     const point = new T.Vector3(),
@@ -706,6 +709,9 @@ export class ParticleActor {
         wake ? Infinity : recovered ? Math.min(cutoff, towerDisableSeconds) : cutoff;
       const hide =
         (recovered && (layer.name === "Temp_Avatar" || layer.name === "Darkening_B")) ||
+        // An empty VfxPrimitiveMesh keeps its particle clock, but has no
+        // geometry to submit. Never substitute the default textured quad.
+        (layer.quadType === 3 && !layer.meshFile) ||
         quality === "off" ||
         age > endTime ||
         muted.has(layer.name) ||

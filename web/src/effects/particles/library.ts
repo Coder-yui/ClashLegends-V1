@@ -195,6 +195,7 @@ export class ParticleLibrary {
         ...(continuousTrailU ? { CONTINUOUS_TRAIL_U: 1 } : {}),
         ...(rim ? { SPHERE_RIM: 1 } : {}),
         ...(l.attachedFresnel ? { ATTACHED_FRESNEL: 1 } : {}),
+        ...(l.whiteReflection ? { WHITE_REFLECTION: 1 } : {}),
         ...(l.meshFresnel ? { MESH_FRESNEL: 1 } : {}),
         ...(l.cameraFacingMesh ? { CAMERA_FACING_MESH: 1 } : {}),
         ...(system === voidfishBirth.system && l.billboard ? { MODEL_SCALED_BILLBOARD: 1 } : {}),
@@ -219,6 +220,10 @@ export class ParticleLibrary {
       uniforms: {
         ...(pulseColor && { enemyPulse: { value: false } }),
         ...(rim && { sphereRim: { value: new T.Vector4(...rim) } }),
+        ...(l.whiteReflection && {
+          reflectionParams: { value: new T.Vector3(...l.whiteReflection.params) },
+          reflectionTint: { value: new T.Vector3(...l.whiteReflection.tint) },
+        }),
         flags: {
           value: new T.Vector4(
             l.quadType,

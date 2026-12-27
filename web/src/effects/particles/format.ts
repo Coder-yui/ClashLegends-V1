@@ -63,6 +63,7 @@ export interface Layer {
   hostMeshes?: number[];
   alwaysMeshes?: number[];
   attachedFresnel?: [number, number, number, number];
+  whiteReflection?: { params: [number, number, number]; tint: [number, number, number] };
   meshFresnel?: [number, number, number, number];
   sphereRim?: [number, number, number, number];
   ray: boolean;

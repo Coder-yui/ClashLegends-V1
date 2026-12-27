@@ -20,13 +20,7 @@ export function fadedSurface(source: Material, fade: BodyFade) {
     shader.fragmentShader = flowFragment + shader.fragmentShader.replace(
       "#include <opaque_fragment>",
       `vec2 current = bodyFlow();
-       if (flowPhase >= 0.) {
-         vec3 normal = normalize(cross(dFdx(flowPoint), dFdy(flowPoint)));
-         float edge = 1. - smoothstep(.05, .68, abs((mat3(viewMatrix) * normal).z));
-         vec3 sheen = vec3(.22, .75, .96);
-         outgoingLight = mix(outgoingLight, sheen, .09 + .26*edge + .32*current.y);
-         outgoingLight += sheen * (.11*edge + .22*current.y);
-       }
+       outgoingLight = bodySheen(outgoingLight, current.y);
        #include <opaque_fragment>
        gl_FragColor.a ${source.transparent ? "*=" : "="} current.x;`,
     );

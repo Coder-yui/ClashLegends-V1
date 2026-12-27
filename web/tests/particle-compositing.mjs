@@ -60,6 +60,27 @@ function installFixture(T, ParticleLibrary, ParticleActor, ParticleBackdrop, Gro
     return [min, max];
   };
 
+  window.nativeReflection = async (system, layer) => {
+    const track = await library.load(system);
+    const { uniforms } = track.materials[track.layers.findIndex(l => l.name === layer)];
+    return uniforms.reflectionParams?.value.toArray() ?? [uniforms.sphereRim.value.w];
+  };
+  window.emptyMesh = async (system, layer) => {
+    const track = await library.load(system);
+    const fx = new ParticleActor(system, track);
+    const index = track.layers.findIndex(l => l.name === layer && l.quadType === 3 && !l.meshFile);
+    const drawn = new Set();
+    let simulated = 0;
+    for (let step = 0; step < 48; step++) {
+      fx.sample(step / 20, "high", new Set(), true);
+      const offsets = fx.live.offsets;
+      simulated = Math.max(simulated, offsets[index + 1] - offsets[index]);
+      for (const [i, batch] of fx.batches) if (batch.mesh.visible) drawn.add(track.layers[i].name);
+    }
+    fx.dispose();
+    return { simulated, drawn: [...drawn].sort() };
+  };
+
   window.beamContact = async () => {
     const name = "apex_turret/beam_hit", fx = new ParticleActor(name, await library.load(name));
     fx.root.scale.setScalar(window.worldPerParticleUnit);
@@ -1302,6 +1323,21 @@ async function run(browser) {
     });
   });
   await page.goto("http://vfx.test/");
+  for (const [system, layer, expected] of [
+    ["soul_tentacle/avatar", "Edges", [3.04, -4, 1]],
+    ["aftershock/native/Buff", "RimLighting", [.59, -.5, 2]],
+    ["fiddlesticks/idle_demon_arm_fresnel", "Avatar", [.1343]],
+    ["void_gate/idle", "void1", [.835]],
+  ]) {
+    const actual = await page.evaluate(args => window.nativeReflection(...args), [system, layer]);
+    assert.ok(actual.length === expected.length && expected.every((v, i) => Math.abs(actual[i] - v) < 1e-5), system + " " + layer);
+  }
+  for (const [system, layer] of [["void_spawn/glow", "blimp2"], ["ekko/end", "Lightning"]]) {
+    const { simulated, drawn } = await page.evaluate(args => window.emptyMesh(...args), [system, layer]);
+    console.log("empty native mesh", system, layer, simulated, drawn);
+    assert(simulated > 0 && drawn.length > 0 && !drawn.includes(layer), system);
+    if (system === "void_spawn/glow") assert.deepEqual(drawn, ["blimp", "blimp1"]);
+  }
   console.log("impact centres", await page.evaluate(() => window.impactPixels()));
   const contact = await page.evaluate(() => window.beamContact());
   console.log("apex contact", contact);

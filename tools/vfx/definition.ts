@@ -10,7 +10,7 @@ import {
   isUnitQuad,
   drawPhases,
 } from "@vfx/rendering/utils/drawKind";
-import { fresnelLanes } from "@vfx/rendering/utils/reflection";
+import { fresnelLanes, reflectionLanes, reflectionTint } from "@vfx/rendering/utils/reflection";
 import { fadeOf } from "@vfx/rendering/utils/softParticle";
 import { drawnEmitters } from "@vfx/rendering/utils/definitions";
 import { cellSize } from "@vfx/rendering/utils/uvTransform";
@@ -95,6 +95,30 @@ function paletteData(palette) {
     },
   };
 }
+// Mac 16.24.8451217, arm64 0x15bc030/98 and 0x15e1c04/6c.
+// The CPU maps both authored exponents before uploading shader constants.
+const reflectionPower = (x: number) => Math.fround(Math.fround(4.9) * x + Math.fround(0.1));
+function reflection(e: (typeof defs)[number]["emitter"]) {
+  const attached = options.nativeAttachedMaterial !== false && e.quadType === 11;
+  const mesh = options.meshFresnel !== false && e.mesh;
+  if (!e.reflection || !(attached || mesh)) return {};
+  const rim = [...fresnelLanes(e.reflection)];
+  const native = options.nativeReflection?.includes(e.name);
+  if (native) rim[3] = reflectionPower(rim[3]);
+  const lanes = attached ? { attachedFresnel: rim } : { meshFresnel: rim };
+  if (!native || !e.reflection.map) return lanes;
+  const path = e.reflection.map.path;
+  if (!attached || path.toLowerCase() !== "assets/shared/particles/generic_white_cubemap.dds")
+    throw Error("Unverified reflection map on " + e.name);
+  const [x, direct, glancing] = reflectionLanes(e.reflection);
+  return { ...lanes, reflectionPath: path, whiteReflection: {
+    params: [reflectionPower(x), direct, glancing], tint: reflectionTint(e.reflection),
+  } };
+}
+for (const name of options.nativeReflection ?? []) {
+  if (!defs.some(({ emitter: e }) => e.name === name && e.reflection && (e.mesh || e.quadType === 11)))
+    throw Error("Missing mesh reflection on " + name);
+}
 const layers = defs.map(({ emitter: e, rank, key }, index) => ({
   emitterKey: key,
   name: e.name,
@@ -122,11 +146,8 @@ const layers = defs.map(({ emitter: e, rank, key }, index) => ({
   meshDraw: !!e.mesh,
   ...(options.cameraFacingMeshes && e.mesh?.alignYaw && e.mesh.alignPitch && { cameraFacingMesh: true }),
   ...(options.nativeMeshFaces !== false && e.mesh && e.backfaceCull && { meshFace: e.flipWinding ? "back" : "front" }),
-  ...(options.nativeAttachedMaterial !== false && e.quadType === 11 && {
-    attachedMaterial: true,
-    ...(e.reflection && { attachedFresnel: fresnelLanes(e.reflection) }),
-  }),
-  ...(options.meshFresnel !== false && e.mesh && e.reflection && { meshFresnel: fresnelLanes(e.reflection) }),
+  ...(options.nativeAttachedMaterial !== false && e.quadType === 11 && { attachedMaterial: true }),
+  ...reflection(e),
   ...(options.sphereRims?.includes(e.name) && e.reflection && { sphereRim: fresnelLanes(e.reflection) }),
   ray: isRay(e),
   reach: isUnitQuad(e) ? 1 : 2,

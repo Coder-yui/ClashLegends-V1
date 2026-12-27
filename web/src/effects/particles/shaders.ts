@@ -199,6 +199,10 @@ export const skinVertex =
   `
 #include <common>
 #include <skinning_pars_vertex>
+#ifdef WHITE_REFLECTION
+ uniform vec3 reflectionParams;
+ varying float reflected;
+#endif
 #ifdef BODY_FADE
  ${flowVertex}
 #endif
@@ -229,6 +233,9 @@ void main(){
    vec3 eye=isOrthographic?vec3(0.,0.,1.):normalize(-mv.xyz);
    float facing=clamp(dot(normalize(normalMatrix*objectNormal),eye),0.,1.);
    rimColor=sphereRim.rgb*(1.-pow(facing,sphereRim.w));
+   #ifdef WHITE_REFLECTION
+     reflected=mix(reflectionParams.y,reflectionParams.z,1.-pow(facing,reflectionParams.x));
+   #endif
  #endif
  #ifdef STASIS_SKIN
    // Scale the posed host, after the mesh's quantized positions have been decoded.
@@ -251,6 +258,8 @@ void main(){
 export const fragment = /* glsl */ `
 #include <packing>
 #ifdef BODY_FADE
+ uniform vec3 hitColor;
+ uniform float hitStrength;
  ${flowFragment}
 #endif
 #ifdef PULSE_COLOR
@@ -297,6 +306,10 @@ varying vec2 at,at2,lookup;
 #endif
 #ifdef SPHERE_RIM
 varying vec3 rimColor;
+#endif
+#ifdef WHITE_REFLECTION
+uniform vec3 reflectionTint;
+varying float reflected;
 #endif
 varying vec4 frameUV;
 varying vec4 tint; varying float erosion;
@@ -387,7 +400,13 @@ void main(){
  v*=lifetimeColor;
  if(has.x>.5)v*=sampleCell(map2,at2,cells2,frameUV.zw,address.y,beam);
  #ifdef ATTACHED_FRESNEL
- rim=rimColor*attachedTextureAlpha*lifetimeColor.a;
+ // SkinnedMesh/Particle adds the cube and the rim with texture alpha,
+ // independent of tint alpha. Preserve negative direct terms until saturation.
+ rim=rimColor;
+ #ifdef WHITE_REFLECTION
+   rim+=reflected*mix(vec3(1.),reflectionTint,reflected);
+ #endif
+ rim*=attachedTextureAlpha*lifetimeColor.a;
  #endif
  #ifdef MESH_FRESNEL
  rim=rimColor*v.a;
@@ -453,12 +472,14 @@ void main(){
    v=linearToOutputTexel(vec4(ground.rgb,coverage*ground.a));
  }
 #else
- v=linearToOutputTexel(vec4(sRGBTransferEOTF(v).rgb,v.a));
-#endif
-
+ v.rgb=sRGBTransferEOTF(v).rgb;
  #ifdef BODY_FADE
-   v.a *= bodyFlow().x;
+   vec2 current=bodyFlow();
+   v.rgb=bodySheen(mix(v.rgb,hitColor,hitStrength),current.y);
+   v.a*=current.x;
  #endif
+ v=linearToOutputTexel(v);
+#endif
  gl_FragColor=v;
 }
 `;

@@ -71,6 +71,9 @@
   },
   "aftershock/native/Buff": {
     "entry": "Perks/Styles/Resolve/Aftershock/Particles/Perks_Aftershock_Buff",
+    "nativeReflection": [
+      "RimLighting"
+    ],
     "wad": "Global.wad.client"
   },
   "airdrop_bear/arm": {
@@ -757,8 +760,21 @@
     "wad": "Champions/FiddleSticks.wad.client",
     "liveHz": 30
   },
+  "fiddlesticks/hand_sparks": {
+    "entry": "Characters/FiddleSticks/Skins/Skin0/Particles/FiddleSticks_Base_I_Ground_Scrape_Sparks",
+    "seconds": 4,
+    "wad": "Champions/FiddleSticks.wad.client"
+  },
+  "fiddlesticks/healing_sparks": {
+    "entry": "Characters/FiddleSticks/Skins/Skin0/Particles/FiddleSticks_Base_W_Healing_Sparks",
+    "seconds": 2,
+    "wad": "Champions/FiddleSticks.wad.client"
+  },
   "fiddlesticks/idle_demon_arm_fresnel": {
     "entry": "Characters/FiddleSticks/Skins/Skin0/Particles/FiddleSticks_Base_Idle_Demon_Arm_Fresnel",
+    "nativeReflection": [
+      "Avatar"
+    ],
     "seconds": 8,
     "wad": "Champions/FiddleSticks.wad.client",
     "hostSubmeshes": true
@@ -768,6 +784,16 @@
     "seconds": 8,
     "wad": "Champions/FiddleSticks.wad.client",
     "hostSubmeshes": true
+  },
+  "fiddlesticks/respawn_soul": {
+    "entry": "Characters/FiddleSticks/Skins/Skin0/Particles/FiddleSticks_Base_Emote_Respawn_DemonSoul",
+    "seconds": 4.3,
+    "wad": "Champions/FiddleSticks.wad.client"
+  },
+  "fiddlesticks/tendrils": {
+    "entry": "Characters/FiddleSticks/Skins/Skin0/Particles/FiddleSticks_Base_W_Body_Tendrils",
+    "seconds": 2,
+    "wad": "Champions/FiddleSticks.wad.client"
   },
   "fiddlesticks/tether": {
     "entry": "Characters/FiddleSticks/Skins/Skin0/Particles/Fiddlesticks_Base_W_Drain",
@@ -2369,6 +2395,9 @@
   },
   "soul_tentacle/avatar": {
     "entry": "Characters/Illaoi/Skins/Skin0/Particles/Illaoi_Base_P_TentacleAvatarActive",
+    "nativeReflection": [
+      "Edges"
+    ],
     "only": [
       "Additive_Tent_Lines",
       "Edges",
@@ -2866,6 +2895,9 @@
   },
   "void_gate/idle": {
     "entry": "Characters/Jade_VoidGate/Skins/Skin0/Particles/Jade_VoidGate_Base_Portal_Idle",
+    "nativeReflection": [
+      "void1"
+    ],
     "seconds": 64,
     "wad": "Maps/Shipping/Map12.wad.client"
   },

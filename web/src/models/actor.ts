@@ -55,9 +55,9 @@ export class ActorModel {
   private hornLight?: ReturnType<typeof voidHornLight>;
   private tombFog?: ReturnType<typeof tombstoneFog>;
   private controlSurface = { value: 0 };
-  readonly fade = bodyFadeUniforms();
   private hitColor = { value: alliedHit };
   private hitStrength = { value: 0 };
+  readonly fade = bodyFadeUniforms(this.hitColor, this.hitStrength);
   private frostTime = { value: 0 };
   private flakes?: ReturnType<typeof frostFlakes>;
   private surfaceMeshes?: {

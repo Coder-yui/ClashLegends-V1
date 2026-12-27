@@ -196,6 +196,9 @@ def mesh_json(glb):
     return compact(dict(vertices=positions, uv=coords, colors=colors))
 
 
+WHITE_CUBEMAP = "assets/shared/particles/generic_white_cubemap.dds"
+
+
 class NativeAssets:
     def __init__(self, final, tools, scb, tmp):
         self.final, self.tools, self.scb, self.tmp = final, tools, scb, tmp
@@ -226,7 +229,7 @@ class NativeAssets:
             raise ValueError("Conflicting particle clips in a single system")
         for original in names:
             path = original.lower().replace("\\", "/")
-            if wad != "DATA.wad.client" and Path(path).suffix in (".dds", ".tga", ".png"):
+            if wad != "DATA.wad.client" and path != WHITE_CUBEMAP and Path(path).suffix in (".dds", ".tga", ".png"):
                 path = str(Path(path).with_suffix(".tex"))
             for src in dict.fromkeys(
                 [wad, "Global.wad.client", "Maps/Shipping/Map11.wad.client"]
@@ -277,6 +280,15 @@ class NativeAssets:
                     record["file"] = animations[p]
                 elif p.endswith(".dds"):
                     from PIL import Image
+                    if p == WHITE_CUBEMAP:
+                        # A single white sample replaces this cube in the shader.
+                        # Verify all six 4x4 BC1 faces, not just the first PNG.
+                        cube = source.read_bytes()
+                        if (cube[:4] != b"DDS " or cube[84:88] != b"DXT1"
+                                or struct.unpack_from("<II", cube, 12) != (4, 4)
+                                or struct.unpack_from("<I", cube, 112)[0] & 0xfe00 != 0xfe00
+                                or cube[128:] != b"\xff\xff\0\0\0\0\0\0" * 6):
+                            raise ValueError("Expected the six solid white DDS faces")
                     png = source.with_suffix(".png")
                     with Image.open(source) as texture:
                         texture.convert("RGBA").save(png)
