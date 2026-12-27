@@ -210,6 +210,7 @@ const effigy = building(
 // does not exempt a unit from the standard disk.
 export const teamDiskExemptions: ReadonlySet<string> = new Set([
   "pillar_of_ice",
+  "powder_keg",
   "queen_nest",
   "soul_tentacle",
 ]);

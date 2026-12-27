@@ -33,7 +33,7 @@ export class BattleEffects extends EffectScene {
       this.controlsOnly = controlsOnly;
     }
     if (controlsOnly) {
-      // Keep essential body materials readable with decorative particles disabled.
+      // Keep control effects and team identifiers when decorative particles are off.
       this.cursor = frame.presentation.cursor;
       frame = {
         ...frame,
@@ -43,7 +43,8 @@ export class BattleEffects extends EffectScene {
         areas: [],
         effectPaths: [],
         soundLayers: [],
-        units: frame.units.filter((u) => u.kind === "queen_nest" || u.visual?.attackSlow || moveStatus(u) ||
+        units: frame.units.filter((u) => u.kind === "queen_nest" || u.kind === "powder_keg" ||
+          u.visual?.attackSlow || moveStatus(u) ||
           u.controls.some((c) => controlEffects[c])),
       };
     }

@@ -357,13 +357,19 @@ export function updateUnits(scene: EffectScene, input: EffectFrame) {
       scene.place("mist/" + u.id, "gwen_tristana/mist", until - 80,
         radius / nativeAreaRadius.gwenMist, center, scene.facing(u.team), frame, 0, true);
     }
-    // The tunnel glow carries team identity even with decorative effects off.
-    // Root stays at the model origin. Opening the nest does not restart the glow.
-    if (u.kind === "queen_nest" && !stasis && u.hp > 0 && tick >= (u.deployStart ?? 0)) {
-      const glow = attach(nestTeamGlow[side], u.deployStart ?? 0);
-      if (glow) model?.(u.id)?.getWorldQuaternion(glow.rotation);
+    if (stasis) continue;
+    // The tunnel glow and blast radius identify the team even with decorations off.
+    const deployedAt = u.deployStart ?? 0;
+    if (u.hp > 0 && tick >= deployedAt) {
+      if (u.kind === "queen_nest") {
+        const glow = attach(nestTeamGlow[side], deployedAt);
+        if (glow) model?.(u.id)?.getWorldQuaternion(glow.rotation);
+      } else if (u.kind === "powder_keg") {
+        const name = ambientEffects.powder_keg[side];
+        scene.place("keg-warning/" + u.id, name, deployedAt, ruleEffectScale[name], u, u.facing, frame, 0, true);
+      }
     }
-    if (stasis || controlsOnly) continue;
+    if (controlsOnly) continue;
     if ((u.kind === "void_gate" || u.kind === "jack_in_the_box") && u.deployStart !== undefined) {
       // A seek can skip the spawn event. Keep one burst on the original
       // deployment clock, independent of the box's later stealth exit.
@@ -934,18 +940,12 @@ export function updateUnits(scene: EffectScene, input: EffectFrame) {
     }
     const ambient = u.kind === "soul_tentacle"
       ? input.tentacles ? [] : tentacleAmbient(side)
-      : ambientEffects[u.kind] ?? [];
+      : u.kind === "powder_keg" ? [] : ambientEffects[u.kind] ?? [];
     for (const name of ambient) {
-      const start = u.deployStart ?? 0;
-      if (u.kind === "powder_keg") {
-        if (name === ambientEffects.powder_keg[side] && tick >= start && u.hp > 0)
-          scene.place("keg-warning/" + u.id, name, start, ruleEffectScale[name], u, u.facing, frame, 0, true);
-        continue;
-      }
       if (name === "pillar_of_ice/pillar") continue; // Includes sinking models above.
-      if (name === "void_gate/idle" && tick < (u.readyTick ?? start))
+      if (name === "void_gate/idle" && tick < (u.readyTick ?? deployedAt))
         continue;
-      attach(name, name === "void_gate/idle" ? (u.readyTick ?? start) : start);
+      attach(name, name === "void_gate/idle" ? (u.readyTick ?? deployedAt) : deployedAt);
     }
     if (u.visual?.auraStart != null && u.kind === "sona")
       attach("sona/heal_self", u.visual.auraStart);
