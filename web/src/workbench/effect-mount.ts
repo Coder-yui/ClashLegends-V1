@@ -1,5 +1,6 @@
-import { clawBones, frenzyClaws } from "../bindings/reksai";
+import { burrowEmergence, clawBones, frenzyClaws } from "../bindings/reksai";
 import { standardAuraSystem } from "../bindings/demacian-standard";
+import { voidBirth, voidImpact } from "../bindings/void-spawn";
 import { wardDeath } from "../effects/special/gold-ward";
 import { tapRange } from "../effects/bindings/pantheon";
 import { ticksAt } from "../battle/time";
@@ -45,7 +46,6 @@ const socketStages: Record<string, string[]> = {
   ...bearFireBones,
   "demacian_standard/flag": ["root"],
   "pix/siphon": ["spine"], "ziggs/passive": ["Bomb"],
-  "void_spawn/trail": ["Thorax"],
   ...jayceEffectSockets,
 };
 for (const [side, bone] of Object.entries(strutBones)) {
@@ -61,9 +61,12 @@ const freeMotion = new Set([...stagedSystems.pantheon, "azir/beam", "aurelionsol
 
 // Summons and transformations may be listed under their parent card.
 function stageHost(kind: string, name: string) {
+  if (name.startsWith("queen_nest/")) return "queen_nest";
   if (kind === "queen_nest" && name.startsWith("reksai/"))
     return name.includes("/anim_") ? "nest_reksai" : "enraged_reksai";
   if (kind === "void_gate" && name.startsWith("void_spawn/")) return "void_spawn_single";
+  if (kind === "void_spawn" && (name === "void_spawn/trail" || name === "void_spawn/spawn")) return "void_spawn_single";
+  if (name === "fiddlesticks/hand_sparks") return "fiddlesticks";
   if (kind === "ivern" && (name.startsWith("daisy/") || name === "ivern/spawn")) return "daisy";
   if (kind === "azir" && (name.startsWith("sand_soldier/") || name === "azir/spawn")) return "sand_soldier";
   if (kind === "lulu" && name === "lulu/pix") return "pix";
@@ -115,7 +118,7 @@ export function effectMounts(kind: string, members: string[], name: string) {
   if (spell && !receiverHitSystems.has(name) && !skinIdleHost(name) &&
       !(kind === "airdrop_bear" && (socketStages[name] || name.startsWith("airdrop_bear/swipe")))) return choices;
   const {range, scale} = stageSizing(kind, name);
-  if (receiverHitSystems.has(name) && !cardAttachments[kind]?.[name]) {
+  if (receiverHitSystems.has(name) && name !== "void_spawn/burst" && !cardAttachments[kind]?.[name]) {
     const socket = receiverSocket(kind, name);
     for (const team of [0, 1]) {
       const profile = profileFor({ kind: "super_minion", team })!;
@@ -160,7 +163,7 @@ export function effectMounts(kind: string, members: string[], name: string) {
     const alternateForm = jinxMinigunSystems.includes(name) || name.startsWith("jayce/swipe_") ||
       name === "jayce/stance_m" || name === "jayce/ready_m" || name === "jayce/swap_m" ||
       name === "gnar/grow" || name === "gnar/transform" ||
-      name.startsWith("aatrox/r_");
+      name === "queen_nest/anger" || name.startsWith("aatrox/r_");
     const profile = profileFor({ kind: host, team, alternateForm })!;
     const aura = baronMount(host, team);
     const rule = unitRules[host];
@@ -168,6 +171,31 @@ export function effectMounts(kind: string, members: string[], name: string) {
     const growth = name.startsWith("baron/")
       ? rule?.active_skills?.find(s => s.id?.endsWith(".hand-of-baron"))?.body_scale_multiplier ?? 1 : 1;
     const base = { kind: host, profile, team, alternateForm, radius, growth, scale };
+    if (host === "void_gate" && name.startsWith("void_gate/")) {
+      const clip = name.endsWith("/death") ? profile.death.clip : name.endsWith("/spit") ?
+        profile.additive : name.endsWith("/spawn") ? profile.deploy : profile.idle;
+      choices.push({ ...base, clip, sockets: [{ bone: "Buffbone_Ground" }] });
+      continue;
+    }
+    if (profile.asset === "void_spawn" && name.startsWith("void_spawn/")) {
+      if (name === "void_spawn/spawn" || name === "void_spawn/trail") {
+        const splat = name === "void_spawn/spawn";
+        choices.push({ ...base, clip: voidBirth.clip, start: splat ? voidBirth.seconds : 0,
+          sockets: [splat ? { bone: voidBirth.socket, yaw: 0 } : { bone: "Thorax" }] });
+      } else if (name === "void_spawn/death") {
+        choices.push({ ...base, clip: profile.death.clip, sockets: [{ bone: voidImpact.socket, yaw: 0 }] });
+      } else {
+        const burst = name === "void_spawn/burst";
+        const bone = burst ? voidImpact.socket : name === "void_spawn/energy" ? voidBirth.socket : "Buffbone_Glb_Weapon_1";
+        choices.push({ ...base, clip: profile.attacks[0].clip, start: burst ? voidImpact.seconds : 0,
+          sockets: [{ bone, yaw: burst ? undefined : 0 }] });
+      }
+      continue;
+    }
+    if (name === "fiddlesticks/channel") {
+      choices.push({ ...base, clip: profile.channel, sockets: [{ bone: unitEffectSockets[name] }] });
+      continue;
+    }
     if (name === "reksai/buff") {
       choices.push({ ...base, label: rule.name + " · 双爪", sockets: clawBones.map(bone => ({ bone })), onlyLayers: frenzyClaws });
       continue;
@@ -180,10 +208,10 @@ export function effectMounts(kind: string, members: string[], name: string) {
     if (profile.deploy && (name === "reksai/emerge_cast" || name === "reksai/knockup")) {
       const seconds = rules.reksai.deploy_time;
       choices.push({ ...base, clip: profile.deploy, sockets: [{ ground: true }],
-        motion: { key: "deploy", clip: profile.deploy, start: 0, end: ticksAt(seconds) } });
+        motion: burrowEmergence(profile.deploy, 0, ticksAt(seconds)) });
       continue;
     }
-    if (name === standardAuraSystem) {
+    if (name === standardAuraSystem || name.startsWith("queen_nest/")) {
       choices.push({ ...base, sockets: [{ ground: true }] });
       continue;
     }

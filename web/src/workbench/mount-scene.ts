@@ -289,7 +289,7 @@ export function mountScene(profile: ModelProfile, canvas: HTMLCanvasElement, hud
       const bodyHeight = rig.effectBody.height;
       heal.root.visible = !stasis && enabled.has("heal") && age < restorationDuration;
       fatigue.root.visible = !stasis && enabled.has("attackSlow");
-      let drawn = 0, inputs = 0, hit = false;
+      let drawn = 0, inputs = 0, hit = false, avatar = false;
       if (heal.root.visible) {
         rig.bodyPoint("modelBase", heal.root.position);
         heal.root.scale.setScalar(bodyHeight / (referenceHeight * worldPerParticleUnit));
@@ -369,14 +369,18 @@ export function mountScene(profile: ModelProfile, canvas: HTMLCanvasElement, hud
           root.position.y -= attachmentHeight(socket, dimensions);
         }
         camera.getWorldDirection(actor.viewDirection);
+        if (name === "soul_tentacle/avatar") actor.tentacleSkin = { age };
         const phase = name === controlEffects.Stasis ? effectPhase(name, clock.current, systems[name].duration) :
+          name === "soul_tentacle/avatar" ? effectPhase(name, age, systems[name].duration) :
           name === "sun_disc/shield" ? age * discShieldRate :
           control || socket.anchor === "dynamicCenter" && name.endsWith("/shield") ? effectPhase(name, age, systems[name].duration) : age;
         actor.sample(phase, "high", muted, true);
+        if (name === "soul_tentacle/avatar") avatar = actor.drawn > 0;
         inputs |= actor.inputs;
         drawn += actor.drawn;
         hit ||= !!actor.hitReceiver;
       }
+      rig.useTentacleAvatar(avatar);
       backdrop.capture(renderer, scene, camera, effects, inputs, [body, ground.mesh], hit ? receivers : undefined);
       renderer.render(scene, camera);
       // The battle HUD is drawn in field units before the screen's vertical projection.

@@ -1,6 +1,7 @@
 // Validate the effect picker's declared hosts against the published rigs and action packs.
 import assert from "node:assert/strict";
 import { readFileSync } from "node:fs";
+import { cardSources } from "../src/bindings/card-sources.ts";
 import {
   equippedSystems, receiverHitSystems, sizePolicy, sharedBody, castPack, effectMounts,
   mountLabel, workbenchEffectRange, workbenchEffectGroups, rules, members, systems, objects, previewSystems,
@@ -36,9 +37,58 @@ for (const [kind, skills] of objects) {
   const published = [...names].filter(n => systems[n]);
   const groups = workbenchEffectGroups(kind, skills, group, published);
   const byName = Object.fromEntries(groups.map(g => [g.name, g.systems]));
+  if (kind === "scarecrow" || kind === "fiddlesticks") {
+    const sparks = "fiddlesticks/hand_sparks";
+    assert.equal(equippedSystems(kind).includes(sparks), kind === "fiddlesticks");
+    assert(equippedSystems(kind, "scarecrow.dread-effigy").includes(sparks));
+    for (const [stage, clip, joint] of [
+      ["respawn_soul", "fiddlesticks_respawn", "Demon_Soul"],
+      ["hand_sparks", "fiddlesticks_run", "R_Buffbone_Glb_Hand_Loc"],
+      ["channel", "fiddlesticks_spell2_channel", "Buffbone_Glb_Ground_Loc"],
+      ["tendrils", "fiddlesticks_spell2_channel", "C_Buffbone_Glb_Chest_Loc"],
+      ["healing_sparks", "fiddlesticks_spell2_channel", "C_Buffbone_Glb_Center_Loc"],
+    ]) {
+      const mounts = effectMounts(kind, group, "fiddlesticks/" + stage);
+      assert.equal(mounts.length, 2);
+      assert(mounts.every(m => m.clip === clip && m.sockets[0].bone === joint));
+    }
+  }
+  if (["void_gate", "void_spawn_single", "void_spawn"].includes(kind)) {
+    const live = cardSources(kind).flatMap(s => equippedSystems(s.kind, s.skill));
+    for (const stage of ["spawn", "trail"])
+      assert.equal(live.includes("void_spawn/" + stage), kind !== "void_spawn");
+    if (kind === "void_gate") for (const [stage, clip] of Object.entries({
+      spawn: "Spawn", spit: "Spit", idle: "Idle1", death: "Death",
+    })) {
+      const choices = effectMounts(kind, group, "void_gate/" + stage);
+      assert.equal(choices.length, 2);
+      assert(choices.every(m => m.clip === clip && m.sockets[0].bone === "Buffbone_Ground"));
+    }
+    for (const [stage, joint, start] of [
+      ["trail", "Thorax", 0], ["spawn", "C_Buffbone_Glb_Overhead_Loc", 18 / 30],
+      ["energy", "C_Buffbone_Glb_Overhead_Loc", 0], ["glow", "Buffbone_Glb_Weapon_1", 0],
+      ["burst", "Buffbone_Glb_Channel_Loc", 23 / 30], ["death", "Buffbone_Glb_Channel_Loc", 0],
+    ]) {
+      const mounts = effectMounts(kind, group, "void_spawn/" + stage);
+      assert.equal(mounts.length, 2);
+      const born = ["trail", "spawn"].includes(stage);
+      const clip = born ? "VoidSpawn_Spawn_anm" : stage === "death" ? "Death" : "VoidSpawn_TurretAttack1_anm";
+      assert(mounts.every(m => m.clip === clip && (m.start ?? 0) === start && m.sockets[0].bone === joint));
+      if (born) assert(mounts.every(m => m.kind === "void_spawn_single"));
+    }
+  }
   if (kind === "reksai" || kind === "queen_nest") {
     const mounts = name => effectMounts(kind, group, "reksai/" + name);
     const nest = kind === "queen_nest";
+    if (nest) {
+      assert.deepEqual(byName["常驻"], ["queen_nest/sleep"]);
+      assert.ok(byName["技能 · 女王之怒"].includes("queen_nest/anger"));
+      for (const sign of ["queen_nest/sleep", "queen_nest/anger"]) {
+        published.push(sign);
+        assert.deepEqual(effectMounts(kind, group, sign).map(m => [m.kind, m.team, m.alternateForm]),
+          [[kind, 0, sign.endsWith("anger")], [kind, 1, sign.endsWith("anger")]]);
+      }
+    }
     assert.equal(names.has("reksai/emerge_cast"), !nest);
     assert.equal(names.has("reksai/travel"), !nest);
     assert.equal(names.has("reksai/knockup"), !nest);
@@ -51,7 +101,15 @@ for (const [kind, skills] of objects) {
         const r = workbenchEffectRange(kind, "reksai/" + name, false);
         assert.equal(r.scale * r.radius, rules.reksai.deploy_sweep_radius);
         assert.equal(r.centerZ, name === "emerge" ? r.radius : 0);
-        if (name !== "emerge") assert(mounts(name).every(m => m.clip === "Spell2_Knockup"));
+        if (name !== "emerge") {
+          const bodies = mounts(name);
+          assert.ok(bodies.length);
+          for (const m of bodies) {
+            assert.equal(m.clip, "Spell2_Knockup");
+            assert.equal(m.motion.end, 20);
+            assert.deepEqual(m.motion.playback, { tick: 0, seconds: 0, secondsPerTick: 1 / 20 });
+          }
+        }
       }
     }
     const unit = nest ? rules.enraged_reksai : rules.reksai;
@@ -345,6 +403,8 @@ for (const [kind, skills] of objects) {
       assert.ok(kind === "sivir" || (kind === "nocturne" && name === "sivir/shield_impact"), key);
       assert.deepEqual(choices.map(c => c.kind), [kind, kind], key);
       assert.ok(choices.every(c => c.sockets[0].anchor === "shieldRest" && c.sockets[0].nativeY === 85), key);
+    } else if (name === "void_spawn/burst") {
+      assert.deepEqual(choices.map(c => c.profile.asset), ["void_spawn", "void_spawn"], key);
     } else if (receiverHitSystems.has(name) && !name.startsWith("medium_lightning/tower_")) {
       receivers++;
       assert.deepEqual(choices.map(c => c.profile.asset), ["super-order", "super-chaos"], key);

@@ -55,10 +55,12 @@ fn scenario(
             Point::new(x, 1280. - y)
         }
     };
-    let (x, y) = if name == "bridge" {
-        (140., 820.)
-    } else {
-        (380., 820.)
+    let (x, y) = match name {
+        "bridge" => (140., 820.),
+        // Stay off both even- and odd-footprint rounding boundaries.
+        // 820 / 720 put the dummy 80 away on blue but 120 on red.
+        "dummy" => (380., 830.),
+        _ => (380., 820.),
     };
     match name {
         "duel" => {
@@ -319,6 +321,59 @@ async fn run(mut socket: WebSocket) {
 #[cfg(test)]
 mod tests {
     use super::*;
+    #[test]
+    fn practice_layout_mirrors_snapped_positions_and_first_contact() {
+        for key in [
+            "scarecrow",
+            "fiddlesticks",
+            "soul_tentacle",
+            "thorn_spitter",
+            "vine_lasher",
+            "tombstone",
+            "imp",
+            "void_gate",
+            "void_spawn_single",
+            "void_spawn",
+        ] {
+            let sample = |team| {
+                let (mut world, selected) = scenario("dummy", key, None, team).unwrap();
+                let view = world.game().view(team);
+                let mut positions = Vec::new();
+                for unit in &view.field.units {
+                    if unit.kind == "training_dummy"
+                        || Some(unit.id) == selected
+                        || unit.kind == key
+                    {
+                        let Point { x, y } = unit.position;
+                        positions.push((x, if team == Team::Blue { y } else { 1280. - y }));
+                    }
+                }
+                positions.sort_by(|a, b| a.0.total_cmp(&b.0));
+                assert_eq!(positions.len(), if key == "void_spawn" { 3 } else { 2 });
+                let hp = |world: &Workbench| {
+                    world
+                        .game()
+                        .view(team)
+                        .field
+                        .units
+                        .iter()
+                        .find(|u| u.kind == "training_dummy")
+                        .unwrap()
+                        .hp
+                };
+                let initial = hp(&world);
+                let tick = (1..=120)
+                    .find(|_| {
+                        world.step();
+                        hp(&world) < initial
+                    })
+                    .expect("the dummy must be in reach");
+                (positions, tick, initial - hp(&world))
+            };
+            assert_eq!(sample(Team::Blue), sample(Team::Red), "{key}");
+        }
+    }
+
     #[test]
     fn pantheon_practice_dummy_receives_both_hits() {
         for team in TEAMS {

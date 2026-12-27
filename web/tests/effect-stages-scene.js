@@ -2,6 +2,7 @@ import { pillarFieldRadius } from "../src/bindings/pillar-of-ice";
 import { checkImpactCenter } from "./impact-centers.js";
 import { BattleModels, ModelResources } from "../src/models/index";
 import { BattleClock } from "../src/battle/clock";
+import { FrameStream, baselineCursor } from "../src/battle/presentation";
 import { profileForSound, soundEvents } from "../src/audio/catalog";
 import { castPack, profileFor } from "../src/motion/index";
 import { animationClipEffects } from "../src/effects/bindings/animation-effects";
@@ -307,6 +308,19 @@ window.replay = async (url) => {
   const previousClips = new Map(), motionEdges = new Map();
   const swingParticles = new Map();
   const castIds = new Set(), splatSeeks = [], deathSeeks = [], missileSeeks = [];
+  const leapSeeks = [];
+  const buildingSeeks = new Map(), entranceMarkers = [], emptySlams = new Set();
+  function slowVertices(item) {
+    if (!item?.walk || !item.actor?.drawn) return;
+    const mesh = item.actor.batches.get(0).mesh;
+    const { drawRange, attributes } = mesh.geometry;
+    const vertices = [];
+    for (let i = 0; i < 2 + drawRange.count / 3; i++) {
+      const point = new Vector3().fromBufferAttribute(attributes.position, i);
+      vertices.push(...mesh.localToWorld(point).toArray(), attributes.uv.getX(i), attributes.uv.getY(i));
+    }
+    return vertices;
+  }
   const missileSeekError = {}, muzzleSeeks = [];
   const apexSeeks = [], flashCenters = new Map();
   const apexDraw = () => {
@@ -354,6 +368,53 @@ window.replay = async (url) => {
       while (fx.preparing && n++ < 1500)
         await new Promise((r) => setTimeout(r, 5));
       m.render(f, tick);
+    }
+    if (f.presentation.motion && ["void_gate", "target_dummy", "scarecrow", "vine_lasher", "soul_tentacle"].includes(id)) {
+      for (const e of f.cues) {
+        if (e.fact.kind === "attackReleased" && e.effectSource?.kind === "soul_tentacle" && !e.fact.data.target)
+          emptySlams.add(e.tick);
+      }
+      for (const [key, item] of fx.instances) {
+        if (!["void_gate/spawn", "void_gate/spit", "void_gate/death", "void_spawn/trail",
+          "aftershock/native/AOE", "fiddlesticks/respawn_soul", "status/move_slow", "soul_tentacle/slam",
+          "soul_tentacle/base_active", "soul_tentacle/avatar"].includes(item.name)) continue;
+        if (item.actor?.drawn && tick >= item.start + 5) {
+          const suffix = item.walk && item.cutoff !== undefined ? (tick - item.start > 54 ? " fading" : " tail") :
+            item.name === "void_gate/spit" && !f.units.some(u => u.kind === "void_gate") ? " burst" :
+            item.name.startsWith("soul_tentacle/") && !f.units.some(u => u.kind === "soul_tentacle") ? " death" :
+            item.name === "soul_tentacle/slam" && emptySlams.has(item.start) ? " empty" : "";
+          const stage = item.name + suffix;
+          if (!buildingSeeks.has(stage)) buildingSeeks.set(stage, { f, key, start: item.start,
+            position: item.position.clone(), rotation: item.rotation.clone(), drawn: item.actor.drawn, vertices: slowVertices(item) });
+        }
+      }
+    }
+    if ((id === "void_spawn" || id === "void_gate") && f.presentation.motion) {
+      for (const u of f.units) {
+        if (!u.kind.startsWith("void_spawn") || f.presentation.motion[u.id]?.hit !== tick - 1) continue;
+        const body = m.actors.get(u.id);
+        leapSeeks.push({ f, owner: u.id, head: body.socket("Head").getWorldPosition(new Vector3()) });
+      }
+      for (const p of f.effectPaths.filter(p => p.kind === "sacrifice")) {
+        check("only the birth clip emits the Thorax trail",
+          ![...fx.instances].some(([k, a]) => k.startsWith("travel/" + p.owner + "/") && a.name === "void_spawn/trail"));
+        const body = m.actors.get(p.owner);
+        const contact = body.socket("Buffbone_Glb_Channel_Loc").getWorldPosition(new Vector3());
+        if (tick === p.start + 9) leapSeeks.push({ f, owner: p.owner, contact, scale: body.root.scale.x });
+        if (tick === p.impact) {
+          const end = world(p.path.at(-1), f, contact.y);
+          const e = f.cues.find(e => e.fact.data?.phase === "sacrifice:impact" && e.fact.data.source.owner === p.owner);
+          check("one jump lands on its own channel joint", e && almost(contact.toArray(), end) &&
+            e.fact.data.target === p.target && e.fact.data.radius === p.pose.radius);
+        }
+      }
+      for (const e of f.presentation.contactTails ?? []) {
+        if (e.fact.data?.phase !== "sacrifice:impact" || tick !== e.tick + 4) continue;
+        const key = "burst/" + e.seq;
+        const burst = fx.instances.get(key);
+        leapSeeks.push({ f, key, owner: e.fact.data.source.owner, at: burst.position.clone(),
+          rotation: burst.rotation.clone(), scale: burst.actor.root.scale.x, drawn: burst.actor.drawn });
+      }
     }
     for (const shot of f.shots) {
       if (shot.volley || shot.born !== tick) continue;
@@ -884,6 +945,81 @@ window.replay = async (url) => {
           check("Minion missile retains its launch-time visual", fx.instances.get("shot/" + shot.id)?.name === system);
         }
       }
+      if (id === "queen_nest") {
+        const nests = f.units.filter(u => u.kind === id);
+        const marks = fx.trace().filter(a => a.system.startsWith("queen_nest/"));
+        check("destroyed nests leave no signs", marks.every(a => nests.some(u => a.key === "nest/" + u.id)));
+        for (const u of nests) {
+          const mark = marks.find(a => a.key === "nest/" + u.id);
+          if (tick < u.readyTick || u.controls.includes("Stasis") || (u.alternateForm && tick >= u.castStart + 18)) {
+            check("deploying, suspended and empty nests are unmarked", !mark);
+          } else if (u.alternateForm) {
+            check("only the anger sign remains on wake", mark?.system === "queen_nest/anger" &&
+              mark.start === u.castStart && mark.particles === 1);
+          } else {
+            check("only an occupied nest sleeps", mark?.system === "queen_nest/sleep" &&
+              mark.start === u.readyTick);
+            const age = tick - u.readyTick;
+            if (age < 50) {
+              const count = Math.ceil(age * 3 / 50);
+              check("sleep starts with one Z and adds the others one at a time", mark?.particles === count);
+            } else {
+              check("sleep keeps looping without restarting the buildup", mark?.particles >= 2 && mark.particles <= 3);
+            }
+          }
+          if (mark) check("nest signs stay over the entrance", almost(mark.position, world(u, f)));
+        }
+      }
+      if (id === "scarecrow" || id === "fiddlesticks") {
+        const attachments = {
+          respawn_soul: ["fiddlesticks_respawn", "Demon_Soul"],
+          hand_sparks: ["fiddlesticks_run", "R_Buffbone_Glb_Hand_Loc"],
+          tendrils: ["fiddlesticks_spell2_channel", "C_Buffbone_Glb_Chest_Loc"],
+          healing_sparks: ["fiddlesticks_spell2_channel", "C_Buffbone_Glb_Center_Loc"],
+        };
+        for (const item of fx.instances.values()) {
+          if (!item.name.startsWith("fiddlesticks/")) continue;
+          const part = attachments[item.name.split("/")[1]];
+          if (!part) continue;
+          const rig = m.actors.get(item.owner), bone = rig?.socket(part[1]);
+          check(item.name + " follows its clip and joint", rig?.playing()?.clip === part[0] &&
+            bone && bone.getWorldPosition(new Vector3()).distanceTo(item.position) < .02);
+        }
+      }
+      if (id === "soul_tentacle") {
+        const u = f.units.find(u => u.kind === id);
+        const items = [...fx.instances.values()];
+        const avatar = items.find(a => a.name === "soul_tentacle/avatar");
+        const host = m.actors.get(avatar?.owner);
+        if (host && avatar.actor?.drawn && !host.hasSurfaceOverride)
+          check("transparent tentacle base under all three animated layers",
+            avatar.actor.drawn === 3 && host.skinMeshes().length > 0 && host.skinMeshes().every(mesh => !mesh.layers.isEnabled(0)));
+        const start = u?.visual?.skillBuffStart;
+        if (start != null && tick >= start + 12)
+          check("fireLine only flashes once at activation", !items.some(a => a.name === "soul_tentacle/activation" && a.actor?.drawn));
+        if (u?.attack && tick >= u.attack.start && tick < u.attack.end && !u.controls.includes("Stasis")) {
+          const slam = u.attack.released, ally = u.team === seat;
+          const swings = items.filter(a => a.name.startsWith("soul_tentacle/indicator_") ||
+            (a.name === "soul_tentacle/slam" && a.start >= u.attack.start));
+          const expected = slam ? "slam" : ally ? "indicator_blue" : "indicator_red";
+          const width = slam ? 500 : ally ? 240 : 280, length = slam ? 1035 : ally ? 1012 : 1081;
+          const [item] = swings;
+          check("only the viewer's warning switches to slam on release", swings.length === 1 &&
+            item.name === "soul_tentacle/" + expected && item.start === (slam ? u.attack.release : u.attack.start));
+          if (item) check("native slam and both indicators cover the attack rectangle",
+            approach(item.axes.x * width, 80) && approach(item.axes.z * length, 360));
+        }
+      }
+      if (id === "thorn_spitter") {
+        const owner = f.units.find(u => u.kind === id);
+        for (const shot of f.shots.filter(s => s.sourceKind === id)) {
+          const view = fx.instances.get("shot/" + shot.id);
+          check("thorn saves release facing and weapon", shot.releaseFacing && view?.muzzle);
+          if (!view?.muzzle || ![2,4,6].includes(tick - shot.born)) continue;
+          const target = !owner ? "gone" : owner.radius !== shot.releaseRadius ? "resized" : "live";
+          missileSeeks.push({f, id: shot.id, target, origin: view.muzzle.clone(), head: view.position.clone()});
+        }
+      }
       if (id === "evolution_turret") {
         const owner = f.units.find(u => u.kind === id);
         const sparks = [...fx.instances.values()].filter(i => i.name === "evolution_turret/spawn");
@@ -937,6 +1073,17 @@ window.replay = async (url) => {
           const fog = actor.tombFog;
           check("tombstone owns its five fog layers", fog?.root.children.length === 5 && fog.root.visible);
           if (tick === 60) capture("fog");
+        }
+        if (id === "void_gate" && u.kind === "void_spawn_single" && tick === u.deployStart) {
+          const chest = actor?.socket("Thorax")?.getWorldPosition(new Vector3());
+          check("the chest emerges below the gate centre", u.visual?.voidGateOrigin && chest?.y < 0 &&
+            almost(chest.toArray(), world(u.visual.voidGateOrigin, f, chest.y)));
+        }
+        if (id === "void_gate" && u.kind === "void_spawn_single" && tick === u.deployStart + 11) {
+          const splat = fx.instances.get("spawn-splat/" + u.id);
+          const marker = u.deployStart + 18 / 34 * (u.readyTick - u.deployStart);
+          check("spawn dust starts at authored frame 18", splat && approach(splat.start, marker));
+          if (splat) entranceMarkers.push({ f, id: u.id, marker, at: splat.position.clone() });
         }
         if (id === "void_gate" && u.kind === "void_spawn_single" && [2,6].includes(tick - u.readyTick)) {
           const key = "spawn-splat/" + u.id;
@@ -1078,7 +1225,10 @@ window.replay = async (url) => {
         if (id === "queen_nest") check("nest never plays the champion burrow", !/^reksai\/(?:emerge|knockup|travel)$/.test(a.system));
         if (id === "shurima_guard") check("soldier strike never plays emperor projectile impact", a.system !== "azir/hit");
         if (id === "void_scuttle_crab") check("crab sacrifice leaves its own shrine", a.system !== "void_spawn/burst");
-        if (id === "void_gate" && a.system === "void_spawn/spawn") check("gate child splat is on the landing plane", approach(a.position[1], 0.6));
+        if (id === "void_gate" && a.system === "void_spawn/spawn") {
+          const dustHeight = a.position[1] - 130 * a.scale[1];
+          check("spawn dust clears the terrain after its native offset", dustHeight > 0 && dustHeight < 2);
+        }
         if (a.system === "airdrop_bear/impact" || a.system === "airdrop_bear/aura") {
           const reference = a.system.endsWith("/impact") ? 250 : 280;
           check("bear stage uses its own radius reference", a.scale.every(axis => approach(axis * reference, 100)));
@@ -1752,6 +1902,68 @@ window.replay = async (url) => {
     check("moving E fist leaves a fixed effect", checks.has("source bone moves away after detachment"));
     check("seek includes the visible E tail", checks.has("E tail draws after the cast ends"));
   }
+  for (const { f, owner, head, contact, scale, key, at, rotation, drawn } of leapSeeks) {
+    // During a leap the body must also work without the departed unit's motion.
+    m.reset(f.presentation.cursor, contact ? undefined : f.presentation.motion);
+    m.render({ ...f, cues: [] }, f.tick);
+    const body = m.actors.get(owner);
+    if (head) check("seek keeps the remaining hit reaction",
+      body?.socket("Head").getWorldPosition(new Vector3()).distanceTo(head) < .01);
+    if (contact) check("cold jump restores the original scale and channel joint",
+      body?.root.scale.x === scale && body.socket("Buffbone_Glb_Channel_Loc").getWorldPosition(new Vector3()).distanceTo(contact) < .01);
+    if (key) {
+      const burst = fx.instances.get(key);
+      check("seek restores the burst without a second body", !body && drawn > 0 && burst?.actor.drawn === drawn &&
+        burst.position.distanceTo(at) < .01 && burst.rotation.angleTo(rotation) < .001 && burst.actor.root.scale.x === scale);
+    }
+  }
+  for (const [stage, {f, key, start, position, rotation, drawn, vertices}] of buildingSeeks) {
+    m.reset(f.presentation.cursor, f.presentation.motion);
+    m.render({...f, cues: []}, f.tick);
+    const restored = fx.instances.get(key);
+    check("silent seek " + stage, restored?.start === start &&
+      restored.position.distanceTo(position) < .02 && restored.rotation.angleTo(rotation) < .001 && restored.actor?.drawn === drawn);
+    if (stage === "soul_tentacle/avatar" || stage === "soul_tentacle/avatar death") {
+      const actor = m.actors.get(restored.owner);
+      check("rebuild transparent host " + stage, actor.skinMeshes().every(mesh => !mesh.layers.isEnabled(0)));
+      const quality = fx.quality;
+      fx.quality = "off";
+      m.render({...f, cues: []}, f.tick);
+      check("visible model with effects off " + stage, actor.skinMeshes().every(mesh => mesh.layers.isEnabled(0)));
+      fx.quality = quality;
+    }
+    if (vertices) {
+      const replay = slowVertices(restored);
+      check("same wake vertices and texture coordinates " + stage, replay?.length === vertices.length &&
+        vertices.every((v, i) => Math.abs(replay[i] - v) < .001));
+    }
+    if (vertices || stage === "soul_tentacle/avatar death" || stage === "soul_tentacle/base_active death") {
+      for (const lag of [1,3,5]) {
+        const [prev, ...deltas] = frames.filter(v => v.tick >= f.tick - lag && v.tick <= f.tick);
+        if (deltas.length !== lag) continue;
+        const stream = new FrameStream();
+        let after = prev.presentation.cursor, frame;
+        stream.read({...prev, presentation:{...prev.presentation, baseline:true, after, events:[]}});
+        for (const next of deltas) {
+          const cursor = next.presentation.cursor;
+          ({frame} = stream.read({...next, presentation:{after,cursor,events:next.cues}}));
+          after = cursor;
+        }
+        m.reset(baselineCursor(frame), frame.presentation.motion);
+        m.render(frame, f.tick);
+        const batched = fx.instances.get(key);
+        const replay = slowVertices(batched);
+        check(lag + " deltas before first paint " + stage, batched?.start === start && batched?.actor?.drawn === drawn &&
+          (!vertices || (vertices.length === replay?.length && vertices.every((v,i) => Math.abs(replay[i] - v) < .001))));
+      }
+    }
+  }
+  for (const {f, id, marker, at} of entranceMarkers) {
+    m.reset(f.presentation.cursor, f.presentation.motion);
+    m.render({...f, cues: []}, marker);
+    const overhead = m.actors.get(id)?.socket("C_Buffbone_Glb_Overhead_Loc")?.getWorldPosition(new Vector3());
+    check("spawn dust starts at the overhead joint", overhead && overhead.distanceTo(at) < .01);
+  }
   for (const {f, key, at, start, stop} of splatSeeks) {
     m.reset(f.presentation.cursor);
     m.render({...f, cues: []}, f.tick);
@@ -1801,7 +2013,8 @@ window.replay = async (url) => {
     m.reset(sample.f.presentation.cursor);
     m.render({...sample.f, cues: []}, sample.f.tick);
     const shot = fx.instances.get("shot/" + sample.id);
-    check("seek recovers the actual Rocket at the release frame", shot?.muzzle && sample.origin.distanceTo(shot.muzzle) < .02);
+    check(id === "thorn_spitter" ? "seek recovers the thorn weapon" : "seek recovers the actual Rocket at the release frame",
+      shot?.muzzle && sample.origin.distanceTo(shot.muzzle) < .02);
     if (!shot) continue;
     const measure = missileSeekError[sample.target] ??= {head: 0, samples: 0};
     measure.samples++;

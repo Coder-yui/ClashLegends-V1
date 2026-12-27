@@ -16,6 +16,8 @@ import type { Skill } from "../platform/api";
 
 export const customEffectLabels: Readonly<Record<string, string>> = {
   [standardAuraSystem]: "自制 · 攻速光环",
+  "queen_nest/sleep": "自制 · 睡眠 Zzz",
+  "queen_nest/anger": "自制 · 愤怒",
   "apex_turret/shell": "自制 · 火焰炮弹",
   "apex_turret/blast": "自制 · 范围爆炸",
 };
@@ -31,6 +33,7 @@ const skillStages: Record<string, readonly string[]> = {
   "inhibitor.super-reinforcements": ["inhibitor/blue_activation", "inhibitor/activation"],
   "ivern.daisy": ["ivern/spawn"],
   "kayn.reaping-slash": ["kayn/sweep", "kayn/assassin_sweep"],
+  "queen_nest.queen-s-wrath": ["queen_nest/anger"],
   "solar_flare.sunlight": ["solar_flare/mark", "solar_flare/consume"],
   "stellar_convergence.black-hole-devour": ["stellar_convergence/execute"],
 };
@@ -48,7 +51,7 @@ const cardGroups: Record<string, Record<string, RegExp>> = {
   demacian_standard: { "部署": /\/(fall|landing)/, "常驻": /\/(flag|haste_aura)$/ },
   ekko: { "被动": /\/anim_p_/ },
   enraged_reksai: { "普攻": /\/buff$/ },
-  fiddlesticks: { "普攻": /\/(channel|tether)$/ },
+  fiddlesticks: { "部署": /\/respawn_soul$/, "移动": /\/hand_sparks$/, "普攻": /\/(channel|tether|tendrils|healing_sparks)$/ },
   garen: { "公共控制 · 沉默": /^garen\/silence$/ },
   gnar: { "变形": /\/(grow|revert|transform)$/ },
   hecarim: { "普攻": /\/q/ },
@@ -66,11 +69,11 @@ const cardGroups: Record<string, Record<string, RegExp>> = {
   powder_keg: { "常驻 · 爆炸范围": /\/warning_/, "死亡 · 爆炸": /\/explosion$/ },
   pool_of_reflection: { "护盾": /\/(shield|break)$/ },
   princess_tower: { "受损": /\/break_[12]$/, "死亡": /\/break_3$/ },
-  queen_nest: { "死亡 · 复生": /\/emerge_cast$/ },
+  queen_nest: { "常驻": /\/sleep$/, "死亡 · 普通雷克塞": /^reksai\/anim_/ },
   reksai: { "部署": /\/(knockup|emerge|travel)/ },
   rift_herald: { "召唤物 · 虚空蠕虫": /^voidmite\// },
   samira: { "被动": /\/ready$/ },
-  scarecrow: { "普攻": /\/(channel|tether)$/ },
+  scarecrow: { "部署": /\/respawn_soul$/, "移动 · 远古恐惧": /\/hand_sparks$/, "普攻": /\/(channel|tether|tendrils|healing_sparks)$/ },
   scuttle_crab: { "死亡": /\/(normal_ward|shrine)/, "虚空迅捷蟹": /\/void_/ },
   sona: { "被动 · 治疗": /\/heal_self$/ },
   soul_tentacle: { "常驻": /\/(base_active|avatar)$/, "普攻": /\/(indicator_|slam)/ },
@@ -80,8 +83,8 @@ const cardGroups: Record<string, Record<string, RegExp>> = {
   twitch: { "被动 · 隐身": /\/stealth_/ },
   void_gate: { "召唤物 · 虚空兽": /^void_spawn\//, "召唤": /\/spit$/ },
   void_scuttle_crab: { "死亡": /\/void_/ },
-  void_spawn: { "自爆": /\/(energy|glow|trail|burst)$/ },
-  void_spawn_single: { "自爆": /\/(energy|glow|trail|burst)$/ },
+  void_spawn: { "单只虚空兽 · 部署": /\/(spawn|trail)$/, "自爆": /\/(energy|glow|burst)$/ },
+  void_spawn_single: { "部署": /\/(spawn|trail)$/, "自爆": /\/(energy|glow|burst)$/ },
   void_summoning: { "召唤物 · 虚空鱼": /^voidfish/ },
   yorick: { "召唤物 · 雾行者": /\/ghoul_hit$/ },
 };

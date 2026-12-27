@@ -252,6 +252,10 @@ fn export_effect_stages() {
             "sivir",
             "missfortune",
             "target_dummy",
+            "scarecrow",
+            "soul_tentacle",
+            "thorn_spitter",
+            "vine_lasher",
             "queen_nest",
             "scuttle_crab",
             "void_scuttle_crab",
@@ -398,6 +402,8 @@ fn export_effect_stages() {
             } else {
                 "training_unit_dummy"
             }
+        } else if encounters && name == "vine_lasher" {
+            "garen"
         } else if (attacks && name == "garen") || (encounters && name == "voidmite") {
             "training_dummy"
         } else if encounters || attacks || swings {
@@ -408,7 +414,9 @@ fn export_effect_stages() {
             "training_dummy"
         };
         let gap = if encounters {
-            if ["graves", "sona", "ziggs"].contains(&name) {
+            if name == "thorn_spitter" {
+                -230.
+            } else if ["graves", "sona", "ziggs", "vine_lasher"].contains(&name) {
                 -170.
             } else {
                 -108.
@@ -586,6 +594,7 @@ fn export_effect_stages() {
             }
             let cast_from = match name {
                 _ if attacks => 162,
+                "void_gate" if encounters => 150,
                 "ekko" => 100,
                 "jayce" => 310,
                 "aatrox" if swings => 190,
@@ -647,7 +656,19 @@ fn export_effect_stages() {
                         .unwrap();
                 }
             }
-            if encounters && name == "evolution_turret" && tick == 100 {
+            if encounters && name == "thorn_spitter" && tick == 78 {
+                // Remove the enlarged plant while the thorns are in flight.
+                lab.world.kill(selected.unwrap()).unwrap();
+            }
+            if encounters && name == "soul_tentacle" && tick == 246 {
+                lab.world.kill(selected.unwrap()).unwrap();
+            }
+            if encounters
+                && ((matches!(name, "evolution_turret" | "scarecrow") && tick == 100)
+                    // Leave the first two slams intact, then lose the only
+                    // target halfway through a subsequent windup.
+                    || (name == "soul_tentacle" && tick == 106))
+            {
                 let field = lab.world.game().view(team).field;
                 let dummy = field
                     .units
@@ -656,9 +677,11 @@ fn export_effect_stages() {
                     .unwrap()
                     .id;
                 lab.world.kill(dummy).unwrap();
-                lab.world
-                    .deploy("garen", None, team.enemy(), origin + Point::new(150., 112.))
-                    .unwrap();
+                if name == "evolution_turret" {
+                    lab.world
+                        .deploy("garen", None, team.enemy(), origin + Point::new(150., 112.))
+                        .unwrap();
+                }
             }
             if encounters
                 && tick == 150
@@ -667,7 +690,6 @@ fn export_effect_stages() {
                     "apex_turret",
                     "scuttle_crab",
                     "queen_nest",
-                    "void_gate",
                     "void_spawn",
                     "tombstone",
                 ]
@@ -677,8 +699,8 @@ fn export_effect_stages() {
                     let _ = lab.world.kill(id);
                 }
             }
-            // Leave the base and encounter gates intact for natural spawns and
-            // destruction. The roster gate sacrifices itself after its first spawn.
+            // Keep the base gate for natural spawns. The encounter also
+            // observes a full periodic spit before the final double spawn.
             if timing {
                 match (name, tick) {
                     ("gnar", 29) => lab.world.transform(selected.unwrap()).unwrap(),
@@ -688,9 +710,9 @@ fn export_effect_stages() {
                     ("nocturne" | "yorick" | "teemo", 55) => lab.edit(Edit::Cast).unwrap(),
                     _ => {}
                 }
-            } else if (name != "void_gate" || (roster && !encounters && tick == 55))
+            } else if (name != "void_gate" || (roster && tick == cast_from))
                 && (!encounters
-                    || tick == 55
+                    || tick == cast_from
                     || (name == "rift_herald" && tick == 85)
                     || (name == "aurelionsol" && tick == 245))
                 && tick >= cast_from
@@ -731,7 +753,23 @@ fn export_effect_stages() {
                 .collect();
             cursor = v["presentation"]["cursor"].as_u64().unwrap();
             v["cues"] = json!(events);
-            v["presentation"] = json!({"cursor":cursor});
+            if encounters
+                && matches!(
+                    name,
+                    "void_gate"
+                        | "void_spawn"
+                        | "target_dummy"
+                        | "scarecrow"
+                        | "vine_lasher"
+                        | "soul_tentacle"
+                )
+            {
+                // Keep the baseline needed to check a seek past takeoff and
+                // past landing. Live one-shots still arrive only in cues.
+                v["presentation"].as_object_mut().unwrap().remove("events");
+            } else {
+                v["presentation"] = json!({"cursor":cursor});
+            }
             v.as_object_mut().unwrap().retain(|k, _| {
                 matches!(
                     k.as_str(),
@@ -1400,6 +1438,141 @@ fn burrow_impacts_and_nest_activation_use_the_original_emitter_on_both_seats() {
                     .collect::<Vec<_>>(),
                 "{mode}"
             );
+        }
+    }
+}
+
+#[test]
+fn changing_effigy_during_recovery_keeps_the_channel_exit_in_both_baselines() {
+    for side in TEAMS {
+        let mut world = Workbench::new();
+        let mut stream = presentation::Stream::for_team(side.index());
+        let id = world
+            .deploy(
+                "scarecrow",
+                Some("scarecrow.dread-effigy"),
+                Team::Blue,
+                Point::new(300., 820.),
+            )
+            .unwrap()
+            .unwrap();
+        world
+            .deploy(
+                "training_unit_dummy",
+                None,
+                Team::Red,
+                Point::new(420., 820.),
+            )
+            .unwrap();
+        for tick in 0..=90 {
+            if tick == 89 {
+                world.cast(id).unwrap();
+            }
+            let view = world.game().view(side);
+            stream.advance(&view.field, &world.facts(), &[]);
+            world.step();
+        }
+        let baseline = stream.lab_window();
+        let keys = baseline["motion"][id.to_string()]["keys"]
+            .as_array()
+            .unwrap();
+        assert!(keys.iter().any(|k| k[1]["activity"] == "Channeling"));
+        assert!(keys.iter().any(|k| k[1]["activity"] == "Recover"));
+        assert_eq!(keys.last().unwrap()[1]["activity"], "Transforming");
+    }
+}
+
+#[test]
+fn sacrifice_keeps_one_spin_and_one_landing_even_if_the_receiver_disappears() {
+    for side in TEAMS {
+        for mode in ["hit", "miss", "stasis", "killed"] {
+            let mut world = Workbench::new();
+            let mut stream = presentation::Stream::for_team(side.index());
+            let id = world
+                .deploy(
+                    "void_spawn_single",
+                    Some("虚空强化"),
+                    Team::Blue,
+                    Point::new(300., 820.),
+                )
+                .unwrap()
+                .unwrap();
+            let target = world
+                .deploy("training_dummy", None, Team::Red, Point::new(100., 820.))
+                .unwrap()
+                .unwrap();
+            let mut phases = vec![];
+            let mut impact = None;
+            for tick in 0..=115 {
+                match (mode, tick) {
+                    ("killed", 35) => world.kill(id).unwrap(),
+                    ("miss", 57) => world.kill(target).unwrap(),
+                    ("stasis", 57) => world
+                        .control(target, clash_battle_core::Control::Stasis)
+                        .unwrap(),
+                    (_, 24) => world.cast(id).unwrap(),
+                    _ => {}
+                }
+                let view = world.game().view(side);
+                stream.advance(&view.field, &world.facts(), &[]);
+                let window = stream.window();
+                for event in window["events"]
+                    .as_array()
+                    .unwrap()
+                    .iter()
+                    .filter(|e| e["tick"] == tick)
+                {
+                    for s in event["sounds"]
+                        .as_array()
+                        .into_iter()
+                        .flatten()
+                        .filter(|s| s["owner"] == id)
+                    {
+                        let phase = s["phase"].as_str().unwrap();
+                        if phase == "death" || phase.starts_with("sacrifice:") {
+                            phases.push((tick, phase.to_owned()));
+                        }
+                        if phase == "sacrifice:impact" {
+                            impact = Some(tick);
+                            assert_eq!(s["position"], json!({"x":118.0,"y":820.0}));
+                            let d = &event["fact"]["data"];
+                            assert_eq!(
+                                d["target"],
+                                if mode == "hit" {
+                                    json!(target)
+                                } else {
+                                    json!(null)
+                                }
+                            );
+                            assert_eq!(d["radius"], 18.75);
+                            assert_eq!(d["direction"], json!({"x":-1.0,"y":0.0}));
+                        }
+                    }
+                }
+                if let Some(start) = impact {
+                    if [start + 5, start + 44].contains(&tick) {
+                        let baseline = stream.lab_window();
+                        let bursts: Vec<_> = baseline["contactTails"]
+                            .as_array()
+                            .into_iter()
+                            .flatten()
+                            .filter(|e| e["fact"]["data"]["phase"] == "sacrifice:impact")
+                            .collect();
+                        assert_eq!(bursts.len(), usize::from(tick < start + 44));
+                        assert!(bursts
+                            .iter()
+                            .all(|e| e.get("sounds").is_none() && e["tick"] == start));
+                    }
+                }
+                world.step();
+            }
+            if mode == "killed" {
+                assert_eq!(phases, [(35, "death".to_owned())]);
+            } else {
+                assert_eq!(phases.len(), 2, "{mode} {phases:?}");
+                assert_eq!(phases[0].1, "sacrifice:start");
+                assert_eq!(phases[1], (phases[0].0 + 16, "sacrifice:impact".to_owned()));
+            }
         }
     }
 }

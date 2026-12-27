@@ -121,8 +121,35 @@ if (!structures && !roster) {
     assert.deepEqual([mark?.start, mark?.first, mark?.last], [start, start + 1, start + 20], name);
   }
 }
+if (encounters) {
+  for (const [kind, stages] of Object.entries({
+    void_gate: ["void_gate/spawn", "void_gate/spit", "void_gate/spit burst", "void_gate/death", "void_spawn/trail"],
+    soul_tentacle: ["soul_tentacle/slam", "soul_tentacle/slam empty",
+      "soul_tentacle/avatar", "soul_tentacle/base_active", "soul_tentacle/avatar death", "soul_tentacle/base_active death"],
+    scarecrow: ["fiddlesticks/respawn_soul"], target_dummy: ["aftershock/native/AOE"],
+    vine_lasher: ["status/move_slow", "status/move_slow tail", "status/move_slow fading"],
+  })) {
+    const checks = results[kind + "--Red--0"].checks;
+    for (const stage of stages) assert.ok(checks.includes("silent seek " + stage), kind + " missing " + stage);
+  }
+  assert.ok(results["soul_tentacle--Red--0"].checks.includes("fireLine only flashes once at activation"));
+  assert.ok(results["void_gate--Red--0"].checks.includes("Void Burst shares one spit and keeps two child voices"));
+  const thorns = results["thorn_spitter--Red--0"].missileSeekError;
+  for (const state of ["live", "resized", "gone"])
+    assert.ok(thorns?.[state]?.samples > 0 && thorns[state].head < .02, "thorn seek " + state);
+  for (const effect of ["respawn_soul", "hand_sparks", "tendrils", "healing_sparks"])
+    assert.ok(results["scarecrow--Red--0"].checks.includes("fiddlesticks/" + effect + " follows its clip and joint"), effect);
+  for (const kind of ["void_gate", "void_spawn"]) {
+    const { checks } = results[kind + "--Red--0"];
+    for (const name of ["only the birth clip emits the Thorax trail", "seek keeps the remaining hit reaction", "cold jump restores the original scale and channel joint",
+      "one jump lands on its own channel joint", "seek restores the burst without a second body"])
+      assert.ok(checks.includes(name), kind + " missing " + name);
+  }
+}
 if (process.argv.includes("--roster")) {
   assert.ok(results["void_gate--Blue--0"].checks.includes("Void Burst shares one spit and keeps two child voices"));
+  for (const check of ["spawn dust starts at the overhead joint", "spawn dust clears the terrain after its native offset"])
+    assert.ok(results["void_gate--Blue--0"].checks.includes(check), check);
   const rage = results["tryndamere--Blue--0"];
   // Casting during windup fills the bar without changing that attack.
   assert.deepEqual(rage.rageSwings.flatMap(s => s.castTick == null ? [] : [s.castTick]), [55]);
@@ -173,7 +200,7 @@ const expected = {
   malzahar: ["portal_end"],
   pantheon: ["indicator_blue", "indicator_red", "spear_flight", "spear_impact", "tap", "tap_empowered", "tap_hit", "tap_hit_empowered", "enraged", "comet", "landing", "slide", "damage", "aftershock"],
   reksai: ["travel", "knockup"],
-  void_spawn: ["trail"],
+  void_spawn: ["energy", "glow", "burst"],
   twistedfate: ["fan", "red", "blue"],
 };
 for (const id of structures ? [
@@ -201,6 +228,10 @@ for (const id of structures ? [
   "blitzcrank/etar", "kayle/native/sword", "kayle/native/wave", "kayn/sweep", "reksai/swipe_second",
   "samira/bullet", "sett/cast_body", "sett/full_body", "sett/min", "sett/max",
 ] : encounters ? [
+  "queen_nest/sleep", "queen_nest/anger",
+  "fiddlesticks/respawn_soul", "fiddlesticks/hand_sparks", "fiddlesticks/tendrils", "fiddlesticks/healing_sparks",
+  "fiddlesticks/channel", "fiddlesticks/tether", "thorn_spitter/missile", "thorn_spitter/hit", "thorn_spitter/buff",
+  "soul_tentacle/" + (+seat ? "indicator_blue" : "indicator_red"), "soul_tentacle/slam", "soul_tentacle/activation",
   "graves/missile", "jax/cas", "sion_w/Nova", "aftershock/native/AOE",
   "voidmite/hatch", "voidmite/death", "apex_turret/beam_cast", "apex_turret/shell", "apex_turret/blast", "heimerdinger/charged", "apex_turret/beam_hit", "apex_turret/death", "evolution_turret/spawn", "evolution_turret/cast", "evolution_turret/missile",
   "scuttle_crab/spawn", "scuttle_crab/foot", "void_scuttle_crab/spawn", "void_scuttle_crab/foot",

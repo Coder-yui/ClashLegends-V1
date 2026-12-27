@@ -109,6 +109,41 @@ try {
     }
     await attach.click();
   }
+  for (const [kind, systems] of [
+    ["soul_tentacle", [
+      ["soul_tentacle/avatar", "soul_tentacle", 1.7], ["soul_tentacle/base_active", "soul_tentacle", .6],
+    ]],
+    ["void_gate", [
+      ["void_gate/spawn", "void_gate", .25], ["void_gate/idle", "void_gate", .6],
+      ["void_gate/spit", "void_gate", .15], ["void_gate/death", "void_gate", .2],
+      ["void_spawn/trail", "void_spawn", .42], ["void_spawn/spawn", "void_spawn", .12],
+      ["void_spawn/death", "void_spawn", .17],
+    ]],
+    ["void_spawn", [
+      ["void_spawn/energy", "void_spawn", .22], ["void_spawn/glow", "void_spawn", .52],
+      ["void_spawn/burst", "void_spawn", .12],
+    ]],
+    ["scarecrow", [
+      ["fiddlesticks/respawn_soul", "scarecrow", .25], ["fiddlesticks/hand_sparks", "scarecrow", .45],
+      ["fiddlesticks/tendrils", "scarecrow", .6], ["fiddlesticks/healing_sparks", "scarecrow", .6],
+    ]],
+  ]) {
+    await button("选择对象").click();
+    await dialog.locator('[data-value="' + kind + '"]').click();
+    await dialog.getByRole("button", {name: "关闭"}).click();
+    for (const [system, asset, age] of systems) {
+      await choose(/^(原生特效|特效选择)$/, system);
+      if (await attach.getAttribute("aria-pressed") !== "true") await attach.click();
+      const canvas = page.locator('canvas[data-model="' + asset + '"][data-system="' + system + '"]');
+      for (const side of ["蓝方", "红方"]) {
+        await page.getByRole("combobox", {name: "挂载模型"}).click();
+        await page.getByRole("option", {name: new RegExp("^" + side + " · ")}).click();
+        await canvas.waitFor({ timeout: 8000 });
+        await seek(age);
+        assert.ok(Number(await canvas.getAttribute("data-particles")) > 0, side + " " + system + " at " + age);
+      }
+    }
+  }
   await button("选择对象").click();
   await dialog.locator('[data-value="siege_minion"]').click();
   await dialog.getByRole("button", {name: "关闭"}).click();
@@ -342,7 +377,7 @@ try {
     }
   }
   assert.deepEqual(errors, []);
-  console.log("Gold ward death and stasis, standard aura, cloth and native W, apex fire, laser and impact, evolution turret muzzle, missile and repair, mounted minions, Jinx casts and flight, both Aatrox forms, Gnar releases and swings, Tibbers fire and swipes, voidfish lights and regeneration, and super minion receivers passed.");
+  console.log("Gold ward death and stasis, standard aura, cloth and native W, apex fire, laser and impact, evolution turret muzzle, missile and repair, void gate and spawn, scarecrow, mounted minions, Jinx casts and flight, both Aatrox forms, Gnar releases and swings, Tibbers fire and swipes, voidfish lights and regeneration, and super minion receivers passed.");
 } finally {
   await browser.close();
 }

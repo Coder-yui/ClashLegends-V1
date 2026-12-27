@@ -1,4 +1,5 @@
 import { standardAuraSystem, standardFlagScale, standardLandingSeconds } from "../bindings/demacian-standard";
+import { QueenNestSigns, nestSignLayers, nestSignSeconds } from "../effects/special/queen-nest";
 import { BurrowRocks } from "../effects/special/reksai-rocks";
 import { StandardAura, auraLayers } from "../effects/special/standard-aura";
 import { MirrorPreview } from "./mirror-preview";
@@ -10,6 +11,8 @@ import {
 import { tapRange } from "../effects/bindings/pantheon";
 import { secondsAt, ticksAt } from "../battle/time";
 import { discDeathRate, discShieldRate, discShieldSeconds, discSpawnSeconds } from "../bindings/sun-disc";
+import { voidBirth, voidImpact } from "../bindings/void-spawn";
+import { entrancePath } from "../effects/special/entrance-path";
 import { groundElevation } from "../geometry/model-height";
 import { memo, useEffect, useMemo, useRef, useState } from "react";
 import {
@@ -226,6 +229,7 @@ export function EffectInspector({
   });
   const standardAura = name === standardAuraSystem;
   const custom = customEffectLabels[name];
+  const nest = name === "queen_nest/sleep" || name === "queen_nest/anger" ? name : undefined;
   const shell = name === "apex_turret/shell";
   const laser = name === "heimerdinger/charged";
   const collapse = name === "apex_turret/death";
@@ -256,7 +260,7 @@ export function EffectInspector({
   const [playing, play] = useState(true),
     [age, seek] = useState(0),
     [duration, length] = useState(1);
-  const continuous = standardAura || (!mount?.flight && continuousEmission(name));
+  const continuous = standardAura || nest === "queen_nest/sleep" || (!mount?.flight && continuousEmission(name));
   const [layers, list] = useState<string[]>([]),
     [muted, mute] = useState(new Set<string>());
   const previewMuted = useMemo(() => name === "freeze/iceborn"
@@ -343,11 +347,11 @@ export function EffectInspector({
     let halfHeight = Math.max(440, maxRadius * 1.12, (maxZ - minZ) * 0.60);
     let halfWidth = Math.max(maxRadius, Math.abs(arcX), (normalRange?.width ?? 0) / 2, ...points.map(p => Math.abs(p[0]))) * 1.12;
     if (custom) {
-      halfHeight = standardAura ? maxRadius * 1.18 :
+      halfHeight = nest ? 60 : standardAura ? maxRadius * 1.18 :
         shell ? battleRules.apex_turret.range * .61 : battleRules.apex_turret.splash_radius * 2;
       halfWidth = halfHeight;
     }
-    let focusHeight = shell ? blastHeight : 0;
+    let focusHeight = nest ? 48 : shell ? blastHeight : 0;
     if (name === electrocute || name === stormsurge) {
       // Fit the strike top and the nearest edge of the radius guide in the same view.
       const highestPoint = name === stormsurge ? 1700 * stormsurgeRayScale : electrocuteHeight;
@@ -404,6 +408,7 @@ export function EffectInspector({
     const mountedActors: ParticleActor[] = [];
     let artillery: ApexArtillery | undefined;
     let aura: StandardAura | undefined;
+    let nestSigns: QueenNestSigns | undefined;
     const rocks = name === "reksai/knockup" ? new BurrowRocks() : undefined;
     if (rocks) {
       rocks.prepare();
@@ -551,7 +556,19 @@ export function EffectInspector({
         return ring.sample(time.current, travel, opt.quality === "low", opt.muted);
       });
     }
+    function showNestSign(system: keyof typeof nestSignSeconds) {
+      const signs = nestSigns = new QueenNestSigns();
+      scene.add(signs.root);
+      list(nestSignLayers[system]);
+      if (mount) {
+        surface.dataset.model = mount.profile.asset;
+        setSkinName(mount.profile.asset);
+      }
+      animate(nestSignSeconds[system], () =>
+        signs.sample(system, 0, ticksAt(time.current), options.current.muted));
+    }
     async function loadPreview() {
+      if (nest && !mount) return showNestSign(nest);
       if (standardAura && !mount) return showStandardAura();
       if (custom && !mount) {
         showArtillery(new Vector3(0, blastHeight, 0));
@@ -585,7 +602,15 @@ export function EffectInspector({
         body.position.y = model.elevation;
         const clips = [...asset.animations, ...extraClips];
         const clip = clips.find(c => c.name === mount.clip) ?? clips.find(c => c.name === mount.profile.idle);
-        const action = clip && model.mixer.clipAction(clip).play();
+        const timed = mount.motion?.playback && mount.motion;
+        const action = clip && !timed ? model.mixer.clipAction(clip).play() : undefined;
+        const gateSpit = name === "void_gate/spit";
+        const leap = name === "void_spawn/energy" || name === "void_spawn/glow";
+        const burst = name === "void_spawn/burst";
+        const entrance = name === "void_spawn/trail" || name === "fiddlesticks/respawn_soul";
+        const splat = name === "void_spawn/spawn";
+        const ordinaryDeath = name === "void_spawn/death";
+        if (gateSpit) model.mixer.clipAction(clips.find(c => c.name === mount.profile.idle)!).play();
         if (clip && mount.profile.asset === "sun_disc" && mount.profile.attacks.some(a => a.clip === clip.name)) {
           const idle = clips.find(c => c.name === mount.profile.idle)!;
           model.mixer.clipAction(discBodyClip(idle, clip)).play();
@@ -611,13 +636,18 @@ export function EffectInspector({
         halfWidth = halfHeight;
         if (mount.flight || custom) focus.z = distance / 2;
         orbit.target.copy(focus);
-        camera.position.copy(focus).add(new Vector3(1800, 1400, 2700));
+        if (nest) {
+          // Match the battlefield view of the entrance, including its direction on each side.
+          body.rotation.y = mount.team * Math.PI;
+          camera.position.copy(focus).add(new Vector3(0, 4000 * Math.sin(elevation), 4000 * Math.cos(elevation)));
+        } else camera.position.copy(focus).add(new Vector3(1800, 1400, 2700));
         orbit.update();
         orbit.saveState();
-        if (mount.flight || custom) {
+        if (mount.flight || custom || splat || burst || ordinaryDeath || entrance) {
           model.mixer.setTime(mount.start ?? 0);
           model.root.updateMatrixWorld(true);
         }
+        if (nest) return showNestSign(nest);
         if (!track) {
           const start = mount.start ?? 0;
           const node = shell ? model.socket(mount.sockets[0].bone!) : model.root;
@@ -632,7 +662,7 @@ export function EffectInspector({
         if (name === "demacian_standard/flag" && model.previewBanner) model.previewBanner.visible = false;
         const mountedPolicy = name === "demacian_standard/shield" && mount.kind === "demacian_standard" ? "rig" : sizePolicy(name);
         const dimensions = particleDimensions(mountedPolicy, name, mount.scale, model.effectBody);
-        const receivers = receiverHitSystems.has(name) ? new Map([[1, body]]) : undefined;
+        const receivers = receiverHitSystems.has(name) && !burst ? new Map([[1, body]]) : undefined;
         const chargeMarker = mount.kind === "siege_minion" && clip && name === siegeCharge.cast
           ? attackClipMarker(mount.profile, clip.name) : undefined;
         const mountedLayers = mount.onlyLayers;
@@ -656,6 +686,16 @@ export function EffectInspector({
           }
           effects.add(native.root);
           const release = mount.flight && node ? node.getWorldPosition(new Vector3()) : undefined;
+          // Snapshot one-shot joints before the creature walks or frame 24
+          // moves the attack mesh off the field. The explosion stays put.
+          const detached = (splat || burst || ordinaryDeath) && node ? {
+            position: node.getWorldPosition(new Vector3()),
+            rotation: node.getWorldQuaternion(node.quaternion.clone()).normalize(),
+          } : undefined;
+          if (entrance && clip && node) {
+            const placement = model.root.matrixWorld.clone();
+            native.setFlightPath(entrancePath(clip, model.root, node, (_, matrix) => matrix.copy(placement)));
+          }
           const flight = release && mount.flight ? { ...mount.flight, angle: 0, x: release.x, y: release.y, z: release.z } : undefined;
           const ray = laser && release ? apexBeamFlight(release, new Vector3(0, release.y, 0),
             new Vector3(0, 0, 1), missileOrientation) : undefined;
@@ -664,7 +704,7 @@ export function EffectInspector({
             native.setFlightPath(wardDeathPath(clip, secondsAt(mount.profile.death.ticks), node));
           if (collapse && clip) native.setFlightPath(apexDeathPath(clip, secondsAt(mount.profile.death.ticks),
             model.root.scale.y, model.root.position.clone(), model.root.quaternion.clone()));
-          return { binding, native, node, target, flight, ray };
+          return { binding, native, node, target, flight, ray, detached };
         });
         const offset = new Vector3(), up = new Vector3(0, 1, 0), zero = new Vector3(), aim = new Matrix4();
         const tuning = effectTuning[name]?.offset;
@@ -676,24 +716,42 @@ export function EffectInspector({
         const duration = laser ? beamTravelTime + 1 : collapse ? .95 : regeneration ? voidfish_ranged_single.active_skills[0].duration :
           name === "sun_disc/shield" ? discShieldSeconds : destruction ? track.duration / discDeathRate :
           perfectTiming ? stasisSeconds : tapRange[name] ? track.duration :
+          leap ? battleRules.void_spawn.sacrifice_delay : name === "fiddlesticks/respawn_soul" && clip ? clip.duration :
           mount.flight ? mount.flight.seconds : mount.motion?.end !== undefined ? secondsAt(mount.motion.end) :
           chargeMarker && clip ? clip.duration : track.duration;
+        let lastTick = Infinity;
         animate(duration, () => {
           const opt = options.current;
-          const clipAge = mount.motion && clip
-            ? clipTime(mount.motion, ticksAt(time.current), clip.duration)
-            : time.current + (mount.start ?? 0);
-          // Seeking to the last frame must not loop a one-shot back to its first pose.
-          model.mixer.setTime((build || dying || laser || tapRange[name] || name === "gnar/wallop_cracks") && clip ? Math.min(clipAge, clip.duration - 1e-6) : clipAge);
-          if (dying) model.root.visible = ticksAt(time.current) < mount.profile.death.ticks;
+          const tick = ticksAt(time.current);
+          if (timed) {
+            // Seed the outgoing pose on a late first frame or a backward seek.
+            if (tick < lastTick) model.sample({ ...model.sequence.resolve(timed, 0), blend: 0 }, 0, false);
+            model.sample(model.sequence.resolve(timed, tick), tick, false);
+            lastTick = tick;
+          } else {
+            const clipAge = leap ? time.current / duration * voidImpact.seconds : mount.motion && clip
+              ? clipTime(mount.motion, tick, clip.duration)
+              : time.current + (mount.start ?? 0);
+            // Seeking to the last frame must not loop a one-shot back to its first pose.
+            if (gateSpit && action && clip) action.enabled = clipAge < clip.duration;
+            const hold = build || dying || laser || tapRange[name] || name === "gnar/wallop_cracks" ||
+              ordinaryDeath || splat || entrance || name === "void_gate/spawn" || name === "void_gate/death";
+            model.mixer.setTime(hold && clip ? Math.min(clipAge, clip.duration - 1e-6) : clipAge);
+            if (clip) model.applyClipVisibility(clip.name, action?.time ?? 0);
+          }
+          if (dying || ordinaryDeath) model.root.visible = tick < mount.profile.death.ticks;
+          if (burst) model.root.visible = false;
           const poseTime = action?.time ?? 0;
-          if (clip) model.applyClipVisibility(clip.name, poseTime);
           model.root.updateMatrixWorld(true);
           let inputs = 0, drawn = 0;
-          for (const {binding, native, node, target, flight, ray} of bindings) {
+          for (const {binding, native, node, target, flight, ray, detached} of bindings) {
             const root = native.root;
-            let particleTime = build ? time.current * discSpawnSeconds / duration :
+            let particleTime = leap ? poseTime : build ? time.current * discSpawnSeconds / duration :
               name === "sun_disc/shield" ? time.current * discShieldRate : destruction ? time.current * discDeathRate : sampleTime();
+            if (name === "soul_tentacle/avatar") {
+              native.tentacleSkin = { age: time.current };
+              particleTime = effectPhase(name, time.current, track.duration);
+            }
             if (chargeMarker) {
               root.visible = poseTime < chargeMarker;
               if (!root.visible) continue;
@@ -710,11 +768,13 @@ export function EffectInspector({
               ray.pose(particleTime, root.position, root.quaternion);
             } else if (flight) native.previewMotion(particleTime, flight);
             else {
-              if (binding.ground) root.position.set(binding.x ?? 0, 0, binding.z ?? 0);
+              if (detached) root.position.copy(detached.position);
+              else if (binding.ground) root.position.set(binding.x ?? 0, 0, binding.z ?? 0);
               else if (node) node.getWorldPosition(root.position);
               else if (binding.anchor) model.bodyPoint(binding.anchor, root.position);
               else root.position.copy(model.root.position);
               if (binding.yaw !== undefined) root.rotation.set(0, binding.yaw, 0);
+              else if (detached) root.quaternion.copy(detached.rotation);
               else if (node) node.getWorldQuaternion(root.quaternion).normalize();
               root.position.y -= attachmentHeight(binding, dimensions);
             }
@@ -726,7 +786,10 @@ export function EffectInspector({
             if (tuning) root.position.add(offset.fromArray(tuning).multiplyScalar(dimensions.scale).applyQuaternion(root.quaternion));
             camera.getWorldDirection(native.viewDirection);
             native.sample(particleTime, opt.quality, opt.muted, name !== "demacian_standard/flag",
+              name === "void_spawn/trail" ? voidBirth.duration :
+              name === "void_gate/spawn" ? battleRules.void_gate.deploy_time :
               ray && particleTime >= ray.seconds ? ray.seconds : Infinity);
+            if (name === "soul_tentacle/avatar") model.useTentacleAvatar(native.drawn > 0);
             inputs |= native.inputs;
             drawn += native.drawn;
           }
@@ -880,6 +943,7 @@ export function EffectInspector({
       }
       for (const native of mountedActors) native.dispose();
       aura?.dispose();
+      nestSigns?.dispose();
       artillery?.dispose();
       regeneration?.dispose();
       rig?.dispose();
@@ -945,6 +1009,8 @@ export function EffectInspector({
           {name === "evolution_turret/missile" && <p>从 Rocket 追踪目标。挂载时整组沿局部 Z 上移 52，弹速 {battleRules.evolution_turret.projectile_speed}。</p>}
           {name === "evolution_turret/spawn" && <p>仅在海克斯修复时播放，部署和唤醒时不播放。</p>}
           {shell && <p>Attack1 第 12.95 帧从武器骨出弹，射程 {battleRules.apex_turret.range}，速度 {battleRules.apex_turret.projectile_speed}。</p>}
+          {nest === "queen_nest/sleep" && <p>巢穴就绪后，先浮起一个 Z，再依次出现第二个和第三个。女王出巢后停止。</p>}
+          {nest === "queen_nest/anger" && <p>唤醒时替换睡眠标记，持续 {nestSignSeconds[nest]} 秒。空巢不再显示标记。</p>}
           {standardAura && <p>落地时鼓舞波向外扩散，就绪后光环常驻，半径 {demacian_standard.haste_aura_radius / mapTile} 格。范围内友方部队和普通建筑攻速提升 {Math.round((demacian_standard.haste_aura_multiplier - 1) * 100)}%。</p>}
           {name === "apex_turret/blast" && <p>地面冲击环半径 {battleRules.apex_turret.splash_radius}，火团与余烬持续 0.5 秒。</p>}
           {laser && mount && <p>Attack_Beam 第 13 帧从武器骨出弹，沿炮台正前方穿透。</p>}
@@ -959,6 +1025,8 @@ export function EffectInspector({
           {swipe && <p>{swipe.clip === "annietibbers_attack1" ? "Attack1 · 右爪下扫" : "Attack2 · 左爪上撩"} · 挂点 {swipe.sockets[0].bone} · 动作开始后 {swipe.start} 秒</p>}
           {kind === "airdrop_bear" && !swipe && <p>外圈标出本次施放半径。提伯斯下落时，内圈从外沿收至落点。</p>}
           {kind === "lightning" && <p>地面预警圈直接取本次施放半径</p>}
+          {name === "void_spawn/burst" && <p>攻城动作第 23 帧锁定引导骨。实战中爆炸位置取建筑近侧。</p>}
+          {name === "void_spawn/spawn" && <p>单只虚空兽出生动作第 18 帧锁定头顶骨，地面烟尘保留原始偏移。</p>}
         </div>
         {receiverHitSystems.has(name) && <p>受击遮挡 · {nativeHitTerrain.has(name)
           ? "可透过受击者，地面按各层原生深度设置遮挡，前景单位仍可遮挡。"
