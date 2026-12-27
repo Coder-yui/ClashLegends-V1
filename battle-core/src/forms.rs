@@ -56,6 +56,14 @@ impl UnitDef {
             .is_some_and(|s| s.get("timed_revival_id").is_some())
     }
 }
+
+impl crate::Actor {
+    // A standalone practice egg has the same body but no pending hatch.
+    pub(crate) fn reviving(&self) -> bool {
+        self.revert.is_some() && self.def.is_revival_form()
+    }
+}
+
 impl Battle {
     pub(crate) fn replace_form(
         &mut self,
@@ -164,7 +172,10 @@ impl Battle {
         let Ok(old) = self.replace_form(id, form, HealthOnChange::Full, Some(1)) else {
             return false;
         };
+        self.classic.casts.cancel_unreleased(id);
+        self.end_current_cast(id);
         let a = self.actors.get_mut(&id).unwrap();
+        a.activity = crate::Activity::Idle;
         a.lives -= 1;
         a.controls = Default::default();
         a.finish_control_presentation(self.tick);

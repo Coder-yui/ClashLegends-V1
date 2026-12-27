@@ -175,6 +175,7 @@
 		"speed": 0.0,
 		"timed_revival_delay": 3.0,
 		"timed_revival_id": "anivia",
+		"timed_revival_unstoppable": true,
 		"type": "unit"
 	},
 	"apex_turret": {
@@ -3662,7 +3663,7 @@
 				"kind": "aftershock",
 				"max_uses": 1,
 				"name": "余震",
-				"radius": 110.0
+				"radius": 120.0
 			}
 		],
 		"building_only": false,

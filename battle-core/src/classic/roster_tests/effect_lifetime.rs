@@ -322,6 +322,57 @@ fn independent_ground_pulses_survive_control_before_or_after_channel_contact() {
 }
 
 #[test]
+fn tibbers_melee_hits_follow_the_aura_past_the_attack_speed_bonus() {
+    for enhanced in [false, true] {
+        let mut g = game("airdrop_bear", 0);
+        let at = Point::new(260., 820.);
+        let target = g
+            .battle
+            .spawn(Team::Red, at + Point::new(60., 0.), target_dummy(5000))
+            .unwrap();
+        play_mode(&mut g, "airdrop_bear", at, enhanced).unwrap();
+        for _ in 0..35 {
+            g.step(&[]);
+        }
+        let bear = g
+            .battle
+            .actors
+            .values()
+            .find(|a| a.def.key == "tibbers")
+            .unwrap();
+        let id = bear.id;
+        let end = bear.deploy_start + 5 * crate::TICKS_PER_SECOND;
+        assert_eq!(bear.empowerment.map(|b| b.until), enhanced.then_some(end));
+        for _ in 0..160 {
+            g.step(&[]);
+        }
+        let mut swings = [0, 0];
+        let mut burns = 0;
+        for event in g.drain_events() {
+            if let Fact::Damage {
+                source,
+                target: to,
+                contact,
+                ..
+            } = event.fact
+            {
+                if source != id || to != target {
+                    continue;
+                }
+                if let Some(hit) = contact {
+                    assert_eq!(hit.buff, enhanced);
+                    swings[usize::from(event.tick >= end)] += 1;
+                } else {
+                    burns += 1;
+                }
+            }
+        }
+        assert!(swings.iter().all(|&n| n > 0));
+        assert_eq!(burns > 0, enhanced);
+    }
+}
+
+#[test]
 fn a_spell_attached_to_a_summon_uses_the_summons_clock_and_control() {
     for kind in [Stun, Freeze, Stasis] {
         let mut g = game("airdrop_bear", 0);

@@ -36,7 +36,7 @@
     {
       "id": "anivia",
       "name": "艾尼维亚（冰晶凤凰）",
-      "description": "远程飞行法师。首次致死时化为165生命的蛋，存活3秒后满血复生。冰雪风暴持续造成伤害和减速。",
+      "description": "远程飞行法师。首次致死时化为165生命的蛋。复生期间不可阻挡，仍可被击破。蛋存活3秒后满血复生。冰雪风暴持续造成伤害和减速。",
       "type": "unit",
       "cost": 5,
       "image": "/play/media/anivia.webp",
@@ -1316,7 +1316,7 @@
         {
           "id": "target_dummy.aftershock",
           "name": "余震",
-          "description": "获得60%减伤，持续2.5秒。到期对半径110内的地面与空中敌人造成80伤害。提前死亡或凝滞中到期不爆炸。",
+          "description": "获得60%减伤，持续2.5秒。到期对半径120内的地面与空中敌人造成80伤害。提前死亡或凝滞中到期不爆炸。",
           "image": "/play/media/battle/target_dummy_0.webp"
         }
       ]

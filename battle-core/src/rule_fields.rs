@@ -68,7 +68,7 @@ const TRAITS: &str = "interval active_skills assist_conversion_building_id
     team_attack_boost_first_delay team_attack_boost_forge_duration team_attack_boost_interval
     team_attack_boost_multiplier team_attack_boost_release_time terrain_entry_heal
     terrain_entry_speed_multiplier terrain_traversal
-    timed_revival_delay timed_revival_id tower_execute_ratio tower_ruin_foundation
+    timed_revival_delay timed_revival_id timed_revival_unstoppable tower_execute_ratio tower_ruin_foundation
     transform_after_hits transform_duration transformed_stats type";
 
 const SPELL: &str = "cost name spell_kind type";
@@ -200,7 +200,7 @@ const FLAGS: &str =
     requires_full_resource resource_consume_only_full river_traversal sacrifice_source selectable
     shield_decay shield_on_cast_start skill_resource_block_during_cast
     skill_resource_passive splash_on_release summon_prefer_outward terrain_traversal tower_ruin_foundation
-    transform_source unlimited_uses untargetable uses_skill_resource";
+    timed_revival_unstoppable transform_source unlimited_uses untargetable uses_skill_resource";
 
 const NAMES: &str = " alternate_kind assist_conversion_building_id assist_conversion_unit_id
     death_replacement_id death_spawn_id death_spawn_side deploy_zone
@@ -720,7 +720,14 @@ fn body_traits(v: &Value) -> Result<(), String> {
     if v.get("death_replacement_id").is_some() != v.get("death_replacement_charges").is_some() {
         return Err("death_replacement_id and death_replacement_charges must be paired".into());
     }
-    if v.get("timed_revival_id").is_some() || v.get("timed_revival_delay").is_some() {
+    if [
+        "timed_revival_id",
+        "timed_revival_delay",
+        "timed_revival_unstoppable",
+    ]
+    .iter()
+    .any(|k| v.get(k).is_some())
+    {
         require_positive(v, &["timed_revival_delay"])?;
         if v.get("timed_revival_id").is_none() {
             return Err("missing timed_revival_id".into());
@@ -1060,6 +1067,12 @@ mod tests {
         for id in ["anivia", "anivia_egg"] {
             validate_revival(&rules, id).unwrap();
         }
+        let mut invalid = rules["anivia"].clone();
+        invalid["timed_revival_unstoppable"] = json!(true);
+        assert!(validate(&invalid).is_err());
+        invalid = rules["anivia_egg"].clone();
+        invalid["timed_revival_unstoppable"] = json!(1);
+        assert!(validate(&invalid).is_err());
         rules["anivia_egg"]["timed_revival_id"] = json!("melee_minion");
         for id in ["anivia", "anivia_egg"] {
             assert!(validate_revival(&rules, id).is_err());

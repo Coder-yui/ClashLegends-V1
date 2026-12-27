@@ -1230,6 +1230,64 @@ fn minion_card_deployments_play_one_birth_at_each_members_position() {
 }
 
 #[test]
+fn void_regeneration_hits_keep_the_release_state_across_cast_expiry_and_death() {
+    // The first and third attacks leave on T32 and T82. Keep them in flight
+    // while regeneration starts, expires, or replaces their shooter.
+    for (cast, release, kill, expected) in [
+        (33, 32, false, false),
+        (24, 82, false, true),
+        (24, 32, true, true),
+    ] {
+        let mut w = Workbench::new();
+        let fish = w
+            .deploy(
+                "voidfish_ranged_single",
+                Some("虚空再生"),
+                Team::Blue,
+                Point::new(380., 940.),
+            )
+            .unwrap()
+            .unwrap();
+        w.deploy(
+            "training_unit_dummy",
+            None,
+            Team::Red,
+            Point::new(380., 820.),
+        )
+        .unwrap();
+        let mut shot = None;
+        let mut hit = None;
+        while w.game.tick() < release + 10 {
+            if w.game.tick() == cast {
+                w.cast(fish).unwrap();
+            }
+            if kill && w.game.tick() == release + 1 {
+                w.kill(fish).unwrap();
+            }
+            w.step();
+            for event in w.facts() {
+                match event.fact {
+                    crate::Fact::Fired(id, _, p) if id == fish && event.tick == release => {
+                        shot = Some(p);
+                    }
+                    crate::Fact::ProjectileHit {
+                        projectile, attack, ..
+                    } if Some(projectile) == shot => {
+                        assert!(event.tick > release + 1);
+                        if release == 82 {
+                            assert!(event.tick >= cast + 60);
+                        }
+                        assert_eq!(hit.replace(attack.buff), None);
+                    }
+                    _ => {}
+                }
+            }
+        }
+        assert_eq!(hit, Some(expected), "cast {cast}, release {release}");
+    }
+}
+
+#[test]
 fn void_regeneration_redeploys_each_fish_once_at_its_death_site() {
     for (key, skill, count) in [
         ("voidfish_ranged_single", "虚空再生", 1),

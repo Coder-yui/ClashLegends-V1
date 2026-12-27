@@ -229,12 +229,7 @@ impl Battle {
                 self.extend_form_on_kill(killer, &a);
             }
             self.card_death(&a, &mut blasts);
-            if let Some(spawn) = a
-                .card_state
-                .lifecycle
-                .death_spawn
-                .filter(|s| self.tick < s.until)
-            {
+            if let Some(spawn) = a.card_state.lifecycle.regeneration(self.tick) {
                 // Deploy a fresh, unskilled unit at the death site. Only the seat carries over.
                 if let Ok(child) = self.spawn_near(a.team, a.pos, units::unit(spawn.key)) {
                     self.actors

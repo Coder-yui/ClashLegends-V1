@@ -68,7 +68,7 @@ impl Battle {
         self.landed_resource(source, target, hit);
         let HitOutcome::Applied {
             base_damage,
-            filter,
+            projectile,
         } = outcome
         else {
             return;
@@ -136,13 +136,6 @@ impl Battle {
         if sk["kind"] == "channeled_attack" {
             if let Some(a) = self.actors.get_mut(&source) {
                 let duration = crate::time::ceil_ticks(stat(sk, "duration", 0.));
-                let ctx = crate::timeline::Origin {
-                    caster: source,
-                    team: a.team,
-                    source_pos: a.pos,
-                    origin: pos,
-                    direction: a.facing,
-                };
                 let interrupts = crate::control_rules::Blockers::cast_interrupts(
                     sk,
                     crate::control_rules::SkillPhase::Channel,
@@ -153,16 +146,37 @@ impl Battle {
                     target,
                     interrupts,
                 };
-                // The projectile may have been released before the caster
-                // was disabled. Its independent ground effect still lands.
-                let mut sound = a.action_origin();
-                sound.action = "channel";
                 if a.can_channel(channel) {
                     a.card_state.presentation.visual_action =
                         Some(("channel", self.tick, channel.until));
                     a.card_state.cast.channel = Some(channel);
                     let _ = self.apply_control(target, Control::Stun, source, duration, self.tick);
                 }
+            }
+            // The admitted strike owns the zone even when there is no
+            // caster left to maintain the channel and its stun.
+            let caster = self.actors.get(&source);
+            if let Some(shot) =
+                projectile.or_else(|| caster.map(crate::projectiles::ContactSource::from))
+            {
+                let ctx = crate::timeline::Origin {
+                    caster: source,
+                    team: shot.filter.team,
+                    source_pos: shot.filter.source,
+                    origin: pos,
+                    direction: caster
+                        .map(|a| a.facing)
+                        .or_else(|| (pos - shot.filter.source).unit())
+                        .unwrap_or(crate::Point::new(0., 1.)),
+                };
+                let sound = crate::ActionOrigin {
+                    owner: source,
+                    kind: shot.kind,
+                    team: shot.filter.team,
+                    form: shot.form,
+                    action: "channel",
+                    spell: false,
+                };
                 self.ground_pulses(ctx, sound, sk);
             }
         }
@@ -229,7 +243,9 @@ impl Battle {
             }
         }
         if let Some(radius) = hit.splash_after_primary() {
-            let Some(filter) = filter.or_else(|| self.actors.get(&source).map(AttackFilter::from))
+            let Some(filter) = projectile
+                .map(|shot| shot.filter)
+                .or_else(|| self.actors.get(&source).map(AttackFilter::from))
             else {
                 return;
             };

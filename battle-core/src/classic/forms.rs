@@ -164,6 +164,7 @@ impl Battle {
         a.card_state.forms.hits = 0;
         a.card_state.forms.hit_form.complete(None);
         a.card_state.attacks.hit_haste = None;
+        a.card_state.attacks.kayle_enrage = None;
         // The ground cycle ends with the thrust. Its following slot is the
         // first ordinary attack, including after a carried thrust hits a unit.
         a.card_state.attacks.swing = if carry_passive {
@@ -297,9 +298,21 @@ impl Battle {
             .filter(|_| a.effects_enabled() && std::ptr::eq(s, released))
         {
             let (_, stacks, _) = a.card_state.attacks.hit_haste.unwrap_or_default();
-            let next = (stacks + 1).min(stat(s, "hit_haste_max_stacks", 1.) as u8);
+            let cap = stat(s, "hit_haste_max_stacks", 1.) as u8;
+            let next = (stacks + 1).min(cap);
+            let end = self.tick + u64::from(ceil_ticks(stat(s, "hit_haste_duration", 0.)));
+            if next == cap && matches!(a.def.key, "kayle" | "kayle_ranged") {
+                // Refresh the existing wing material without restarting its blend.
+                let start = a
+                    .card_state
+                    .attacks
+                    .kayle_enrage
+                    .filter(|&(_, until)| stacks == cap && until >= self.tick)
+                    .map_or(self.tick, |(start, _)| start);
+                a.card_state.attacks.kayle_enrage = Some((start, end));
+            }
             a.card_state.attacks.hit_haste = Some((
-                self.tick + u64::from(ceil_ticks(stat(s, "hit_haste_duration", 0.))),
+                end,
                 next,
                 (1000. * (1. + gain * f64::from(next))).round() as u16,
             ));

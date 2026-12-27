@@ -26,6 +26,10 @@ impl Actor {
         self.card_state.status.field.filter(|&(_, end)| tick < end)
     }
 
+    pub(crate) fn burning_aura_active(&self) -> bool {
+        self.card_state.lifecycle.burning_aura && self.effects_enabled()
+    }
+
     pub(crate) fn skill_buff_start(&self, tick: u64) -> Option<u64> {
         let state = &self.card_state;
         if let Some((start, _)) = self.active_field(tick) {

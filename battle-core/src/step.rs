@@ -147,6 +147,7 @@ impl Battle {
         let mut out = combat::Effects::new(self.next_id, self.tick);
         for a in self.actors.values_mut() {
             let start = out.facts.len();
+            let prior_link = a.drain.targets.first().copied();
             if a.ready_tick > self.tick {
                 a.activity = Activity::Deploying;
             } else if let Some(form) = a
@@ -197,7 +198,12 @@ impl Battle {
                 a.card_state.status.last_stealth_break = self.tick;
                 a.hidden_until = 0;
             }
-            a.publish_activity(self.tick, cycle, &mut out.facts);
+            // A new beam receiver owns a fresh contact clock. The same
+            // receiver's damage segments still share one continuous action.
+            let switched = a.activity == Activity::Channeling
+                && matches!(a.def.action, Action::Beam { .. })
+                && prior_link != a.drain.targets.first().copied();
+            a.publish_activity(self.tick, cycle || switched, &mut out.facts);
         }
         self.next_id = out.next_id;
         self.classic.attack_waves.extend(out.waves);

@@ -111,7 +111,11 @@ pub(crate) fn decide(
     // An effigy never turns to a recipient. Its mobile form faces the
     // initial target until the next round, unless movement takes over.
     let fixed_drain = a.def.role.structure() && matches!(a.def.action, Action::Drain { .. });
-    if !fixed_drain && a.drain.active_left == 0 && a.drain.pause_left == 0 {
+    // A single-target breath follows its receiver even in mid-segment.
+    // Only the multi-target drain holds its aim for an entire round.
+    if matches!(a.def.action, Action::Beam { .. })
+        || (!fixed_drain && a.drain.active_left == 0 && a.drain.pause_left == 0)
+    {
         a.facing = (b.pos - a.pos).unit().unwrap_or(a.facing);
     }
     match a.def.action {

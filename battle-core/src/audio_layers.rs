@@ -220,7 +220,7 @@ impl Actor {
             && !s.cast.attack_locked(tick)
             && !self.disabled()
         {
-            state("continuous_attack", 0, false);
+            state("continuous_attack", 0, key == "aurelionsol");
         }
         if tick >= self.ready_tick
             && (self.activity == Activity::Idle || key == "nexus")
@@ -279,7 +279,7 @@ impl Actor {
         if key == "sion" && form && tick >= self.ready_tick {
             state("berserk", self.ready_tick, true);
         }
-        if key == "anivia_egg" {
+        if self.reviving() {
             state("revival", self.deploy_start, false);
         }
         if s.lifecycle.burning_aura {

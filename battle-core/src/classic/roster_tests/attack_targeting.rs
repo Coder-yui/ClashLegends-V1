@@ -649,6 +649,7 @@ fn a_breath_rechecks_on_target_switch_or_reconnection_before_the_second_ends() {
     let (mut b, src) = arena("aurelionsol");
     let first = dummy(&mut b, src, 45.);
     let other = dummy(&mut b, src, 99.);
+    b.actors.get_mut(&other).unwrap().pos = AT + Point::new(0., -140.);
     b.step(&[]);
     b.actors.get_mut(&first).unwrap().effect_shield_until = 100;
     until(&mut b, 5);
@@ -656,6 +657,8 @@ fn a_breath_rechecks_on_target_switch_or_reconnection_before_the_second_ends() {
     b.control(first, Control::Stasis, 2).unwrap();
     b.step(&[]);
     assert_eq!(b.actors[&src].drain.targets, [other]);
+    assert_eq!(b.actors[&src].since, b.tick);
+    assert_eq!(b.actors[&src].facing, Point::new(0., -1.));
     b.control(other, Control::Stasis, 5).unwrap();
     until(&mut b, 8);
     assert_eq!(b.actors[&first].effect_shield_until, 0);

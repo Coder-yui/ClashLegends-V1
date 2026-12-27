@@ -47,8 +47,14 @@ impl Actor {
             // The last Hyper Charge shot consumes the buff before its launch and hit cues.
             buff: if self.burst_attack(tick).is_some() {
                 a.is_some_and(|attack| attack.hyper_charge == Some(true))
+            } else if self.def.key == "tibbers" {
+                // Furious Arrival's aura outlasts the five-second attack speed bonus.
+                self.burning_aura_active()
             } else {
+                // Void Regeneration is a death trigger. Snapshot it for the
+                // projectile without changing the fish's attack animation.
                 self.active_skill_buff(tick)
+                    || self.card_state.lifecycle.regeneration(tick).is_some()
             },
             immune: self.control_immune(tick),
         }

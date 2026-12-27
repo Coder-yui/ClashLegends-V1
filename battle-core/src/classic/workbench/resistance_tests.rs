@@ -470,6 +470,94 @@ fn kick_stun_protection_is_not_immunity_and_dodge_prevents_both_controls() {
 }
 
 #[test]
+fn egg_resists_only_hard_control_from_lethal_hit_until_hatch() {
+    let (mut w, id) = ready("anivia", "anivia.glacial-storm");
+    w.control(id, Control::Freeze).unwrap();
+    assert!(w.game.battle.actors[&id].has(Control::Freeze));
+    w.kill(id).unwrap();
+    let b = &mut w.game.battle;
+    let born = b.tick;
+    let egg = &b.actors[&id];
+    assert_eq!((egg.def.key, egg.hp), ("anivia_egg", 165));
+    assert!(egg.reviving() && egg.frozen_pose.is_none());
+    let enemy = b
+        .spawn(Team::Red, egg.pos + Point::new(120., 0.), UnitDef::melee())
+        .unwrap();
+    b.actors.get_mut(&enemy).unwrap().def.action = Action::Idle;
+    for kind in [
+        Control::Stun,
+        Control::Freeze,
+        Control::Root,
+        Control::Taunt,
+        Control::Stasis,
+    ] {
+        assert_eq!(b.control_from(id, kind, enemy, 90), Err(Error::Controlled));
+    }
+    force_attempts(b, id);
+    assert!(b.actors[&id].controls.types().is_empty());
+    assert_eq!(cues(&mut w, id), [Resistance::Unstoppable]);
+    let b = &mut w.game.battle;
+    b.apply_slow(id, enemy, 600, 700, born + 20);
+    b.apply_blind(id, 1);
+    b.control(id, Control::Silence, 20).unwrap();
+    b.commit(vec![Change::delivered(enemy, id, -164)]);
+    let egg = &b.actors[&id];
+    assert_eq!(
+        (egg.hp, egg.blind, egg.effective_slows()),
+        (1, 1, (600, 700))
+    );
+    assert!(egg.has(Control::Silence) && egg.accepts_attraction());
+    assert!(cues(&mut w, id).is_empty());
+    steps(&mut w, 59);
+    w.control(id, Control::Stasis).unwrap();
+    assert_eq!(cues(&mut w, id), [Resistance::Unstoppable]);
+    let egg = &w.game.battle.actors[&id];
+    assert!(egg
+        .audio_states(born + 59)
+        .iter()
+        .any(|s| s.name == "revival" && s.serial == born));
+    w.step();
+    let bird = &w.game.battle.actors[&id];
+    assert_eq!((bird.def.key, bird.hp, bird.lives), ("anivia", 620, 0));
+    assert!(!bird.reviving() && bird.controls.types().is_empty());
+    w.control(id, Control::Stun).unwrap();
+    assert!(w.game.battle.actors[&id].has(Control::Stun));
+    assert!(cues(&mut w, id).is_empty());
+    w.kill(id).unwrap();
+    assert!(!w.game.battle.actors.contains_key(&id));
+}
+
+#[test]
+fn revival_protection_requires_both_a_pending_hatch_and_the_configured_flag() {
+    let (mut w, id) = ready("anivia", "anivia.glacial-storm");
+    let direct = w
+        .deploy("anivia_egg", None, Team::Blue, Point::new(220., 900.))
+        .unwrap()
+        .unwrap();
+    w.kill(id).unwrap();
+    let egg = w.game.battle.actors.get_mut(&id).unwrap();
+    let mut rules = egg.def.rules.unwrap().clone();
+    rules["timed_revival_unstoppable"] = json!(false);
+    egg.def.rules = Some(Box::leak(Box::new(rules)));
+    assert!(egg.reviving());
+    for target in [id, direct] {
+        w.control(target, Control::Freeze).unwrap();
+        let a = &w.game.battle.actors[&target];
+        assert!(a.has(Control::Freeze));
+        assert_eq!(
+            a.audio_states(w.game.tick())
+                .iter()
+                .any(|s| s.name == "revival"),
+            target == id
+        );
+    }
+    w.kill(id).unwrap();
+    steps(&mut w, 61);
+    assert!(!w.game.battle.actors.contains_key(&id));
+    assert_eq!(w.game.battle.actors[&direct].def.key, "anivia_egg");
+}
+
+#[test]
 fn generic_unstoppable_does_not_suppress_any_soft_control() {
     let (mut w, id) = ready("masteryi", "masteryi.highlander");
     let b = &mut w.game.battle;

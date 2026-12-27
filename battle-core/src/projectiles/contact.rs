@@ -45,7 +45,35 @@ pub(crate) struct Contact {
     pub(super) projectile: Id,
     pub(super) target: Id,
 }
+
+/// Information that must survive the shooter, including for an area
+/// created only after a recipient has admitted the primary hit.
+#[derive(Clone, Copy)]
+pub(crate) struct ContactSource {
+    pub filter: AttackFilter,
+    pub kind: &'static str,
+    pub form: bool,
+}
+
+impl From<&crate::Actor> for ContactSource {
+    fn from(actor: &crate::Actor) -> Self {
+        Self {
+            filter: AttackFilter::from(actor),
+            kind: actor.base_kind(),
+            form: actor.card_state.forms.changed,
+        }
+    }
+}
+
 impl Contact {
+    pub(crate) fn source(&self) -> ContactSource {
+        ContactSource {
+            filter: self.filter,
+            kind: self.source_kind,
+            form: self.attack.form,
+        }
+    }
+
     pub(crate) fn defended(self, battle: &mut Battle, defense: Defense) {
         battle.emit(Fact::ProjectileDefended {
             projectile: self.projectile,
@@ -82,6 +110,7 @@ impl Contact {
         }
         battle.emit(Fact::ProjectileHit {
             trigger: ProjectileTrigger::Recipient,
+            action: None,
             path,
             attack,
             direction,
@@ -123,6 +152,7 @@ impl Touch {
             // The interceptor fixes the point, but does not own the blast.
             events.push(Fact::ProjectileHit {
                 trigger: ProjectileTrigger::FirstContact,
+                action: (!shot.cast_action.is_empty()).then_some(shot.cast_action),
                 path,
                 attack: shot.attack_context,
                 direction: None,

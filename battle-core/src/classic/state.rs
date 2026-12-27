@@ -1,5 +1,6 @@
 //! World-level effects can outlive their source. Per-actor state survives
-//! form changes, including pending combat and the equipped skill.
+//! normal form changes, including pending combat and the equipped skill.
+//! A lethal replacement specifically cancels the old body's unfinished cast.
 use super::abilities::DeathSpawn;
 use crate::{Id, Point, Team};
 use serde_json::Value;
@@ -61,6 +62,7 @@ pub(crate) struct AttacksState {
     pub(crate) burst: Option<(u64, u8, f64)>,
     pub(crate) repeat_hits: std::collections::BTreeMap<Id, u8>,
     pub(crate) hit_haste: Option<(u64, u8, u16)>,
+    pub(super) kayle_enrage: Option<(u64, u64)>,
     pub(crate) structure_haste: Option<(u64, u64)>,
     pub(crate) structure_hits: std::collections::BTreeMap<Id, u64>,
 }
@@ -152,6 +154,12 @@ pub(crate) struct LifecycleState {
     pub(crate) void_birth_origin: Option<Point>,
     pub(crate) void_gate_origin: Option<Point>,
     pub(crate) burning_aura: bool,
+}
+
+impl LifecycleState {
+    pub(crate) fn regeneration(&self, tick: u64) -> Option<DeathSpawn> {
+        self.death_spawn.filter(|s| tick < s.until)
+    }
 }
 
 #[derive(Default, Debug, Clone)]

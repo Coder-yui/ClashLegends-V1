@@ -219,6 +219,10 @@ fn falling_star_stops_and_then_restarts_the_basic_beam_sound() {
         g.tick(),
         "continuous_attack"
     ));
+    assert!(g.battle.actors[&caster]
+        .audio_states(g.tick())
+        .iter()
+        .any(|state| state.name == "continuous_attack" && state.looping));
     g.players[0].gold = 10;
     cast(&mut g).unwrap();
     let end = g.battle.actors[&caster].card_state.cast.end;

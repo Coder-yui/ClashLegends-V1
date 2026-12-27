@@ -224,9 +224,12 @@ impl Battle {
         if Blockers::POSE.contains(cause) {
             self.cancel_owned_areas(id);
         }
-        if !stage.interrupts(cause) {
-            return;
+        if stage.interrupts(cause) {
+            self.end_current_cast(id);
         }
+    }
+
+    pub(crate) fn end_current_cast(&mut self, id: Id) {
         let a = self.actors.get_mut(&id).unwrap();
         let state = &mut a.card_state;
         let cast_end = state.cast.end;

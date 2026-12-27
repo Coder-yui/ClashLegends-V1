@@ -15,6 +15,8 @@ pub(crate) use shields::Shields;
 enum Strike {
     Primary(Attack),
     Secondary(StrikeType),
+    // Index in the swept wave batch, retained until all defenses settle.
+    Wave(usize),
     Connection(Option<u64>),
     // Batch-local index of this segment's first submitted contact. Two
     // releases by one source at the same tick must never share a reward.
@@ -40,7 +42,7 @@ impl Strike {
         match self {
             Self::Primary(hit) | Self::Area { hit, .. } => hit.strike_type(),
             Self::Secondary(kind) => kind,
-            Self::Connection(_) => StrikeType::Skill,
+            Self::Connection(_) | Self::Wave(_) => StrikeType::Skill,
         }
     }
 }
@@ -90,6 +92,12 @@ impl Change {
     pub fn strike(source: Id, target: Id, damage: i32, kind: StrikeType) -> Self {
         Self {
             strike: Some(Strike::Secondary(kind)),
+            ..Self::new(source, target, -damage)
+        }
+    }
+    pub(crate) fn wave(source: Id, target: Id, damage: i32, index: usize) -> Self {
+        Self {
+            strike: Some(Strike::Wave(index)),
             ..Self::new(source, target, -damage)
         }
     }
@@ -202,7 +210,7 @@ pub(crate) enum HitOutcome {
     Applied {
         /// Before any recipient's marks, mitigation, shields or HP cap.
         base_damage: i32,
-        filter: Option<crate::targeting::AttackFilter>,
+        projectile: Option<crate::projectiles::ContactSource>,
     },
 }
 
@@ -349,7 +357,7 @@ impl Battle {
             }
             return;
         }
-        let filter = projectile.as_ref().map(|c| c.filter);
+        let shot = projectile.as_ref().map(Contact::source);
         if let Some(contact) = projectile {
             contact.resolve(self);
         }
@@ -435,6 +443,9 @@ impl Battle {
         if let Some((origin, phase)) = heal_cast.map(|cast| (cast, "spell:hit")).or(sound) {
             self.impact_phase(origin, phase, position, target);
         }
+        if let Some(Strike::Wave(index)) = strike {
+            self.wave_impact(index, position, target);
+        }
         if amount < 0 {
             self.emit(Fact::Damage {
                 contact,
@@ -477,7 +488,7 @@ impl Battle {
                     target,
                     hit,
                     outcome: HitOutcome::Applied {
-                        filter,
+                        projectile: shot,
                         base_damage: -input.amount,
                     },
                 },

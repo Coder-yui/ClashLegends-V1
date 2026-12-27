@@ -5,7 +5,7 @@ use crate::skills::RANGE_EPS;
 use crate::targeting::{AttackFilter, Body, Perception};
 use crate::vitals::Change;
 use crate::{Actor, Battle, Fact, Id, Point, Projectile};
-pub(crate) use contact::Contact;
+pub(crate) use contact::{Contact, ContactSource};
 pub use contact::{ContactPath, Defense, ProjectileTrigger};
 use flight::Travel;
 

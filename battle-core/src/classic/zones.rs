@@ -64,6 +64,13 @@ impl Battle {
         zone.id = self.next_id;
         zone.sound.owner = zone.id;
         self.next_id += 1;
+        // A released star is its own emitter, including its warning sound.
+        if matches!(zone.stage, Phase::Impact)
+            && zone.spec["independent_on_creation"] == true
+            && zone.spec["zone_duration"].as_f64().unwrap_or(0.) <= 0.
+        {
+            self.action_phase(zone.sound, "@start", zone.ctx.origin, None);
+        }
         self.emit(crate::Fact::AreaStarted(zone.id));
         self.classic.zones.push(zone);
     }
@@ -76,9 +83,6 @@ impl Battle {
     ) {
         ctx.origin = ctx.origin + ctx.direction * stat(s, "forward_distance", 0.);
         let sound = self.actors[&ctx.caster].action_origin();
-        if s["independent_on_creation"] == true && s["zone_duration"].as_f64().unwrap_or(0.) <= 0. {
-            self.action_phase(sound, "@start", ctx.origin, None);
-        }
         self.start_zone(Zone {
             born: self.tick,
             sound,
@@ -239,6 +243,7 @@ impl Battle {
 
 pub(crate) struct Wave {
     sound: crate::ActionOrigin,
+    played_impact: bool,
     ctx: Origin,
     start: u64,
     travel: f64,
@@ -287,6 +292,7 @@ impl Wave {
         let origin = a.pos + direction * a.def.radius;
         Self {
             sound: a.action_origin(),
+            played_impact: false,
             ctx: Origin {
                 caster: a.id,
                 team: a.team,
@@ -303,11 +309,24 @@ impl Wave {
     }
 }
 impl Battle {
+    pub(crate) fn wave_impact(&mut self, index: usize, position: crate::Point, target: Id) {
+        let wave = &mut self.classic.attack_waves[index];
+        // Every accepted recipient gets Enraged_Tar. Only the first contact
+        // of this wave carries the impact sound.
+        let phase = if std::mem::replace(&mut wave.played_impact, true) {
+            "attack_wave:followup"
+        } else {
+            "attack_wave:hit"
+        };
+        let source = wave.sound;
+        self.action_phase(source, phase, position, Some(target));
+    }
+
     pub(crate) fn advance_waves(&mut self) {
         let mut damage = vec![];
-        for mut w in std::mem::take(&mut self.classic.attack_waves) {
+        let mut waves = std::mem::take(&mut self.classic.attack_waves);
+        for (index, w) in waves.iter_mut().enumerate() {
             if self.tick < w.start {
-                self.classic.attack_waves.push(w);
                 continue;
             }
             if w.travel == 0. {
@@ -327,24 +346,22 @@ impl Battle {
                     && swept.hits(a.pos - origin, w.ctx.direction, a.def.radius)
                     && w.hit.insert(a.id)
                 {
-                    damage.push(
-                        Change::strike(
-                            w.ctx.caster,
-                            a.id,
-                            stat(w.spec, "attack_wave_damage", 0.) as i32,
-                            crate::combat::StrikeType::Skill,
-                        )
-                        .on_sound(w.sound, "attack_wave:hit"),
-                    );
+                    damage.push(Change::wave(
+                        w.ctx.caster,
+                        a.id,
+                        stat(w.spec, "attack_wave_damage", 0.) as i32,
+                        index,
+                    ));
                 }
             }
-            if next < w.length {
-                w.travel = next;
-                self.classic.attack_waves.push(w);
-            }
+            w.travel = next;
         }
+        // Keep even terminal sweeps addressable while a single batch decides
+        // which contacts passed shields. Only the first accepted hit sounds.
+        self.classic.attack_waves = waves;
         if !damage.is_empty() {
             self.commit(damage);
         }
+        self.classic.attack_waves.retain(|w| w.travel < w.length);
     }
 }

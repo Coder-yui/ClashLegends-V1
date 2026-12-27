@@ -84,6 +84,20 @@ fn both_frights_share_the_surface_boundary_and_public_control_rules() {
     b.actors.get_mut(&shield).unwrap().effect_shield_until = 100;
     b.control(isolated, Control::Stasis, 10).unwrap();
     b.step(&[]);
+    let contacts = |b: &mut Battle| {
+        b.drain_events()
+            .filter_map(|e| match e.fact {
+                Fact::ActionPhase {
+                    source,
+                    phase: "fright:hit",
+                    target,
+                    ..
+                } if source.owner == id => target,
+                _ => None,
+            })
+            .collect::<Vec<_>>()
+    };
+    assert_eq!(contacts(&mut b), [edge, building, tower, hidden]);
     let stunned = |b: &Battle, target| b.actors[&target].has(Control::Stun);
     for target in [edge, hidden, building, tower] {
         assert!(stunned(&b, target));
@@ -100,6 +114,7 @@ fn both_frights_share_the_surface_boundary_and_public_control_rules() {
         &mut changes,
     );
     assert!(changes.is_empty());
+    assert_eq!(contacts(&mut b), [edge, building, tower, hidden, shield]);
     for target in [edge, hidden, building, tower, shield] {
         assert!(stunned(&b, target), "{target}");
     }
@@ -110,8 +125,29 @@ fn both_frights_share_the_surface_boundary_and_public_control_rules() {
         b.step(&[]);
     }
     let mut targets = b.shots.iter().map(|s| s.target).collect::<Vec<_>>();
+    assert!(contacts(&mut b).is_empty());
     targets.sort_unstable();
     assert_eq!(targets, [edge, nexus, building, tower, shield]);
+}
+
+#[test]
+fn resisted_fright_does_not_emit_a_hit() {
+    let (mut b, id) = trap_field();
+    let target = b
+        .spawn(Team::Red, Point::new(480., 400.), target_dummy(5000))
+        .unwrap();
+    let status = &mut b.actors.get_mut(&target).unwrap().card_state.status;
+    status.control_immunity_until = 10;
+    b.step(&[]);
+    assert_eq!(b.actors[&id].hidden_until, 0);
+    assert!(!b.actors[&target].has(Control::Stun));
+    assert!(!b.drain_events().any(|e| matches!(
+        e.fact,
+        Fact::ActionPhase {
+            phase: "fright:hit",
+            ..
+        }
+    )));
 }
 
 #[test]

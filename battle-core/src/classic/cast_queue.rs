@@ -61,6 +61,14 @@ impl CastQueue {
         self.resolving.retain(keep);
     }
 
+    /// Rebirth preserves the entity ID but ends the old body's cast. Released
+    /// areas, projectiles and other independent results have their own clock.
+    pub(crate) fn cancel_unreleased(&mut self, id: Id) {
+        self.retain(|job| {
+            job.ctx.caster != id || job.stage.caster_requirement() != CasterRequirement::Casting
+        });
+    }
+
     fn begin_step(&mut self) {
         debug_assert!(self.resolving.is_empty());
         std::mem::swap(&mut self.resolving, &mut self.pending);

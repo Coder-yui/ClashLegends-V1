@@ -82,6 +82,7 @@ fn target_dummy(hp: i32) -> UnitDef {
 }
 
 mod admission;
+mod air;
 mod attack_intervals;
 mod attack_segments;
 mod attack_targeting;

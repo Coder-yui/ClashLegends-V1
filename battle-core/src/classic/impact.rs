@@ -99,6 +99,8 @@ impl Battle {
                 let source = self.actors[&ctx.caster].action_origin();
                 changes.push(if s["kind"] == "counter_strike" {
                     hit.on_sound(source, "counter_strike:hit")
+                } else if s["kind"] == "aftershock" {
+                    hit.on_sound(source, "aftershock:hit")
                 } else if s["kind"] == "terrain_charge" && self.actors[&id].def.role == Role::Troop
                 {
                     hit.on_sound(source, "charge:knockup")

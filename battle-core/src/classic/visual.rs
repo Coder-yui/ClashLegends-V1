@@ -66,7 +66,7 @@ impl Actor {
         });
         let hyper_charge_until = self.hyper_charge_until(tick);
         let pool_shield_start = self.shields.pool_start();
-        let regeneration = state.lifecycle.death_spawn.filter(|s| tick < s.until);
+        let regeneration = state.lifecycle.regeneration(tick);
         let (movement, attack) = self.effective_slows();
         crate::model::VisualState {
             tower_stage: self.tower_stage(self.hp),
@@ -120,7 +120,7 @@ impl Actor {
                 .filter(|h| tick < h.until)
                 .and_then(|h| h.wave_start.map(|start| (start, h.until))),
             sunlight_until: self.sunlight.filter(|s| s.1 > tick).map(|s| s.1),
-            burning_aura: state.lifecycle.burning_aura && self.effects_enabled(),
+            burning_aura: self.burning_aura_active(),
             pool_shield: pool_shield_start.is_some(),
             pool_shield_start,
             lightning_shield_start: self.shields.lightning_start(),
@@ -147,10 +147,11 @@ impl Actor {
                 .visual_action
                 .filter(|v| tick < v.2 && (v.0 != "channel" || state.cast.channel.is_some())),
             empowered: state.attacks.empowered.is_some(),
-            buff: if self.def.key == "jayce" {
-                hyper_charge_until.is_some()
-            } else {
-                self.active_skill_buff(tick)
+            buff: match self.def.key {
+                "jayce" => hyper_charge_until.is_some(),
+                // The post-block attack speed bonus is not a second shield.
+                "nocturne" | "sivir" => self.effect_shield_until > tick,
+                _ => self.active_skill_buff(tick),
             },
             immune: self.control_immune(tick),
             charge: self.def.rules.is_some_and(|s| {
@@ -216,6 +217,10 @@ impl Actor {
             }),
             form_ticks: form.map(|f| u64::from(f.ticks)),
             form_haste: state.forms.haste.map(|h| (h.start, h.end)),
+            kayle_enrage: state
+                .attacks
+                .kayle_enrage
+                .filter(|&(_, end)| tick < end + crate::TICKS_PER_SECOND / 2),
             structure_haste: state.attacks.structure_haste.filter(|&(_, end)| {
                 tick < end && self.empowerment.is_some_and(|buff| buff.until == end)
             }),

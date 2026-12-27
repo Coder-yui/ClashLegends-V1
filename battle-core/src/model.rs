@@ -618,6 +618,9 @@ pub struct VisualState {
     pub form_ticks: Option<u64>,
     #[serde(skip_serializing_if = "Option::is_none")]
     pub form_haste: Option<(u64, u64)>,
+    /// First full-stack contact and last refreshed expiry, including the fade-out window.
+    #[serde(skip_serializing_if = "Option::is_none")]
+    pub kayle_enrage: Option<(u64, u64)>,
     #[serde(skip_serializing_if = "Option::is_none")]
     pub structure_haste: Option<(u64, u64)>,
     #[serde(skip_serializing_if = "Option::is_none")]
@@ -873,6 +876,10 @@ pub enum Fact {
     /// the target is the interceptor, not evidence that it took damage.
     ProjectileHit {
         trigger: crate::ProjectileTrigger,
+        /// First-contact bursts keep the action chosen at launch, even if
+        /// the shooter no longer exists when the projectile collides.
+        #[serde(skip_serializing_if = "Option::is_none")]
+        action: Option<&'static str>,
         path: crate::ContactPath,
         #[serde(flatten)]
         attack: crate::AttackContext,

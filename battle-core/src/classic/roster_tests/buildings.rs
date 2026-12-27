@@ -117,10 +117,20 @@ fn aftershock_covers_both_layers_and_only_stasis_or_death_cancels_expiry() {
         let (mut g, id) = ready("target_dummy");
         let pos = g.battle.actors[&id].pos;
         let b = &mut g.battle;
-        let ground = victim(b, pos, 120., 0., Layer::Ground, Role::Troop);
-        let air = victim(b, pos, 0., -120., Layer::Air, Role::Troop);
-        let tower = victim(b, pos, 0., 105., Layer::Ground, Role::LaneTower);
-        let outside = victim(b, pos, -120.1, 0., Layer::Ground, Role::Troop);
+        // Radius 120 reaches the near edge of a radius-10 victim at distance 130.
+        let ground = victim(b, pos, 130., 0., Layer::Ground, Role::Troop);
+        let air = victim(b, pos, 0., -130., Layer::Air, Role::Troop);
+        let tower = victim(b, pos, 0., 125., Layer::Ground, Role::LaneTower);
+        let outside = victim(b, pos, -130.1, 0., Layer::Ground, Role::Troop);
+        let blocked = victim(b, pos, 65., 0., Layer::Ground, Role::Troop);
+        b.actors.get_mut(&blocked).unwrap().effect_shield_until = b.tick + 80;
+        // A numeric shield absorbs the damage but still receives the visual.
+        let shielded = victim(b, pos, 0., 65., Layer::Ground, Role::Troop);
+        b.actors
+            .get_mut(&shielded)
+            .unwrap()
+            .shields
+            .add(80, b.tick + 80);
         let ally = b
             .spawn(Team::Blue, pos + Point::new(-65., 0.), target_dummy(2500))
             .unwrap();
@@ -158,28 +168,45 @@ fn aftershock_covers_both_layers_and_only_stasis_or_death_cancels_expiry() {
             );
         }
         assert_eq!(g.battle.actors[&outside].hp, 2500);
+        assert_eq!(g.battle.actors[&blocked].hp, 2500);
+        assert_eq!(g.battle.actors[&shielded].hp, 2500);
+        assert_eq!(
+            g.battle.actors[&shielded].shields.total(),
+            if control == Some(Control::Stasis) {
+                80
+            } else {
+                0
+            }
+        );
         assert_eq!(g.battle.actors[&ally].hp, 2500);
         wait(&mut g, start + 70);
         assert_eq!(g.battle.actors[&ground].hp, expected);
-        let bursts: Vec<_> = g
+        let phases: Vec<_> = g
             .drain_events()
-            .filter_map(|e| {
-                matches!(
-                    e.fact,
-                    Fact::ActionPhase {
-                        phase: "aftershock:explode",
-                        ..
-                    }
-                )
-                .then_some(e.tick)
+            .filter_map(|e| match e.fact {
+                Fact::ActionPhase {
+                    source,
+                    phase,
+                    target,
+                    ..
+                } if source.owner == id && phase.starts_with("aftershock:") => {
+                    Some((e.tick - start, phase, target))
+                }
+                _ => None,
             })
             .collect();
         assert_eq!(
-            bursts,
+            phases,
             if control == Some(Control::Stasis) {
                 vec![]
             } else {
-                vec![start + 50]
+                vec![
+                    (50, "aftershock:explode", None),
+                    (50, "aftershock:hit", Some(ground)),
+                    (50, "aftershock:hit", Some(air)),
+                    (50, "aftershock:hit", Some(tower)),
+                    (50, "aftershock:hit", Some(shielded)),
+                ]
             }
         );
     }
@@ -195,7 +222,7 @@ fn aftershock_covers_both_layers_and_only_stasis_or_death_cancels_expiry() {
     assert!(!g.drain_events().any(|e| matches!(
         e.fact,
         Fact::ActionPhase {
-            phase: "aftershock:explode",
+            phase: "aftershock:explode" | "aftershock:hit",
             ..
         }
     )));

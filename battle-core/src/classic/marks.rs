@@ -108,8 +108,12 @@ impl Battle {
             .map(|b| b.id)
             .collect();
         for target in targets {
-            if !self.consume_effect_shield(target, changes) {
-                let _ = self.apply_control(target, crate::Control::Stun, id, duration, self.tick);
+            if !self.consume_effect_shield(target, changes)
+                && self
+                    .apply_control(target, crate::Control::Stun, id, duration, self.tick)
+                    .is_ok()
+            {
+                self.unit_phase(id, "fright:hit", Some(target));
             }
         }
     }

@@ -30,6 +30,17 @@ class CardRuleTests(unittest.TestCase):
         apply_damage_text(public, key, self.rules)
         return card, public
 
+    def test_egg_protection_requires_the_revival_flag(self):
+        egg = self.rules["anivia_egg"]
+        egg.update(timed_revival_delay=2.5, hp=192)
+        for enabled in (True, False):
+            egg["timed_revival_unstoppable"] = enabled
+            detail, public = self.project("anivia")
+            for text in (detail["brief"], public["description"]):
+                self.assertIn("192生命", text)
+                self.assertIn("2.5秒", text)
+                self.assertEqual("不可阻挡" in text, enabled)
+
     def test_structure_summaries_do_not_reuse_old_timing_or_another_wave(self):
         self.rules["soul_tentacle"].update(fixed_attack_length=320, fixed_attack_width=100, damage=154)
         for text in (self.project("soul_tentacle")[0]["brief"], self.project("soul_tentacle")[1]["description"]):

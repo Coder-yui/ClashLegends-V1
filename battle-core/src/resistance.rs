@@ -41,12 +41,19 @@ impl Actor {
         if self.control_immune(tick) {
             return Some(Resistance::ControlImmunity);
         }
-        if effect == Incoming::Hard
-            && self
+        if effect == Incoming::Hard {
+            let dashing = self
                 .flight
-                .is_some_and(|f| f.kind == MotionKind::Dash && f.policy.unstoppable)
-        {
-            return Some(Resistance::Unstoppable);
+                .is_some_and(|f| f.kind == MotionKind::Dash && f.policy.unstoppable);
+            if dashing
+                || (self.reviving()
+                    && self
+                        .def
+                        .rules
+                        .is_some_and(|s| s["timed_revival_unstoppable"] == true))
+            {
+                return Some(Resistance::Unstoppable);
+            }
         }
         if effect == Incoming::Slow && status.aura_until > tick && self.slow_immune() {
             return Some(Resistance::SlowImmunity);

@@ -161,8 +161,9 @@ def apply_damage_text(card, key, rules):
         passive("先声夺人", f"对每个目标首次出手造成{rate:g}倍伤害。即使落空或被效果护盾挡下，也会用掉该目标的首击。")
     elif key == "anivia":
         egg = rules[rule["death_replacement_id"]]
-        card[field] = (f"远程飞行法师。首次致死时化为{egg['hp']}生命的蛋，存活{egg['timed_revival_delay']:g}秒后满血复生。"
-                       "冰雪风暴持续造成伤害和减速。")
+        protection = "复生期间不可阻挡，仍可被击破。" if egg.get("timed_revival_unstoppable") else ""
+        card[field] = (f"远程飞行法师。首次致死时化为{egg['hp']}生命的蛋。{protection}"
+                       f"蛋存活{egg['timed_revival_delay']:g}秒后满血复生。冰雪风暴持续造成伤害和减速。")
     elif key == "darius":
         execute = rule["active_skills"][0]
         stacks = rule["bleed_max_stacks"]
