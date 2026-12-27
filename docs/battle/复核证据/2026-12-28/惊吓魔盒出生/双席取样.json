@@ -1,0 +1,626 @@
+[
+  {
+    "team": 0,
+    "tick": 1,
+    "epoch": 1,
+    "fx": [
+      {
+        "key": "unit/8/jack_in_the_box/spawn",
+        "system": "jack_in_the_box/spawn",
+        "start": 0,
+        "scale": [
+          0.8799999999999999,
+          0.8799999999999999,
+          0.8799999999999999
+        ],
+        "position": [
+          40,
+          -0.6215221056587579,
+          200
+        ],
+        "orientation": [
+          0,
+          1,
+          0,
+          6.123233995736766e-17
+        ],
+        "particles": 41
+      }
+    ]
+  },
+  {
+    "team": 0,
+    "tick": 3,
+    "epoch": 1,
+    "fx": [
+      {
+        "key": "unit/8/jack_in_the_box/spawn",
+        "system": "jack_in_the_box/spawn",
+        "start": 0,
+        "scale": [
+          0.8799999999999999,
+          0.8799999999999999,
+          0.8799999999999999
+        ],
+        "position": [
+          40,
+          -0.6215221056587579,
+          200
+        ],
+        "orientation": [
+          0,
+          1,
+          0,
+          6.123233995736766e-17
+        ],
+        "particles": 41
+      }
+    ]
+  },
+  {
+    "team": 0,
+    "tick": 5,
+    "epoch": 1,
+    "fx": [
+      {
+        "key": "unit/8/jack_in_the_box/spawn",
+        "system": "jack_in_the_box/spawn",
+        "start": 0,
+        "scale": [
+          0.8799999999999999,
+          0.8799999999999999,
+          0.8799999999999999
+        ],
+        "position": [
+          40,
+          -0.6215221056587579,
+          200
+        ],
+        "orientation": [
+          0,
+          1,
+          0,
+          6.123233995736766e-17
+        ],
+        "particles": 39
+      }
+    ]
+  },
+  {
+    "team": 0,
+    "tick": 9,
+    "epoch": 1,
+    "fx": [
+      {
+        "key": "unit/8/jack_in_the_box/spawn",
+        "system": "jack_in_the_box/spawn",
+        "start": 0,
+        "scale": [
+          0.8799999999999999,
+          0.8799999999999999,
+          0.8799999999999999
+        ],
+        "position": [
+          40,
+          -0.6215221056587579,
+          200
+        ],
+        "orientation": [
+          0,
+          1,
+          0,
+          6.123233995736766e-17
+        ],
+        "particles": 37
+      }
+    ]
+  },
+  {
+    "team": 0,
+    "tick": 14,
+    "epoch": 1,
+    "fx": [
+      {
+        "key": "unit/8/jack_in_the_box/spawn",
+        "system": "jack_in_the_box/spawn",
+        "start": 0,
+        "scale": [
+          0.8799999999999999,
+          0.8799999999999999,
+          0.8799999999999999
+        ],
+        "position": [
+          40,
+          -0.6215221056587579,
+          200
+        ],
+        "orientation": [
+          0,
+          1,
+          0,
+          6.123233995736766e-17
+        ],
+        "particles": 20
+      }
+    ]
+  },
+  {
+    "team": 0,
+    "tick": 19,
+    "epoch": 1,
+    "fx": [
+      {
+        "key": "unit/8/jack_in_the_box/spawn",
+        "system": "jack_in_the_box/spawn",
+        "start": 0,
+        "scale": [
+          0.8799999999999999,
+          0.8799999999999999,
+          0.8799999999999999
+        ],
+        "position": [
+          40,
+          -0.6215221056587579,
+          200
+        ],
+        "orientation": [
+          0,
+          1,
+          0,
+          6.123233995736766e-17
+        ],
+        "particles": 8
+      }
+    ]
+  },
+  {
+    "team": 0,
+    "tick": 23,
+    "epoch": 1,
+    "fx": [
+      {
+        "key": "unit/8/jack_in_the_box/spawn",
+        "system": "jack_in_the_box/spawn",
+        "start": 0,
+        "scale": [
+          0.8799999999999999,
+          0.8799999999999999,
+          0.8799999999999999
+        ],
+        "position": [
+          40,
+          -0.6215221056587579,
+          200
+        ],
+        "orientation": [
+          0,
+          -0.9951333266680702,
+          0,
+          0.09853761796664207
+        ],
+        "particles": 3
+      },
+      {
+        "key": "phase/10",
+        "system": "jack_in_the_box/aoe",
+        "start": 20,
+        "scale": [
+          0.4704370179948586,
+          0.4704370179948586,
+          0.4704370179948586
+        ],
+        "position": [
+          40,
+          0,
+          200
+        ],
+        "orientation": [
+          0,
+          1,
+          0,
+          6.123233995736766e-17
+        ],
+        "particles": 6
+      },
+      {
+        "key": "phase/12",
+        "system": "jack_in_the_box/hit",
+        "hitReceiver": 7,
+        "start": 20,
+        "scale": [
+          0.4,
+          0.4,
+          0.4
+        ],
+        "position": [
+          20,
+          53.479494215779255,
+          100
+        ],
+        "orientation": [
+          0,
+          1,
+          0,
+          6.123233995736766e-17
+        ],
+        "particles": 11
+      }
+    ]
+  },
+  {
+    "team": 0,
+    "tick": 30,
+    "epoch": 1,
+    "fx": [
+      {
+        "key": "phase/10",
+        "system": "jack_in_the_box/aoe",
+        "start": 20,
+        "scale": [
+          0.4704370179948586,
+          0.4704370179948586,
+          0.4704370179948586
+        ],
+        "position": [
+          40,
+          0,
+          200
+        ],
+        "orientation": [
+          0,
+          1,
+          0,
+          6.123233995736766e-17
+        ],
+        "particles": 5
+      },
+      {
+        "key": "phase/12",
+        "system": "jack_in_the_box/hit",
+        "hitReceiver": 7,
+        "start": 20,
+        "scale": [
+          0.4,
+          0.4,
+          0.4
+        ],
+        "position": [
+          20,
+          53.479494215779255,
+          100
+        ],
+        "orientation": [
+          0,
+          1,
+          0,
+          6.123233995736766e-17
+        ],
+        "particles": 8
+      }
+    ]
+  },
+  {
+    "team": 0,
+    "tick": 42,
+    "epoch": 1,
+    "fx": []
+  },
+  {
+    "team": 0,
+    "tick": 56,
+    "epoch": 1,
+    "fx": []
+  },
+  {
+    "team": 1,
+    "tick": 1,
+    "epoch": 2,
+    "fx": [
+      {
+        "key": "unit/8/jack_in_the_box/spawn",
+        "system": "jack_in_the_box/spawn",
+        "start": 0,
+        "scale": [
+          0.8799999999999999,
+          0.8799999999999999,
+          0.8799999999999999
+        ],
+        "position": [
+          40,
+          -0.6215221056587579,
+          -200
+        ],
+        "orientation": [
+          0,
+          0,
+          0,
+          1
+        ],
+        "particles": 41
+      }
+    ]
+  },
+  {
+    "team": 1,
+    "tick": 3,
+    "epoch": 2,
+    "fx": [
+      {
+        "key": "unit/8/jack_in_the_box/spawn",
+        "system": "jack_in_the_box/spawn",
+        "start": 0,
+        "scale": [
+          0.8799999999999999,
+          0.8799999999999999,
+          0.8799999999999999
+        ],
+        "position": [
+          40,
+          -0.6215221056587579,
+          -200
+        ],
+        "orientation": [
+          0,
+          0,
+          0,
+          1
+        ],
+        "particles": 41
+      }
+    ]
+  },
+  {
+    "team": 1,
+    "tick": 5,
+    "epoch": 2,
+    "fx": [
+      {
+        "key": "unit/8/jack_in_the_box/spawn",
+        "system": "jack_in_the_box/spawn",
+        "start": 0,
+        "scale": [
+          0.8799999999999999,
+          0.8799999999999999,
+          0.8799999999999999
+        ],
+        "position": [
+          40,
+          -0.6215221056587579,
+          -200
+        ],
+        "orientation": [
+          0,
+          0,
+          0,
+          1
+        ],
+        "particles": 39
+      }
+    ]
+  },
+  {
+    "team": 1,
+    "tick": 9,
+    "epoch": 2,
+    "fx": [
+      {
+        "key": "unit/8/jack_in_the_box/spawn",
+        "system": "jack_in_the_box/spawn",
+        "start": 0,
+        "scale": [
+          0.8799999999999999,
+          0.8799999999999999,
+          0.8799999999999999
+        ],
+        "position": [
+          40,
+          -0.6215221056587579,
+          -200
+        ],
+        "orientation": [
+          0,
+          0,
+          0,
+          1
+        ],
+        "particles": 37
+      }
+    ]
+  },
+  {
+    "team": 1,
+    "tick": 14,
+    "epoch": 2,
+    "fx": [
+      {
+        "key": "unit/8/jack_in_the_box/spawn",
+        "system": "jack_in_the_box/spawn",
+        "start": 0,
+        "scale": [
+          0.8799999999999999,
+          0.8799999999999999,
+          0.8799999999999999
+        ],
+        "position": [
+          40,
+          -0.6215221056587579,
+          -200
+        ],
+        "orientation": [
+          0,
+          0,
+          0,
+          1
+        ],
+        "particles": 20
+      }
+    ]
+  },
+  {
+    "team": 1,
+    "tick": 19,
+    "epoch": 2,
+    "fx": [
+      {
+        "key": "unit/8/jack_in_the_box/spawn",
+        "system": "jack_in_the_box/spawn",
+        "start": 0,
+        "scale": [
+          0.8799999999999999,
+          0.8799999999999999,
+          0.8799999999999999
+        ],
+        "position": [
+          40,
+          -0.6215221056587579,
+          -200
+        ],
+        "orientation": [
+          0,
+          0,
+          0,
+          1
+        ],
+        "particles": 8
+      }
+    ]
+  },
+  {
+    "team": 1,
+    "tick": 23,
+    "epoch": 2,
+    "fx": [
+      {
+        "key": "unit/8/jack_in_the_box/spawn",
+        "system": "jack_in_the_box/spawn",
+        "start": 0,
+        "scale": [
+          0.8799999999999999,
+          0.8799999999999999,
+          0.8799999999999999
+        ],
+        "position": [
+          40,
+          -0.6215221056587579,
+          -200
+        ],
+        "orientation": [
+          0,
+          -0.09853761796664216,
+          0,
+          0.9951333266680702
+        ],
+        "particles": 3
+      },
+      {
+        "key": "phase/10",
+        "system": "jack_in_the_box/aoe",
+        "start": 20,
+        "scale": [
+          0.4704370179948586,
+          0.4704370179948586,
+          0.4704370179948586
+        ],
+        "position": [
+          40,
+          0,
+          -200
+        ],
+        "orientation": [
+          0,
+          0,
+          0,
+          1
+        ],
+        "particles": 6
+      },
+      {
+        "key": "phase/12",
+        "system": "jack_in_the_box/hit",
+        "hitReceiver": 7,
+        "start": 20,
+        "scale": [
+          0.4,
+          0.4,
+          0.4
+        ],
+        "position": [
+          20,
+          53.479494215779255,
+          -100
+        ],
+        "orientation": [
+          0,
+          0,
+          0,
+          1
+        ],
+        "particles": 11
+      }
+    ]
+  },
+  {
+    "team": 1,
+    "tick": 30,
+    "epoch": 2,
+    "fx": [
+      {
+        "key": "phase/10",
+        "system": "jack_in_the_box/aoe",
+        "start": 20,
+        "scale": [
+          0.4704370179948586,
+          0.4704370179948586,
+          0.4704370179948586
+        ],
+        "position": [
+          40,
+          0,
+          -200
+        ],
+        "orientation": [
+          0,
+          0,
+          0,
+          1
+        ],
+        "particles": 5
+      },
+      {
+        "key": "phase/12",
+        "system": "jack_in_the_box/hit",
+        "hitReceiver": 7,
+        "start": 20,
+        "scale": [
+          0.4,
+          0.4,
+          0.4
+        ],
+        "position": [
+          20,
+          53.479494215779255,
+          -100
+        ],
+        "orientation": [
+          0,
+          0,
+          0,
+          1
+        ],
+        "particles": 8
+      }
+    ]
+  },
+  {
+    "team": 1,
+    "tick": 42,
+    "epoch": 2,
+    "fx": []
+  },
+  {
+    "team": 1,
+    "tick": 56,
+    "epoch": 2,
+    "fx": []
+  }
+]

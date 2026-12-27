@@ -1,0 +1,21 @@
+4317工作台,方,场景时刻,步,形态,生命,实际绘制的本卡系统
+scarecrow,0,before,58,scarecrow,1177,idle_scythe_glow channel tether drain_target tendrils healing_sparks
+scarecrow,0,after,60,fiddlesticks,1177,idle_scythe_glow awaken
+scarecrow,0,eye,62,fiddlesticks,1177,idle_scythe_glow awaken eye_flash
+scarecrow,0,glint,63,fiddlesticks,1177,idle_scythe_glow awaken eye_flash
+scarecrow,0,end,72,fiddlesticks,1177,idle_scythe_glow awaken tendrils healing_sparks channel tether drain_target
+fiddlesticks,0,before,58,fiddlesticks,1200,idle_scythe_glow tether drain_target tendrils healing_sparks
+fiddlesticks,0,after,60,fiddlesticks,1200,idle_scythe_glow
+fiddlesticks,0,eye,62,fiddlesticks,1200,idle_scythe_glow
+fiddlesticks,0,glint,63,fiddlesticks,1200,idle_scythe_glow
+fiddlesticks,0,end,72,fiddlesticks,1200,idle_scythe_glow
+scarecrow,1,before,58,scarecrow,1177,idle_scythe_glow channel tether drain_target tendrils healing_sparks
+scarecrow,1,after,60,fiddlesticks,1177,idle_scythe_glow awaken
+scarecrow,1,eye,62,fiddlesticks,1177,idle_scythe_glow awaken eye_flash
+scarecrow,1,glint,63,fiddlesticks,1177,idle_scythe_glow awaken eye_flash
+scarecrow,1,end,72,fiddlesticks,1177,idle_scythe_glow awaken tendrils healing_sparks channel tether drain_target
+fiddlesticks,1,before,58,fiddlesticks,1200,idle_scythe_glow tendrils healing_sparks tether drain_target
+fiddlesticks,1,after,60,fiddlesticks,1200,idle_scythe_glow
+fiddlesticks,1,eye,62,fiddlesticks,1200,idle_scythe_glow
+fiddlesticks,1,glint,63,fiddlesticks,1200,idle_scythe_glow
+fiddlesticks,1,end,72,fiddlesticks,1200,idle_scythe_glow

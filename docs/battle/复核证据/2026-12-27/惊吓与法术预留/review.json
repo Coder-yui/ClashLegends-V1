@@ -1,0 +1,120 @@
+[
+  {
+    "id": "jack_in_the_box/hit",
+    "t": 0.05,
+    "plain": 11,
+    "host": "super-order",
+    "particles": 11,
+    "scale": 0.4,
+    "peakFrame": 1,
+    "emitterPeaks": {
+      "Temp_GroundGlow": 1,
+      "Glow": 1,
+      "Smoke_Burst": 8,
+      "flash": 1
+    }
+  },
+  {
+    "id": "medium_lightning/hit",
+    "t": 0.1,
+    "plain": 11,
+    "host": "super-order",
+    "particles": 11,
+    "scale": 0.4,
+    "peakFrame": 1,
+    "emitterPeaks": {
+      "Avatar": 1,
+      "Avatar1": 1,
+      "Avatar2": 1,
+      "Scorchmark": 1,
+      "flareAdd": 1,
+      "flash": 3,
+      "flash1": 1,
+      "flatFlareBlend": 1,
+      "Avatar3": 1,
+      "flash2": 1,
+      "flash3": 1,
+      "flatFlashAdd": 1
+    }
+  },
+  {
+    "id": "medium_lightning/hit_right",
+    "t": 0.08,
+    "plain": 4,
+    "host": "super-order",
+    "particles": 4,
+    "scale": 0.4,
+    "peakFrame": 1,
+    "emitterPeaks": {
+      "flatFlashAdd1": 1,
+      "flash1": 1,
+      "flash2": 1,
+      "Avatar": 1
+    }
+  },
+  {
+    "id": "heal/hit",
+    "t": 0.35,
+    "plain": 25,
+    "host": "super-order",
+    "particles": 27,
+    "scale": 0.4,
+    "peakFrame": 11,
+    "emitterPeaks": {
+      "heal": 3,
+      "pulse": 1,
+      "star": 20,
+      "Basic": 1,
+      "wings_main_Dark": 1,
+      "Ground Glow": 1
+    }
+  },
+  {
+    "id": "solar_flare/hit",
+    "t": 0.13,
+    "plain": 14,
+    "host": "super-order",
+    "particles": 14,
+    "scale": 0.4,
+    "peakFrame": 7,
+    "emitterPeaks": {
+      "FlashCoreHot": 2,
+      "heart": 2,
+      "Sparkles": 10
+    }
+  },
+  {
+    "id": "corrosion/hit",
+    "t": 1.25,
+    "plain": 29,
+    "host": "super-order",
+    "particles": 29,
+    "scale": 0.4,
+    "peakFrame": 250,
+    "emitterPeaks": {
+      "Basic": 6,
+      "FireGlow": 2,
+      "Temp_BurstUp": 11,
+      "Temp_BurstUp1": 10,
+      "Temp_Mesh": 1,
+      "Temp_Mesh1": 1,
+      "baseGlow": 4
+    }
+  },
+  {
+    "id": "tidal_wave/hit",
+    "t": 0.1,
+    "plain": 20,
+    "host": "super-order",
+    "particles": 20,
+    "scale": 0.4,
+    "peakFrame": 1,
+    "emitterPeaks": {
+      "Glow1": 1,
+      "Flash1": 1,
+      "LightRefracs": 10,
+      "bloodstrands": 6,
+      "Avatar": 2
+    }
+  }
+]

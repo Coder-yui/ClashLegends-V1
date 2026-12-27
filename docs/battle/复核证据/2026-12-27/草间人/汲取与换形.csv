@@ -1,0 +1,66 @@
+场景,视角,系统,发射器,首次实绘步,末次实绘步(截至采样结束),顺播与跳播对照粒子数,世界位置最大偏差,连线末端最大偏差,关层峰值色差(有采样时)
+effigy,0,drain_target,bright2,46,160,338,0,0,34
+effigy,0,drain_target,bright3,46,160,422,0,0,50
+effigy,0,drain_target,bright4,46,160,682,0,0,58
+effigy,0,drain_target,inner,46,160,118,0,0,39
+effigy,0,drain_target,small,46,160,166,0,0,86
+effigy,1,drain_target,bright2,46,160,338,0,0,34
+effigy,1,drain_target,bright3,46,160,422,0,0,46
+effigy,1,drain_target,bright4,46,160,682,0,0,132
+effigy,1,drain_target,inner,46,160,118,0,0,25
+effigy,1,drain_target,small,46,160,166,0,0,86
+effigy_full,0,drain_target,bright2,46,160,698,0,0,64
+effigy_full,0,drain_target,bright3,46,160,1008,0,0,37
+effigy_full,0,drain_target,bright4,46,160,1538,0,0,56
+effigy_full,0,drain_target,inner,46,160,249,0,0,2
+effigy_full,0,drain_target,small,46,160,345,0,0,32
+effigy_full,0,awaken,flash ring,94,100,7,0,,53
+effigy_full,0,awaken,flash,94,101,8,0,,75
+effigy_full,0,awaken,initial burst of motes,94,123,136,0,,140
+effigy_full,0,eye_flash,FlashOn,98,100,3,0,,147
+effigy_full,1,drain_target,bright2,46,160,698,0,0,57
+effigy_full,1,drain_target,bright3,46,160,1008,0,0,41
+effigy_full,1,drain_target,bright4,46,160,1538,0,0,59
+effigy_full,1,drain_target,inner,46,160,249,0,0,2
+effigy_full,1,drain_target,small,46,160,345,0,0,35
+effigy_full,1,awaken,flash ring,94,100,7,0,,64
+effigy_full,1,awaken,flash,94,101,8,0,,110
+effigy_full,1,awaken,initial burst of motes,94,123,136,0,,135
+effigy_full,1,eye_flash,FlashOn,98,100,3,0,,133
+switch,0,drain_target,bright2,46,160,299,0,0,50
+switch,0,drain_target,bright3,46,160,248,0,0,89
+switch,0,drain_target,bright4,46,160,407,0,0,181
+switch,0,drain_target,inner,46,160,110,0,0,40
+switch,0,drain_target,small,46,160,150,0,0,53
+switch,0,awaken,flash ring,58,64,7,0,,51
+switch,0,awaken,flash,58,65,8,0,,81
+switch,0,awaken,initial burst of motes,58,84,210,0,,167
+switch,0,eye_flash,FlashOn,62,64,3,0,,144
+switch,1,drain_target,bright2,46,160,299,0,0,39
+switch,1,drain_target,bright3,46,160,248,0,0,86
+switch,1,drain_target,bright4,46,160,407,0,0,133
+switch,1,drain_target,inner,46,160,110,0,0,26
+switch,1,drain_target,small,46,160,150,0,0,52
+switch,1,awaken,flash ring,58,64,7,0,,53
+switch,1,awaken,flash,58,65,8,0,,78
+switch,1,awaken,initial burst of motes,58,84,210,0,,157
+switch,1,eye_flash,FlashOn,62,64,3,0,,145
+walk,0,drain_target,bright2,56,94,110,0,0,40
+walk,0,drain_target,bright3,56,94,200,0,0,137
+walk,0,drain_target,bright4,56,94,270,0,0,121
+walk,0,drain_target,inner,56,94,39,0,0,20
+walk,0,drain_target,small,56,94,55,0,0,63
+walk,1,drain_target,bright2,56,94,110,0,0,42
+walk,1,drain_target,bright3,56,94,200,0,0,113
+walk,1,drain_target,bright4,56,94,270,0,0,120
+walk,1,drain_target,inner,56,94,39,0,0,28
+walk,1,drain_target,small,56,94,55,0,0,63
+scarecrow--Red--0,0,drain_target,bright2,41,154,261,0,0,
+scarecrow--Red--0,0,drain_target,bright3,41,154,301,0,0,
+scarecrow--Red--0,0,drain_target,bright4,41,154,515,0,0,
+scarecrow--Red--0,0,drain_target,inner,41,154,86,0,0,
+scarecrow--Red--0,0,drain_target,small,41,154,121,0,0,
+scarecrow--Red--0,0,awaken,flash ring,56,61,6,0,,
+scarecrow--Red--0,0,awaken,flash,56,62,7,0,,
+scarecrow--Red--0,0,awaken,initial burst of motes,56,82,138,0,,
+scarecrow--Red--0,0,eye_flash,FlashOn,59,61,3,0,,
