@@ -1,7 +1,8 @@
 import { loadNexusTrails } from "./nexus-trails";
 import { modelBytes } from "./downloads";
-import { correctRig, measureReleaseSockets, normalizeClips } from "./rig-corrections.ts";
+import { correctRig, measureReleaseSockets, measureVolleySocket, normalizeClips } from "./rig-corrections.ts";
 import { loadPassiveSwordMask, loadWorldEnderMaps } from "./aatrox-materials";
+import { loadKayleMaps } from "./kayle-materials";
 import {
   AdditiveAnimationBlendMode,
   AnimationClip,
@@ -31,11 +32,13 @@ export type ModelAsset = GLTF & {
   bodyRange: BodyRange;
   alternate?: { bounds: Box3; bodyRange: BodyRange };
   releaseSockets?: ReturnType<typeof measureReleaseSockets>;
+  volleySocket?: Vector3;
   nexusTrails?: Awaited<ReturnType<typeof loadNexusTrails>>;
   airBounds?: Box3;
   airBodyRange?: BodyRange;
   flightBaseY?: number;
   swordMask?: Awaited<ReturnType<typeof loadPassiveSwordMask>>;
+  kayleMaps?: Awaited<ReturnType<typeof loadKayleMaps>>;
   worldEnderMaps?: Awaited<ReturnType<typeof loadWorldEnderMaps>>;
 };
 
@@ -43,6 +46,7 @@ export type ModelAsset = GLTF & {
 export function releaseAsset(asset: GLTF) {
   (asset as ModelAsset).nexusTrails?.dispose();
   (asset as ModelAsset).swordMask?.dispose();
+  for (const texture of (asset as ModelAsset).kayleMaps ?? []) texture.dispose();
   for (const texture of (asset as ModelAsset).worldEnderMaps ?? []) texture.dispose();
   asset.scene.traverse((object) => {
     if (!(object instanceof Mesh)) return;
@@ -270,6 +274,7 @@ export async function loadModel(
     if (profile.asset.startsWith("nexus-"))
       model.nexusTrails = await loadNexusTrails(asset.scene, asset.animations.find(c => c.name === profile.death.clip)!, profile.asset === "nexus-red");
     if (rig.mode === "winged") model.swordMask = await loadPassiveSwordMask();
+    if (profile.asset === "kayle" || profile.asset === "kayle_ranged") model.kayleMaps = await loadKayleMaps();
     model.worldEnderMaps = mode === "review" && model.swordMask ? await loadWorldEnderMaps() : undefined;
     if (mode === "review" && rig.mode === "winged" && !rig.alternate)
       Object.assign(model, measureWorldEnder(profile, asset, asset.animations));
@@ -338,7 +343,9 @@ export class ModelResources {
     if (winged) return this.worldEnder();
     if (!pack) return this.body(profile);
     const [asset, extra] = await Promise.all([this.body(profile), this.pack(pack)]);
-    return { ...asset, animations: [...new Set([...asset.animations, ...extra])] };
+    const equipped = { ...asset, animations: [...new Set([...asset.animations, ...extra])] };
+    if (skill) equipped.volleySocket = measureVolleySocket(profile, equipped, skill);
+    return equipped;
   }
 
   body(profile: ModelProfile) {
@@ -399,6 +406,7 @@ export class ModelResources {
             mark(pack);
             if (!body.animations.includes(extra[0]))
               body.animations.push(...extra);
+            body.volleySocket ??= measureVolleySocket(profile, body, skill);
           }
         }),
     );

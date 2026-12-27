@@ -15,7 +15,18 @@ DEST = ROOT / "web/public/media/models"
 GNAR_GRAPH = ROOT / "web/src/gnar-animation-graph.json"
 PACK = ROOT / "web/node_modules/.bin/gltfpack"
 # Both Wallop clips reach the ground at 0.6 s at native speed (18/30).
-CAST_MARKERS = {"gnar.rage-burst": 0.6, "pantheon.comet-spear": 0.25}
+CAST_MARKERS = {
+    "gnar.rage-burst": 0.6, "pantheon.comet-spear": 0.25,
+    # Spell4 follows the parent spell's castFrame, not its missile's movement clock.
+    "corki.missile-barrage": 5.17 / 30, "sona.crescendo": 8.5 / 30,
+}
+
+# SpellObject.mMissileSpec.movementComponent.mStartBoneName in attack-node order.
+# SonaBasicAttack has no override. Attack3 uses the same spell as Attack1.
+ATTACK_SOCKETS = {
+    "malzahar": ["C_BUFFBONE_GLB_CHEST_LOC", "R_hand"],
+    "sona": ["WEAPON", "L_hand", "WEAPON"],
+}
 
 
 # These profiles use the body's always-loaded clips. Keep the skill-only
@@ -345,8 +356,8 @@ def profile(key, form, options):
     ]:
         if role in roles:
             result[dest] = roles[role][0]
-    if form.get("hands"):
-        result["hands"] = form["hands"]
+    if hands := ATTACK_SOCKETS.get(form["asset"], form.get("hands")):
+        result["hands"] = hands
     if form.get("visual_forward_yaw"):
         result["yaw"] = form["visual_forward_yaw"]
     if bridges := reachable_bridges(bridges, bound):

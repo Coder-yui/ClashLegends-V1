@@ -1,5 +1,5 @@
 import { worldEnderWingHideTime } from "./aatrox-materials";
-import { type GeometryGroup, type Material, Mesh, Matrix4, Object3D } from "three";
+import { type GeometryGroup, type Material, Mesh, Matrix4, Object3D, SkinnedMesh } from "three";
 import { type ModelProfile } from "../motion/index";
 import { type BodyFade, flowFragment, flowVertex } from "../effects/special/body-fade";
 
@@ -41,6 +41,38 @@ export function fadedSurface(source: Material, fade: BodyFade) {
 
 // Each instance owns its mesh visibility. Materials and textures stay shared.
 export function modelSurfaces(root: Object3D, profile: ModelProfile) {
+  if (profile.asset === "kayle" || profile.asset === "kayle_ranged") {
+    const wings: Mesh[] = [];
+    // The ranged GLB kept the three skin groups but dropped their slot names.
+    // Recover them from the weighted bones, independently of primitive order.
+    root.traverse(o => {
+      if (!(o instanceof SkinnedMesh)) return;
+      // Three caches the sphere of the first sampled pose. Respawn starts
+      // high above the arena, well beyond the landed body and its wings.
+      o.frustumCulled = false;
+      if (Array.isArray(o.material)) return;
+      let name = o.material.userData.nativeSubmesh ?? o.material.name;
+      if (!name) {
+        const ids = o.geometry.getAttribute("skinIndex"), weights = o.geometry.getAttribute("skinWeight");
+        for (let i = 0; i < ids.count && !name; i++) {
+          for (let j = 0; j < 4; j++) {
+            if (!weights.getComponent(i, j)) continue;
+            const bone = o.skeleton.bones[ids.getComponent(i, j)].name;
+            const part = /^[LR]_Wing_(Up|Mid|Lo)_/i.exec(bone)?.[1].toLowerCase();
+            if (part) {
+              name = "wings_" + (part === "lo" ? "bot" : part);
+              o.material.userData.nativeSubmesh = name;
+              break;
+            }
+          }
+        }
+      }
+      if (name.startsWith("wings_")) wings.push(o);
+    });
+    return (clip: string, time: number) => {
+      for (const mesh of wings) mesh.visible = clip !== "Death" || time * 30 < 103;
+    };
+  }
   if (profile.asset === "pantheon") {
     const helmet = root.getObjectByName("C_Helmet");
     const anchor = root.getObjectByName("C_Helmet_Snap");
@@ -86,6 +118,8 @@ export function modelSurfaces(root: Object3D, profile: ModelProfile) {
   if (profile.asset === "aurelionsol") {
     // Skin0 hides this shell. Only Avatar's draw-always material renders its skinned geometry.
     root.traverse(o => {
+      // BodyLower also travels outside the cached Respawn sphere.
+      if (o instanceof SkinnedMesh) o.frustumCulled = false;
       if (o instanceof Mesh && [o.material].flat().every(m => m.name === "AurelionSolFX")) o.visible = false;
     });
     return;

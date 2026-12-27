@@ -10,6 +10,7 @@ interface RigPolicy {
   reveals?: (unit: Unit) => boolean;
   independentScale?: boolean;
   release?: "hands" | "hand";
+  volley?: { skill: string; socket: string };
   correction?: "staff" | "sword";
 }
 
@@ -35,6 +36,13 @@ const families: Record<string, RigPolicy> = {
 };
 
 const overrides: Record<string, Partial<RigPolicy>> = {
+  anivia: { release: "hands" },
+  corki: { release: "hands", volley: { skill: "corki.missile-barrage", socket: "C_BUFFBONE_GLB_CENTER_LOC" } },
+  kayle_ranged: { release: "hands" },
+  lulu: { release: "hands" },
+  malzahar: { release: "hands" },
+  pix: { release: "hands" },
+  sona: { release: "hands", volley: { skill: "sona.crescendo", socket: "WEAPON" } },
   apex_turret: { release: "hand" },
   evolution_turret: { release: "hand" },
   jack_in_the_box: { release: "hand" },

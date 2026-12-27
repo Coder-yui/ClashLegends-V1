@@ -44,6 +44,12 @@ for (let i = 0; i < 100; i++) {
   assert.equal(mixer.stats.actions.total, 3);
   assert.equal(mixer.stats.actions.inUse, 1);
 }
+// Spell2 → Attack3 uses 0.16 s. Fractional tick subtraction must not
+// leave a near-zero contribution registered on the old bones.
+begin(idle, .5);
+sample(16.2 - 13, 3.2, 25);
+assert.equal(blend.outgoing.size, 0);
+assert.equal(mixer.stats.actions.inUse, 1);
 const profile = {
   asset: "test",
   clipBlends: { "run>attack": 0, "attack>run": 1 },

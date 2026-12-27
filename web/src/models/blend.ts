@@ -39,7 +39,9 @@ export class MotionBlend {
   }
 
   sample(elapsed: number, duration: number) {
-    const weight = duration > 0 ? Math.min(1, Math.max(0, elapsed / duration)) : 1;
+    // Subtracting the start tick can leave an authored 3.2-step blend
+    // infinitesimally short of its endpoint. Retire the outgoing pose here.
+    const weight = duration > 0 && elapsed < duration - 1e-9 ? Math.max(0, elapsed / duration) : 1;
     let remaining = 0;
     for (const [old, from] of this.outgoing) {
       if (!old.getClip().name.endsWith(":legs")) remaining += from;

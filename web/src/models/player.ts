@@ -72,6 +72,7 @@ export class AnimationPlayer {
   }
 
   get current() { return this.active; }
+  get sampledTick() { return this.previousTick; }
   weaponChanged() { this.changedJayceWeapon = true; }
 
   playing(trace = false) {
@@ -80,6 +81,8 @@ export class AnimationPlayer {
     return {
       motionKey: this.key,
       motionStart: this.previousMotion?.start,
+      motion: this.previousMotion,
+      clipDuration: duration,
       clip: animation?.getClip().name,
       time: animation?.time,
       cycle: duration && this.key === "run" ? Math.floor(this.loopTime / duration) : 0,

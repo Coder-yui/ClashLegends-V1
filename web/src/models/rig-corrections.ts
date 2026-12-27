@@ -1,4 +1,4 @@
-import { type AnimationMixer, Quaternion, Vector3 } from "three";
+import { AnimationMixer, Quaternion, Vector3 } from "three";
 import { voidBirth, voidImpact } from "../bindings/void-spawn.ts";
 import type { GLTF } from "three/addons/loaders/GLTFLoader.js";
 import { attackClipMarker, type ModelProfile } from "../motion/profiles.ts";
@@ -32,12 +32,8 @@ export function correctRig(profile: ModelProfile, asset: GLTF) {
   }
 }
 
-export function measureReleaseSockets(profile: ModelProfile, asset: GLTF, mixer: AnimationMixer) {
-  // Cache the weapon position at each attack marker for snapshots that arrive
-  // without the fired event. Sample on the shared source before cloning actors.
-  const release = rigFor(profile.asset).release;
-  const hands = release === "hands" ? profile.hands : release === "hand" && profile.hand ? [profile.hand] : undefined;
-  const sample = (clip: string, socket: string, marker?: number, rotation?: Quaternion) => {
+function socketSampler(profile: ModelProfile, asset: GLTF, mixer: AnimationMixer) {
+  return (clip: string, socket: string, marker?: number, rotation?: Quaternion) => {
     const bone = asset.scene.getObjectByName(socket);
     const source = asset.animations.find(a => a.name === clip);
     if (!bone || !source || marker === undefined)
@@ -51,6 +47,26 @@ export function measureReleaseSockets(profile: ModelProfile, asset: GLTF, mixer:
     mixer.stopAllAction();
     return point;
   };
+}
+
+// Skill-only clips live in a separate pack. A projectile can outlive both
+// the cast and its owner, including on the first visible frame after a seek.
+export function measureVolleySocket(profile: ModelProfile, asset: GLTF, skill: string) {
+  const volley = rigFor(profile.asset).volley;
+  if (volley?.skill !== skill) return;
+  const cast = profile.casts![skill];
+  const mixer = new AnimationMixer(asset.scene);
+  const point = socketSampler(profile, asset, mixer)(cast.clip, volley.socket, cast.marker);
+  mixer.uncacheRoot(asset.scene);
+  return point;
+}
+
+export function measureReleaseSockets(profile: ModelProfile, asset: GLTF, mixer: AnimationMixer) {
+  // Cache the weapon position at each attack marker for snapshots that arrive
+  // without the fired event. Sample on the shared source before cloning actors.
+  const release = rigFor(profile.asset).release;
+  const hands = release === "hands" ? profile.hands : release === "hand" && profile.hand ? [profile.hand] : undefined;
+  const sample = socketSampler(profile, asset, mixer);
   if (profile.asset === "void_spawn") {
     const rotation = new Quaternion();
     const point = sample(profile.attacks[0].clip, voidImpact.socket, voidImpact.seconds, rotation);

@@ -694,7 +694,8 @@
       "casts": {
         "corki.missile-barrage": {
           "clip": "Spell4",
-          "action": "active"
+          "action": "active",
+          "marker": 0.17233333333333334
         }
       },
       "air": true,
@@ -2744,7 +2745,8 @@
       "air": true,
       "deploy": "Idle1",
       "hands": [
-        "C_BUFFBONE_GLB_CHEST_LOC"
+        "C_BUFFBONE_GLB_CHEST_LOC",
+        "R_hand"
       ],
       "clipBlends": {
         "Attack1>Attack1": 0.0,
@@ -4363,12 +4365,15 @@
       "casts": {
         "sona.crescendo": {
           "clip": "Spell4",
-          "action": "crescendo"
+          "action": "crescendo",
+          "marker": 0.2833333333333333
         }
       },
       "air": true,
       "deploy": "Idle1",
       "hands": [
+        "WEAPON",
+        "L_hand",
         "WEAPON"
       ],
       "packs": {

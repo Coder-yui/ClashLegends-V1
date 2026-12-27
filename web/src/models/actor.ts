@@ -4,6 +4,7 @@ import { bodyFadeUniforms } from "../effects/special/body-fade";
 import { NexusTrails } from "./nexus-trails";
 import { rigFor } from "../motion/rig.ts";
 import { passiveSwordMaterial, applyWorldEnderBlade, worldEnderMaterial } from "./aatrox-materials";
+import { enrageWings } from "./kayle-materials";
 import { frostFlakes } from "./control-frost";
 import { tombstoneFog } from "./tombstone-fog";
 import { voidHornLight } from "./void-empowerment";
@@ -29,6 +30,11 @@ const flashTicks = ticksAt(.1);
 const shakeTicks = ticksAt(.15);
 const shakeAngle = 3 * Math.PI / 180;
 
+export function hitRoll(id: number, age: number) {
+  if (age < 0 || age >= shakeTicks) return 0;
+  return (id % 2 ? 1 : -1) * shakeAngle * Math.cos(Math.PI * age) * (1 - age / shakeTicks);
+}
+
 export function referenceAnchorHeight(slot: "modelBase" | "head" | "center", bounds: Box3, centerY: number) {
   if (slot === "modelBase") return bounds.min.y;
   if (slot === "head") return bounds.min.y + 0.85 * (bounds.max.y - bounds.min.y);
@@ -41,6 +47,7 @@ export class ActorModel {
   readonly root: Object3D;
   private readonly player: AnimationPlayer;
   get mixer() { return this.player.mixer; }
+  get sampledTick() { return this.player.sampledTick; }
   get actions() { return this.player.actions; }
   readonly nexusTrails?: NexusTrails;
   hands: (Object3D | undefined)[] = [];
@@ -71,6 +78,7 @@ export class ActorModel {
   private surfaceMaterials = new Map<Material, Material>();
   private dockMaterials: Material[];
   readonly passiveSword?: ReturnType<typeof passiveSwordMaterial>;
+  readonly kayleWings?: ReturnType<typeof enrageWings>;
   worldEnder?: ReturnType<typeof worldEnderMaterial>;
   hit(eventTick: number, displayTick: number) {
     if (eventTick - this.lastHit < ticksAt(.18) || displayTick - eventTick > 3) return;
@@ -86,24 +94,30 @@ export class ActorModel {
       this.hitStrength.value = tower ? .22 * (1 - age / flashTicks) : .32;
     } else this.hitStrength.value = 0;
 
+    return flash;
+  }
+
+  // A detached particle must inherit the same roll on every replay, even
+  // when the first paint of the hit happened partway through a step.
+  applyHitRoll(tick: number, unit: Unit | undefined, start = unit?.kind === "fiddlesticks" ? this.lastHit : this.hitStart) {
+    const age = tick - start;
     // Roll after facing so the feet stay planted even when the unit turns.
     // Dummies (including the troop dummy) and kegs have their own hit clips.
-    let roll = 0;
-    if (!this.shakeCancelled && age >= 0 && age < shakeTicks && unit && !unit.structure && !this.profile.events?.hit) {
-      const direction = unit.id % 2 ? 1 : -1;
-      roll = direction * shakeAngle * Math.cos(Math.PI * age) * (1 - age / shakeTicks);
-    }
+    const roll = !this.shakeCancelled && unit && !unit.structure && !this.profile.events?.hit
+      ? hitRoll(unit.id, age) : 0;
     if (this.root.rotation.z !== roll) this.root.rotation.set(0, this.root.rotation.y, roll, "ZXY");
-    return flash;
   }
 
   updateSurface(tick: number, unit: Unit | undefined, viewer: number, showEffects: boolean, pixelScale = 1, previewHitStart?: number) {
     const stasis = unit?.controls.includes("Stasis");
+    this.kayleWings?.update(tick, showEffects && !stasis
+      ? (unit ?? this.lastUnit)?.visual?.kayleEnrage : undefined, this.death);
     const frozen = unit?.frozen || unit?.controls.includes("Freeze");
     // A thaw must not resume the previous shake. The workbench samples each preview independently.
     if (frozen) this.shakeCancelled = true;
     else if (previewHitStart !== undefined) this.shakeCancelled = false;
     const flash = this.updateHit(tick - (previewHitStart ?? this.hitStart), stasis ? undefined : unit, viewer);
+    this.applyHitRoll(tick, stasis ? undefined : unit, previewHitStart);
     if (this.profile.asset === "tombstone" && this.lastUnit) {
       if (showEffects && !this.tombFog) {
         this.tombFog = tombstoneFog();
@@ -227,6 +241,10 @@ export class ActorModel {
     }
   }
   private effectMeshes?: Mesh[];
+  showDragonBody(visible: boolean) {
+    for (const mesh of this.skinMeshes())
+      if (![mesh.material].flat().every(m => m.name === "AurelionSolFX")) mesh.visible = visible;
+  }
   // IllaoiMinion's MatOverride is fully transparent. Keep the skinned
   // source available to attached particles even when its own draw is off.
   useTentacleAvatar(drawn: boolean) {
@@ -363,6 +381,7 @@ export class ActorModel {
       if (center) this.shieldRest = this.root.worldToLocal(center.getWorldPosition(new Vector3()));
     }
     this.surfaces = modelSurfaces(this.root, profile);
+    if (asset.kayleMaps) this.kayleWings = enrageWings(this.root, asset.kayleMaps);
     if (profile.asset === "sun_disc")
       this.root.traverse((o) => {
         if (
@@ -530,6 +549,7 @@ export class ActorModel {
     this.tombFog?.dispose();
     this.flakes?.geometry.dispose();
     this.passiveSword?.dispose();
+    this.kayleWings?.dispose();
     this.worldEnder?.dispose();
     for (const item of this.surfaceMeshes ?? []) {
       if (item.faded) for (const mat of [item.faded].flat()) mat.dispose();
