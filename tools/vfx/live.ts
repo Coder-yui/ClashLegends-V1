@@ -16,6 +16,7 @@ import {
   travelBasisInto,
 } from "@vfx/engine/simulation/particleRead";
 import { mirrorInto } from "@vfx/engine/utils/basis";
+import { integratedInto } from "@vfx/engine/utils/sampleCurve";
 import { facesTheCamera } from "@vfx/rendering/utils/drawKind";
 import { capacityOf } from "@vfx/engine/simulation/childPool";
 import { drawnEmitters } from "@vfx/rendering/utils/definitions";
@@ -135,6 +136,12 @@ export function prepareLive(
       l.palette?.animated ? [...l.palette.shift] : undefined,
     );
     let rows = new Float32Array(32 * width);
+    // This socket turns through nearly 180 degrees. Preserve the world-space
+    // part of drawnPlaceInto separately until the birth pose is known.
+    const socketMotion = definition.name?.endsWith("_I_Ground_Scrape_Sparks") ? {
+      worldAxes: emitters.map(({ emitter }) => !emitter.localOrientation),
+      displacement: new Float32Array(32 * 3),
+    } : undefined;
     let birthPositions = new Float32Array(withOffsets.length ? 32 * 3 : 0);
     let births = new WeakMap<Source, Map<number, number[]>>();
     const footprint = { halfWidth: 0, halfHeight: 0, turn: 0 };
@@ -178,6 +185,7 @@ export function prepareLive(
     rememberBirths();
     return {
       offsets,
+      socketMotion,
       trailEnds,
       paletteShifts,
       get rows() {
@@ -247,6 +255,11 @@ export function prepareLive(
                 const next = new Float32Array(rows.length * 2);
                 next.set(rows);
                 rows = next;
+                if (socketMotion) {
+                  const previous = socketMotion.displacement;
+                  socketMotion.displacement = new Float32Array(previous.length * 2);
+                  socketMotion.displacement.set(previous);
+                }
                 if (withOffsets.length) {
                   const nextBirths = new Float32Array(
                     birthPositions.length * 2,
@@ -266,6 +279,17 @@ export function prepareLive(
                 life = age01(pool, i, now);
               appearance(pool, i, emitter, now, app);
               drawnPlaceInto(pool, i, ctx, pose);
+              if (socketMotion && emitter.localOrientation && layers[layer].bind === 0) {
+                const delta = socketMotion.displacement, at3 = (count - 1) * 3;
+                const lifetime = pool.lifetime[i];
+                delta.fill(0, at3, at3 + 3);
+                if (Number.isFinite(lifetime)) {
+                  integratedInto(emitter.worldAcceleration, life, 2, delta, at3);
+                  delta[at3] *= -lifetime * lifetime;
+                  delta[at3 + 1] *= lifetime * lifetime;
+                  delta[at3 + 2] *= lifetime * lifetime;
+                }
+              }
               if (emitter.directionOriented && billboard)
                 travelBasisInto(pool, i, basis);
               else particleBasisInto(pool, i, emitter, ctx, basis);

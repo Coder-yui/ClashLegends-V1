@@ -34,6 +34,15 @@ function buffer() {
   return target;
 }
 
+// The passes below share live depth and backdrop inputs. ShaderMaterial.clone()
+// tries to clone those render targets before the caller replaces the uniforms.
+export function sharedUniformMaterial(source: T.ShaderMaterial) {
+  const view = Object.create(source, { uniforms: { value: {} } });
+  const material = new T.ShaderMaterial().copy(view);
+  material.uniforms = { ...source.uniforms };
+  return material;
+}
+
 export class HitOcclusion {
   groundIntersection?: GroundIntersection;
   readonly blockerDepth = { value: null as T.DepthTexture | null };
@@ -45,9 +54,9 @@ export class HitOcclusion {
   material(source: T.ShaderMaterial) {
     let m = this.particles.get(source);
     if (m) return m;
-    m = source.clone();
-    m.uniforms = { ...source.uniforms, receiverSlot: { value: 0 }, blockerDepth: this.blockerDepth,
-      receiverIds: this.receiverIds, receiverDepth: this.receiverDepth, multipleReceivers: this.multipleReceivers };
+    m = sharedUniformMaterial(source);
+    Object.assign(m.uniforms, { receiverSlot: { value: 0 }, blockerDepth: this.blockerDepth,
+      receiverIds: this.receiverIds, receiverDepth: this.receiverDepth, multipleReceivers: this.multipleReceivers });
     m.defines.HIT_OCCLUSION = 1;
     m.transparent = true;
     m.depthTest = m.depthWrite = false;

@@ -197,6 +197,25 @@ def mesh_json(glb):
 
 
 WHITE_CUBEMAP = "assets/shared/particles/generic_white_cubemap.dds"
+SKIN_CUBEMAPS = {"assets/shared/particles/test_drago_cubemap.dds",
+                 "assets/shared/particles/generic_blue_cubemap.dds"}
+
+
+def cube_strip(data):
+    """Decode all six BC1 faces in DDS order (+X, -X, +Y, -Y, +Z, -Z)."""
+    from PIL import Image
+    height, width = struct.unpack_from("<II", data, 12)
+    if (data[:4] != b"DDS " or data[84:88] != b"DXT1" or width != height or width % 4
+            or struct.unpack_from("<I", data, 112)[0] & 0xfe00 != 0xfe00
+            or struct.unpack_from("<I", data, 28)[0] > 1 or len(data) != 128 + width * height * 3):
+        raise ValueError("Expected a complete single-level BC1 cubemap")
+    strip = Image.new("RGBA", (width, height * 6))
+    length = width * height // 2
+    for face in range(6):
+        start = 128 + face * length
+        block = Image.frombytes("RGBA", (width, height), data[start:start + length], "bcn", 1)
+        strip.paste(block, (0, face * height))
+    return strip
 
 
 class NativeAssets:
@@ -229,7 +248,8 @@ class NativeAssets:
             raise ValueError("Conflicting particle clips in a single system")
         for original in names:
             path = original.lower().replace("\\", "/")
-            if wad != "DATA.wad.client" and path != WHITE_CUBEMAP and Path(path).suffix in (".dds", ".tga", ".png"):
+            if (wad != "DATA.wad.client" and path != WHITE_CUBEMAP and path not in SKIN_CUBEMAPS
+                    and Path(path).suffix in (".dds", ".tga", ".png")):
                 path = str(Path(path).with_suffix(".tex"))
             for src in dict.fromkeys(
                 [wad, "Global.wad.client", "Maps/Shipping/Map11.wad.client"]
@@ -290,8 +310,11 @@ class NativeAssets:
                                 or cube[128:] != b"\xff\xff\0\0\0\0\0\0" * 6):
                             raise ValueError("Expected the six solid white DDS faces")
                     png = source.with_suffix(".png")
-                    with Image.open(source) as texture:
-                        texture.convert("RGBA").save(png)
+                    if p in SKIN_CUBEMAPS:
+                        cube_strip(source.read_bytes()).save(png)
+                    else:
+                        with Image.open(source) as texture:
+                            texture.convert("RGBA").save(png)
                     record["file"] = self.textures.publish(png)
                 elif p.endswith(".tex"):
                     png = source.with_suffix(".png")

@@ -158,8 +158,14 @@ void main(){
 #ifdef DECAL
  decalCenter=(modelMatrix*vec4(center,1.)).xyz;
  float ca=cos(p2.w),sa=sin(p2.w);
- decalAxes=vec4((mat3(modelMatrix)*vec3(-ca,0.,sa)).xz*size.x,
-               (mat3(modelMatrix)*vec3(sa,0.,ca)).xz*size.z);
+ vec2 rightXZ=modelMatrix[0].xz,forwardXZ=modelMatrix[2].xz;
+ // A horizontal +Y missile pitches local Z straight up. The projector
+ // inherits the full position but its footprint keeps yaw and X/Z size.
+ float zSize=length(modelMatrix[2].xyz);
+ if(length(forwardXZ)<.0001*zSize && length(rightXZ)>.00001)
+   forwardXZ=normalize(vec2(-rightXZ.y,rightXZ.x))*zSize;
+ mat2 footprint=mat2(rightXZ,forwardXZ);
+ decalAxes=vec4(footprint*vec2(-ca,sa)*size.x,footprint*vec2(sa,ca)*size.z);
  gl_Position=vec4(position.xy*2.,0.,1.);
 #endif
  #ifdef LANE_FLOOR_DEPTH
@@ -199,9 +205,12 @@ export const skinVertex =
   `
 #include <common>
 #include <skinning_pars_vertex>
-#ifdef WHITE_REFLECTION
+#ifdef NATIVE_REFLECTION
  uniform vec3 reflectionParams;
  varying float reflected;
+#endif
+#ifdef CUBE_REFLECTION
+ varying vec3 cubeDirection;
 #endif
 #ifdef BODY_FADE
  ${flowVertex}
@@ -231,10 +240,15 @@ void main(){
    #include <beginnormal_vertex>
    #include <skinnormal_vertex>
    vec3 eye=isOrthographic?vec3(0.,0.,1.):normalize(-mv.xyz);
-   float facing=clamp(dot(normalize(normalMatrix*objectNormal),eye),0.,1.);
+   vec3 viewNormal=normalize(normalMatrix*objectNormal);
+   float facing=clamp(dot(viewNormal,eye),0.,1.);
    rimColor=sphereRim.rgb*(1.-pow(facing,sphereRim.w));
-   #ifdef WHITE_REFLECTION
+   #ifdef NATIVE_REFLECTION
      reflected=mix(reflectionParams.y,reflectionParams.z,1.-pow(facing,reflectionParams.x));
+   #endif
+   #ifdef CUBE_REFLECTION
+     // Undo the view and the model importer's X reflection once, after skinning.
+     cubeDirection=(reflect(-eye,viewNormal)*mat3(viewMatrix))*vec3(-1.,1.,1.);
    #endif
  #endif
  #ifdef STASIS_SKIN
@@ -307,9 +321,13 @@ varying vec2 at,at2,lookup;
 #ifdef SPHERE_RIM
 varying vec3 rimColor;
 #endif
-#ifdef WHITE_REFLECTION
+#ifdef NATIVE_REFLECTION
 uniform vec3 reflectionTint;
 varying float reflected;
+#endif
+#ifdef CUBE_REFLECTION
+uniform samplerCube reflectionMap;
+varying vec3 cubeDirection;
 #endif
 varying vec4 frameUV;
 varying vec4 tint; varying float erosion;
@@ -403,8 +421,12 @@ void main(){
  // SkinnedMesh/Particle adds the cube and the rim with texture alpha,
  // independent of tint alpha. Preserve negative direct terms until saturation.
  rim=rimColor;
- #ifdef WHITE_REFLECTION
-   rim+=reflected*mix(vec3(1.),reflectionTint,reflected);
+ #ifdef NATIVE_REFLECTION
+   vec3 env=vec3(1.);
+   #ifdef CUBE_REFLECTION
+     env=textureCube(reflectionMap,cubeDirection).rgb;
+   #endif
+   rim+=env*reflected*mix(vec3(1.),reflectionTint,reflected);
  #endif
  rim*=attachedTextureAlpha*lifetimeColor.a;
  #endif

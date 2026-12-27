@@ -83,22 +83,38 @@ export class ParticleLibrary {
     this.white.needsUpdate = true;
   }
   private readonly loader = new T.TextureLoader();
-  private texture(file?: string) {
+  private texture(file?: string, cube = false) {
     if (!file) return Promise.resolve(this.white);
-    let promise = this.textures.get(file);
+    const key = cube ? "cube/" + file : file;
+    let promise = this.textures.get(key);
     if (!promise) {
       promise = this.loader.loadAsync(base + file)
-        .then((tex) => {
-          tex.flipY = false;
-          tex.wrapS = tex.wrapT = T.RepeatWrapping;
+        .then(async (tex: T.Texture) => {
+          if (cube) {
+            // Single-level BC1, decoded into six square faces in DDS order.
+            const strip = tex.image as HTMLImageElement;
+            const size = strip.width;
+            if (strip.height !== 6 * size) throw Error("Invalid cubemap " + file);
+            const faces = await Promise.all(Array.from({ length: 6 }, (_, i) =>
+              createImageBitmap(strip, 0, i * size, size, size, { colorSpaceConversion: "none" })));
+            tex.dispose();
+            tex = new T.CubeTexture(faces);
+            tex.generateMipmaps = false;
+            tex.minFilter = T.LinearFilter;
+            tex.needsUpdate = true;
+            tex.addEventListener("dispose", () => faces.forEach(face => face.close()));
+          } else {
+            tex.flipY = false;
+            tex.wrapS = tex.wrapT = T.RepeatWrapping;
+          }
           if (!this.alive) tex.dispose();
           return tex;
         })
         .catch((e) => {
-          this.textures.delete(file);
+          this.textures.delete(key);
           throw e;
         });
-      this.textures.set(file, promise);
+      this.textures.set(key, promise);
     }
     return promise;
   }
@@ -165,6 +181,8 @@ export class ParticleLibrary {
         (f) => this.texture(f),
       ),
     );
+    const reflection = l.cubeReflection ?? l.whiteReflection;
+    const cube = l.cubeReflection && await this.texture(l.reflectionFile, true);
     const beam = l.beam;
     const rim = l.attachedFresnel ?? l.meshFresnel ?? l.sphereRim;
     const soft = l.soft;
@@ -173,6 +191,7 @@ export class ParticleLibrary {
     // still needs to wrap within the selected frame.
     const continuousTrailU = l.trail?.mode === 1 && l.cell[0] < 1 && (
       system === "turret/blue_bolt" || system === "turret/red_bolt" ||
+      (system === "aurelionsol/death_star" && (l.name === "CometTrail" || l.name === "Trail1")) ||
       (system === "explosive_cask/flight" && (l.name === "Trail_Boost" || l.name === "Trail_Glow")) ||
       (system === jinxMinigun.flight && l.name === "Trail_Darkness") ||
       (l.name === "SparklesTrail" && l.cell[0] === 1 / 24)
@@ -195,7 +214,8 @@ export class ParticleLibrary {
         ...(continuousTrailU ? { CONTINUOUS_TRAIL_U: 1 } : {}),
         ...(rim ? { SPHERE_RIM: 1 } : {}),
         ...(l.attachedFresnel ? { ATTACHED_FRESNEL: 1 } : {}),
-        ...(l.whiteReflection ? { WHITE_REFLECTION: 1 } : {}),
+        ...(reflection ? { NATIVE_REFLECTION: 1 } : {}),
+        ...(cube ? { CUBE_REFLECTION: 1 } : {}),
         ...(l.meshFresnel ? { MESH_FRESNEL: 1 } : {}),
         ...(l.cameraFacingMesh ? { CAMERA_FACING_MESH: 1 } : {}),
         ...(system === voidfishBirth.system && l.billboard ? { MODEL_SCALED_BILLBOARD: 1 } : {}),
@@ -212,17 +232,20 @@ export class ParticleLibrary {
       fragmentShader: fragment,
       vertexColors: true,
       transparent: true,
-      // Culled SCBs use the mirrored X basis, reversing their winding.
-      side: l.meshFace === "back" ? T.FrontSide : l.meshFace === "front" || l.sphereRim ? T.BackSide : T.DoubleSide,
+      // Ordinary SCBs mirror X. Mesh beams also run from max Z to min Z
+      // in the vertex shader, reversing the winding a second time.
+      side: l.meshFace ? ((l.meshFace === "front") === (l.quadType === 6) ? T.FrontSide : T.BackSide)
+        : l.sphereRim ? T.BackSide : T.DoubleSide,
       forceSinglePass: true,
       depthWrite: false,
       depthTest: !(l.miscRenderFlags & 1),
       uniforms: {
         ...(pulseColor && { enemyPulse: { value: false } }),
         ...(rim && { sphereRim: { value: new T.Vector4(...rim) } }),
-        ...(l.whiteReflection && {
-          reflectionParams: { value: new T.Vector3(...l.whiteReflection.params) },
-          reflectionTint: { value: new T.Vector3(...l.whiteReflection.tint) },
+        ...(cube && { reflectionMap: { value: cube } }),
+        ...(reflection && {
+          reflectionParams: { value: new T.Vector3(...reflection.params) },
+          reflectionTint: { value: new T.Vector3(...reflection.tint) },
         }),
         flags: {
           value: new T.Vector4(
@@ -534,7 +557,11 @@ export class ParticleLibrary {
     }
     if (name === "mega_inferno_bomb/missile" || name === "mega_inferno_bomb/impact" ||
         name === "severing_bolt/warning" || name.startsWith("stasis/native/") ||
-        name === "heal/impact" || name === "heal/impact_red")
+        name === "heal/impact" || name === "heal/impact_red" ||
+        name === "sona/cast" || name === "sona/heal_self" || name === "nocturne/cleave" ||
+        name === "aurelionsol_r/impact" || name === "aurelionsol_r/strong_impact" ||
+        name === "aurelionsol_r/tell" || name === "aurelionsol_r/tell_enemy" || name === "aurelionsol_r/strong_tell" ||
+        name === "corki/blast" || name === "corki/big_blast" || name === "corki/death")
       for (const [i, l] of h.layers.entries())
         if (l.distortion) {
           materials[i].defines.QUAD_DISTORTION = 1;
@@ -549,6 +576,14 @@ export class ParticleLibrary {
     if (name === "powder_keg/explosion") {
       for (const [i, layer] of h.layers.entries())
         if (layer.name === "sparks" || layer.name === "pop_spikes")
+          materials[i].defines.LANE_FLOOR_DEPTH = 1;
+    }
+    // The R flashes are upright billboards centred on the point of contact.
+    // Clamp their lower halves to the lane. The shockwaves, crack, debris and
+    // foreground bodies keep their own depth tests.
+    if (name === "corki/blast" || name === "corki/big_blast") {
+      for (const [i, layer] of h.layers.entries())
+        if (layer.name === "CenterFlare" || layer.name === "CenterFlare1")
           materials[i].defines.LANE_FLOOR_DEPTH = 1;
     }
     // On small recipients the shell, initial flash and child sparks cross the lane.

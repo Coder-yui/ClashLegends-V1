@@ -4936,6 +4936,10 @@ function prepareLive(definition, layers, {
       (l) => l.palette?.animated ? [...l.palette.shift] : void 0
     );
     let rows = new Float32Array(32 * width);
+    const socketMotion = definition.name?.endsWith("_I_Ground_Scrape_Sparks") ? {
+      worldAxes: emitters.map(({ emitter }) => !emitter.localOrientation),
+      displacement: new Float32Array(32 * 3)
+    } : void 0;
     let birthPositions = new Float32Array(withOffsets.length ? 32 * 3 : 0);
     let births = /* @__PURE__ */ new WeakMap();
     const footprint = { halfWidth: 0, halfHeight: 0, turn: 0 };
@@ -4974,6 +4978,7 @@ function prepareLive(definition, layers, {
     rememberBirths();
     return {
       offsets,
+      socketMotion,
       trailEnds,
       paletteShifts,
       get rows() {
@@ -5038,6 +5043,11 @@ function prepareLive(definition, layers, {
                 const next = new Float32Array(rows.length * 2);
                 next.set(rows);
                 rows = next;
+                if (socketMotion) {
+                  const previous = socketMotion.displacement;
+                  socketMotion.displacement = new Float32Array(previous.length * 2);
+                  socketMotion.displacement.set(previous);
+                }
                 if (withOffsets.length) {
                   const nextBirths = new Float32Array(
                     birthPositions.length * 2
@@ -5055,6 +5065,17 @@ function prepareLive(definition, layers, {
               const now = source.time, birth2 = pool.birthTime[i], life = age01(pool, i, now);
               appearance(pool, i, emitter, now, app);
               drawnPlaceInto(pool, i, ctx, pose);
+              if (socketMotion && emitter.localOrientation && layers[layer].bind === 0) {
+                const delta = socketMotion.displacement, at3 = (count - 1) * 3;
+                const lifetime = pool.lifetime[i];
+                delta.fill(0, at3, at3 + 3);
+                if (Number.isFinite(lifetime)) {
+                  integratedInto(emitter.worldAcceleration, life, 2, delta, at3);
+                  delta[at3] *= -lifetime * lifetime;
+                  delta[at3 + 1] *= lifetime * lifetime;
+                  delta[at3 + 2] *= lifetime * lifetime;
+                }
+              }
               if (emitter.directionOriented && billboard)
                 travelBasisInto(pool, i, basis);
               else particleBasisInto(pool, i, emitter, ctx, basis);

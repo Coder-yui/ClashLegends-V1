@@ -108,10 +108,13 @@ function reflection(e: (typeof defs)[number]["emitter"]) {
   const lanes = attached ? { attachedFresnel: rim } : { meshFresnel: rim };
   if (!native || !e.reflection.map) return lanes;
   const path = e.reflection.map.path;
-  if (!attached || path.toLowerCase() !== "assets/shared/particles/generic_white_cubemap.dds")
+  const white = path.toLowerCase() === "assets/shared/particles/generic_white_cubemap.dds";
+  const cube = ["assets/shared/particles/test_drago_cubemap.dds",
+    "assets/shared/particles/generic_blue_cubemap.dds"].includes(path.toLowerCase());
+  if (!attached || (!white && !cube))
     throw Error("Unverified reflection map on " + e.name);
   const [x, direct, glancing] = reflectionLanes(e.reflection);
-  return { ...lanes, reflectionPath: path, whiteReflection: {
+  return { ...lanes, reflectionPath: path, [white ? "whiteReflection" : "cubeReflection"]: {
     params: [reflectionPower(x), direct, glancing], tint: reflectionTint(e.reflection),
   } };
 }

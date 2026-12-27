@@ -12,7 +12,7 @@ import subprocess
 import tempfile
 
 from lol_client import CLIENT_ROOT
-from import_battle_effects import texture_key
+from import_battle_effects import entry_hash, texture_key
 
 ROOT = Path(__file__).resolve().parents[1]
 MEDIA = ROOT / "web/public/media/vfx"
@@ -88,6 +88,7 @@ def verify(source, wadtools, reader=None, patterns=()):
             and origin["entry"] == recipes[key]["entry"],
             key,
         )
+        check(origin["entryHash"] == f"{entry_hash(origin['entry']):08x}", key + " mismatched entry hash")
         dependencies = {d["file"] for d in origin["dependencies"]}
         if key in selected:
             for record in origin["dependencies"]:

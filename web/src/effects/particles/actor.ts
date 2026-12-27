@@ -1,5 +1,5 @@
 import { sweep as arrivalSweep } from "../../bindings/pantheon-arrival";
-import { HitOcclusion } from "./hit-occlusion";
+import { HitOcclusion, sharedUniformMaterial } from "./hit-occlusion";
 import { slowSystem, type WalkPath } from "../../battle/status-effects";
 import { ticksPerSecond } from "../../battle/time";
 import { sourceSize, warningCenterReference } from "../size/spell-references";
@@ -24,6 +24,7 @@ import {
 } from "../size/dimensions";
 import { tapAge, tapHits, tapRange } from "../bindings/pantheon";
 import { impactCenters } from "../bindings/attack-impact";
+import { voidlingBirth } from "../bindings/voidling";
 import { towerDisableSeconds, towerDisableSystem } from "../bindings/medium-lightning";
 import { type Layer, type Track, particleSizeRules, orderOf, inputMask } from "./format";
 import { skinVertex } from "./shaders";
@@ -210,6 +211,7 @@ export class ParticleActor {
   seedTrail(points: Omit<Pose, "distance">[], warmup: number) {
     for (const p of points) {
       const last = this.path.at(-1);
+      if (last?.age === p.age + warmup) continue;
       const distance = last ? last.distance + last.position.distanceTo(p.position) : 0;
       this.path.push({ ...p, age: p.age + warmup, distance });
     }
@@ -359,12 +361,9 @@ export class ParticleActor {
     if (this.name === "void_gate/spit") mesh.renderOrder += 1000 * 4096;
     let secondWarp: T.ShaderMaterial | undefined;
     if (layer.phases.warpsEarly && layer.phases.warpsLate) {
-      secondWarp = material.clone();
-      secondWarp.uniforms = {
-        ...material.uniforms,
-        backdrop: this.track.lateScreen,
-        backdropEncoded: this.track.lateScreenEncoded,
-      };
+      secondWarp = sharedUniformMaterial(material);
+      secondWarp.uniforms.backdrop = this.track.lateScreen;
+      secondWarp.uniforms.backdropEncoded = this.track.lateScreenEncoded;
       secondWarp.transparent = true;
       secondWarp.userData.beforeLate = false;
       const late = new T.Mesh(geo, secondWarp);
@@ -438,8 +437,7 @@ export class ParticleActor {
     }
     if (!group) {
       const original = this.hitOcclusion?.material(this.track.materials[layer]) ?? this.track.materials[layer],
-        material = original.clone();
-      material.uniforms = { ...original.uniforms };
+        material = sharedUniformMaterial(original);
       material.vertexColors = false;
       material.vertexShader = skinVertex;
       if (this.tentacleSkin?.fade) {
@@ -577,6 +575,7 @@ export class ParticleActor {
     out: T.Vector3,
     offsetDelta: number,
     poseAge?: number,
+    socketLayer = -1,
   ) {
     const a = this.rows;
     out.set(a[row + 1], a[row + 2], a[row + 3]);
@@ -595,11 +594,20 @@ export class ParticleActor {
         .sub(this.root.position)
         .applyQuaternion(this.rotationInverse)
         .divideScalar(this.root.scale.x);
-      this.relativeRotation.multiplyQuaternions(
-        this.rotationInverse,
-        this.birthRotation,
-      );
-      this.blendedRotation.identity().slerp(this.relativeRotation, 1 - bind);
+      const socket = bind === 0 && socketLayer >= 0 ? this.live.socketMotion : undefined;
+      // A world-oriented emitter inherits the hand's origin only. For a
+      // local launch rotate the initial velocity, leaving gravity vertical.
+      if (socket?.worldAxes[socketLayer]) {
+        this.blendedRotation.copy(this.rotationInverse);
+      } else {
+        this.relativeRotation.multiplyQuaternions(this.rotationInverse, this.birthRotation);
+        this.blendedRotation.identity().slerp(this.relativeRotation, 1 - bind);
+        if (socket) {
+          this.axis.fromArray(socket.displacement, row / this.track.width * 3);
+          this.relativeRotation.copy(this.birthRotation).invert();
+          out.sub(this.axis).add(this.axis.applyQuaternion(this.relativeRotation));
+        }
+      }
       out
         .applyQuaternion(this.blendedRotation)
         .addScaledVector(this.birthPosition, 1 - bind);
@@ -613,6 +621,7 @@ export class ParticleActor {
     moving: boolean,
     cutoff = Infinity,
     preview = false,
+    temporaryPose = false,
   ) {
     const t = this.track;
     // The unmounted asset viewer displays the original system origin.
@@ -620,9 +629,23 @@ export class ParticleActor {
     this.impactY = center ? center.y * (center.offsetLayer === undefined
       ? 1 : 1 + (this.offsetDeltas[center.offsetLayer] ?? 0)) : 0;
     if (tapRange[this.name]) age = tapAge(age);
+    // Glacial Storm uses the full-size 3–6 s interval in both views. The
+    // retained wind and rim emitters still have their original birth delays.
+    // Voidling birth already includes the flash's initial wait. Both parts
+    // must have advanced once when the child becomes visible.
+    const flash = this.name === voidlingBirth.flash;
+    if (flash || this.name === voidlingBirth.surface) age = Math.max(age, 1 / t.liveHz);
+    const preRoll = this.name === "anivia/storm" || this.name === "anivia/storm_red" ? 3 :
+      flash ? voidlingBirth.flashDelay : 0;
+    age += preRoll;
+    cutoff += preRoll;
     // Avatar is the visible body. Its three single-particle overlays must
     // already exist on the first pose, including a seek to deployment.
     if (this.name === "soul_tentacle/avatar") age = Math.max(age, 1 / t.liveHz);
+    // Advance the first native update on the cast and on FlashOn's own
+    // 0.2s marker, without displaying the eye before its delay.
+    if (this.name === "fiddlesticks/awaken") age = Math.max(age, 1 / t.liveHz);
+    if (this.name === "fiddlesticks/eye_flash" && age >= .2) age = Math.max(age, .2 + 1 / t.liveHz);
     // The two single-particle ring meshes appear on the second native update.
     if (this.name === "powder_keg/warning_ally" || this.name === "powder_keg/warning_enemy")
       age += 2 / 60;
@@ -637,7 +660,8 @@ export class ParticleActor {
       this.oldest = age;
     }
     const lastPose = this.path.at(-1);
-    if (moving && !this.knownPath && lastPose?.age !== age) {
+    const appendPose = moving && !this.knownPath && lastPose?.age !== age;
+    if (appendPose) {
       this.path.push({
         age,
         distance: lastPose ? lastPose.distance + lastPose.position.distanceTo(this.root.position) : 0,
@@ -656,12 +680,15 @@ export class ParticleActor {
     this.drawn = 0;
     this.inputs = 0;
     const wake = this.name === slowSystem;
-    const endTime = wake || continuousEmission(this.name) ? Infinity : t.duration;
+    const endTime = wake || continuousEmission(this.name) ? Infinity : t.duration + preRoll;
     // The trench emitters have zero native linger. Clip new vertices by
     // birth time below and let the old strips live for their full lifetime.
     const stopEmission = wake || this.name === "soul_tentacle/base_active" || this.name === "pantheon/spear_flight" ||
       this.name === "pantheon/comet" || this.name === "pantheon/damage";
-    this.live.advanceTo(Math.min(age, endTime), stopEmission && Number.isFinite(cutoff) ? cutoff : undefined);
+    // Closing the portal stops new births. Existing particles keep their native linger.
+    const stopAt = this.name === "malzahar/portal_start" ? voidlingBirth.portalSeconds :
+      stopEmission && Number.isFinite(cutoff) ? cutoff : undefined;
+    this.live.advanceTo(Math.min(age, endTime), stopAt);
     const point = new T.Vector3(),
       prev = new T.Vector3(),
       side = new T.Vector3(),
@@ -712,6 +739,8 @@ export class ParticleActor {
         // An empty VfxPrimitiveMesh keeps its particle clock, but has no
         // geometry to submit. Never substitute the default textured quad.
         (layer.quadType === 3 && !layer.meshFile) ||
+        // These replace the host wing materials, with no billboard of their own.
+        (this.name === "kayle/dissolve" && layer.name.startsWith("Override")) ||
         quality === "off" ||
         age > endTime ||
         muted.has(layer.name) ||
@@ -887,7 +916,7 @@ export class ParticleActor {
       } else {
         // Single bursts share one emitter transform. Fractional within-step
         // spawn times must not smear the five flashes across a recoiling rig.
-        const burstAge = this.name !== "apex_turret/death" ? undefined :
+        const burstAge = this.name === "fiddlesticks/awaken" ? 0 : this.name !== "apex_turret/death" ? undefined :
           layer.name === "Sparks_01" ? .1 : layer.name === "Flash" || layer.name === "bubble" ? 0 : undefined;
         // Only the two lower quads of Charged_Tar lose their attachment.
         // They share one burst and one bindWeight curve over 0.30 s.
@@ -900,14 +929,20 @@ export class ParticleActor {
         for (let j = start; j < end; j += stride) {
           const row = j * t.width, born = rows[row + 38];
           if (born < this.emissionFrom || born > emissionEnd) continue;
-          this.localPoint(row, this.name === "sivir/shield" ? 1 : layer.bind, moving, point, offsetDelta, burstAge);
+          this.localPoint(row, this.name === "sivir/shield" ? 1 : layer.bind, moving, point, offsetDelta, burstAge, i);
           if (beamFlash) point.add(prev);
           batch.data.array.set(rows.subarray(row, row + 38), count * 40);
           const offset = count++ * 40;
           // Only touch the submitted instance. Opposing spells share materials
           // and textures, and the simulation's RGBA must survive a replay seek.
           const draw = batch.data.array;
-          if (redVoid) {
+          if (this.name === "fiddlesticks/eye_flash") {
+            // FlashOn is used without its five surrounding glow layers.
+            // Keep a brief red glint readable against the straw hood.
+            draw[offset + 8] *= .45;
+            draw[offset + 9] *= .4;
+            draw[offset + 10] = Math.min(1, draw[offset + 10] * 3);
+          } else if (redVoid) {
             // Retain some of the native violet in the enemy field.
             const red = rows[row + 7], blue = rows[row + 9];
             draw[offset + 7] = red * .35 + blue * .65;
@@ -956,6 +991,9 @@ export class ParticleActor {
         this.drawn += trail ? count / 2 : count;
       }
     }
+    // An interpolated endpoint belongs only to this paint. Retaining it
+    // would make later births depend on the display's refresh rate.
+    if (temporaryPose && appendPose) this.path.pop();
   }
   dispose() {
     this.root.removeFromParent();

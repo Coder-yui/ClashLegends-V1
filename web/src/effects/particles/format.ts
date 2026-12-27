@@ -64,6 +64,8 @@ export interface Layer {
   alwaysMeshes?: number[];
   attachedFresnel?: [number, number, number, number];
   whiteReflection?: { params: [number, number, number]; tint: [number, number, number] };
+  cubeReflection?: Layer["whiteReflection"];
+  reflectionFile?: string;
   meshFresnel?: [number, number, number, number];
   sphereRim?: [number, number, number, number];
   ray: boolean;
@@ -124,11 +126,14 @@ export const sceneDepthInput = 1,
   lateColorInput = 4;
 // These audited hits keep the receiver exemption but retain each emitter's terrain test.
 // The two tower PoolGlow layers have a separately accepted walking-surface exemption.
-export const nativeHitTerrain: ReadonlySet<string> = new Set(["aatrox/passive_hit", "baron/siege_hit",
+export const nativeHitTerrain: ReadonlySet<string> = new Set(["aatrox/passive_hit", "aftershock/native/Tar", "baron/siege_hit",
+  "aurelionsol_r/wave_hit",
   "explosive_cask/hit", "mega_inferno_bomb/hit", "severing_bolt/hit", "severing_bolt/passive_hit",
   "final_spark/hit", "tidal_wave/hit", "pantheon/tap_hit", "pantheon/tap_hit_empowered",
   "solar_flare/consume", "stellar_convergence/execute", "stellar_convergence/suction", "lightning_spells/electrocute",
   "medium_lightning/tower_hit", "medium_lightning/tower_crack",
+  "heal/hit", "medium_lightning/hit", "medium_lightning/hit_right", "jack_in_the_box/hit",
+  "corrosion/hit", "solar_flare/hit",
   "jinx/rocket_hit", "jinx/rocket_ground", "jayce/first_hit_m", "jayce/first_hit_r", "jayce/field_hit", "gnar/slam"]);
 export function testsHitTerrain(system: string, l: Layer) {
   return nativeHitTerrain.has(system) && !(l.miscRenderFlags & 1);
