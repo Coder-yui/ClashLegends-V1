@@ -1,0 +1,168 @@
+{
+  "host": "127.0.0.1:4317",
+  "sessions": [
+    {
+      "side": 0,
+      "tick": 21,
+      "count": 1
+    },
+    {
+      "side": 0,
+      "tick": 36,
+      "count": 1
+    },
+    {
+      "side": 0,
+      "tick": 37,
+      "count": 2
+    },
+    {
+      "side": 0,
+      "tick": 53,
+      "count": 2
+    },
+    {
+      "side": 0,
+      "tick": 54,
+      "count": 3
+    },
+    {
+      "side": 0,
+      "tick": 69,
+      "count": 3
+    },
+    {
+      "side": 0,
+      "tick": 70,
+      "count": 2
+    },
+    {
+      "side": 0,
+      "tick": 71,
+      "count": 3
+    },
+    {
+      "side": 1,
+      "tick": 21,
+      "count": 1
+    },
+    {
+      "side": 1,
+      "tick": 36,
+      "count": 1
+    },
+    {
+      "side": 1,
+      "tick": 37,
+      "count": 2
+    },
+    {
+      "side": 1,
+      "tick": 53,
+      "count": 2
+    },
+    {
+      "side": 1,
+      "tick": 54,
+      "count": 3
+    },
+    {
+      "side": 1,
+      "tick": 69,
+      "count": 3
+    },
+    {
+      "side": 1,
+      "tick": 70,
+      "count": 2
+    },
+    {
+      "side": 1,
+      "tick": 71,
+      "count": 3
+    }
+  ],
+  "effects": [
+    {
+      "mounted": false,
+      "time": 0,
+      "count": 0
+    },
+    {
+      "mounted": false,
+      "time": 0.15,
+      "count": 1
+    },
+    {
+      "mounted": false,
+      "time": 0.8,
+      "count": 1
+    },
+    {
+      "mounted": false,
+      "time": 0.95,
+      "count": 2
+    },
+    {
+      "mounted": false,
+      "time": 1.6,
+      "count": 2
+    },
+    {
+      "mounted": false,
+      "time": 1.85,
+      "count": 3
+    },
+    {
+      "mounted": false,
+      "time": 2.5,
+      "count": 2
+    },
+    {
+      "mounted": false,
+      "time": 0.5,
+      "count": 1
+    },
+    {
+      "mounted": true,
+      "time": 0,
+      "count": 0
+    },
+    {
+      "mounted": true,
+      "time": 0.15,
+      "count": 1
+    },
+    {
+      "mounted": true,
+      "time": 0.8,
+      "count": 1
+    },
+    {
+      "mounted": true,
+      "time": 0.95,
+      "count": 2
+    },
+    {
+      "mounted": true,
+      "time": 1.6,
+      "count": 2
+    },
+    {
+      "mounted": true,
+      "time": 1.85,
+      "count": 3
+    },
+    {
+      "mounted": true,
+      "time": 2.5,
+      "count": 2
+    },
+    {
+      "mounted": true,
+      "time": 0.5,
+      "count": 1
+    }
+  ],
+  "index": "/play/assets/index-Cn3K2mvu.js"
+}

@@ -1,0 +1,162 @@
+﻿系统,层号,发射器,形状,排序,混合,渲染阶段,跟随,尺寸和偏移系数,纹理文件,网格文件,对照次数,视角0变化像素峰值,视角1变化像素峰值,取样场景,视角,实测首步,实测末步,峰值步,年龄,RGB差2以上像素,通道差峰值,包围框,结论
+aftershock/native/AOE,0,GroundCracks,1,-999999,1,under,0,{},f748d1590aeb16c570aa793f.png,,8,6336,6484,dummy_red,1,87,106,87,0.05,6484,59,136 90 403 312,实绘
+aftershock/native/AOE,1,splosionFlash,0,5,4,over,1,"{""size"":0.004999999888241291,""offset"":0.004999999888241291}",8b7c2b4dac48572ed6f96ae4.png,,8,11324,11305,dummy,0,87,90,87,0.05,11324,211,258 191 377 313,实绘
+aftershock/native/AOE,2,lightRays,3,3,4,over,0,{},3eed423d73fad98d4c0be028.png,adfddd5464cd5144eebfa2d8.mesh.json,8,15922,16597,dummy_red,1,87,96,87,0.05,16597,106,140 56 397 307,实绘
+aftershock/native/AOE,3,circleOut,3,4,4,over,0,{},6b1b1707d4019753b7fbb8c1.png,8e0d1ce36e2f6e57580da231.mesh.json,8,25442,21942,dummy_red,0,87,92,88,0.1,25442,109,197 180 438 373,实绘
+aftershock/native/AOE,4,GroundCracksShadows,1,-1000000,1,under,0,{},7f7b1060f1136d5b1d7a8c9d.png,,8,35030,31073,dummy_red,0,87,120,88,0.1,35030,79,187 167 449 388,实绘
+aftershock/native/AOE,5,GroundCracksGlow,1,-999998,1,under,0,{},b7cb3cb67627244a927a2cec.png,,8,7543,8217,dummy_red,1,87,96,88,0.1,8217,26,133 88 405 314,实绘
+aftershock/native/AOE,6,smoke,0,7,1,over,0,{},e885b1542ee78368e17fd32c.png,,8,11068,12142,dummy_red,1,87,101,88,0.1,12142,90,171 68 389 291,实绘
+aftershock/native/AOE,7,DarkChunks,0,6,1,over,0,{},0c439cab312c94870c445e05.png,,8,98,91,dummy,0,87,106,88,0.1,98,74,218 163 440 358,实绘
+aftershock/native/Buff,0,RimLighting,11,5,4,over,1,{},82a6240ab60dcf4e4b5cde94.png,,8,4251,3647,dummy_red,0,37,85,37,0.05,4251,208,286 166 364 313,实绘
+aftershock/native/Buff,1,decalOuter,1,0,1,over,1,{},2742c97f52c9b8ab909f092a.png,,8,8747,7315,dummy_red,0,37,85,38,0.1,8747,75,211 194 422 361,实绘
+aftershock/native/Buff,2,decalInner,1,1,4,over,1,{},dbe44e0efb82357ffd8f9143.png,,8,7136,5850,dummy,0,37,85,38,0.1,7136,24,227 210 403 347,实绘
+aftershock/native/Buff,3,lightRays,3,2,4,over,1,{},3eed423d73fad98d4c0be028.png,0ce5be443dd95deb83b0b598.mesh.json,8,9627,9836,dummy,1,72,85,73,1.85,9836,17,169 72 370 283,实绘
+aftershock/native/Buff,4,decalGlow,1,3,4,over,1,{},60770424518e22e0d0b8ed67.png,,8,11988,10726,dummy_red,0,72,85,73,1.85,11988,12,208 193 424 363,实绘
+aftershock/native/Buff,5,decalGlow1,1,4,4,over,1,{},60770424518e22e0d0b8ed67.png,,8,19451,16690,dummy,0,37,46,37,0.05,19451,178,204 189 428 369,实绘
+fiddlesticks/channel,0,Temp_GroundGlow,1,-999998,0,under,1,{},cf1339d5352613742fb0e25b.png,,12,162420,167160,effigy,1,46,124,47,0.1,167160,13,19 0 569 442,实绘
+fiddlesticks/channel,1,Temp_GroundGlow1,1,-1000000,1,under,1,{},cf1339d5352613742fb0e25b.png,,12,80171,81827,walk,1,56,64,57,0.1,81827,11,155 102 547 420,实绘
+fiddlesticks/channel,2,Temp_Mesh,3,-999999,1,under,0,{},ad765f96f05ce84c25e15ae8.png,0e765eff116a05a0107cd965.mesh.json,12,39411,40491,walk,1,56,64,57,0.1,40491,58,215 148 490 379,实绘
+fiddlesticks/channel,3,Temp_GroundGlow2,0,4,0,over,1,{},cf1339d5352613742fb0e25b.png,,12,5191,5388,walk,1,56,58,57,0.1,5388,49,311 169 396 253,实绘
+fiddlesticks/channel,4,Temp_GroundGlow3,0,3,1,over,1,{},cf1339d5352613742fb0e25b.png,,12,844,1004,walk,1,56,64,57,0.1,1004,31,334 192 373 231,实绘
+fiddlesticks/channel,5,bright1,2,5,1,over,0,{},721cb4c2ba0ea56030f0739b.png,,12,2525,2078,walk,0,56,80,57,0.1,2525,199,204 125 267 220,实绘
+fiddlesticks/hand_sparks,0,flash,0,-1000000,4,under,1,{},bf1b35e01aff45fb62ee67ba.png,,8,5796,4706,switch,0,118,139,119,0.083333,5796,14,180 177 279 275,实绘
+fiddlesticks/hand_sparks,1,impactStones_smoke,0,1,1,under,0,{},99debf0d0e99ba39a9b6a87e.png,,39,118,59,switch,0,118,139,138,1.033333,118,165,195 185 238 232,实绘
+fiddlesticks/hand_sparks,2,sparks,1,2,0,over,0,{},eaf57e4feb1b665848f1502c.png,,14,92,74,walk,0,26,157,29,0.2,92,33,284 220 313 282,实绘
+fiddlesticks/healing_sparks,0,inner,0,0,4,under,1,{},cf1339d5352613742fb0e25b.png,,18,10939,10829,walk,0,61,94,63,0.133333,10939,3,168 107 343 264,实绘
+fiddlesticks/healing_sparks,1,small,0,1,0,under,1,{},cf1339d5352613742fb0e25b.png,,18,249,234,effigy,0,51,160,53,0.133333,249,5,285 194 304 211,实绘
+fiddlesticks/healing_sparks,2,Basic1,0,3,4,over,0,{},9c46c82be69c375a61546f2a.png,,12,288,292,effigy,1,51,160,52,0.083333,292,50,251 125 270 144,实绘
+fiddlesticks/healing_sparks,3,Basic2,1,2,4,over,0,{},eaf57e4feb1b665848f1502c.png,,38,86,93,effigy,1,51,160,52,0.083333,93,8,309 174 324 200,实绘
+fiddlesticks/idle_demon_arm_fresnel,0,Avatar,11,0,0,over,1,{},4edc129c537c31b77a70f419.png,,16,736,592,walk,0,20,152,21,0.8,736,198,232 152 284 223,实绘
+fiddlesticks/idle_scythe_glow,0,Avatar,11,2,1,over,1,{},418238d3458c4ec00b277280.png,,16,187,197,idle,1,6,178,7,0.1,197,101,270 106 291 147,实绘
+fiddlesticks/idle_scythe_glow,1,Avatar3,11,1,0,over,1,{},84d926f4d1b940b98178f4a2.png,,16,211,218,idle,1,6,178,7,0.1,218,30,270 106 291 147,实绘
+fiddlesticks/idle_scythe_glow,2,Avatar4,11,0,4,over,1,{},b11450c8c4e07de19a468c16.png,,22,58,68,idle,1,6,178,6,0.05,68,3,272 97 293 129,实绘
+fiddlesticks/idle_scythe_glow,3,Avatar5,11,3,4,over,1,{},418238d3458c4ec00b277280.png,,16,121,150,idle,1,6,178,7,0.1,150,37,270 106 291 147,实绘
+fiddlesticks/respawn_soul,0,core scrolling,0,18,4,over,1,{},cf1339d5352613742fb0e25b.png,,19,386,212,idle,0,7,24,8,0.220513,386,161,255 160 278 182,实绘
+fiddlesticks/respawn_soul,1,sphere mesh,3,2,1,over,1,{},62ed85b52d6f757f5322176c.png,28a55da56be9ad41ab007479.mesh.json,16,925,455,idle,0,7,24,8,0.220513,925,41,249 155 283 189,实绘
+fiddlesticks/respawn_soul,2,panning energy,3,12,4,over,1,{},21f355368977de8e5998bf32.png,2617f45fc771cfb98d10ff9f.mesh.json,16,453,236,idle,0,7,24,8,0.220513,453,69,249 155 283 189,实绘
+fiddlesticks/respawn_soul,3,light ring,0,14,0,over,1,{},c068484bec10fcc65cfc50b6.png,,16,1522,783,walk,0,7,14,7,0.226316,1522,98,240 152 284 196,实绘
+fiddlesticks/respawn_soul,4,edgering,0,13,4,over,1,{},a88fb66f6f6dab4eb0d85ea6.png,,16,332,328,walk,0,7,15,7,0.226316,332,23,248 159 278 190,实绘
+fiddlesticks/respawn_soul,5,falling bits,0,3,1,over,0,"{""size"":0.004000000189989805}",721cb4c2ba0ea56030f0739b.png,,16,453,437,idle,0,16,37,17,1.212821,453,99,260 183 294 217,实绘
+fiddlesticks/respawn_soul,6,shadowring,0,0,1,under,1,{},a88fb66f6f6dab4eb0d85ea6.png,,16,579,700,walk,1,7,14,8,0.452632,700,47,355 201 392 245,实绘
+fiddlesticks/respawn_soul,7,Dustring,0,17,1,over,1,{},9a71e82e9e9d2e2c23348fae.png,,16,1956,1991,walk,1,7,15,8,0.452632,1991,201,347 194 395 247,实绘
+fiddlesticks/respawn_soul,8,backdrop,0,4,1,over,1,{},cf1339d5352613742fb0e25b.png,,16,3020,2328,walk,0,7,16,7,0.226316,3020,59,231 143 292 206,实绘
+fiddlesticks/respawn_soul,9,smoke trail,2,5,1,over,1,"{""size"":0.003000000026077032}",a8d673b18e96220da4fe8dc8.png,,16,974,1897,walk,1,7,18,8,0.452632,1897,113,315 221 377 314,实绘
+fiddlesticks/respawn_soul,10,dark motes,0,1,2,over,1,"{""size"":0.004000000189989805}",9c46c82be69c375a61546f2a.png,,18,1039,882,walk,0,9,22,10,0.905263,1039,96,264 181 314 282,实绘
+fiddlesticks/respawn_soul,11,core flicker longer,0,19,4,over,1,{},cf1339d5352613742fb0e25b.png,,16,412,488,walk,1,7,14,8,0.452632,488,57,359 210 388 237,实绘
+fiddlesticks/respawn_soul,12,core flickering,0,20,4,over,1,{},cf1339d5352613742fb0e25b.png,,19,369,430,walk,1,7,15,8,0.452632,430,63,357 205 378 231,实绘
+fiddlesticks/respawn_soul,13,dissipate flare,0,8,0,over,0,"{""size"":0.004000000189989805}",eaf57e4feb1b665848f1502c.png,,12,159,208,idle,1,23,24,24,1.984615,208,8,193 124 336 126,实绘
+fiddlesticks/respawn_soul,14,dissipate spark,0,10,4,over,0,"{""size"":0.004000000189989805}",9c46c82be69c375a61546f2a.png,,14,1035,1730,idle,1,23,26,24,1.984615,1730,144,238 98 292 152,实绘
+fiddlesticks/respawn_soul,15,dissipate ring,0,9,0,over,0,"{""size"":0.004000000189989805}",c068484bec10fcc65cfc50b6.png,,14,1112,1708,walk,1,15,15,15,2.036842,1708,50,237 97 293 153,实绘
+fiddlesticks/respawn_soul,16,death burst,0,6,1,over,0,"{""size"":0.004000000189989805}",721cb4c2ba0ea56030f0739b.png,,16,492,430,walk,0,15,21,16,2.263158,492,229,312 244 357 276,实绘
+fiddlesticks/respawn_soul,17,smoke1,2,7,1,over,1,"{""size"":0.003000000026077032}",a8d673b18e96220da4fe8dc8.png,,19,199,854,walk,1,7,17,8,0.452632,854,27,349 202 389 245,实绘
+fiddlesticks/respawn_soul,18,EyeTrail,4,15,0,over,0,{},a0d28fa53b60f64a6de85a4d.png,,19,1065,1057,idle,0,7,16,8,0.220513,1065,80,267 58 354 174,实绘
+fiddlesticks/respawn_soul,19,EyeTrail1,4,16,4,over,0,{},4a820e2547904f8a3986a30e.png,,19,3369,4638,walk,1,7,11,8,0.452632,4638,156,325 0 404 227,实绘
+fiddlesticks/respawn_soul,20,EyeTrail2,4,11,1,over,0,{},4a820e2547904f8a3986a30e.png,,16,7075,12030,walk,1,7,12,8,0.452632,12030,132,310 0 423 231,实绘
+fiddlesticks/tendrils,0,bright,2,2,1,over,0,"{""size"":0.004000000189989805}",721cb4c2ba0ea56030f0739b.png,,28,133,105,walk,0,61,94,62,0.083333,133,30,241 162 274 189,实绘
+fiddlesticks/tendrils,1,bright1,2,3,1,over,0,"{""size"":0.004000000189989805}",eaf57e4feb1b665848f1502c.png,,21,117,67,effigy,0,51,160,54,0.183333,117,29,280 178 305 203,实绘
+fiddlesticks/tendrils,2,bright2,2,4,1,over,0,"{""size"":0.004000000189989805}",eaf57e4feb1b665848f1502c.png,,12,102,154,effigy,1,51,160,52,0.083333,154,22,303 173 324 192,实绘
+fiddlesticks/tendrils,3,Temp_GroundGlow,0,0,1,over,0,{},cf1339d5352613742fb0e25b.png,,12,1527,1984,effigy,1,51,160,52,0.083333,1984,4,257 162 333 248,实绘
+fiddlesticks/tendrils,4,Temp_Mesh,3,1,1,over,1,{},bd9af61989ce18a13126bd96.png,776320329f3b39a4f0e14738.mesh.json,12,89,106,effigy,1,51,160,52,0.083333,106,53,290 168 301 185,实绘
+fiddlesticks/tether,0,streaks,6,7,1,over,1,{},9dbf0a9e8f6613dda77b85f0.png,,12,2303,2282,effigy,0,46,160,46,0.05,2303,53,286 182 427 228,实绘
+fiddlesticks/tether,1,Core Beam,6,8,1,over,1,{},9dbf0a9e8f6613dda77b85f0.png,,12,1544,1562,effigy,1,46,160,47,0.1,1562,54,153 165 301 233,实绘
+fiddlesticks/tether,2,wispy energy,6,-999999,1,under,1,{},bd9af61989ce18a13126bd96.png,,12,5133,4744,walk,0,56,94,56,0.05,5133,31,270 147 386 218,实绘
+fiddlesticks/tether,3,Target glow,6,-999997,4,under,1,{},9dbf0a9e8f6613dda77b85f0.png,,12,2386,2150,effigy,0,46,160,47,0.1,2386,78,310 168 426 227,实绘
+fiddlesticks/tether,4,outer energy,6,-999998,4,under,1,{},9dbf0a9e8f6613dda77b85f0.png,,12,2375,2060,effigy,0,46,160,47,0.1,2375,14,303 160 431 233,实绘
+fiddlesticks/tether,5,Connection Flare,6,-999995,0,under,1,{},9dbf0a9e8f6613dda77b85f0.png,,12,1457,1360,effigy,0,46,160,47,0.1,1457,27,323 159 421 200,实绘
+fiddlesticks/tether,6,target energy pan,6,-999996,0,under,1,{},7f6734f32877de401bf5e73c.png,,12,1508,1448,effigy,0,46,160,47,0.1,1508,121,310 151 424 199,实绘
+fiddlesticks/tether,7,ending flare,6,-999994,0,under,1,{},d6a03789cca9654f4248e003.png,,12,195,196,walk,1,91,94,92,1.85,196,3,226 197 289 208,实绘
+fiddlesticks/tether,8,pulses,6,-1000000,1,under,1,{},d6a03789cca9654f4248e003.png,,36,595,638,effigy,1,46,160,51,0.3,638,44,163 191 279 201,实绘
+soul_tentacle/activation,0,fireLine,2,4,4,over,1,{},e69ba1a2847b978570493a05.png,,8,85428,45749,stop,0,98,105,99,0.25,85428,111,103 19 480 338,实绘
+soul_tentacle/avatar,0,Additive_Tent_Lines,11,0,4,under,1,{},160af675a038a8e2321a60ef.png,,30,1661,1657,stop,0,5,125,7,0.1,1661,93,276 298 311 361,实绘
+soul_tentacle/avatar,1,Edges,11,2,1,under,1,{},fd6199933bb52a9c08044554.png,,30,1700,1693,stop,0,5,125,7,0.1,1700,73,276 298 313 361,实绘
+soul_tentacle/avatar,2,Base,11,1,1,under,1,{},fd6199933bb52a9c08044554.png,,30,1696,1690,stop,0,5,125,7,0.1,1696,35,276 298 313 361,实绘
+soul_tentacle/base_active,0,Crecents,1,0,4,over,1,{},64428c5da7ba2006403090ed.png,,20,135,139,slam,1,6,253,7,0.1,139,4,278 117 315 142,实绘
+soul_tentacle/base_active,1,LingerWisp,3,1,4,over,0,{},4ea60f01034bc74138448856.png,ecaf1bf0f086c1c75b75da10.mesh.json,20,1744,1733,stop,0,6,124,7,0.1,1744,9,260 264 314 350,实绘
+soul_tentacle/base_active,2,Skirt,3,2,1,over,0,{},d7d01e9db1020cb48953c61b.png,2e9373aecda38bdac47abf20.mesh.json,20,4287,4206,stop,0,6,114,7,0.1,4287,14,243 295 352 375,实绘
+soul_tentacle/base_active,3,Shapes,0,3,1,over,0,{},10d6dfb764f94faf76bc1625.png,,61,65,66,slam_red,1,6,105,11,0.3,66,59,268 96 306 174,实绘
+soul_tentacle/indicator_blue,0,GroundLines,1,-1000000,4,under,1,{},febdb0815a224ff67ab9bd52.png,,10,6474,6323,slam_miss,0,26,34,27,0.1,6474,102,254 44 333 335,实绘
+soul_tentacle/indicator_blue,1,Side1,3,2,4,over,1,{},6caffbbb906285898d1374e7.png,d2e8c1dfe38013dc203dcfa2.mesh.json,38,14650,12922,slam_angle,0,26,87,27,0.1,14650,111,309 70 587 366,实绘
+soul_tentacle/indicator_blue,2,Side2,3,3,4,over,1,{},6caffbbb906285898d1374e7.png,d2e8c1dfe38013dc203dcfa2.mesh.json,38,13080,16105,stop,1,26,106,101,0.05,16105,91,4 118 323 320,实绘
+soul_tentacle/indicator_red,0,GroundLines,1,-1000000,4,under,1,{},06dc4a722d3aba1df30fdefd.png,,10,6349,6500,slam_miss,1,26,34,27,0.1,6500,102,254 137 333 428,实绘
+soul_tentacle/indicator_red,1,Side1,3,2,4,over,1,{},6caffbbb906285898d1374e7.png,d2e8c1dfe38013dc203dcfa2.mesh.json,38,12998,9457,stop,0,26,106,101,0.05,12998,53,331 152 587 353,实绘
+soul_tentacle/indicator_red,2,Side2,3,3,4,over,1,{},6caffbbb906285898d1374e7.png,d2e8c1dfe38013dc203dcfa2.mesh.json,38,12543,12134,stop,0,26,106,101,0.05,12543,56,292 78 560 299,实绘
+soul_tentacle/slam,0,SpikeGroundLine2,1,-1000000,1,under,1,{},0701f630b03679bf56d7a78e.png,,20,1738,1879,slam_miss,1,36,61,37,0.1,1879,30,272 160 315 393,实绘
+soul_tentacle/slam,1,SpikeGroundLine3,1,-999997,4,under,1,{},ee3eab361584bda0d083f1e9.png,,20,395,405,slam_angle,1,36,103,37,0.1,405,53,86 155 267 302,实绘
+soul_tentacle/slam,2,SpikeGroundLine,1,-999999,4,under,0,{},aeadfdde42619d6dbc3b360f.png,,20,9276,9427,slam_miss,1,36,49,37,0.1,9427,53,271 139 316 410,实绘
+soul_tentacle/slam,3,GroundBurstSwipe1,1,9,1,over,1,{},dcd673695eb24a29440bece8.png,,20,4457,3747,slam_red,0,36,96,37,0.1,4457,36,324 154 530 315,实绘
+soul_tentacle/slam,4,GroundBurstSwipe,1,10,1,over,1,{},dcd673695eb24a29440bece8.png,,20,4331,4122,slam_red,0,36,96,37,0.1,4331,49,316 147 525 309,实绘
+soul_tentacle/slam,5,SpikeCenter,3,6,4,over,1,{},6caffbbb906285898d1374e7.png,d2e8c1dfe38013dc203dcfa2.mesh.json,82,17626,17234,slam_red,0,36,102,37,0.1,17626,103,312 33 525 321,实绘
+soul_tentacle/slam,6,Spike2,3,7,4,over,1,{},6caffbbb906285898d1374e7.png,d2e8c1dfe38013dc203dcfa2.mesh.json,74,13191,12609,slam_red,0,36,96,37,0.1,13191,68,312 51 531 321,实绘
+soul_tentacle/slam,7,Flash,1,-999998,4,under,0,{},9d1c0afae3a4040376460a18.png,,20,12513,12527,slam_miss,1,36,38,37,0.1,12527,69,251 164 325 396,实绘
+soul_tentacle/slam,8,SmokeOut1,0,4,1,under,0,{},0d429f4b7753ad2a5dc1ec4e.png,,20,505,466,stop,0,61,120,62,0.1,505,25,294 99 303 296,实绘
+soul_tentacle/slam,9,SmokeOut,0,5,1,under,0,{},0d429f4b7753ad2a5dc1ec4e.png,,20,485,493,slam_red,1,36,103,37,0.1,493,33,84 153 276 309,实绘
+soul_tentacle/slam,10,Bubbles,0,8,1,over,0,{},b4d5f38f49618742090c33fc.png,,20,333,339,slam_angle,1,36,115,36,0.05,339,93,72 181 227 302,实绘
+status/move_slow,0,trail,5,-1000000,1,under,0,{},9d800d7efe150a616c2e7757.png,,9,140,66,vine_walk,0,30,140,34,0.25,140,27,463 249 474 279,实绘
+thorn_spitter/buff,0,star,0,0,0,over,0,{},505927935f1f2dfa39af47cf.png,,12,3749,4060,vine_expire,1,63,181,63,0.05,4060,88,237 114 309 188,实绘
+thorn_spitter/hit,0,poison_spray,0,3,1,over,0,{},d0043b48ecaa0933d704b3ae.png,,8,419,339,thorn,0,39,228,40,0.1,419,231,440 185 474 226,实绘
+thorn_spitter/hit,1,poison_spray2,0,4,1,over,0,{},a206145976e4f4c51f67e0db.png,,8,1422,1322,thorn,0,39,225,40,0.1,1422,243,435 178 479 230,实绘
+thorn_spitter/hit,2,chunks,0,5,1,over,0,{},1bd3af423a7b6618aad6c52c.png,,8,141,129,thorn,0,39,229,40,0.1,141,99,452 195 466 213,实绘
+thorn_spitter/hit,3,flash_02,0,0,0,over,0,{},1096a79271da3058e6d0b921.png,,8,13372,13691,thorn,1,39,216,40,0.1,13691,133,54 93 211 250,实绘
+thorn_spitter/hit,4,flash_03,0,1,0,over,0,{},55a917faddae315cdbaea58e.png,,8,1237,1261,thorn,1,39,217,39,0.05,1261,158,101 147 149 202,实绘
+thorn_spitter/hit,5,smoke4,0,6,1,over,0,{},4902c16295b069d2fde34e86.png,,8,1132,889,thorn,0,39,246,40,0.1,1132,24,425 199 483 236,实绘
+thorn_spitter/hit,6,flash,1,2,0,over,0,{},bf8469351b548263570ccd56.png,,8,11710,11758,thorn,1,39,215,40,0.1,11758,151,23 115 221 226,实绘
+thorn_spitter/missile,0,vine_thorn,3,0,3,over,1,{},542fd408d7afb001c3db9591.png,0af0328eb44fd102f7551544.mesh.json,8,694,797,thorn,1,31,212,31,0.05,797,175,345 143 429 166,实绘
+tombstone/fog,0,墓雾1,自制,,,,,,,,4,10563,10555,grave,0,5,161,7,0.1,10563,25,233 202 354 310,实绘
+tombstone/fog,1,墓雾2,自制,,,,,,,,4,6888,7022,grave,1,5,161,7,0.1,7022,18,246 173 350 261,实绘
+tombstone/fog,2,墓雾3,自制,,,,,,,,4,2819,2872,grave,1,5,161,7,0.1,2872,13,257 178 331 247,实绘
+tombstone/fog,3,墓雾4,自制,,,,,,,,4,2458,2491,grave,1,5,161,7,0.1,2491,15,257 162 324 240,实绘
+tombstone/fog,4,墓雾5,自制,,,,,,,,4,2872,2950,grave,1,5,161,7,0.1,2950,12,265 174 325 229,实绘
+void_gate/death,0,Split_Circle_Width_small2,0,3,0,over,1,{},eac0456e8f5482ffad31b9cf.png,,8,6455,6454,gate_death,0,99,110,100,0.15,6455,177,350 191 512 303,实绘
+void_gate/death,1,fireLineGlowCrystal,2,0,4,over,0,{},298dab337774fe7a869ef33d.png,,8,21378,22653,gate_death,1,98,101,99,0.1,22653,193,75 150 232 447,实绘
+void_gate/death,2,voidBall,3,4,1,over,0,{},ac9be737bb582a8e6e0c3945.png,b088dc76ed30db76207688a0.mesh.json,8,12024,12021,gate_death,0,98,117,98,0.05,12024,255,363 183 500 294,实绘
+void_gate/death,3,fireLineGlowCrystal1,2,1,4,over,0,{},298dab337774fe7a869ef33d.png,,8,18664,20943,gate_death,1,98,101,99,0.1,20943,125,75 197 232 447,实绘
+void_gate/death,4,Distort,0,2,1,,0,{},9d1c0afae3a4040376460a18.png,,8,7568,5087,gate,0,200,205,201,0.5,7568,154,358 0 507 139,实绘
+void_gate/idle,0,Split_void1,1,5,1,over,0,{},d0ca1ae84c96977c41ddac35.png,,8,6230,6724,gate,1,40,190,41,0.1,6724,8,93 162 214 258,实绘
+void_gate/idle,1,Dark_Swirl1,0,0,1,under,0,{},bc7c868cbd12bfbc44396e34.png,,8,64,363,gate,1,40,190,41,0.1,363,7,126 174 194 238,实绘
+void_gate/idle,2,BallLightning,3,4,4,over,0,{},f2da3e7c39ca9ef3e3139c44.png,0665263f2ac38748c5a1e1ca.mesh.json,8,244,275,gate,1,40,190,40,0.05,275,39,127 158 168 170,实绘
+void_gate/idle,3,GroundLightning,3,2,4,over,0,{},f2da3e7c39ca9ef3e3139c44.png,c552220d7fba33afca71b114.mesh.json,8,967,1008,gate,1,40,183,41,0.1,1008,52,159 138 397 194,实绘
+void_gate/idle,4,GroundLightning2,3,3,4,over,0,{},f2da3e7c39ca9ef3e3139c44.png,64f50bf0b070092ee1b25834.mesh.json,30,232,237,gate,1,40,163,51,0.6,237,8,157 95 253 165,实绘
+void_gate/idle,5,void1,3,1,1,over,0,{},ac9be737bb582a8e6e0c3945.png,b012010d58a8aeb1708c871a.mesh.json,32,831,845,gate,1,40,190,60,1.05,845,20,135 152 176 183,实绘
+void_gate/idle,6,VoidBallglow,0,7,0,over,0,{},809b842303581870845ed058.png,,8,584,586,gate,1,50,190,51,0.6,586,10,133 150 178 195,实绘
+void_gate/idle,7,Split_void2,0,6,4,over,0,{},9d1c0afae3a4040376460a18.png,,8,11303,11290,gate,0,40,190,41,0.1,11303,7,368 158 493 284,实绘
+void_gate/spawn,0,Light,1,1,4,over,0,{},bf671d1c588da6f7481fdaed.png,,8,101842,102289,gate,1,8,17,8,0.15,102289,89,0 38 364 377,实绘
+void_gate/spawn,1,Split_Circle,1,7,4,over,1,{},31aade94402a5979c00124b9.png,,8,5799,6300,gate,1,7,13,8,0.15,6300,130,99 159 216 258,实绘
+void_gate/spawn,2,Split_Circle_Width_small,0,8,0,over,1,{},eac0456e8f5482ffad31b9cf.png,,8,259,266,gate,1,7,16,8,0.15,266,230,144 199 166 217,实绘
+void_gate/spawn,3,Split_Circle_Width_small1,0,9,0,over,1,{},eac0456e8f5482ffad31b9cf.png,,8,5250,5274,gate,1,7,18,8,0.15,5274,122,82 141 238 267,实绘
+void_gate/spawn,4,Split_void1,1,5,1,over,0,{},d0ca1ae84c96977c41ddac35.png,,8,6156,6678,gate,1,7,15,8,0.15,6678,167,102 166 207 251,实绘
+void_gate/spawn,5,branch_swirl1,3,2,1,over,0,{},9db49d0d32928e52234f068c.png,7d6b2ffca047f2cdc90fa98e.mesh.json,8,2664,888,gate,0,8,28,9,0.2,2664,7,397 180 492 306,实绘
+void_gate/spawn,6,fireLineGlowCrystal,2,4,4,over,0,{},298dab337774fe7a869ef33d.png,,8,21898,19389,gate,0,6,9,7,0.1,21898,194,355 0 511 267,实绘
+void_gate/spawn,7,Split_void2,1,6,1,over,0,{},d0ca1ae84c96977c41ddac35.png,,8,9130,9300,gate,1,6,125,7,0.1,9300,28,93 160 214 258,实绘
+void_gate/spawn,8,void1,3,3,1,over,0,{},ac9be737bb582a8e6e0c3945.png,b088dc76ed30db76207688a0.mesh.json,28,8417,8416,gate,0,6,65,14,0.45,8417,215,380 168 483 271,实绘
+void_gate/spawn,9,VoidBallglow2,0,0,0,over,0,{},809b842303581870845ed058.png,,28,3875,3998,gate,1,6,65,14,0.45,3998,145,94 111 218 235,实绘
+void_gate/spit,0,void1,3,1,1,over,0,{},ac9be737bb582a8e6e0c3945.png,b088dc76ed30db76207688a0.mesh.json,28,6004,6005,gate,1,40,221,195,0.2,6005,237,112 129 199 216,实绘
+void_gate/spit,1,VoidBallglow,0,0,0,over,0,{},809b842303581870845ed058.png,,28,2863,2877,gate,1,40,221,195,0.2,2877,185,104 120 208 225,实绘
+void_spawn/burst,0,Sphere_core,1,3,4,over,0.800000011920929,{},6f703498fed2a810f73f3b1f.png,,54,1703,1405,gate,0,95,275,96,0.1,1703,110,183 57 234 135,实绘
+void_spawn/burst,1,Sphere_glow,1,5,4,over,0.6000000238418579,{},037d6b512eef8ebd5cb4b7ee.png,,66,13031,13392,gate,1,95,277,96,0.1,13392,64,309 115 447 327,实绘
+void_spawn/burst,2,ring,3,0,4,over,0,{},489eef859cae8c977de81284.png,46fc13b8d908e3f7cccac34f.mesh.json,28,6187,5728,pair_power,0,66,82,67,0.1,6187,169,160 97 250 205,实绘
+void_spawn/burst,3,cast_orbit,0,1,4,over,0,{},6f703498fed2a810f73f3b1f.png,,28,14100,15693,gate,1,95,281,96,0.1,15693,198,280 127 450 291,实绘
+void_spawn/burst,4,Basic1,1,6,4,over,0,{},4b32cf8c5a25649e3c0b4804.png,,20,226798,227360,single_power,1,71,71,71,0.05,227360,132,0 0 587 445,实绘
+void_spawn/burst,5,muzz_flash,1,4,4,over,0,{},3ca05842be45ae0b1dc16633.png,,28,11764,8076,single_power,0,71,80,72,0.1,11764,172,111 88 255 255,实绘
+void_spawn/burst,6,Conemesh,3,2,4,over,0,{},fe1319425f310da3472911ec.png,90392ca8355e1765ede90a0b.mesh.json,28,8693,9629,gate,1,97,281,98,0.2,9629,195,351 140 518 373,实绘
+void_spawn/death,0,FireRing,1,1,0,over,0,{},c40dee3a5426ed9d592b9616.png,,8,27402,28552,gate_death,1,60,65,60,0.05,28552,62,90 120 356 316,实绘
+void_spawn/death,1,FireCloud,0,2,1,over,0,{},e7d8a835087ab3765bb3c85b.png,,8,2336,1448,single_killed,0,49,73,50,0.1,2336,7,220 227 285 286,实绘
+void_spawn/death,2,CenterFlare,1,5,4,over,0,{},21b10c228e9c5a3c9e8bb47f.png,,8,15074,16700,gate_death,1,60,68,60,0.05,16700,71,136 139 331 304,实绘
+void_spawn/death,3,CircleFire,0,3,0,over,0,{},e926efb90a567b5e9f0c0dab.png,,8,2880,1644,single_killed,0,49,55,50,0.1,2880,88,215 226 274 308,实绘
+void_spawn/death,4,Mark'sSphere,3,6,1,over,0,{},e1b9ebbe1ffcdd662eb61fd7.png,cf743003feb4bb7e6c97e949.mesh.json,22,201,167,single_killed,0,51,62,56,0.4,201,59,207 206 328 259,实绘
+void_spawn/death,5,Sparks,0,4,4,over,0,{},4be1ce5555ba3b110797f131.png,,8,5937,6340,single_killed,1,51,79,52,0.2,6340,97,254 146 359 250,实绘
+void_spawn/death,6,cast_orbit,0,0,4,over,0,{},6f703498fed2a810f73f3b1f.png,,8,12969,12868,single_killed,0,51,60,52,0.2,12969,187,185 121 344 298,实绘
+void_spawn/energy,0,swirl1,3,0,1,over,0,{},9db49d0d32928e52234f068c.png,64f139c57fb9e568d6eed7fc.mesh.json,28,15977,10672,single_root,0,82,94,82,0.14375,15977,160,163 0 282 256,实绘
+void_spawn/glow,0,blimp1,1,2,4,over,1,{},db7a83457c3d52bdd8aa85c4.png,,35,72,79,gate,1,79,266,81,0.14375,79,37,304 208 329 212,实绘
+void_spawn/glow,1,blimp2,3,0,4,over,1,{},9922a8810eded2d75384f690.png,,0,0,0,,,,,,,,,,原始空网格，仅模拟
+void_spawn/glow,2,blimp,2,1,4,over,0,{},db7a83457c3d52bdd8aa85c4.png,,32,976,1348,pair_left,1,54,74,55,0.095833,1348,62,343 0 391 276,实绘
+void_spawn/horn,0,额角,自制,,,,,,,,16,3671,3761,single_power,1,29,53,29,0,3761,186,218 144 286 212,实绘
+void_spawn/spawn,0,DustCloud,0,4,1,over,0,{},ec399f5011796bfa9fb769da.png,,28,6512,6290,gate,0,50,208,51,0.070588,6512,103,143 183 298 269,实绘
+void_spawn/spawn,1,Clumps,0,3,1,over,0,{},1f084a60f23ed3069eba17b9.png,,28,355,356,gate,1,51,221,52,0.120588,356,98,283 100 316 158,实绘
+void_spawn/spawn,2,Basic1,1,0,1,over,0,{},10bf552c04392d4b670efce3.png,,28,3028,2880,single,0,16,22,17,0.070588,3028,23,388 169 483 240,实绘
+void_spawn/spawn,3,GroundDust1,1,1,1,over,0,{},ab0e7073f242bcd1f9232ab0.png,,28,1432,1480,single,1,16,18,17,0.070588,1480,96,87 154 229 241,实绘
+void_spawn/spawn,4,GroundDust2,1,2,1,over,0,{},ab0e7073f242bcd1f9232ab0.png,,28,1207,1045,single,0,20,24,21,0.270588,1207,112,360 238 475 335,实绘
+void_spawn/trail,0,Bluebuff_trail1,4,0,1,under,1,{},f45903477419da5d0b85fc86.png,,77,378,465,gate,1,40,218,51,0.68,465,64,156 100 207 167,实绘
+yorick/ghoul_hit,0,fluid,0,0,3,over,0,"{""offset"":0.004999999888241291}",1be45ebf2307e1a5b9967d7b.png,,8,1672,1550,walker,0,40,162,42,0.15,1672,171,73 152 138 210,实绘
+yorick/ghoul_hit,1,flash,0,3,0,over,0,{},1fe532cd142d1e977ccdce82.png,,8,7725,7730,grave,1,37,212,37,0.05,7730,223,373 202 491 319,实绘
+yorick/ghoul_hit,2,blood_drops,0,1,1,over,0,"{""offset"":0.004999999888241291}",9e9ac37f99235e37a16711a8.png,,11,84,81,grave,0,37,220,39,0.15,84,114,140 77 165 131,实绘
+yorick/ghoul_hit,3,soft,0,2,1,over,0,"{""offset"":0.004999999888241291}",1be45ebf2307e1a5b9967d7b.png,,8,998,862,walker,0,40,174,42,0.15,998,39,75 151 125 200,实绘

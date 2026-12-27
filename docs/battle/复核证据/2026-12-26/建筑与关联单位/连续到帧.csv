@@ -1,0 +1,181 @@
+﻿场景,视角,目标步,快照后增量数量,完整帧动作,连续到帧动作,特效数量位置与拖痕顶点差异,修复前证据,修复前实际动作,修复前特效差异
+effigy_full,0,91,1,fiddlesticks_spell2_channel_toidle,fiddlesticks_spell2_channel_toidle,无,修复前,fiddlesticks_idle1,"[[""fiddlesticks/idle_scythe_glow"", 4, 4]]"
+effigy_full,0,96,1,fiddlesticks_spell2_channel_toidle,fiddlesticks_spell2_channel_toidle,无,修复前,fiddlesticks_idle1,"[[""fiddlesticks/idle_scythe_glow"", 4, 4]]"
+effigy_full,0,97,1,fiddlesticks_spell2_channel_toidle,fiddlesticks_spell2_channel_toidle,无,修复前,fiddlesticks_idle1,"[[""fiddlesticks/idle_scythe_glow"", 4, 4]]"
+effigy_full,0,99,1,fiddlesticks_spell2_channel_toidle,fiddlesticks_spell2_channel_toidle,无,修复前,fiddlesticks_idle1,"[[""fiddlesticks/idle_scythe_glow"", 4, 4]]"
+effigy_full,0,100,1,fiddlesticks_spell2,fiddlesticks_spell2,无,修复前,fiddlesticks_spell2,"[[""fiddlesticks/idle_scythe_glow"", 4, 4]]"
+effigy_full,0,101,1,fiddlesticks_spell2,fiddlesticks_spell2,无,修复前,fiddlesticks_spell2,"[[""fiddlesticks/idle_scythe_glow"", 4, 4], [""fiddlesticks/tether"", 8, 8], [""fiddlesticks/tether"", 8, 8], [""fiddlesticks/tether"", 8, 8]]"
+effigy_full,0,102,1,fiddlesticks_spell2,fiddlesticks_spell2,无,修复前,fiddlesticks_spell2,无
+effigy_full,0,103,1,fiddlesticks_spell2,fiddlesticks_spell2,无,修复前,fiddlesticks_spell2,无
+effigy_full,1,91,1,fiddlesticks_spell2_channel_toidle,fiddlesticks_spell2_channel_toidle,无,修复前,fiddlesticks_idle1,"[[""fiddlesticks/idle_scythe_glow"", 4, 4]]"
+effigy_full,1,96,1,fiddlesticks_spell2_channel_toidle,fiddlesticks_spell2_channel_toidle,无,修复前,fiddlesticks_idle1,"[[""fiddlesticks/idle_scythe_glow"", 4, 4]]"
+effigy_full,1,97,1,fiddlesticks_spell2_channel_toidle,fiddlesticks_spell2_channel_toidle,无,修复前,fiddlesticks_idle1,"[[""fiddlesticks/idle_scythe_glow"", 4, 4]]"
+effigy_full,1,99,1,fiddlesticks_spell2_channel_toidle,fiddlesticks_spell2_channel_toidle,无,修复前,fiddlesticks_idle1,"[[""fiddlesticks/idle_scythe_glow"", 4, 4]]"
+effigy_full,1,100,1,fiddlesticks_spell2,fiddlesticks_spell2,无,修复前,fiddlesticks_spell2,"[[""fiddlesticks/idle_scythe_glow"", 4, 4]]"
+effigy_full,1,101,1,fiddlesticks_spell2,fiddlesticks_spell2,无,修复前,fiddlesticks_spell2,"[[""fiddlesticks/idle_scythe_glow"", 4, 4], [""fiddlesticks/tether"", 8, 8], [""fiddlesticks/tether"", 8, 8], [""fiddlesticks/tether"", 8, 8]]"
+effigy_full,1,102,1,fiddlesticks_spell2,fiddlesticks_spell2,无,修复前,fiddlesticks_spell2,无
+effigy_full,1,103,1,fiddlesticks_spell2,fiddlesticks_spell2,无,修复前,fiddlesticks_spell2,无
+slam,0,247,1,illaoiminion_death,illaoiminion_death,无,修复前,,"[[""soul_tentacle/base_active"", 30, null], [""soul_tentacle/avatar"", 3, null]]"
+slam,0,248,1,illaoiminion_death,illaoiminion_death,无,修复前,,"[[""soul_tentacle/base_active"", 26, null], [""soul_tentacle/avatar"", 3, null]]"
+slam,0,255,1,illaoiminion_death,illaoiminion_death,无,修复前,,"[[""soul_tentacle/base_active"", 5, null], [""soul_tentacle/avatar"", 3, null]]"
+slam,0,258,1,illaoiminion_death,illaoiminion_death,无,修复前,,"[[""soul_tentacle/avatar"", 3, null]]"
+slam,0,261,1,illaoiminion_death,illaoiminion_death,无,修复前,,"[[""soul_tentacle/avatar"", 3, null]]"
+slam,1,247,1,illaoiminion_death,illaoiminion_death,无,修复前,,"[[""soul_tentacle/base_active"", 30, null], [""soul_tentacle/avatar"", 3, null]]"
+slam,1,248,1,illaoiminion_death,illaoiminion_death,无,修复前,,"[[""soul_tentacle/base_active"", 26, null], [""soul_tentacle/avatar"", 3, null]]"
+slam,1,255,1,illaoiminion_death,illaoiminion_death,无,修复前,,"[[""soul_tentacle/base_active"", 5, null], [""soul_tentacle/avatar"", 3, null]]"
+slam,1,258,1,illaoiminion_death,illaoiminion_death,无,修复前,,"[[""soul_tentacle/avatar"", 3, null]]"
+slam,1,261,1,illaoiminion_death,illaoiminion_death,无,修复前,,"[[""soul_tentacle/avatar"", 3, null]]"
+vine_walk,0,39,1,Attack1,Attack1,无,修复前,Attack1,"[[""status/move_slow"", 30, null]]"
+vine_walk,0,46,1,Attack1,Attack1,无,修复前,Attack1,"[[""status/move_slow"", 51, null]]"
+vine_walk,0,53,1,Attack2,Attack2,无,修复前,Attack2,"[[""status/move_slow"", 72, null]]"
+vine_walk,0,66,1,Death,Death,无,修复前,,"[[""status/move_slow"", 93, null]]"
+vine_walk,0,71,1,Death,Death,无,修复前,,"[[""status/move_slow"", 93, null], [""status/move_slow"", 12, null]]"
+vine_walk,0,80,1,Death,Death,无,修复前,,"[[""status/move_slow"", 85, null], [""status/move_slow"", 39, null]]"
+vine_walk,0,90,1,,,无,修复前,,"[[""status/move_slow"", 55, null], [""status/move_slow"", 69, null]]"
+vine_walk,0,95,1,,,无,修复前,,"[[""status/move_slow"", 40, null], [""status/move_slow"", 78, null]]"
+vine_walk,0,102,1,,,无,修复前,,"[[""status/move_slow"", 19, null], [""status/move_slow"", 78, null]]"
+vine_walk,0,112,1,,,无,修复前,,"[[""status/move_slow"", 78, null]]"
+vine_walk,0,122,1,,,无,修复前,,"[[""status/move_slow"", 58, null]]"
+vine_walk,0,130,1,,,无,修复前,,"[[""status/move_slow"", 34, null]]"
+vine_walk,1,39,1,Attack1,Attack1,无,修复前,Attack1,"[[""status/move_slow"", 30, null]]"
+vine_walk,1,46,1,Attack1,Attack1,无,修复前,Attack1,"[[""status/move_slow"", 51, null]]"
+vine_walk,1,53,1,Attack2,Attack2,无,修复前,Attack2,"[[""status/move_slow"", 72, null]]"
+vine_walk,1,66,1,Death,Death,无,修复前,,"[[""status/move_slow"", 93, null]]"
+vine_walk,1,71,1,Death,Death,无,修复前,,"[[""status/move_slow"", 93, null], [""status/move_slow"", 12, null]]"
+vine_walk,1,80,1,Death,Death,无,修复前,,"[[""status/move_slow"", 85, null], [""status/move_slow"", 39, null]]"
+vine_walk,1,90,1,,,无,修复前,,"[[""status/move_slow"", 55, null], [""status/move_slow"", 69, null]]"
+vine_walk,1,95,1,,,无,修复前,,"[[""status/move_slow"", 40, null], [""status/move_slow"", 78, null]]"
+vine_walk,1,102,1,,,无,修复前,,"[[""status/move_slow"", 19, null], [""status/move_slow"", 78, null]]"
+vine_walk,1,112,1,,,无,修复前,,"[[""status/move_slow"", 78, null]]"
+vine_walk,1,122,1,,,无,修复前,,"[[""status/move_slow"", 58, null]]"
+vine_walk,1,130,1,,,无,修复前,,"[[""status/move_slow"", 34, null]]"
+gate,0,82,1,Idle1,Idle1,无,修复前,Idle1,无
+gate,0,84,1,Idle1,Idle1,无,修复前,Idle1,无
+gate,0,87,1,Idle1,Idle1,无,修复前,Idle1,无
+gate,0,91,1,Idle1,Idle1,无,修复前,Idle1,无
+gate,0,93,1,Idle1,Idle1,无,修复前,Idle1,无
+gate,1,82,1,Idle1,Idle1,无,修复前,Idle1,无
+gate,1,84,1,Idle1,Idle1,无,修复前,Idle1,无
+gate,1,87,1,Idle1,Idle1,无,修复前,Idle1,无
+gate,1,91,1,Idle1,Idle1,无,修复前,Idle1,无
+gate,1,93,1,Idle1,Idle1,无,修复前,Idle1,无
+effigy_full,0,91,3,fiddlesticks_spell2_channel_toidle,fiddlesticks_spell2_channel_toidle,无,仅保留快照,fiddlesticks_spell2_channel_toidle,无
+effigy_full,0,96,3,fiddlesticks_spell2_channel_toidle,fiddlesticks_spell2_channel_toidle,无,仅保留快照,fiddlesticks_spell2_channel_toidle,无
+effigy_full,0,97,3,fiddlesticks_spell2_channel_toidle,fiddlesticks_spell2_channel_toidle,无,仅保留快照,fiddlesticks_spell2_channel_toidle,无
+effigy_full,0,99,3,fiddlesticks_spell2_channel_toidle,fiddlesticks_spell2_channel_toidle,无,仅保留快照,fiddlesticks_spell2_channel_toidle,无
+effigy_full,0,100,3,fiddlesticks_spell2,fiddlesticks_spell2,无,仅保留快照,fiddlesticks_spell2,无
+effigy_full,0,101,3,fiddlesticks_spell2,fiddlesticks_spell2,无,仅保留快照,fiddlesticks_spell2,"[[""fiddlesticks/idle_scythe_glow"", 4, 4], [""fiddlesticks/tether"", 8, 8], [""fiddlesticks/tether"", 8, 8], [""fiddlesticks/tether"", 8, 8]]"
+effigy_full,0,102,3,fiddlesticks_spell2,fiddlesticks_spell2,无,仅保留快照,fiddlesticks_spell2,"[[""fiddlesticks/idle_scythe_glow"", 4, 4], [""fiddlesticks/tether"", 8, 8], [""fiddlesticks/tether"", 8, 8], [""fiddlesticks/tether"", 8, 8]]"
+effigy_full,0,103,3,fiddlesticks_spell2,fiddlesticks_spell2,无,仅保留快照,fiddlesticks_spell2,无
+effigy_full,1,91,3,fiddlesticks_spell2_channel_toidle,fiddlesticks_spell2_channel_toidle,无,未采集,,
+effigy_full,1,96,3,fiddlesticks_spell2_channel_toidle,fiddlesticks_spell2_channel_toidle,无,未采集,,
+effigy_full,1,97,3,fiddlesticks_spell2_channel_toidle,fiddlesticks_spell2_channel_toidle,无,未采集,,
+effigy_full,1,99,3,fiddlesticks_spell2_channel_toidle,fiddlesticks_spell2_channel_toidle,无,未采集,,
+effigy_full,1,100,3,fiddlesticks_spell2,fiddlesticks_spell2,无,未采集,,
+effigy_full,1,101,3,fiddlesticks_spell2,fiddlesticks_spell2,无,未采集,,
+effigy_full,1,102,3,fiddlesticks_spell2,fiddlesticks_spell2,无,未采集,,
+effigy_full,1,103,3,fiddlesticks_spell2,fiddlesticks_spell2,无,未采集,,
+slam,0,247,3,illaoiminion_death,illaoiminion_death,无,仅保留快照,illaoiminion_death,无
+slam,0,248,3,illaoiminion_death,illaoiminion_death,无,仅保留快照,illaoiminion_death,无
+slam,0,255,3,illaoiminion_death,illaoiminion_death,无,仅保留快照,illaoiminion_death,无
+slam,0,258,3,illaoiminion_death,illaoiminion_death,无,仅保留快照,illaoiminion_death,无
+slam,0,261,3,illaoiminion_death,illaoiminion_death,无,仅保留快照,illaoiminion_death,无
+slam,1,247,3,illaoiminion_death,illaoiminion_death,无,未采集,,
+slam,1,248,3,illaoiminion_death,illaoiminion_death,无,未采集,,
+slam,1,255,3,illaoiminion_death,illaoiminion_death,无,未采集,,
+slam,1,258,3,illaoiminion_death,illaoiminion_death,无,未采集,,
+slam,1,261,3,illaoiminion_death,illaoiminion_death,无,未采集,,
+vine_walk,0,39,3,Attack1,Attack1,无,仅保留快照,Attack1,无
+vine_walk,0,46,3,Attack1,Attack1,无,仅保留快照,Attack1,无
+vine_walk,0,53,3,Attack2,Attack2,无,仅保留快照,Attack2,无
+vine_walk,0,66,3,Death,Death,无,仅保留快照,Death,无
+vine_walk,0,71,3,Death,Death,无,仅保留快照,Death,无
+vine_walk,0,80,3,Death,Death,无,仅保留快照,Death,无
+vine_walk,0,90,3,,,无,仅保留快照,,无
+vine_walk,0,95,3,,,无,仅保留快照,,"[[""status/move_slow"", 78, 75], ""UV""]"
+vine_walk,0,102,3,,,无,仅保留快照,,无
+vine_walk,0,112,3,,,无,仅保留快照,,无
+vine_walk,0,122,3,,,无,仅保留快照,,无
+vine_walk,0,130,3,,,无,仅保留快照,,无
+vine_walk,1,39,3,Attack1,Attack1,无,未采集,,
+vine_walk,1,46,3,Attack1,Attack1,无,未采集,,
+vine_walk,1,53,3,Attack2,Attack2,无,未采集,,
+vine_walk,1,66,3,Death,Death,无,未采集,,
+vine_walk,1,71,3,Death,Death,无,未采集,,
+vine_walk,1,80,3,Death,Death,无,未采集,,
+vine_walk,1,90,3,,,无,未采集,,
+vine_walk,1,95,3,,,无,未采集,,
+vine_walk,1,102,3,,,无,未采集,,
+vine_walk,1,112,3,,,无,未采集,,
+vine_walk,1,122,3,,,无,未采集,,
+vine_walk,1,130,3,,,无,未采集,,
+gate,0,82,3,Idle1,Idle1,无,仅保留快照,Idle1,无
+gate,0,84,3,Idle1,Idle1,无,仅保留快照,Idle1,无
+gate,0,87,3,Idle1,Idle1,无,仅保留快照,Idle1,无
+gate,0,91,3,Idle1,Idle1,无,仅保留快照,Idle1,无
+gate,0,93,3,Idle1,Idle1,无,仅保留快照,Idle1,无
+gate,1,82,3,Idle1,Idle1,无,未采集,,
+gate,1,84,3,Idle1,Idle1,无,未采集,,
+gate,1,87,3,Idle1,Idle1,无,未采集,,
+gate,1,91,3,Idle1,Idle1,无,未采集,,
+gate,1,93,3,Idle1,Idle1,无,未采集,,
+effigy_full,0,91,5,fiddlesticks_spell2_channel_toidle,fiddlesticks_spell2_channel_toidle,无,未采集,,
+effigy_full,0,96,5,fiddlesticks_spell2_channel_toidle,fiddlesticks_spell2_channel_toidle,无,未采集,,
+effigy_full,0,97,5,fiddlesticks_spell2_channel_toidle,fiddlesticks_spell2_channel_toidle,无,未采集,,
+effigy_full,0,99,5,fiddlesticks_spell2_channel_toidle,fiddlesticks_spell2_channel_toidle,无,未采集,,
+effigy_full,0,100,5,fiddlesticks_spell2,fiddlesticks_spell2,无,未采集,,
+effigy_full,0,101,5,fiddlesticks_spell2,fiddlesticks_spell2,无,未采集,,
+effigy_full,0,102,5,fiddlesticks_spell2,fiddlesticks_spell2,无,未采集,,
+effigy_full,0,103,5,fiddlesticks_spell2,fiddlesticks_spell2,无,未采集,,
+effigy_full,1,91,5,fiddlesticks_spell2_channel_toidle,fiddlesticks_spell2_channel_toidle,无,未采集,,
+effigy_full,1,96,5,fiddlesticks_spell2_channel_toidle,fiddlesticks_spell2_channel_toidle,无,未采集,,
+effigy_full,1,97,5,fiddlesticks_spell2_channel_toidle,fiddlesticks_spell2_channel_toidle,无,未采集,,
+effigy_full,1,99,5,fiddlesticks_spell2_channel_toidle,fiddlesticks_spell2_channel_toidle,无,未采集,,
+effigy_full,1,100,5,fiddlesticks_spell2,fiddlesticks_spell2,无,未采集,,
+effigy_full,1,101,5,fiddlesticks_spell2,fiddlesticks_spell2,无,未采集,,
+effigy_full,1,102,5,fiddlesticks_spell2,fiddlesticks_spell2,无,未采集,,
+effigy_full,1,103,5,fiddlesticks_spell2,fiddlesticks_spell2,无,未采集,,
+slam,0,247,5,illaoiminion_death,illaoiminion_death,无,未采集,,
+slam,0,248,5,illaoiminion_death,illaoiminion_death,无,未采集,,
+slam,0,255,5,illaoiminion_death,illaoiminion_death,无,未采集,,
+slam,0,258,5,illaoiminion_death,illaoiminion_death,无,未采集,,
+slam,0,261,5,illaoiminion_death,illaoiminion_death,无,未采集,,
+slam,1,247,5,illaoiminion_death,illaoiminion_death,无,未采集,,
+slam,1,248,5,illaoiminion_death,illaoiminion_death,无,未采集,,
+slam,1,255,5,illaoiminion_death,illaoiminion_death,无,未采集,,
+slam,1,258,5,illaoiminion_death,illaoiminion_death,无,未采集,,
+slam,1,261,5,illaoiminion_death,illaoiminion_death,无,未采集,,
+vine_walk,0,39,5,Attack1,Attack1,无,未采集,,
+vine_walk,0,46,5,Attack1,Attack1,无,未采集,,
+vine_walk,0,53,5,Attack2,Attack2,无,未采集,,
+vine_walk,0,66,5,Death,Death,无,未采集,,
+vine_walk,0,71,5,Death,Death,无,未采集,,
+vine_walk,0,80,5,Death,Death,无,未采集,,
+vine_walk,0,90,5,,,无,未采集,,
+vine_walk,0,95,5,,,无,未采集,,
+vine_walk,0,102,5,,,无,未采集,,
+vine_walk,0,112,5,,,无,未采集,,
+vine_walk,0,122,5,,,无,未采集,,
+vine_walk,0,130,5,,,无,未采集,,
+vine_walk,1,39,5,Attack1,Attack1,无,未采集,,
+vine_walk,1,46,5,Attack1,Attack1,无,未采集,,
+vine_walk,1,53,5,Attack2,Attack2,无,未采集,,
+vine_walk,1,66,5,Death,Death,无,未采集,,
+vine_walk,1,71,5,Death,Death,无,未采集,,
+vine_walk,1,80,5,Death,Death,无,未采集,,
+vine_walk,1,90,5,,,无,未采集,,
+vine_walk,1,95,5,,,无,未采集,,
+vine_walk,1,102,5,,,无,未采集,,
+vine_walk,1,112,5,,,无,未采集,,
+vine_walk,1,122,5,,,无,未采集,,
+vine_walk,1,130,5,,,无,未采集,,
+gate,0,82,5,Idle1,Idle1,无,未采集,,
+gate,0,84,5,Idle1,Idle1,无,未采集,,
+gate,0,87,5,Idle1,Idle1,无,未采集,,
+gate,0,91,5,Idle1,Idle1,无,未采集,,
+gate,0,93,5,Idle1,Idle1,无,未采集,,
+gate,1,82,5,Idle1,Idle1,无,未采集,,
+gate,1,84,5,Idle1,Idle1,无,未采集,,
+gate,1,87,5,Idle1,Idle1,无,未采集,,
+gate,1,91,5,Idle1,Idle1,无,未采集,,
+gate,1,93,5,Idle1,Idle1,无,未采集,,

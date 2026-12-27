@@ -1,0 +1,129 @@
+﻿资产,来源片,目标片,原始边秒,实际选择,过渡步,出现次数,样本场景,视角,步,对象,动作键,起步混合秒与权重
+imp,,Idle1,,default,2,10,grave,0,75,16,idle,Idle1 0.0000×1.0000
+imp,,Run1,,default,2,32,grave,0,25,11,run,Run1 0.0000×1.0000
+imp,Attack1,Attack2,0.1,native,2,40,grave,0,47,11,swing:47:attack,Attack1 2.2000×1.0000
+imp,Attack1,Death,0.0,native,0,4,grave,0,208,11,death,Death 0.0000×1.0000
+imp,Attack1,Run1,,default,2,2,grave,0,198,24,run,Attack1 0.6417×1.0000
+imp,Attack2,Attack3,0.1,native,2,34,grave,0,61,11,swing:61:attack,Attack2 2.2000×1.0000
+imp,Attack2,Death,0.0,native,0,6,grave,0,208,18,death,Death 0.0000×1.0000
+imp,Attack3,Attack1,0.1,native,2,30,grave,0,75,11,swing:75:attack,Attack3 2.2000×1.0000
+imp,Attack3,Death,0.0,native,0,4,grave,0,208,12,death,Death 0.0000×1.0000
+imp,Idle1,Run1,,default,2,10,grave,0,76,16,run,Idle1 0.0500×1.0000
+imp,Run1,Attack1,,default,2,16,grave,0,33,11,swing:33:attack,Run1 0.4000×1.0000
+imp,Run1,Death,0.0,native,0,24,grave,0,208,16,death,Death 0.0000×1.0000
+scarecrow,,fiddlesticks_respawn,,default,2,10,idle,0,5,7,deploy,fiddlesticks_respawn 0.0000×1.0000
+scarecrow,fiddlesticks_idle1,fiddlesticks_death_effigies,0.0,native,0,2,idle,0,179,7,death,fiddlesticks_death_effigies 0.0000×1.0000
+scarecrow,fiddlesticks_idle1,fiddlesticks_run,,default,2,2,walk,0,153,7,run,fiddlesticks_idle1 2.4000×1.0000
+scarecrow,fiddlesticks_respawn,fiddlesticks_idle1,,default,2,2,idle,0,45,7,idle,fiddlesticks_respawn 4.3000×1.0000
+scarecrow,fiddlesticks_respawn,fiddlesticks_run,,default,2,2,walk,0,25,7,run,fiddlesticks_respawn 4.3000×1.0000
+scarecrow,fiddlesticks_respawn,fiddlesticks_spell2,,default,2,6,effigy,0,45,7,enter:fiddlesticks_spell2:45,fiddlesticks_respawn 4.3000×1.0000
+scarecrow,fiddlesticks_run,fiddlesticks_death_effigies,0.0,native,0,2,walk,0,158,7,death,fiddlesticks_death_effigies 0.0000×1.0000
+scarecrow,fiddlesticks_run,fiddlesticks_spell2,0.0,native,0,4,switch,0,140,7,enter:fiddlesticks_spell2:140,fiddlesticks_spell2 0.0000×1.0000
+scarecrow,fiddlesticks_spell2,fiddlesticks_spell2_channel,0.0,native,0,18,effigy,0,51,7,channel:45,fiddlesticks_spell2_channel 0.0333×1.0000
+scarecrow,fiddlesticks_spell2_channel,fiddlesticks_death_effigies,0.0,native,0,2,effigy,0,161,7,death,fiddlesticks_death_effigies 0.0000×1.0000
+scarecrow,fiddlesticks_spell2_channel,fiddlesticks_spell2_channel_toidle,,transition,0,14,effigy,0,84,7,bridge:84,fiddlesticks_spell2_channel_toidle 0.0000×1.0000
+scarecrow,fiddlesticks_spell2_channel,fiddlesticks_spell2_to_run,0.0,native,0,2,switch,0,84,7,bridge:84,fiddlesticks_spell2_to_run 0.0000×1.0000
+scarecrow,fiddlesticks_spell2_channel_toidle,fiddlesticks_death_effigies,,entry,0,4,effigy_full,0,203,7,death,fiddlesticks_death_effigies 0.0000×1.0000
+scarecrow,fiddlesticks_spell2_channel_toidle,fiddlesticks_spell2,,edge,1.6,8,effigy,0,121,7,enter:fiddlesticks_spell2:121,fiddlesticks_spell2_channel_toidle 1.8500×1.0000
+scarecrow,fiddlesticks_spell2_channel_toidle,fiddlesticks_spell2_to_run,,transition,2,2,walk,0,105,7,bridge:105,fiddlesticks_spell2_channel_toidle 0.5000×1.0000
+scarecrow,fiddlesticks_spell2_to_run,fiddlesticks_idle1,,default,2,2,walk,0,132,7,controlled-idle,fiddlesticks_spell2_to_run 1.3500×1.0000
+scarecrow,fiddlesticks_spell2_to_run,fiddlesticks_run,,transition,0,2,switch,0,118,7,run,fiddlesticks_run 0.0333×1.0000
+soul_tentacle,,illaoiminion_spawn,,default,2,10,slam,0,5,7,deploy,illaoiminion_spawn 0.0000×1.0000
+soul_tentacle,illaoiminion_attack1,illaoiminion_attack1,0.0,native,0,16,slam,0,70,7,swing:70,illaoiminion_attack1 0.0000×1.0000
+soul_tentacle,illaoiminion_attack1,illaoiminion_death,,entry,0,8,slam,0,246,7,death,illaoiminion_death 0.0000×1.0000
+soul_tentacle,illaoiminion_attack1,illaoiminion_idleangry,0.0,native,0,4,slam_miss,0,36,7,idle,illaoiminion_idleangry 0.0000×1.0000
+soul_tentacle,illaoiminion_idleangry,illaoiminion_attack1,0.0,native,0,2,stop,0,100,7,swing:100,illaoiminion_attack1 0.0000×1.0000
+soul_tentacle,illaoiminion_idleangry,illaoiminion_death,,entry,0,2,slam_miss,0,96,7,death,illaoiminion_death 0.0000×1.0000
+soul_tentacle,illaoiminion_spawn,illaoiminion_attack1,,entry,2.4,10,slam,0,25,7,swing:25,illaoiminion_spawn 2.5333×1.0000
+target_dummy-blue,,Spawn,,default,2,4,dummy,0,5,7,deploy,Spawn 0.0000×1.0000
+target_dummy-blue,Hit,Death,,entry,0,2,dummy_red,1,119,7,death,Death 0.0000×1.0000
+target_dummy-blue,Hit,Hit,,transition,0.8,12,dummy,0,33,7,event:28,
+target_dummy-blue,Hit,Idle1_Base,,transition,1.6,5,dummy,0,53,7,idle,Hit 0.9667×0.5833 / Idle1_Base 1.4000×0.4167
+target_dummy-blue,Idle1_Base,Death,,entry,0,2,dummy,0,127,7,death,Death 0.0000×1.0000
+target_dummy-blue,Idle1_Base,Hit,,transition,0.8,6,dummy,0,28,7,event:26,Idle1_Base 0.1500×1.0000
+target_dummy-blue,Spawn,Hit,,transition,0.8,1,dummy_red,1,20,7,event:18,Spawn 1.1544×1.0000
+target_dummy-blue,Spawn,Idle1_Base,,default,2,3,dummy,0,25,7,idle,Spawn 1.5667×1.0000
+target_dummy-red,,Spawn,,default,2,4,dummy,1,5,7,deploy,Spawn 0.0000×1.0000
+target_dummy-red,Hit,Death,,entry,0,2,dummy_red,0,119,7,death,Death 0.0000×1.0000
+target_dummy-red,Hit,Hit,,transition,0.8,12,dummy,1,33,7,event:28,
+target_dummy-red,Hit,Idle1_Base,,transition,1.6,5,dummy,1,53,7,idle,Hit 0.9667×0.5833 / Idle1_Base 1.4000×0.4167
+target_dummy-red,Idle1_Base,Death,,entry,0,2,dummy,1,127,7,death,Death 0.0000×1.0000
+target_dummy-red,Idle1_Base,Hit,,transition,0.8,6,dummy,1,28,7,event:26,Idle1_Base 0.1500×1.0000
+target_dummy-red,Spawn,Hit,,transition,0.8,1,dummy_red,0,20,7,event:18,Spawn 1.1544×1.0000
+target_dummy-red,Spawn,Idle1_Base,,default,2,3,dummy,1,25,7,idle,Spawn 1.5667×1.0000
+thorn_spitter,,Up,,default,2,8,thorn,0,5,7,deploy,Up 0.0000×1.0000
+thorn_spitter,Attack1,Attack1,,default,2,22,thorn,0,50,7,swing:50,
+thorn_spitter,Attack1,Death,0.0,native,0,6,thorn,0,218,7,death,Death 0.0000×1.0000
+thorn_spitter,Idle1,Death,0.0,native,0,2,thorn_idle,0,87,7,death,Death 0.0000×1.0000
+thorn_spitter,Up,Attack1,,default,2,6,thorn,0,25,7,swing:25,Up 0.9667×1.0000
+thorn_spitter,Up,Idle1,,default,2,2,thorn_idle,0,25,7,idle,Up 0.9667×1.0000
+tombstone,,Spawn,,default,2,4,grave,0,5,7,deploy,Spawn 0.0000×1.0000
+tombstone,Idle1,Death,,entry,0,4,grave,0,146,7,death,Death 0.0000×1.0000
+tombstone,Spawn,Idle1,0.0,native,0,4,grave,0,25,7,idle,Idle1 0.0000×1.0000
+vine_lasher,,Up,,default,2,10,vine,0,5,7,deploy,Up 0.0000×1.0000
+vine_lasher,Attack1,Attack1,,default,2,2,vine_stop,0,48,7,swing:48,
+vine_lasher,Attack1,Attack2,,default,2,24,vine,0,50,7,swing:50,Attack1 1.0000×1.0000
+vine_lasher,Attack1,Death,0.0,native,0,2,vine_expire,0,217,7,death,Death 0.0000×1.0000
+vine_lasher,Attack2,Attack1,,default,2,18,vine,0,71,7,swing:71,Attack2 1.0000×1.0000
+vine_lasher,Attack2,Death,0.0,native,0,6,vine,0,160,7,death,Death 0.0000×1.0000
+vine_lasher,Idle1,Death,0.0,native,0,2,vine_idle,0,87,7,death,Death 0.0000×1.0000
+vine_lasher,Up,Attack1,,default,2,8,vine,0,25,7,swing:25,Up 1.0000×1.0000
+vine_lasher,Up,Idle1,,default,2,2,vine_idle,0,25,7,idle,Up 1.0000×1.0000
+void_gate,,Spawn,,default,2,6,gate,0,5,7,deploy,Spawn 0.0000×1.0000
+void_gate,Idle1,Death,,entry,0,6,gate,0,191,7,death,Death 0.0000×1.0000
+void_gate,Idle1,Spit,,default,2,20,gate,0,159,7,idle,Idle1 2.8000×1.0000 / Spit 0.0000×1.0000
+void_gate,Spawn,Spit,,default,2,6,gate,0,39,7,idle,Spawn 1.6667×1.0000 / Spit 0.0000×1.0000
+void_gate,Spit,Idle1,,default,2,26,gate,0,58,7,idle,Idle1 0.9500×1.0000
+void_spawn,,VoidSpawn_Spawn_anm,,default,2,56,gate,0,39,11,deploy:0,VoidSpawn_Spawn_anm 0.0000×1.0000
+void_spawn,Idle1,Run,,default,2,2,single_root,0,54,7,run,Idle1 0.0500×1.0000
+void_spawn,Run,Death,,entry,0,2,single_killed,0,48,7,death,Death 0.0000×1.0000
+void_spawn,Run,Idle1,,default,2,2,single_root,0,33,7,idle,Run 0.0667×1.0000
+void_spawn,Run,VoidSpawn_TurretAttack1_anm,0.1,native,2,50,gate,0,78,11,sacrifice,Run 0.2833×1.0000
+void_spawn,VoidSpawn_Spawn_anm,Death,,entry,0,2,gate_death,0,59,11,death,Death 0.0000×1.0000
+void_spawn,VoidSpawn_Spawn_anm,Run,,default,2,54,gate,0,59,11,run,VoidSpawn_Spawn_anm 1.1333×1.0000
+scarecrow,fiddlesticks_death_effigies,fiddlesticks_death_effigies,0.0,图有边，场景未切换,,0,,,,,,
+scarecrow,fiddlesticks_respawn,fiddlesticks_death_effigies,0.0,图有边，场景未切换,,0,,,,,,
+scarecrow,fiddlesticks_spell2,fiddlesticks_death_effigies,0.0,图有边，场景未切换,,0,,,,,,
+scarecrow,fiddlesticks_spell2_to_run,fiddlesticks_death_effigies,0.0,图有边，场景未切换,,0,,,,,,
+scarecrow,fiddlesticks_idle1,fiddlesticks_idle1,0.0,图有边，场景未切换,,0,,,,,,
+scarecrow,fiddlesticks_spell2,fiddlesticks_idle1,0.0,图有边，场景未切换,,0,,,,,,
+scarecrow,fiddlesticks_death_effigies,fiddlesticks_respawn,0.0,图有边，场景未切换,,0,,,,,,
+scarecrow,fiddlesticks_idle1,fiddlesticks_respawn,0.0,图有边，场景未切换,,0,,,,,,
+scarecrow,fiddlesticks_respawn,fiddlesticks_respawn,0.0,图有边，场景未切换,,0,,,,,,
+scarecrow,fiddlesticks_run,fiddlesticks_respawn,0.0,图有边，场景未切换,,0,,,,,,
+scarecrow,fiddlesticks_spell2,fiddlesticks_respawn,0.0,图有边，场景未切换,,0,,,,,,
+scarecrow,fiddlesticks_spell2_channel,fiddlesticks_respawn,0.0,图有边，场景未切换,,0,,,,,,
+scarecrow,fiddlesticks_spell2_to_run,fiddlesticks_respawn,0.0,图有边，场景未切换,,0,,,,,,
+scarecrow,fiddlesticks_idle1,fiddlesticks_spell2,0.0,图有边，场景未切换,,0,,,,,,
+scarecrow,fiddlesticks_spell2,fiddlesticks_spell2,0.0,图有边，场景未切换,,0,,,,,,
+scarecrow,fiddlesticks_spell2_channel,fiddlesticks_spell2,0.0,图有边，场景未切换,,0,,,,,,
+scarecrow,fiddlesticks_idle1,fiddlesticks_spell2_channel,0.0,图有边，场景未切换,,0,,,,,,
+scarecrow,fiddlesticks_run,fiddlesticks_spell2_channel,0.0,图有边，场景未切换,,0,,,,,,
+scarecrow,fiddlesticks_spell2_channel,fiddlesticks_spell2_channel,0.0,图有边，场景未切换,,0,,,,,,
+thorn_spitter,Death,Death,0.0,图有边，场景未切换,,0,,,,,,
+thorn_spitter,Up,Death,0.0,图有边，场景未切换,,0,,,,,,
+vine_lasher,Death,Death,0.0,图有边，场景未切换,,0,,,,,,
+vine_lasher,Up,Death,0.0,图有边，场景未切换,,0,,,,,,
+tombstone,Death,Death,0.0,图有边，场景未切换,,0,,,,,,
+imp,Death,Death,0.0,图有边，场景未切换,,0,,,,,,
+imp,Idle1,Death,0.0,图有边，场景未切换,,0,,,,,,
+imp,Run1,Run1,0.0,图有边，场景未切换,,0,,,,,,
+imp,Attack1,Attack1,0.1,图有边，场景未切换,,0,,,,,,
+imp,Attack2,Attack1,0.1,图有边，场景未切换,,0,,,,,,
+imp,Idle1,Attack1,0.1,图有边，场景未切换,,0,,,,,,
+imp,Attack2,Attack2,0.1,图有边，场景未切换,,0,,,,,,
+imp,Attack3,Attack2,0.1,图有边，场景未切换,,0,,,,,,
+imp,Idle1,Attack2,0.1,图有边，场景未切换,,0,,,,,,
+imp,Attack1,Attack3,0.1,图有边，场景未切换,,0,,,,,,
+imp,Attack3,Attack3,0.1,图有边，场景未切换,,0,,,,,,
+imp,Idle1,Attack3,0.1,图有边，场景未切换,,0,,,,,,
+imp,Attack1,Idle1,0.1,图有边，场景未切换,,0,,,,,,
+imp,Attack2,Idle1,0.1,图有边，场景未切换,,0,,,,,,
+imp,Attack3,Idle1,0.1,图有边，场景未切换,,0,,,,,,
+void_spawn,Idle1,Idle1,0.0,图有边，场景未切换,,0,,,,,,
+void_spawn,Run,Run,0.0,图有边，场景未切换,,0,,,,,,
+void_spawn,VoidSpawn_Spawn_anm,VoidSpawn_Spawn_anm,0.0,图有边，场景未切换,,0,,,,,,
+void_spawn,Death,VoidSpawn_TurretAttack1_anm,0.1,图有边，场景未切换,,0,,,,,,
+void_spawn,Idle1,VoidSpawn_TurretAttack1_anm,0.1,图有边，场景未切换,,0,,,,,,
+void_spawn,VoidSpawn_Spawn_anm,VoidSpawn_TurretAttack1_anm,0.1,图有边，场景未切换,,0,,,,,,
+void_spawn,VoidSpawn_TurretAttack1_anm,VoidSpawn_TurretAttack1_anm,0.1,图有边，场景未切换,,0,,,,,,

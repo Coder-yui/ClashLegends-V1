@@ -1,0 +1,27 @@
+{
+ "source": "Champions/RekSai.wad.client",
+ "build": {
+  "version": "16.24.8451217+branch.releases-16-24.content.release"
+ },
+ "hashes": {
+  "assets/characters/reksaitunnel/skins/base/animations/reksaitunnel_close.anm": "c34d14f3ca0afac9c4bacf9352ec851216e7e16d6e0adb7ac2df8dbbcb15523b",
+  "assets/characters/reksaitunnel/skins/base/animations/reksaitunnel_death_closed.anm": "258fe9271839fb966e18921e120c264f10d017bad5158ccc9d9f288feefd0263",
+  "assets/characters/reksaitunnel/skins/base/animations/reksaitunnel_death_open.anm": "2a921caeeb4d2d97c2769a9ed89472fb87299d7c66bb1b74edfc3604d7941ab8",
+  "assets/characters/reksaitunnel/skins/base/animations/reksaitunnel_idle1.anm": "985fb4d435be44fed71d92d67489fe52fa85e7f20fb27d47efb4a49db5f99f21",
+  "assets/characters/reksaitunnel/skins/base/animations/reksaitunnel_open.anm": "5ffacf49aa6a0106adc4010bc4579aab46699c5383c95fe20b6eb3c8e3c561e9",
+  "assets/characters/reksaitunnel/skins/base/animations/reksaitunnel_spawn.anm": "e19797c505da4f902a197209480e080677c345a7f3be49a2f109f60b8708364f",
+  "assets/characters/reksaitunnel/skins/base/animations/reksaitunnel_spell4_loop.anm": "074b37f9f450b7d2e466e16ca834986393fa94514b1d53f66f3670b0f50b8ad0",
+  "assets/characters/reksaitunnel/skins/base/animations/reksaitunnel_spell4_winddown.anm": "f25f3787b7341774d575fc98fdb2e8e80485fb0fe7234ef82dcdbae4ab3f60c7",
+  "assets/characters/reksaitunnel/skins/base/animations/reksaitunnel_spell4_windup.anm": "59a955399d594e5a4ac993b558f3f6f3091cd7f352abbff5ff5e7ff82251009e",
+  "assets/characters/reksaitunnel/skins/base/reksaitunnel.skl": "e85c55cfed6461b774272b9cbb7963a93fcdf7fafe89bb29b3d285dfb21d14c9",
+  "assets/characters/reksaitunnel/skins/base/reksaitunnel.skn": "a97993ae6da683902cd33bf53dd587cb751fffffed70f5513ee87f86bb831b91",
+  "assets/characters/reksaitunnel/skins/base/reksaitunnel.tex": "4b0d67361280d9c4c1a0bed8b6ce55da897dbb641eff4b8bb083bf9a8b28aaa3",
+  "data/characters/reksaitunnel/animations/skin0.bin": "8b6c5ba13cd801d94066b7f3fa62d918912f755f675cae7b783da1599cef2118",
+  "data/characters/reksaitunnel/reksaitunnel.bin": "51e572435bf9cb8d8a151e5ca2112b81e39cccd1ff283f5d1298bbd53b2aabff",
+  "data/characters/reksaitunnel/skins/skin0.bin": "b06f2339f8f1cf37bc1c41558da8c523d7b47f5756e518fd558d8881aac97896"
+ },
+ "skinScale": 0.95,
+ "material": "RekSaiTunnel",
+ "lol2gltf7fe8d5c9MatchesSource": "4296a4927c29f826bdc5a38b57b2c1b76d9d31b77620d047b37cfaaf07893d5e",
+ "repackMatchesWeb": "6ad631547d7e417089177bb397f7f521f51ff5752f85eea089bffb76d4dc871a"
+}

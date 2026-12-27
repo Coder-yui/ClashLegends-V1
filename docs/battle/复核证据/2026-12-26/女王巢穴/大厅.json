@@ -1,0 +1,594 @@
+{
+ "host": "127.0.0.1:4317",
+ "sessions": [
+  {
+   "mode": "deploy",
+   "tick": 8,
+   "skill": "queen_nest.queen-s-wrath",
+   "effects": [],
+   "units": [
+    {
+     "kind": "queen_nest",
+     "team": 0,
+     "x": 380,
+     "y": 820,
+     "hp": 600,
+     "ready": 20,
+     "form": false
+    }
+   ]
+  },
+  {
+   "mode": "occupied",
+   "tick": 26,
+   "skill": "queen_nest.queen-s-wrath",
+   "effects": [
+    "queen_nest/sleep"
+   ],
+   "units": [
+    {
+     "kind": "queen_nest",
+     "team": 0,
+     "x": 380,
+     "y": 820,
+     "hp": 592,
+     "ready": 20,
+     "form": false
+    }
+   ]
+  },
+  {
+   "mode": "decay",
+   "tick": 28,
+   "skill": null,
+   "effects": [
+    "queen_nest/anger"
+   ],
+   "units": [
+    {
+     "kind": "queen_nest",
+     "team": 0,
+     "x": 380,
+     "y": 820,
+     "hp": 589,
+     "ready": 20,
+     "form": true
+    },
+    {
+     "kind": "enraged_reksai",
+     "team": 0,
+     "x": 415.58968742935014,
+     "y": 765.01249725,
+     "hp": 900,
+     "ready": 26,
+     "form": false
+    }
+   ]
+  },
+  {
+   "mode": "wake",
+   "tick": 30,
+   "skill": null,
+   "effects": [
+    "queen_nest/anger"
+   ],
+   "units": [
+    {
+     "kind": "queen_nest",
+     "team": 0,
+     "x": 380,
+     "y": 820,
+     "hp": 587,
+     "ready": 20,
+     "form": true
+    },
+    {
+     "kind": "enraged_reksai",
+     "team": 0,
+     "x": 415.58968742935014,
+     "y": 765.01249725,
+     "hp": 900,
+     "ready": 26,
+     "form": false
+    }
+   ]
+  },
+  {
+   "mode": "empty",
+   "tick": 49,
+   "skill": null,
+   "effects": [],
+   "units": [
+    {
+     "kind": "queen_nest",
+     "team": 0,
+     "x": 380,
+     "y": 820,
+     "hp": 564,
+     "ready": 20,
+     "form": true
+    },
+    {
+     "kind": "enraged_reksai",
+     "team": 0,
+     "x": 415.58968742935014,
+     "y": 765.01249725,
+     "hp": 900,
+     "ready": 26,
+     "form": false
+    }
+   ]
+  },
+  {
+   "mode": "dead",
+   "tick": 53,
+   "skill": null,
+   "effects": [],
+   "units": [
+    {
+     "kind": "enraged_reksai",
+     "team": 0,
+     "x": 415.58968742935014,
+     "y": 765.01249725,
+     "hp": 900,
+     "ready": 26,
+     "form": false
+    }
+   ]
+  },
+  {
+   "mode": "deploy",
+   "tick": 8,
+   "skill": "queen_nest.queen-s-wrath",
+   "effects": [],
+   "units": [
+    {
+     "kind": "queen_nest",
+     "team": 0,
+     "x": 380,
+     "y": 820,
+     "hp": 600,
+     "ready": 20,
+     "form": false
+    }
+   ]
+  },
+  {
+   "mode": "occupied",
+   "tick": 26,
+   "skill": "queen_nest.queen-s-wrath",
+   "effects": [
+    "queen_nest/sleep"
+   ],
+   "units": [
+    {
+     "kind": "queen_nest",
+     "team": 0,
+     "x": 380,
+     "y": 820,
+     "hp": 592,
+     "ready": 20,
+     "form": false
+    }
+   ]
+  },
+  {
+   "mode": "dead",
+   "tick": 30,
+   "skill": null,
+   "effects": [],
+   "units": [
+    {
+     "kind": "nest_reksai",
+     "team": 0,
+     "x": 380,
+     "y": 820,
+     "hp": 900,
+     "ready": 27,
+     "form": false
+    }
+   ]
+  },
+  {
+   "mode": "deploy",
+   "tick": 8,
+   "skill": "queen_nest.queen-s-wrath",
+   "effects": [],
+   "units": [
+    {
+     "kind": "queen_nest",
+     "team": 1,
+     "x": 380,
+     "y": 460,
+     "hp": 600,
+     "ready": 20,
+     "form": false
+    }
+   ]
+  },
+  {
+   "mode": "occupied",
+   "tick": 26,
+   "skill": "queen_nest.queen-s-wrath",
+   "effects": [
+    "queen_nest/sleep"
+   ],
+   "units": [
+    {
+     "kind": "queen_nest",
+     "team": 1,
+     "x": 380,
+     "y": 460,
+     "hp": 592,
+     "ready": 20,
+     "form": false
+    }
+   ]
+  },
+  {
+   "mode": "decay",
+   "tick": 28,
+   "skill": null,
+   "effects": [
+    "queen_nest/anger"
+   ],
+   "units": [
+    {
+     "kind": "queen_nest",
+     "team": 1,
+     "x": 380,
+     "y": 460,
+     "hp": 589,
+     "ready": 20,
+     "form": true
+    },
+    {
+     "kind": "enraged_reksai",
+     "team": 1,
+     "x": 380,
+     "y": 525.50001,
+     "hp": 900,
+     "ready": 26,
+     "form": false
+    }
+   ]
+  },
+  {
+   "mode": "wake",
+   "tick": 30,
+   "skill": null,
+   "effects": [
+    "queen_nest/anger"
+   ],
+   "units": [
+    {
+     "kind": "queen_nest",
+     "team": 1,
+     "x": 380,
+     "y": 460,
+     "hp": 587,
+     "ready": 20,
+     "form": true
+    },
+    {
+     "kind": "enraged_reksai",
+     "team": 1,
+     "x": 380,
+     "y": 525.50001,
+     "hp": 900,
+     "ready": 26,
+     "form": false
+    }
+   ]
+  },
+  {
+   "mode": "empty",
+   "tick": 49,
+   "skill": null,
+   "effects": [],
+   "units": [
+    {
+     "kind": "queen_nest",
+     "team": 1,
+     "x": 380,
+     "y": 460,
+     "hp": 564,
+     "ready": 20,
+     "form": true
+    },
+    {
+     "kind": "enraged_reksai",
+     "team": 1,
+     "x": 380,
+     "y": 525.50001,
+     "hp": 900,
+     "ready": 26,
+     "form": false
+    }
+   ]
+  },
+  {
+   "mode": "dead",
+   "tick": 53,
+   "skill": null,
+   "effects": [],
+   "units": [
+    {
+     "kind": "enraged_reksai",
+     "team": 1,
+     "x": 380,
+     "y": 525.50001,
+     "hp": 900,
+     "ready": 26,
+     "form": false
+    }
+   ]
+  },
+  {
+   "mode": "deploy",
+   "tick": 8,
+   "skill": "queen_nest.queen-s-wrath",
+   "effects": [],
+   "units": [
+    {
+     "kind": "queen_nest",
+     "team": 1,
+     "x": 380,
+     "y": 460,
+     "hp": 600,
+     "ready": 20,
+     "form": false
+    }
+   ]
+  },
+  {
+   "mode": "occupied",
+   "tick": 26,
+   "skill": "queen_nest.queen-s-wrath",
+   "effects": [
+    "queen_nest/sleep"
+   ],
+   "units": [
+    {
+     "kind": "queen_nest",
+     "team": 1,
+     "x": 380,
+     "y": 460,
+     "hp": 592,
+     "ready": 20,
+     "form": false
+    }
+   ]
+  },
+  {
+   "mode": "dead",
+   "tick": 30,
+   "skill": null,
+   "effects": [],
+   "units": [
+    {
+     "kind": "nest_reksai",
+     "team": 1,
+     "x": 380,
+     "y": 472,
+     "hp": 900,
+     "ready": 27,
+     "form": false
+    }
+   ]
+  }
+ ],
+ "effects": [
+  {
+   "engine": "three.js r185",
+   "system": "queen_nest/sleep",
+   "particles": "3"
+  },
+  {
+   "engine": "three.js r185",
+   "model": "queen_nest",
+   "system": "queen_nest/sleep",
+   "particles": "3"
+  },
+  {
+   "engine": "three.js r185",
+   "system": "queen_nest/anger",
+   "particles": "1"
+  },
+  {
+   "engine": "three.js r185",
+   "model": "queen_nest",
+   "system": "queen_nest/anger",
+   "particles": "1"
+  }
+ ],
+ "index": "/play/assets/index-mHc4tm21.js",
+ "pair": [
+  {
+   "mode": "two asleep",
+   "tick": 26,
+   "skill": null,
+   "effects": [
+    "queen_nest/sleep",
+    "queen_nest/sleep"
+   ],
+   "units": [
+    {
+     "kind": "queen_nest",
+     "team": 0,
+     "x": 380,
+     "y": 820,
+     "hp": 592,
+     "ready": 20,
+     "form": false
+    },
+    {
+     "kind": "queen_nest",
+     "team": 0,
+     "x": 180,
+     "y": 820,
+     "hp": 592,
+     "ready": 20,
+     "form": false
+    }
+   ]
+  },
+  {
+   "mode": "wake one",
+   "tick": 29,
+   "skill": null,
+   "effects": [
+    "queen_nest/anger",
+    "queen_nest/sleep"
+   ],
+   "units": [
+    {
+     "kind": "queen_nest",
+     "team": 0,
+     "x": 380,
+     "y": 820,
+     "hp": 588,
+     "ready": 20,
+     "form": true
+    },
+    {
+     "kind": "queen_nest",
+     "team": 0,
+     "x": 180,
+     "y": 820,
+     "hp": 588,
+     "ready": 20,
+     "form": false
+    },
+    {
+     "kind": "enraged_reksai",
+     "team": 0,
+     "x": 415.58968742935014,
+     "y": 765.01249725,
+     "hp": 900,
+     "ready": 26,
+     "form": false
+    }
+   ]
+  },
+  {
+   "mode": "one asleep",
+   "tick": 49,
+   "skill": null,
+   "effects": [
+    "queen_nest/sleep"
+   ],
+   "units": [
+    {
+     "kind": "queen_nest",
+     "team": 0,
+     "x": 380,
+     "y": 820,
+     "hp": 564,
+     "ready": 20,
+     "form": true
+    },
+    {
+     "kind": "queen_nest",
+     "team": 0,
+     "x": 180,
+     "y": 820,
+     "hp": 564,
+     "ready": 20,
+     "form": false
+    },
+    {
+     "kind": "enraged_reksai",
+     "team": 0,
+     "x": 415.58968742935014,
+     "y": 765.01249725,
+     "hp": 900,
+     "ready": 26,
+     "form": false
+    }
+   ]
+  },
+  {
+   "mode": "empty destroyed",
+   "tick": 51,
+   "skill": null,
+   "effects": [
+    "queen_nest/sleep"
+   ],
+   "units": [
+    {
+     "kind": "queen_nest",
+     "team": 0,
+     "x": 180,
+     "y": 820,
+     "hp": 562,
+     "ready": 20,
+     "form": false
+    },
+    {
+     "kind": "enraged_reksai",
+     "team": 0,
+     "x": 415.58968742935014,
+     "y": 765.01249725,
+     "hp": 900,
+     "ready": 26,
+     "form": false
+    }
+   ]
+  },
+  {
+   "mode": "before expiry",
+   "tick": 518,
+   "skill": null,
+   "effects": [
+    "queen_nest/sleep"
+   ],
+   "units": [
+    {
+     "kind": "queen_nest",
+     "team": 0,
+     "x": 180,
+     "y": 820,
+     "hp": 1,
+     "ready": 20,
+     "form": false
+    },
+    {
+     "kind": "enraged_reksai",
+     "team": 0,
+     "x": 415.58968742935014,
+     "y": 765.01249725,
+     "hp": 900,
+     "ready": 26,
+     "form": false
+    }
+   ]
+  },
+  {
+   "mode": "expiry",
+   "tick": 519,
+   "skill": null,
+   "effects": [],
+   "units": [
+    {
+     "kind": "enraged_reksai",
+     "team": 0,
+     "x": 415.58968742935014,
+     "y": 765.01249725,
+     "hp": 900,
+     "ready": 26,
+     "form": false
+    },
+    {
+     "kind": "nest_reksai",
+     "team": 0,
+     "x": 182.78543007265577,
+     "y": 818.8858279709377,
+     "hp": 900,
+     "ready": 519,
+     "form": false
+    }
+   ]
+  }
+ ]
+}
