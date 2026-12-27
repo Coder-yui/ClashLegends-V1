@@ -163,7 +163,6 @@ export class GroundMarks {
               gl_FragColor=vec4(field.rgb,field.a*(-style.w));
               return;
             }
-            float rim=1.-smoothstep(.9-aa,.9+aa,abs(d-style.x));
             if(effect.x>.5) {
               if(effect.y>.5) {
                 vec2 uv=.5+offset/style.x*${rimDiameter / (2 * rimTile)};
@@ -172,10 +171,24 @@ export class GroundMarks {
                 gl_FragColor=vec4(texel.rgb/max(texel.a,.001),texel.a*(-style.w));
                 return;
               }
-              if(style.y>0.)rim=max(rim,1.-smoothstep(.9-aa,.9+aa,abs(d-style.y)));
-              gl_FragColor=vec4(team,.85*rim);
+              // Signed distance to the nearer freeze boundary keeps the frost on its inside.
+              float delta=d-style.x;
+              if(style.y>0. && abs(d-style.y)<abs(delta)) delta=d-style.y;
+              if(style.z>.5) {
+                float rim=1.-smoothstep(.9-aa,.9+aa,abs(delta));
+                gl_FragColor=vec4(team,.85*rim);
+              } else {
+                // Keep the outer red edge fixed. Fade the pale inner edge into the ice.
+                float inward=clamp(-delta/(3.55+.45*aa),0.,1.);
+                float edgeFrost=1.-smoothstep(-1.33-.28*aa,-.08+.25*aa,max(delta,0.));
+                float frost=mix(edgeFrost,1.,smoothstep(0.,.85,inward));
+                float cover=(1.-smoothstep(.9-aa,.9+aa,delta))*(1.-smoothstep(0.,1.,inward));
+                vec3 iceRed=mix(vec3(255.,82.,117.),vec3(255.,237.,244.),.78*frost);
+                gl_FragColor=vec4(iceRed/255.,.89*cover);
+              }
               return;
             }
+            float rim=1.-smoothstep(.9-aa,.9+aa,abs(d-style.x));
             float fill=.08*(1.-smoothstep(style.x-aa,style.x+aa,d));
             float sweep=0.;
             if(style.y>0.) {
