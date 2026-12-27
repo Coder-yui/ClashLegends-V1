@@ -43,7 +43,8 @@ export class BattleEffects extends EffectScene {
         areas: [],
         effectPaths: [],
         soundLayers: [],
-        units: frame.units.filter((u) => u.visual?.attackSlow || moveStatus(u) || u.controls.some((c) => controlEffects[c])),
+        units: frame.units.filter((u) => u.kind === "queen_nest" || u.visual?.attackSlow || moveStatus(u) ||
+          u.controls.some((c) => controlEffects[c])),
       };
     }
     const units = new Map(frame.units.map((u) => [u.id, u]));

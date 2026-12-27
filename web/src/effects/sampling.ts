@@ -2,6 +2,7 @@ import { effectTuning, usesNativeBoundSize, attachmentHeight, particleDimensions
 import { effectPhase, emissionTail } from "./size/calibration";
 import { jinxMinigun, jinxRocket, jinxPassive } from "./bindings/jinx-effects";
 import { contactAnchor, controlEffects } from "./bindings/units";
+import { voidlingBirth } from "./bindings/voidling";
 import { beamWarmup } from "./special/apex-artillery";
 import { ParticleActor, systems } from "./particles/index";
 import { ticksPerSecond } from "../battle/time";
@@ -19,6 +20,16 @@ export function sampleInstances(scene: EffectScene, input: EffectFrame) {
       duration = info.duration;
     let age = Math.max(0, (tick - item.start) / ticksPerSecond);
     if (item.animation && item.sampleAge !== undefined) {
+      // A parallel cue can temporarily replace the recovery pose. Preserve
+      // the original swing stamp so returning to it cannot replay a swipe.
+      if (!item.seen && !item.animation.finish && item.animation.swing !== undefined &&
+          item.owner !== undefined && units.get(item.owner)?.attack?.start === item.animation.swing) {
+        if (item.actor) {
+          item.actor.root.visible = false;
+          item.actor.drawn = 0;
+        }
+        continue;
+      }
       if (!item.seen && item.animation.finish) {
         item.cutoff ??= item.sampleAge;
         item.sampleAge += Math.max(0, tick - item.animation.lastTick) / ticksPerSecond;
@@ -63,6 +74,8 @@ export function sampleInstances(scene: EffectScene, input: EffectFrame) {
       item.name !== controlEffects.Stasis && item.name !== "demacian_standard/flag" &&
       !(item.name === jinxPassive.streaks && item.cutoff !== undefined);
     const groundOnly = masked && item.hitReceiver !== undefined && contactAnchor(item.name) === "world";
+    // Never draw a wake across the hidden interval on leaving stasis.
+    const resetTrail = masked && (item.name.startsWith("nocturne/idle_trail") || item.name === "aurelionsol/stars");
     const expired =
       item.name === "soul_tentacle/base_active" ? !item.seen :
       item.walk ? item.cutoff !== undefined && age >= item.cutoff + slowLifetime :
@@ -75,7 +88,7 @@ export function sampleInstances(scene: EffectScene, input: EffectFrame) {
           ? !item.seen && !(masked && item.owner !== undefined)
           : age > duration;
     if (
-      expired ||
+      resetTrail || expired ||
       (item.actionOwner !== undefined &&
         (!units.has(item.actionOwner) || (units.get(item.actionOwner)?.visual?.poseStop ?? -1) >= item.start)) ||
       (item.stop !== undefined &&
@@ -151,8 +164,12 @@ export function sampleInstances(scene: EffectScene, input: EffectFrame) {
     }
     if (item.followSocket)
       socket?.(item.followSocket.id, item.followSocket.name)?.getWorldPosition(item.position);
-    if (item.owner !== undefined && item.name.startsWith("void_gate/")) {
-      const node = socket?.(item.owner, "Buffbone_Ground");
+    if (item.owner !== undefined && (item.name === voidlingBirth.surface || item.name.startsWith("void_gate/"))) {
+      // Keep the instance origin in sync with the already posed skin on a
+      // running frame and a seek. The static flash owns a different instance.
+      const node = item.name === voidlingBirth.surface
+        ? model?.(item.owner)
+        : socket?.(item.owner, "Buffbone_Ground");
       if (node) {
         node.getWorldPosition(item.position);
         node.getWorldQuaternion(item.rotation);
@@ -218,6 +235,8 @@ export function sampleInstances(scene: EffectScene, input: EffectFrame) {
       item.mutedLayers ?? empty,
       item.moving,
       item.cutoff === undefined ? undefined : item.cutoff - cycleOffset + warmup,
+      false,
+      tick > frame.tick && (item.name === "fiddlesticks/hand_sparks" || item.name === "fiddlesticks/drain_target"),
     );
     if (item.name === "pillar_of_ice/pillar" && item.owner !== undefined && a.drawsLayer("ice_pillar")) {
       const fallback = model?.(item.owner)?.getObjectByName("IcePillar");

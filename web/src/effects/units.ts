@@ -1,14 +1,15 @@
-import { clawBones, frenzyClaws } from "../bindings/reksai";
+import { clawBones, frenzyClaws, nestTeamGlow } from "../bindings/reksai";
 import { pillarFieldRadius } from "../bindings/pillar-of-ice";
 import { StandardAura } from "./special/standard-aura";
 import { standardFlagScale, standardLanding } from "../bindings/demacian-standard";
 import { placeTap } from "./bindings/pantheon";
-import { fitTentacleArea } from "./bindings/tentacle";
+import { fitTentacleArea, tentacleAmbient, tentacleEnemy } from "./bindings/tentacle";
 import { viewTeam } from "../battle/projection";
 import { discShieldRate, discSpawnSeconds } from "../bindings/sun-disc";
 import { estimatedBodyHeight, groundElevation } from "../geometry/model-height";
 import artScales from "../model-art-scales.json" with { type: "json" };
 import { aatroxSwingEvents } from "./bindings/unit-presentation";
+import { tibbersHit } from "./bindings/attack-impact";
 import { visibleSkill } from "../bindings/loadout";
 import battleRules from "../../../content/battle_rules.json" with { type: "json" };
 import { effectBody, worldPerParticleUnit, type EffectBody } from "./size/dimensions";
@@ -21,17 +22,21 @@ import { impactSeconds, VoidRegeneration } from "./special/void-regeneration";
 import { RewindHistory } from "./special/rewind-history";
 import { controlRow, rewindChargeTicks, rewindHidesBody } from "../battle/status-effects";
 import type { Frame, Unit } from "../battle/frame";
-import { animationClipEffects } from "./bindings/animation-effects";
+import { clipEmissions } from "./bindings/animation-effects";
+import { drawDeaths } from "./special/death-clip";
 import { jinxParticleScale, jinxPassive } from "./bindings/jinx-effects";
 import {
   baronMount,
   siegeCharge,
   unitEffectSockets,
   ambientEffects,
+  deploymentEffects,
   bearFireBones,
   jayceEffectSockets,
   strutBones,
   channelSystems,
+  channelSockets,
+  skillEffects,
   controlEffects,
   buffEffects,
   cardAttachments,
@@ -41,7 +46,7 @@ import {
 import { systems } from "./particles/index";
 import { ticksPerSecond } from "../battle/time";
 import type { EffectFrame } from "./frame";
-import { EffectScene, up, voidfishBirthStart } from "./scene";
+import { EffectScene, type Instance, up, voidfishBirthStart } from "./scene";
 
 const { jayce: jayceRules, jinx: jinxRules } = battleRules;
 
@@ -167,13 +172,45 @@ function jinxHasteFlashes(scene: EffectScene, u: Unit, frame: Frame, tick: numbe
 
 const pillarMesh = new Set(["ice_pillar"]);
 
+// W_Tar emits along local +Z from the receiver back to the caster's Chest.
+// Already detached sparks need the endpoints at birth, not the live axis.
+function aimDrainContact(
+  scene: EffectScene, input: EffectFrame, caster: number, target: Unit, chest: Vector3, hit: Instance,
+) {
+  if (chest.distanceToSquared(hit.position) > 1e-10)
+    hit.rotation.setFromRotationMatrix(scene.aim.lookAt(chest, hit.position, up));
+
+  const { frame } = input;
+  const chests = input.drainChests?.get(caster);
+  if (!hit.actor) hit.trailStart = undefined;
+  const history = !hit.actor && frame.presentation?.motion?.[target.id]?.drain;
+  const atStep = target.stepOrigin ?? (chests?.has(frame.tick) ? target : undefined);
+  if (!history && !atStep) return;
+
+  const sign = scene.seat ? -1 : 1;
+  const seed = (at: number, p: { x: number; y: number }) => {
+    const position = new Vector3(
+      sign * (p.x - frame.map.width / 2), hit.position.y, sign * (p.y - frame.map.height / 2),
+    );
+    const source = chests?.get(at) ?? chest;
+    const orientation = hit.rotation.clone();
+    if (source.distanceToSquared(position) > 1e-10)
+      orientation.setFromRotationMatrix(scene.aim.lookAt(source, position, up));
+    (hit.trailStart ??= []).push({ age: (at - hit.start) / ticksPerSecond, position, orientation });
+  };
+  if (history) for (const [at, p] of history) if (at >= hit.start && at < frame.tick) seed(at, p);
+  if (atStep) seed(frame.tick, atStep);
+}
+
 export function updateUnits(scene: EffectScene, input: EffectFrame) {
   const { frame, tick, units, unitBodies, anchor, socket, model, playing, pointAt, controlsOnly } = input;
-  // The avatar follows the death pose. The fixed base stops producing new
-  // particles and plays its final three seconds over the dying body's clip.
+  drawDeaths(scene, input);
+  // P_Enemy has zero linger. The base's last particles fade over the
+  // retracting pose while the avatar still follows the animated mesh.
   if (!controlsOnly && input.tentacles) for (const { unit, death, ticks } of input.tentacles) {
     const start = unit.deployStart ?? 0;
-    for (const name of ambientEffects.soul_tentacle) {
+    for (const name of tentacleAmbient(viewTeam(unit.team, scene.seat))) {
+      if (name === tentacleEnemy && death !== undefined && tick > death) continue;
       const entry = scene.place("unit/" + unit.id + "/" + name, name, start, 0.4,
         unit, unit.facing, frame, anchor(unit.id)?.y ?? 0, true);
       if (!entry) continue;
@@ -279,9 +316,12 @@ export function updateUnits(scene: EffectScene, input: EffectFrame) {
         if (node) {
           node.getWorldPosition(entry.position);
           // World-aligned attachments take the socket position, never the pose's tilt.
-          if (name === "thorn_spitter/buff" || name === "voidfish_ranged/regeneration")
+          if (name === "thorn_spitter/buff" || name === "voidfish_ranged/regeneration" || name === "fiddlesticks/awaken")
             entry.rotation.setFromAxisAngle(up, scene.seat ? Math.PI : 0);
-          else node.getWorldQuaternion(entry.rotation);
+          else {
+            node.getWorldQuaternion(entry.rotation);
+            if (name === "fiddlesticks/eye_flash") entry.rotation.normalize();
+          }
         }
       }
       return entry;
@@ -317,12 +357,19 @@ export function updateUnits(scene: EffectScene, input: EffectFrame) {
       scene.place("mist/" + u.id, "gwen_tristana/mist", until - 80,
         radius / nativeAreaRadius.gwenMist, center, scene.facing(u.team), frame, 0, true);
     }
+    // The tunnel glow carries team identity even with decorative effects off.
+    // Root stays at the model origin. Opening the nest does not restart the glow.
+    if (u.kind === "queen_nest" && !stasis && u.hp > 0 && tick >= (u.deployStart ?? 0)) {
+      const glow = attach(nestTeamGlow[side], u.deployStart ?? 0);
+      if (glow) model?.(u.id)?.getWorldQuaternion(glow.rotation);
+    }
     if (stasis || controlsOnly) continue;
-    if (u.kind === "void_gate" && u.deployStart !== undefined &&
-        tick < u.deployStart + systems["void_gate/spawn"].duration * ticksPerSecond) {
-      // Deployment can outlive the event window. Sampling stops emission
-      // on readyTick and removes the surviving particles on destruction.
-      attach("void_gate/spawn", u.deployStart, worldPerParticleUnit, false);
+    if ((u.kind === "void_gate" || u.kind === "jack_in_the_box") && u.deployStart !== undefined) {
+      // A seek can skip the spawn event. Keep one burst on the original
+      // deployment clock, independent of the box's later stealth exit.
+      const birth = deploymentEffects[u.kind];
+      if (tick >= u.deployStart && tick < u.deployStart + systems[birth].duration * ticksPerSecond)
+        attach(birth, u.deployStart, worldPerParticleUnit, false);
     }
     if (u.kind === "sun_disc") {
       const born = u.deployStart ?? 0, ready = u.readyTick ?? born;
@@ -399,6 +446,7 @@ export function updateUnits(scene: EffectScene, input: EffectFrame) {
         const target = binding.targetBone && socket?.(u.id, binding.targetBone);
         if (binding.targetBone && !target) continue;
         const item = attach(binding.system, u.deployStart ?? 0, worldPerParticleUnit, true, 0, binding.bone, "/" + index);
+        if (item && !item.actor) item.trailStart = input.idleTrails?.get(u.id)?.get(binding.bone);
         if (item && target) {
           const delta = target.getWorldPosition(scene.delta).sub(item.position);
           item.beamWorldLength = delta.length();
@@ -407,7 +455,6 @@ export function updateUnits(scene: EffectScene, input: EffectFrame) {
       }
     }
     const pose = playing?.(u.id);
-    const clip = pose?.clip && animationClipEffects(pose.profileAsset ?? u.kind, pose.clip);
     // The gate's single child plays VoidSpawn_Spawn (34 frames at 30 fps).
     // Chest dust follows the jump. The splat samples the overhead socket once at frame 18.
     if (u.kind === "void_spawn_single" && u.deployStart !== undefined && u.readyTick !== undefined) {
@@ -449,40 +496,42 @@ export function updateUnits(scene: EffectScene, input: EffectFrame) {
         }
       }
     }
-    if (clip && pose?.time !== undefined) {
-      // Windup and hit can be contiguous ranges of one authored clip.
-      // Keep its particle instance alive across that playback split.
-      const swing = pose.motionKey?.startsWith("swing:") ? u.attack : undefined;
-      const motion = swing ? pose.motionKey?.replace(/:hit$/, "") : pose.motionKey;
-      for (const [index, mark] of clip.events.entries()) {
-        if (mark.detach) continue; // Replayed from the transform captured on the host.
-        const elapsed = pose.time - (mark.frame ?? 0) / clip.fps;
-        if (elapsed < 0 || (mark.endFrame !== undefined && pose.time >= mark.endFrame / clip.fps)) continue;
-        const cycle = mark.loop ? "/" + (pose.cycle ?? 0) : "";
-        const generation = "/" + (motion ?? u.attack?.start ?? u.castStart) + "/" + pose.clip + cycle + "/" + index;
-        const key = "unit/" + u.id + "/" + mark.system + (mark.bone ? "/" + mark.bone : "") + generation;
-        const old = scene.instances.get(key);
-        // A channel can interrupt recovery long enough for the emitter to
-        // expire. Frame-zero and clip-timed effects share the swing seed.
-        // Frame-zero systems live across strides. On seek, the clip's local
-        // time may have wrapped (run) or be compressed (deployment).
-        const clipStart = !mark.frame && !mark.loop
-          ? motion === "deploy" ? u.deployStart ?? pose.motionStart : motion === "run" ? pose.motionStart : undefined
-          : undefined;
-        const born = old?.start ?? clipStart ?? (swing && (!mark.frame || mark.scaleTime) && !mark.loop
-          ? swing.start : tick - elapsed * ticksPerSecond);
-        const entry = attach(mark.system, born, worldPerParticleUnit, true, 0, mark.bone, generation);
-        if (!entry) continue;
-        entry.seen = true;
-        entry.sampleAge = mark.scaleTime ? elapsed : (tick - born) / ticksPerSecond;
-        if (mark.system === "fiddlesticks/respawn_soul" && mark.bone)
-          entry.flight ??= input.entrancePath?.(u, mark.bone);
-        // The last sword overlay particle stays skinned while its life curve finishes.
-        if (mark.system === "aatrox/passive_sheathe") entry.lingerAtRest = true;
-        entry.animation = { lastTick: tick, finish: !!mark.finish, bone: mark.bone };
+    const prior = input.clipHistory?.get(u.id);
+    for (const emission of clipEmissions(u, pose, tick) ?? []) {
+      const { mark, generation, elapsed } = emission;
+      const key = "unit/" + u.id + "/" + mark.system + (mark.bone ? "/" + mark.bone : "") + generation;
+      const born = scene.instances.get(key)?.start ?? prior?.get(generation)?.born ?? emission.born;
+      const entry = attach(mark.system, born, worldPerParticleUnit, true, 0, mark.bone, generation);
+      if (!entry) continue;
+      entry.seen = true;
+      entry.sampleAge = mark.scaleTime ? elapsed : (tick - born) / ticksPerSecond;
+      if (!entry.actor && mark.system === "aurelionsol/stars" && mark.bone) {
+        const start = (born - (u.deployStart ?? 0)) / ticksPerSecond;
+        entry.trailStart = input.idleTrails?.get(u.id)?.get(mark.bone)
+          ?.filter(p => p.age >= start).map(p => ({ ...p, age: p.age - start }));
+      }
+      if (mark.system === "fiddlesticks/hand_sparks")
+        entry.trailStart = input.scrapeTrails?.get(u.id);
+      if (mark.system === "fiddlesticks/respawn_soul" && mark.bone)
+        entry.flight ??= input.entrancePath?.(u, mark.bone);
+      // The last sword overlay particle stays skinned while its life curve finishes.
+      if (mark.system === "aatrox/passive_sheathe") entry.lingerAtRest = true;
+      entry.animation = { lastTick: tick, finish: !!mark.finish, bone: mark.bone,
+        swing: mark.frame && pose?.motionKey?.startsWith("swing:") ? (u.frozenPose ?? u).attack?.start : undefined };
+    }
+    // Dread Effigy consumes the skill. The successful cast stamp survives
+    // the six-step transformation, including a seek into the falling motes.
+    if (u.kind === "fiddlesticks" && u.alternateForm) {
+      const start = u.visual?.formStart ?? u.castStart;
+      for (const name of skillEffects["scarecrow.dread-effigy"]) {
+        if (tick < start || tick > start + systems[name].duration * ticksPerSecond) continue;
+        const effect = attach(name, start, worldPerParticleUnit, false);
+        if (name === "fiddlesticks/awaken" && effect && !effect.actor) {
+          const origin = input.awakenOrigins?.get(u.id) ?? effect.position;
+          effect.trailStart ??= [{ age: 0, position: origin.clone(), orientation: effect.rotation.clone() }];
+        }
       }
     }
-
     if (u.kind === "gnar" && u.visual?.formStart !== undefined) {
       const start = u.visual.formStart;
       if (u.alternateForm) {
@@ -742,6 +791,8 @@ export function updateUnits(scene: EffectScene, input: EffectFrame) {
       }
     }
     if (u.kind === "tibbers" && u.visual?.burningAura) {
+      // A restored bear can outlive the spell that first loaded its effects.
+      if (!existed?.visual?.burningAura) scene.warm(tibbersHit);
       for (const [name, bones] of Object.entries(bearFireBones))
         for (const bone of bones)
           attach(name, u.deployStart ?? 0, ruleEffectScale[name] ?? worldPerParticleUnit, true, 0, bone);
@@ -811,12 +862,16 @@ export function updateUnits(scene: EffectScene, input: EffectFrame) {
     }
     // A stationary cast also publishes Channeling. Nether Grasp has its own
     // action clock, while the basic beam and drain stop during a locked cast.
-    const channel = u.visual?.action?.[0] === "channel";
+    const channel = u.visual?.action?.[0] === "channel" ? u.visual.action : undefined;
     if (channel || (u.kind !== "malzahar" && u.activity === "Channeling" && !u.skill)) {
       const targets = channel
         ? (u.target == null ? [] : [u.target])
         : (u.visual?.drainTargets ?? []);
       const system = channelSystems[u.kind];
+      const drain = system === "fiddlesticks/tether";
+      const joint = channelSockets[system];
+      const source = joint && socket?.(u.id, joint.bone)?.localToWorld(
+        joint.localOffset ? new Vector3(...joint.localOffset) : new Vector3());
       for (const id of targets) {
         const target = units.get(id);
         if (!target || !system || target.controls.includes("Stasis")) continue;
@@ -824,7 +879,7 @@ export function updateUnits(scene: EffectScene, input: EffectFrame) {
         const item = scene.place(
           key,
           system,
-          scene.instances.get(key)?.start ?? u.since,
+          channel?.[1] ?? u.since,
           worldPerParticleUnit,
           u,
           u.facing,
@@ -834,20 +889,15 @@ export function updateUnits(scene: EffectScene, input: EffectFrame) {
           true,
         );
         if (!item) continue;
-        const chest = socket?.(u.id, "Chest"),
-          head = socket?.(u.id, "head");
-        const start =
-          system === "fiddlesticks/tether" && chest
-            ? chest.getWorldPosition(new Vector3())
-            : system === "malzahar/grasp" && head
-              ? head.localToWorld(new Vector3(0, 5, 10))
-              : anchor(u.id, true);
+        const start = source ?? anchor(u.id, true);
         if (start) item.position.copy(start);
         const end = pointAt(target, "center", new Vector3());
-        if (u.kind === "aurelionsol") {
+        // One contact for the lifetime of each actual link. Damage ticks
+        // never start a second emitter on the same receiver.
+        if (u.kind === "aurelionsol" || drain) {
           const hit = scene.placeHit(id,
             "channel-end/" + u.id + "/" + id,
-            "aurelionsol_q/end",
+            u.kind === "aurelionsol" ? "aurelionsol_q/end" : "fiddlesticks/drain_target",
             item.start,
             worldPerParticleUnit,
             target,
@@ -860,6 +910,18 @@ export function updateUnits(scene: EffectScene, input: EffectFrame) {
           if (hit) {
             hit.position.copy(end);
             hit.sizeOwner = id;
+            if (drain) aimDrainContact(scene, input, u.id, target, item.position, hit);
+            else if (!hit.actor) {
+              const sign = scene.seat ? -1 : 1;
+              for (const [at, p] of frame.presentation?.motion?.[id]?.drain ?? []) {
+                if (at < hit.start || at >= tick) continue;
+                const position = end.clone();
+                position.x += sign * (p.x - target.x);
+                position.z += sign * (p.y - target.y);
+                (hit.trailStart ??= []).push({ age: (at - hit.start) / ticksPerSecond, position,
+                  orientation: hit.rotation.clone() });
+              }
+            }
           }
         }
         const direction = end.sub(item.position);
@@ -870,8 +932,10 @@ export function updateUnits(scene: EffectScene, input: EffectFrame) {
           );
       }
     }
-    for (const name of ambientEffects[u.kind] ?? []) {
-      if (u.kind === "soul_tentacle" && input.tentacles) continue;
+    const ambient = u.kind === "soul_tentacle"
+      ? input.tentacles ? [] : tentacleAmbient(side)
+      : ambientEffects[u.kind] ?? [];
+    for (const name of ambient) {
       const start = u.deployStart ?? 0;
       if (u.kind === "powder_keg") {
         if (name === ambientEffects.powder_keg[side] && tick >= start && u.hp > 0)
@@ -912,6 +976,23 @@ export function updateUnits(scene: EffectScene, input: EffectFrame) {
       for (const b of castBindings(castingSkill, u.kind))
         if (!b.trigger && !(b.system === buffEffects[u.kind] && u.visual?.buff))
           attach(b.system, u.castStart, b.scale, castingSkill !== "gnar.rage-burst");
+  }
+  // Finish existing particles through an interrupted clip or the
+  // beginning of a death pose. This pass runs only on a restored mixer.
+  if (!controlsOnly && input.clipHistory) for (const [id, prior] of input.clipHistory) {
+    const u = units.get(id) ?? frame.presentation.motion?.[id]?.death?.[1];
+    if (!u) continue;
+    for (const { mark, generation, born, at, elapsed } of prior.values()) {
+      if (!mark.finish || tick - born >= systems[mark.system].duration * ticksPerSecond) continue;
+      const key = "unit/" + id + "/" + mark.system + (mark.bone ? "/" + mark.bone : "") + generation;
+      if (scene.instances.has(key)) continue;
+      const entry = scene.place(key, mark.system, born, worldPerParticleUnit, u, u.facing, frame, 0, true, true);
+      if (!entry) continue;
+      entry.owner = entry.sizeOwner = id;
+      entry.seen = false;
+      entry.cutoff = entry.sampleAge = mark.scaleTime ? elapsed : Math.max(0, (at - born) / ticksPerSecond);
+      entry.animation = { lastTick: at, finish: true, bone: mark.bone };
+    }
   }
   for (const [id, aura] of scene.standardAuras) {
     if (aura.root.visible) continue;
