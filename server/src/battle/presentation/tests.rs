@@ -2,6 +2,118 @@ use super::*;
 use clash_battle_core::{Arena, Battle, Control, Point, Team, UnitDef};
 
 #[test]
+fn effigy_preserves_each_live_drain_path_and_only_the_first_transformation_pose() {
+    let mut battle = Battle::new(Arena::classic()).unwrap();
+    let id = battle
+        .spawn(Team::Blue, Point::new(220., 820.), UnitDef::melee())
+        .unwrap();
+    let target = battle
+        .spawn(Team::Red, Point::new(220., 700.), UnitDef::melee())
+        .unwrap();
+    let mut field = battle.snapshot();
+    field.units.retain(|u| u.id == id || u.id == target);
+    let mut stream = Stream::default();
+    for tick in 1..=45 {
+        field.tick = tick;
+        for u in &mut field.units {
+            if u.id == id {
+                u.kind = "scarecrow";
+                u.visual.drain_targets = vec![target];
+            } else {
+                u.position.x += 1.;
+            }
+        }
+        stream.advance(&field, &[], &[]);
+    }
+    let owner = id.to_string();
+    let receiver = target.to_string();
+    let motion = &stream.lab_window()["motion"];
+    let path = &motion[&receiver]["drain"];
+    assert_eq!(path.as_array().unwrap().len(), 41);
+    assert_eq!(path[0][0], 5);
+    assert_eq!(path[40][0], 45);
+    assert!(motion[&owner]["drain"].is_null());
+    let source = &motion[&owner]["drainSource"];
+    assert_eq!(source.as_array().unwrap().len(), 41);
+    assert_eq!(source[0][0], 5);
+    assert_eq!(source[40][0], 45);
+    assert!(motion[&receiver]["drainSource"].is_null());
+    assert!(motion[&owner]["awaken"].is_null());
+    for tick in [46, 47, 52, 79] {
+        field.tick = tick;
+        let u = field.units.iter_mut().find(|u| u.id == id).unwrap();
+        u.kind = "fiddlesticks";
+        u.form_changed = true;
+        u.visual.drain_targets.clear();
+        u.visual.form_start = (tick < 51).then_some(45);
+        u.position.x = tick as f64 + 200.;
+        stream.advance(&field, &[], &[]);
+        let motion = &stream.lab_window()["motion"];
+        assert!(motion[&receiver]["drain"].is_null());
+        assert!(motion[&owner]["drainSource"].is_null());
+        let origin = &motion[&owner]["awaken"];
+        if tick == 79 {
+            assert!(origin.is_null());
+        } else {
+            assert_eq!(origin[0], 46);
+            assert_eq!(origin[1]["x"], 246.);
+        }
+    }
+}
+
+#[test]
+fn effigy_scrape_restores_one_second_of_visible_running_only() {
+    use clash_battle_core::Activity;
+    let mut battle = Battle::new(Arena::classic()).unwrap();
+    let id = battle
+        .spawn(Team::Blue, Point::new(220., 820.), UnitDef::melee())
+        .unwrap();
+    let mut field = battle.snapshot();
+    field.units.retain(|u| u.id == id);
+    let mut stream = Stream::default();
+    let key = id.to_string();
+    for t in 1..=45 {
+        field.tick = t;
+        let u = &mut field.units[0];
+        u.kind = if t == 1 { "scarecrow" } else { "fiddlesticks" };
+        u.activity = Activity::March;
+        u.position.x += 1.;
+        stream.advance(&field, &[], &[]);
+        if t == 1 {
+            assert!(stream.lab_window()["motion"][&key]["scrape"].is_null());
+        }
+    }
+    field.units[0].facing = Point::new(1., 0.);
+    stream.advance(&field, &[], &[]);
+    let history = stream.history();
+    assert!(json!(history.since(Some(history.cursor)))["motion"].is_null());
+    let baseline = json!(history.since(None));
+    let path = &baseline["motion"][&key]["scrape"];
+    assert_eq!(path.as_array().unwrap().len(), 21);
+    assert_eq!(path[0][0], 25);
+    assert_eq!(path[20][2], json!(field.units[0].facing));
+    assert_eq!(stream.lab_window()["motion"][&key]["scrape"], *path);
+    field.tick += 1;
+    field.units[0].controls.push(Control::Stun);
+    stream.advance(&field, &[], &[]);
+    assert!(stream.lab_window()["motion"][&key]["scrape"].is_null());
+    field.tick += 1;
+    field.units[0].controls.clear();
+    stream.advance(&field, &[], &[]);
+    assert_eq!(
+        stream.lab_window()["motion"][&key]["scrape"]
+            .as_array()
+            .unwrap()
+            .len(),
+        1
+    );
+    field.tick += 1;
+    field.units.clear();
+    stream.advance(&field, &[], &[]);
+    assert!(stream.lab_window()["motion"][&key].is_null());
+}
+
+#[test]
 fn slow_tracks_only_restore_visible_steps_and_never_join_two_walks() {
     let mut battle = Battle::new(Arena::classic()).unwrap();
     let id = battle

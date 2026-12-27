@@ -50,13 +50,32 @@ pub(super) struct Scene {
     pub(super) units: BTreeMap<Id, Pose>,
     pub(super) shots: BTreeMap<Id, Shot>,
     areas: BTreeSet<Id>,
+    detached_sources: BTreeSet<Id>,
+    detached_waves: BTreeSet<Id>,
     // Visible detached bodies retain the launch transform after the unit dies.
     pub(super) leaps: BTreeMap<Id, (Point, f64)>,
 }
 impl Scene {
     pub(super) fn from_field(field: &Snapshot) -> Self {
+        let units: BTreeMap<_, _> = field.units.iter().map(|u| (u.id, Pose::from(u))).collect();
+        // snapshot_for removes a hidden unit's carriers as well. Only a
+        // public carrier whose owner has already gone can stand in for it.
+        let detached = |id: &Id| !units.contains_key(id);
         Self {
             areas: field.areas.iter().map(|a| a.id).collect(),
+            detached_sources: field
+                .projectiles
+                .iter()
+                .map(|shot| shot.owner)
+                .chain(field.areas.iter().map(|area| area.caster))
+                .filter(detached)
+                .collect(),
+            detached_waves: field
+                .waves
+                .iter()
+                .map(|wave| wave.caster)
+                .filter(detached)
+                .collect(),
             leaps: field
                 .effect_paths
                 .iter()
@@ -67,7 +86,7 @@ impl Scene {
                         .map(|pose| (p.owner, (pose.facing, pose.radius)))
                 })
                 .collect(),
-            units: field.units.iter().map(|u| (u.id, Pose::from(u))).collect(),
+            units,
             shots: field
                 .projectiles
                 .iter()
@@ -143,6 +162,18 @@ impl<'a> Visibility<'a> {
             || self.previous.shots.contains_key(id)
     }
 
+    fn released_wave(&self, source: &Id) -> bool {
+        self.current.detached_waves.contains(source)
+            || self.previous.detached_waves.contains(source)
+    }
+
+    fn damage_source(&self, source: &Id) -> bool {
+        self.unit(source)
+            || self.released_wave(source)
+            || self.current.detached_sources.contains(source)
+            || self.previous.detached_sources.contains(source)
+    }
+
     /// Process facts in simulation order to track launches between snapshots.
     pub(super) fn observe(&mut self, fact: &Fact) -> bool {
         match fact {
@@ -182,6 +213,10 @@ impl<'a> Visibility<'a> {
                     || self.unit(&source.owner)
                     || (*phase == "sacrifice:impact"
                         && self.current.leaps.contains_key(&source.owner))
+                    || (matches!(
+                        *phase,
+                        "attack_wave:launch" | "attack_wave:hit" | "attack_wave:followup"
+                    ) && self.released_wave(&source.owner))
                     || self.projectile(&source.owner)
                     || self.current.areas.contains(&source.owner)
                     || self.previous.areas.contains(&source.owner)
@@ -197,8 +232,16 @@ impl<'a> Visibility<'a> {
             Fact::Missed { source, target } | Fact::AttackReleased { source, target, .. } => {
                 self.unit(source) && (*target == 0 || self.unit(target))
             }
-            Fact::Damage { source, target, .. }
-            | Fact::Summoned {
+            // Include the final damage after a visible shot or area ends.
+            // Do not admit actions, healing or summons from a missing body.
+            Fact::Damage { source, target, .. } => self.unit(target) && self.damage_source(source),
+            Fact::Health {
+                source,
+                target,
+                change,
+                ..
+            } if *change < 0 => self.unit(target) && self.damage_source(source),
+            Fact::Summoned {
                 source,
                 child: target,
             }

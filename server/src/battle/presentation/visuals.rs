@@ -16,8 +16,35 @@ fn effect_source(id: Id, pose: &Pose) -> Value {
     })
 }
 
-// Only the visible segment of an in-flight shot can seed its particle trail on seek.
-pub(super) type ShotPaths = BTreeMap<Id, Vec<(u64, Point, Point)>>;
+// Only visible steps can seed detached flight particles. Once the projectile
+// retires, the baseline also needs its release socket and last public aim.
+pub(super) type ShotPaths = BTreeMap<Id, Vec<ShotSample>>;
+
+#[derive(Clone, serde::Serialize)]
+pub(super) struct ShotSample(
+    u64,
+    Point,
+    Point,
+    // Release precedes crowd separation. The rendered socket uses the
+    // final public position and the owner's own hit reaction.
+    #[serde(skip_serializing_if = "Option::is_none")] Option<(Point, Option<u64>)>,
+);
+
+#[derive(serde::Serialize)]
+pub(super) struct ShotTail {
+    stop: u64,
+    shot: Value,
+    #[serde(skip_serializing_if = "Option::is_none")]
+    aim: Option<Value>,
+    #[serde(skip)]
+    expires: u64,
+}
+
+struct Flight {
+    release: Value,
+    target: Option<Pose>,
+    linger: u64,
+}
 
 // Global_Slow leaves detached footprints for 2.4 seconds. Keep only the
 // public positions actually walked, split where a new strip begins.
@@ -39,6 +66,8 @@ impl SlowStrip {
 #[derive(Default)]
 pub(super) struct Visuals {
     pub(super) shot_paths: ShotPaths,
+    flying: BTreeMap<Id, Flight>,
+    pub(super) shot_tails: BTreeMap<Id, Arc<ShotTail>>,
     pub(super) slow_strips: Vec<SlowStrip>,
     blinked: BTreeSet<Id>,
     // Per-step aim, shared by a thrust and its individual impacts.
@@ -67,6 +96,16 @@ impl Visuals {
                 ..
             }
             | Fact::EffectBlocked(target)
+            | Fact::ActionPhase {
+                phase:
+                    "aftershock:hit"
+                    | "fright:hit"
+                    | "@wave_hit"
+                    | "attack_wave:hit"
+                    | "attack_wave:followup",
+                target: Some(target),
+                ..
+            }
             | Fact::Damage {
                 target,
                 contact: Some(_),
@@ -88,17 +127,63 @@ impl Visuals {
         // the cursor. Lifetimes are upper bounds in 20 Hz steps.
         let mut baseline_only = false;
         let lifetime = match event.fact {
+            Fact::Spawned(id) if unit(id).is_some_and(|p| p.kind == "voidling") => {
+                item["effectSource"] = effect_source(id, unit(id).unwrap());
+                baseline_only = true;
+                30 // Malzahar W spawn stays at the birth site for up to 1.5 s.
+            }
+            Fact::Summoned { child, .. } if unit(child).is_some_and(|p| p.kind == "voidling") => {
+                baseline_only = true;
+                40 // Avatar1 follows the individual summoned body for two seconds.
+            }
+            Fact::ActionPhase {
+                source,
+                phase: "summon:start",
+                ..
+            } if source.kind == "malzahar" => {
+                baseline_only = true;
+                70 // Portal close starts after 30 steps and lasts up to 40 more.
+            }
+            Fact::ActionPhase {
+                source,
+                phase: "@impact",
+                ..
+            } if source.kind == "aurelionsol" => {
+                baseline_only = true;
+                81 // Both four-second tracks include the exact final sample.
+            }
+            Fact::ActionPhase {
+                source,
+                phase: "@wave_hit",
+                target: Some(_),
+                ..
+            } if source.kind == "aurelionsol" => {
+                baseline_only = true;
+                40 // Each target has its own R_Tar_Shockwave, even after the ring ends.
+            }
+            Fact::ActionPhase {
+                phase: "attack_wave:hit" | "attack_wave:followup",
+                target: Some(_),
+                ..
+            } => {
+                baseline_only = true;
+                40 // Kayle's wave contacts outlive the projectile and the caster.
+            }
             Fact::Blinked(id, _) => {
                 self.blinked.insert(id);
                 0
             }
             Fact::ActionPhase {
                 source,
-                phase: "aftershock:explode",
+                phase: phase @ ("aftershock:explode" | "aftershock:hit"),
                 ..
             } if source.kind == "target_dummy" => {
                 baseline_only = true;
-                60
+                if phase == "aftershock:hit" {
+                    14 // Two bound flashes and detached sparks, at most 0.7 s.
+                } else {
+                    60
+                }
             }
             Fact::Summoned { source: id, .. } | Fact::Died(id)
                 if unit(id).is_some_and(|p| p.kind == "void_gate")
@@ -139,7 +224,11 @@ impl Visuals {
                 data["position"] = json!(caster.point);
                 data["direction"] = json!(caster.facing);
                 baseline_only = true;
-                40
+                if caster.kind == "nocturne" {
+                    41
+                } else {
+                    40
+                }
             }
             Fact::ProjectileHit {
                 path: clash_battle_core::ContactPath::Ground,
@@ -177,6 +266,14 @@ impl Visuals {
                 phase: "stealth:exit" | "active:impact",
                 ..
             } if source.kind == "jack_in_the_box" => 14,
+            Fact::ActionPhase {
+                phase: "fright:hit",
+                target: Some(_),
+                ..
+            } => {
+                baseline_only = true;
+                40 // Shaco_Base_W_box_hit has a two-second published track.
+            }
             Fact::Resisted { .. } | Fact::Missed { .. } => COMBAT_TEXT_TICKS,
             // The sweep consumes effect shields before emitting deploy:hit.
             // Every remaining contact gets a W vortex, even without displacement.
@@ -368,23 +465,92 @@ impl Visuals {
         self.blinked.clear();
     }
 
-    pub(super) fn finish_step(&mut self, field: &Snapshot, cursor: u64, scene: &Scene) {
-        self.record_slow_strips(field);
-        let mut paths = ShotPaths::new();
+    fn record_flights(
+        &mut self,
+        field: &Snapshot,
+        scene: &Scene,
+        motion: &super::motion::MotionHistory,
+    ) {
+        self.shot_tails.retain(|_, tail| field.tick < tail.expires);
+        let mut flying = BTreeMap::new();
         for shot in &field.projectiles {
-            if shot.source_kind != "jack_in_the_box" {
-                continue;
+            // Preserve one second of visible positions. Zero means only the
+            // in-flight path is needed. Sona's wave sheds particles for 1.5 s.
+            let linger = match shot.source_kind {
+                "jack_in_the_box" | "anivia" => 0,
+                "sona" if shot.volley.is_some() => 30,
+                "sona" => 0,
+                "corki" | "kayle_ranged" | "lulu" | "malzahar" | "pix" | "pix_single" => 9,
+                _ => continue,
+            };
+            let target = scene.units.get(&shot.target).copied();
+            if shot.target != 0 && target.is_none() {
+                continue; // No sampling beyond this seat's last visible target.
             }
-            if let Some(target) = scene.units.get(&shot.target) {
-                let mut path = self.shot_paths.remove(&shot.id).unwrap_or_default();
-                // Keep up to one second, including the longest smoke births. Lab
-                // edits at the same tick replace the endpoint instead of appending.
-                path.retain(|(t, _, _)| *t < field.tick && *t + 20 >= field.tick);
-                path.push((field.tick, shot.position, target.point));
-                paths.insert(shot.id, path);
+            let path = self.shot_paths.entry(shot.id).or_default();
+            path.retain(|s| s.0 < field.tick && s.0 + 20 >= field.tick);
+            let pose = scene
+                .units
+                .get(&shot.owner)
+                .filter(|_| field.tick == shot.born)
+                .and_then(|p| {
+                    let hit = motion.hit_start(shot.owner).filter(|t| shot.born < *t + 3);
+                    (hit.is_some() || p.point != shot.origin).then_some((p.point, hit))
+                });
+            path.push(ShotSample(
+                field.tick,
+                shot.position,
+                target.map_or(shot.origin, |t| t.point),
+                pose,
+            ));
+            if linger > 0 {
+                self.shot_tails.remove(&shot.id);
+                let release = self
+                    .flying
+                    .remove(&shot.id)
+                    .map_or_else(|| crate::battle::frame::shot(shot), |flight| flight.release);
+                flying.insert(
+                    shot.id,
+                    Flight {
+                        release,
+                        target,
+                        linger,
+                    },
+                );
             }
         }
-        self.shot_paths = paths;
+        for (id, flight) in std::mem::replace(&mut self.flying, flying) {
+            let Some(last) = self.shot_paths.get(&id).and_then(|path| path.last()) else {
+                continue;
+            };
+            let mut shot = flight.release;
+            shot["position"] = json!(last.1);
+            let aim = flight
+                .target
+                .map(|p| json!({"x":p.point.x, "y":p.point.y, "radius":p.radius, "air":p.air}));
+            self.shot_tails.insert(
+                id,
+                Arc::new(ShotTail {
+                    shot,
+                    aim,
+                    stop: field.tick,
+                    expires: field.tick + flight.linger,
+                }),
+            );
+        }
+        self.shot_paths
+            .retain(|id, _| scene.shots.contains_key(id) || self.shot_tails.contains_key(id));
+    }
+
+    pub(super) fn finish_step(
+        &mut self,
+        field: &Snapshot,
+        cursor: u64,
+        scene: &Scene,
+        motion: &super::motion::MotionHistory,
+    ) {
+        self.record_slow_strips(field);
+        self.record_flights(field, scene, motion);
         self.tap_directions.clear();
         self.contacts.retain(|(expires, _)| field.tick < *expires);
         // Shield loss is a visual state transition. Stasis can mute the sound

@@ -105,7 +105,6 @@ impl Stream {
                 ));
             }
         }
-        self.visuals.finish_step(field, self.cursor, &current);
         self.winding = next;
         let mut edges = self.layers.advance(field, &self.previous, facts);
         edges.extend(sound_step.landings(&current, &self.previous, self.last_tick, field.tick));
@@ -123,6 +122,8 @@ impl Stream {
             &body_actions,
             |id| current.units.contains_key(id),
         );
+        self.visuals
+            .finish_step(field, self.cursor, &current, &self.motion);
         self.last_tick = Some(field.tick);
         if !edges.is_empty() {
             self.cursor += 1;
@@ -166,6 +167,7 @@ impl Stream {
                 .collect(),
             motion: self.motion.clone(),
             shot_paths: self.visuals.shot_paths.clone(),
+            shot_tails: self.visuals.shot_tails.values().cloned().collect(),
             slow_strips: self.visuals.slow_strips.clone(),
             cursor: self.cursor,
             events: self.events.iter().map(|(_, _, v)| Arc::clone(v)).collect(),
@@ -178,6 +180,7 @@ impl Stream {
         window.motion = Some(&history.motion);
         window.contact_tails = &history.contacts;
         window.shot_paths = Some(&history.shot_paths).filter(|paths| !paths.is_empty());
+        window.shot_tails = &history.shot_tails;
         window.slow_strips = &history.slow_strips;
         json!(window)
     }
@@ -192,6 +195,7 @@ impl Stream {
 pub(super) struct History {
     contacts: Vec<Arc<Value>>,
     shot_paths: visuals::ShotPaths,
+    shot_tails: Vec<Arc<visuals::ShotTail>>,
     slow_strips: Vec<visuals::SlowStrip>,
     motion: motion::MotionHistory,
     pub cursor: u64,
@@ -205,6 +209,8 @@ pub(super) struct Window<'a> {
     motion: Option<&'a motion::MotionHistory>,
     #[serde(skip_serializing_if = "Option::is_none", rename = "shotPaths")]
     shot_paths: Option<&'a visuals::ShotPaths>,
+    #[serde(skip_serializing_if = "<[_]>::is_empty", rename = "shotTails")]
+    shot_tails: &'a [Arc<visuals::ShotTail>],
     #[serde(skip_serializing_if = "<[_]>::is_empty", rename = "slowStrips")]
     slow_strips: &'a [visuals::SlowStrip],
     after: u64,
@@ -229,6 +235,11 @@ impl History {
             motion: valid.is_none().then_some(&self.motion),
             shot_paths: (valid.is_none() && !self.shot_paths.is_empty())
                 .then_some(&self.shot_paths),
+            shot_tails: if valid.is_none() {
+                &self.shot_tails
+            } else {
+                &[]
+            },
             slow_strips: if valid.is_none() {
                 &self.slow_strips
             } else {

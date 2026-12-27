@@ -1,11 +1,11 @@
 //! Seat-local animation inputs for seeks and reconnects. Store changes, never
 //! skeletons, commands or an unfiltered world snapshot. No event cursor here.
 use clash_battle_core::{
-    Activity, AttackTiming, Control, Id, Point, Snapshot, UnitView, VisualState,
+    Activity, AttackTiming, Control, Id, Point, Snapshot, UnitView, VisualState, TICKS_PER_SECOND,
 };
 use serde::Serialize;
 use std::{
-    collections::{BTreeMap, VecDeque},
+    collections::{BTreeMap, BTreeSet, VecDeque},
     sync::Arc,
 };
 
@@ -15,6 +15,8 @@ const DEATH_TICKS: u64 = 96;
 // animation duration and holds it at the captured time while frozen.
 const REACTION_TICKS: u64 = 96;
 type Reaction = (&'static str, u64, u64);
+// Visible root transforms for detached particles. Bone poses stay in the browser.
+type SocketSample = (u64, Point, Point, f64, Option<u64>);
 
 pub(super) fn body_action(fact: &clash_battle_core::Fact) -> Option<(Id, &'static str)> {
     use clash_battle_core::Fact;
@@ -67,10 +69,11 @@ impl Input {
     fn new(u: &UnitView) -> Self {
         let held = u.frozen_pose.as_deref();
         let v = held.map_or(&u.visual, |p| &p.visual);
+        let activity = held.map_or(u.activity, |p| p.activity);
         Self {
             rate_since: None,
             body_action: None,
-            activity: held.map_or(u.activity, |p| p.activity),
+            activity,
             since: held.map_or(u.since, |p| p.since),
             movement_rate: held.map_or(u.movement_rate, |p| p.movement_rate),
             controls: held.map_or(&u.controls, |p| &p.controls).clone(),
@@ -84,7 +87,9 @@ impl Input {
             dormant: u.dormant,
             in_flight: held.map_or(u.in_flight, |p| p.in_flight),
             knocked_back: held.map_or(u.knocked_back, |p| p.knocked_back),
-            target: u.target.filter(|_| u.activity == Activity::Channeling),
+            // A freeze cancels the live channel. Its held pose still uses
+            // the visible target as the animation key, just like live play.
+            target: u.target.filter(|_| activity == Activity::Channeling),
             // Whitelist the fields read by motionFor. In particular do not
             // retain world positions, private loadouts or damage recipients.
             visual: VisualState {
@@ -104,6 +109,8 @@ impl Input {
                 sword_swing: v.sword_swing,
                 deathbringer_ready: v.deathbringer_ready,
                 cast_action: v.cast_action,
+                parallel_cast: v.parallel_cast,
+                kayle_enrage: u.visual.kayle_enrage,
                 immune: v.immune,
                 empowered: v.empowered,
                 buff: v.buff,
@@ -134,6 +141,16 @@ struct Body {
 #[derive(Clone, Serialize)]
 pub(super) struct Track {
     keys: VecDeque<(u64, Arc<Input>)>,
+    #[serde(skip_serializing_if = "VecDeque::is_empty")]
+    scrape: VecDeque<SocketSample>,
+    #[serde(rename = "idleTrail", skip_serializing_if = "VecDeque::is_empty")]
+    idle_trail: VecDeque<SocketSample>,
+    #[serde(rename = "drainSource", skip_serializing_if = "VecDeque::is_empty")]
+    drain_source: VecDeque<SocketSample>,
+    #[serde(skip_serializing_if = "Option::is_none")]
+    awaken: Option<SocketSample>,
+    #[serde(skip_serializing_if = "VecDeque::is_empty")]
+    drain: VecDeque<(u64, Point)>,
     #[serde(skip)]
     last: Body,
     #[serde(skip_serializing_if = "Option::is_none")]
@@ -148,6 +165,10 @@ pub(super) struct Track {
 pub(super) struct MotionHistory(BTreeMap<Id, Track>);
 
 impl MotionHistory {
+    pub(super) fn hit_start(&self, id: Id) -> Option<u64> {
+        self.0.get(&id)?.hit
+    }
+
     pub(super) fn pose_fields(&self, id: Id, unit: &mut serde_json::Value) {
         if let Some((_, pose)) = self.0.get(&id).and_then(|track| track.keys.back()) {
             if let Some(since) = pose.rate_since {
@@ -167,11 +188,26 @@ impl MotionHistory {
         visible: impl Fn(&Id) -> bool,
     ) {
         let tick = field.tick;
+        // W_Tar's bright3 can live for 0.75s × 3, longer than a full
+        // two-second drain. Share one visible path per receiver.
+        let drained: BTreeSet<_> = field
+            .units
+            .iter()
+            .filter(|u| {
+                matches!(u.kind, "scarecrow" | "fiddlesticks" | "aurelionsol") && visible(&u.id)
+            })
+            .flat_map(|u| u.visual.drain_targets.iter().copied())
+            .collect();
         // A snapshot can arrive a step after a public death. Match the
         // live cue's origin for both the clip and attached emitter tails.
         for (id, &at) in dead {
             if let Some(track) = self.0.get_mut(id) {
                 track.hit = None;
+                track.scrape.clear();
+                track.idle_trail.clear();
+                track.drain_source.clear();
+                track.awaken = None;
+                track.drain.clear();
                 track.death.get_or_insert_with(|| (at, track.last.clone()));
             }
         }
@@ -199,6 +235,11 @@ impl MotionHistory {
             };
             let track = self.0.entry(u.id).or_insert_with(|| Track {
                 keys: VecDeque::new(),
+                scrape: VecDeque::new(),
+                idle_trail: VecDeque::new(),
+                drain_source: VecDeque::new(),
+                awaken: None,
+                drain: VecDeque::new(),
                 last: body.clone(),
                 death: None,
                 hit: None,
@@ -213,6 +254,11 @@ impl MotionHistory {
                         || track.last.alternate_form != body.alternate_form))
             {
                 track.keys.clear();
+                track.scrape.clear();
+                track.idle_trail.clear();
+                track.drain_source.clear();
+                track.awaken = None;
+                track.drain.clear();
                 track.hit = None;
             }
             // ActorModel.hit accepts at most one reaction in four host steps.
@@ -220,6 +266,78 @@ impl MotionHistory {
                 track.hit = reactions
                     .get(&u.id)
                     .and_then(|&(action, at, _)| (action == "hit" && tick < at + 4).then_some(at));
+            }
+            // All receivers share this caster's animated Chest. Keep the
+            // same time window as their paths, once per visible caster.
+            if matches!(u.kind, "scarecrow" | "fiddlesticks")
+                && visible(&u.id)
+                && u.visual.drain_targets.iter().any(&visible)
+            {
+                track
+                    .drain_source
+                    .retain(|s| s.0 < tick && s.0 + 2 * TICKS_PER_SECOND >= tick);
+                track
+                    .drain_source
+                    .push_back((tick, u.position, u.facing, u.radius, track.hit));
+            } else {
+                track.drain_source.clear();
+            }
+            if drained.contains(&u.id) && visible(&u.id) {
+                track
+                    .drain
+                    .retain(|s| s.0 < tick && s.0 + 2 * TICKS_PER_SECOND >= tick);
+                track.drain.push_back((tick, u.position));
+            } else {
+                track.drain.clear();
+            }
+            // The chest burst has a single birth pose, even when the new
+            // form turns to drain a different target six steps later.
+            // A paused cast is visible at T. A live cast may first reach
+            // presentation at T+1. Keep that first displayed pose in both.
+            if u.kind == "fiddlesticks"
+                && u.form_changed
+                && u.visual.form_start.is_some()
+                && track.awaken.is_none_or(|s| s.0 == tick)
+            {
+                track.awaken = Some((tick, u.position, u.facing, u.radius, track.hit));
+            } else if track.awaken.is_some_and(|s| tick > s.0 + 32) {
+                track.awaken = None;
+            }
+            if u.kind == "fiddlesticks"
+                && matches!(u.activity, Activity::Chase | Activity::March)
+                && !u.knocked_back
+                && !u.in_flight
+                && u.movement_rate > 0
+                && !u.controls.iter().any(|c| {
+                    matches!(
+                        c,
+                        Control::Root | Control::Stun | Control::Freeze | Control::Stasis
+                    )
+                })
+            {
+                track
+                    .scrape
+                    .retain(|s| s.0 < tick && s.0 + TICKS_PER_SECOND >= tick);
+                track
+                    .scrape
+                    .push_back((tick, u.position, u.facing, u.radius, track.hit));
+            } else {
+                track.scrape.clear();
+            }
+            // Skin0 wakes share the public root path. The mixer reconstructs
+            // the four blade sockets or two orbiting stars independently.
+            if matches!(u.kind, "nocturne" | "aurelionsol")
+                && visible(&u.id)
+                && !u.controls.contains(&Control::Stasis)
+            {
+                track
+                    .idle_trail
+                    .retain(|s| s.0 < tick && s.0 + TICKS_PER_SECOND >= tick);
+                track
+                    .idle_trail
+                    .push_back((tick, u.position, u.facing, u.radius, track.hit));
+            } else {
+                track.idle_trail.clear();
             }
             track.last = body;
             let mut input = Input::new(u);

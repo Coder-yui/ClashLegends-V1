@@ -164,6 +164,14 @@ pub(super) fn shot(p: &clash_battle_core::Projectile) -> Value {
             | "siege_minion"
             | "gnar"
             | "sun_disc"
+            | "anivia"
+            | "corki"
+            | "kayle_ranged"
+            | "lulu"
+            | "malzahar"
+            | "pix"
+            | "pix_single"
+            | "sona"
     ) {
         shot["releaseFacing"] = json!(p.release_facing);
     }

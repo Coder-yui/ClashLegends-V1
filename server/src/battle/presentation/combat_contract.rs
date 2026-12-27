@@ -23,6 +23,359 @@ fn a_baseline_with_an_arrow_in_flight_preserves_its_hit_after_the_archer_dies() 
 }
 
 #[test]
+fn summoned_voidlings_restore_the_birth_site_and_body_on_separate_clocks() {
+    use clash_battle_core::classic::workbench::{fixtures::damage_structure, Workbench};
+    let mut world = Workbench::new();
+    let summoner = world
+        .deploy("malzahar", None, Team::Blue, Point::new(300., 980.))
+        .unwrap()
+        .unwrap();
+    let mut streams = [Stream::for_team(0), Stream::for_team(1)];
+    let mut birth = None;
+    for _ in 0..120 {
+        world.step();
+        let facts = world.facts();
+        for e in &facts {
+            if let Fact::Summoned { source, child } = e.fact {
+                if source == summoner {
+                    birth.get_or_insert((e.tick, child));
+                }
+            }
+        }
+        for (team, stream) in [Team::Blue, Team::Red].into_iter().zip(&mut streams) {
+            let field = world.game().view(team).field;
+            stream.advance(&field, &facts, &[]);
+            let Some((start, id)) = birth else { continue };
+            let age = field.tick - start;
+            assert!(stream.window().get("contactTails").is_none());
+            let baseline = json!(stream.history().since(None));
+            assert_eq!(baseline["events"], json!([]));
+            let mut flash = 0;
+            let mut surface = 0;
+            for e in baseline["contactTails"].as_array().into_iter().flatten() {
+                assert!(e.get("sounds").is_none());
+                let f = &e["fact"];
+                if f["kind"] == "spawned" && f["data"] == id {
+                    assert_eq!(e["effectSource"]["kind"], "voidling");
+                    flash += 1;
+                }
+                if f["kind"] == "summoned" && f["data"]["child"] == id {
+                    assert_eq!(e["tick"], start);
+                    surface += 1;
+                }
+            }
+            assert_eq!(flash, i32::from(age < 30));
+            assert_eq!(surface, i32::from(age < 40));
+        }
+        if let Some((start, _)) = birth {
+            match world.game().view(Team::Blue).field.tick - start {
+                1 => damage_structure(&mut world, summoner, 99999),
+                40 => return,
+                _ => (),
+            }
+        }
+    }
+    panic!("missing voidling birth or tail expiry");
+}
+
+#[test]
+fn a_visible_detached_wave_keeps_its_launch_and_first_hit_after_death() {
+    use clash_battle_core::classic::workbench::{fixtures::damage_structure, Workbench};
+    let mut world = Workbench::new();
+    let source = world
+        .deploy("kayle_ranged", None, Team::Blue, Point::new(300., 980.))
+        .unwrap()
+        .unwrap();
+    for x in [300., 340.] {
+        world
+            .deploy("training_unit_dummy", None, Team::Red, Point::new(x, 780.))
+            .unwrap();
+    }
+    // Remove both carriers from a control stream. No new contact from
+    // the absent source should be revealed to that viewer.
+    let mut streams = [
+        Stream::for_team(0),
+        Stream::for_team(1),
+        Stream::for_team(1),
+    ];
+    let mut heard = [Vec::new(), Vec::new(), Vec::new()];
+    let mut damage = [Vec::new(), Vec::new(), Vec::new()];
+    let mut contacts = [Vec::new(), Vec::new(), Vec::new()];
+    let mut launch = None;
+    for _ in 0..65 {
+        world.step();
+        let field = world.game().view(Team::Blue).field;
+        if launch.is_none() {
+            launch = field.waves.first().map(|wave| wave.start);
+        }
+        if launch == Some(field.tick + 1) {
+            damage_structure(&mut world, source, 99999);
+        }
+        let facts = world.facts();
+        for (i, stream) in streams.iter_mut().enumerate() {
+            let mut field = world
+                .game()
+                .view(if i == 0 { Team::Blue } else { Team::Red })
+                .field;
+            if i == 2 {
+                field.waves.clear();
+                field.projectiles.clear();
+            }
+            stream.advance(&field, &facts, &[]);
+            let batch = stream.window();
+            for event in batch["events"]
+                .as_array()
+                .unwrap()
+                .iter()
+                .filter(|e| e["tick"] == field.tick)
+            {
+                if event["fact"]["kind"] == "damage"
+                    && event["fact"]["data"]["source"] == source
+                    && event["fact"]["data"]["target"] != source
+                {
+                    damage[i].push(event["fact"]["data"]["lost"].as_i64().unwrap());
+                }
+                let data = &event["fact"]["data"];
+                if matches!(
+                    data["phase"].as_str(),
+                    Some("attack_wave:hit" | "attack_wave:followup")
+                ) {
+                    assert!(event["receiver"]["radius"].as_f64().unwrap() > 0.);
+                    contacts[i].push((data["target"].clone(), data["phase"].clone()));
+                }
+                for s in event["sounds"].as_array().into_iter().flatten() {
+                    if s["owner"] == source
+                        && s["phase"]
+                            .as_str()
+                            .is_some_and(|p| p.starts_with("attack_wave:"))
+                    {
+                        assert!(!field.units.iter().any(|u| u.id == source));
+                        assert_eq!(s["released"], true);
+                        heard[i].push((field.tick, s["phase"].clone()));
+                    }
+                }
+            }
+        }
+    }
+    assert_eq!(heard[0], heard[1]);
+    assert_eq!(heard[0].len(), 2);
+    assert_eq!(heard[0][0], (launch.unwrap(), json!("attack_wave:launch")));
+    assert_eq!(heard[0][1].1, "attack_wave:hit");
+    assert!(heard[2].is_empty());
+    assert_eq!(damage[0], [105, 55, 55]);
+    assert_eq!(damage[0], damage[1]);
+    assert!(damage[2].is_empty());
+    assert_eq!(contacts[0], contacts[1]);
+    assert_eq!(contacts[0].len(), 2);
+    assert_ne!(contacts[0][0].0, contacts[0][1].0);
+    assert_eq!(contacts[0][0].1, "attack_wave:hit");
+    assert_eq!(contacts[0][1].1, "attack_wave:followup");
+    assert!(contacts[2].is_empty());
+}
+
+#[test]
+fn a_dead_casters_grasp_keeps_the_pulse_reaction_through_the_last_public_step() {
+    use clash_battle_core::classic::workbench::{fixtures::damage_structure, Workbench};
+    let mut world = Workbench::new();
+    let source = world
+        .deploy(
+            "malzahar",
+            Some("malzahar.nether-grasp"),
+            Team::Blue,
+            Point::new(300., 820.),
+        )
+        .unwrap()
+        .unwrap();
+    let target = world
+        .deploy(
+            "training_unit_dummy",
+            None,
+            Team::Red,
+            Point::new(300., 700.),
+        )
+        .unwrap()
+        .unwrap();
+    let mut streams = [Stream::for_team(0), Stream::for_team(1)];
+    let mut pulses = [Vec::new(), Vec::new()];
+    let mut born = None;
+    for tick in 1..=165 {
+        world.step();
+        if tick == 41 {
+            world.cast(source).unwrap();
+        } else if tick == 49 {
+            damage_structure(&mut world, source, 99999);
+        }
+        let events = world.facts();
+        for (i, stream) in streams.iter_mut().enumerate() {
+            let field = world
+                .game()
+                .view(if i == 0 { Team::Blue } else { Team::Red })
+                .field;
+            stream.advance(&field, &events, &[]);
+            if let Some(zone) = field.areas.iter().find(|z| z.caster == source) {
+                assert_eq!((zone.source_kind, zone.effect), ("malzahar", "channel"));
+                assert!(!field.units.iter().any(|u| u.id == source));
+                born.get_or_insert(zone.born);
+            }
+            for e in stream.window()["events"].as_array().unwrap() {
+                let data = &e["fact"]["data"];
+                if e["tick"] == tick
+                    && e["fact"]["kind"] == "damage"
+                    && data["source"] == source
+                    && data["target"] == target
+                    && data["lost"] == 30
+                {
+                    let base = json!(stream.history().since(None));
+                    assert_eq!(base["motion"][target.to_string()]["hit"], tick);
+                    assert_eq!(base["events"], json!([]));
+                    pulses[i].push(tick);
+                }
+            }
+        }
+    }
+    let expected: Vec<_> = (1..=10).map(|n| born.unwrap() + 10 * n).collect();
+    assert_eq!(pulses[0], expected);
+    assert_eq!(pulses[1], expected);
+}
+
+#[test]
+fn only_a_successful_hatch_keeps_the_same_revival_take_until_its_last_sample() {
+    use clash_battle_core::classic::workbench::{fixtures::damage_structure, Workbench};
+    for broken in [false, true] {
+        let mut world = Workbench::new();
+        let bird = world
+            .deploy("anivia", None, Team::Blue, Point::new(300., 820.))
+            .unwrap()
+            .unwrap();
+        let mut streams = [Stream::for_team(0), Stream::for_team(1)];
+        for tick in 0..=96 {
+            if tick == 25 || (broken && tick == 84) {
+                damage_structure(&mut world, bird, 99999);
+            }
+            let events = world.facts();
+            for (team, stream) in [Team::Blue, Team::Red].into_iter().zip(&mut streams) {
+                let field = world.game().view(team).field;
+                stream.advance(&field, &events, &[]);
+                let layers = stream.layers();
+                let revival: Vec<_> = layers
+                    .iter()
+                    .filter(|v| v["phase"] == "revival:sustain")
+                    .collect();
+                let end = if broken { 84 } else { 94 };
+                assert_eq!(
+                    revival.len(),
+                    usize::from((25..end).contains(&tick)),
+                    "{tick}"
+                );
+                if let Some(layer) = revival.first() {
+                    assert_eq!(layer["owner"], bird);
+                    assert_eq!(layer["key"], 25);
+                    assert_eq!(layer["loop"], false);
+                    if tick >= 85 {
+                        assert_eq!(layer["release"], 94);
+                    }
+                }
+            }
+            world.step();
+        }
+    }
+}
+
+#[test]
+fn baseline_rebuilds_a_released_wave_without_replaying_the_skill_or_extending_the_tail() {
+    use clash_battle_core::classic::workbench::{fixtures::damage_structure, Workbench};
+    let mut world = Workbench::new();
+    let caster = world
+        .deploy(
+            "sona",
+            Some("sona.crescendo"),
+            Team::Blue,
+            Point::new(300., 920.),
+        )
+        .unwrap()
+        .unwrap();
+    world
+        .deploy(
+            "training_unit_dummy",
+            None,
+            Team::Red,
+            Point::new(300., 740.),
+        )
+        .unwrap();
+    let mut streams = [Stream::for_team(0), Stream::for_team(1)];
+    let mut wave = None;
+    let mut stop = None;
+    for tick in 1..=80 {
+        world.step();
+        if tick == 24 {
+            world.cast(caster).unwrap();
+        }
+        if tick == 31 {
+            damage_structure(&mut world, caster, 99999);
+        }
+        let events = world.facts();
+        for (team, stream) in [Team::Blue, Team::Red].into_iter().zip(&mut streams) {
+            let field = world.game().view(team).field;
+            stream.advance(&field, &events, &[]);
+            if tick < 30 {
+                continue;
+            }
+            let flying = field
+                .projectiles
+                .iter()
+                .find(|p| p.owner == caster && p.volley.is_some());
+            if tick == 30 {
+                wave = Some(flying.unwrap().id);
+                let window = stream.window();
+                let releases: Vec<_> = window["events"]
+                    .as_array()
+                    .unwrap()
+                    .iter()
+                    .flat_map(|event| event["sounds"].as_array().into_iter().flatten())
+                    .filter(|cue| cue["phase"] == "crescendo:release")
+                    .collect();
+                assert_eq!(releases.len(), 1);
+                assert_eq!(releases[0]["released"], true);
+                assert_eq!(releases[0]["projectile"], wave.unwrap());
+            }
+            let id = wave.unwrap();
+            let key = id.to_string();
+            let history = stream.history();
+            let baseline = json!(history.since(None));
+            let update = json!(history.since(Some(history.cursor)));
+            assert_eq!(baseline["events"], json!([]));
+            assert!(update.get("shotPaths").is_none() && update.get("shotTails").is_none());
+            let path = &baseline["shotPaths"][&key];
+            if flying.is_some() {
+                assert_eq!(path[0][0], 30);
+                assert_eq!(path.as_array().unwrap().last().unwrap()[0], tick);
+                continue;
+            }
+            let end = *stop.get_or_insert(tick);
+            let tail = baseline["shotTails"]
+                .as_array()
+                .into_iter()
+                .flatten()
+                .find(|v| v["shot"]["id"] == id);
+            if tick >= end + 30 {
+                assert!(tail.is_none() && path.is_null());
+                continue;
+            }
+            let tail = tail.unwrap();
+            assert_eq!(tail["stop"], end);
+            assert_eq!(tail["shot"]["born"], 30);
+            assert_eq!(tail["shot"]["action"], "crescendo");
+            assert_eq!(tail["shot"]["owner"], caster);
+            let last = path.as_array().unwrap().last().unwrap();
+            assert_eq!(last[0], end - 1);
+            assert_eq!(last[1], tail["shot"]["position"]);
+            assert!(tail.get("aim").is_none() && tail.get("sounds").is_none());
+        }
+    }
+    assert_eq!(stop, Some(39));
+}
+
+#[test]
 fn box_waves_and_trails_restore_silently_per_seat() {
     use clash_battle_core::classic::workbench::Workbench;
     let mut world = Workbench::new();
@@ -72,6 +425,24 @@ fn box_waves_and_trails_restore_silently_per_seat() {
                 let history = stream.history();
                 let baseline = json!(history.since(None));
                 assert_eq!(baseline["events"], json!([]));
+                let mut hits = BTreeSet::new();
+                for hit in baseline["contactTails"]
+                    .as_array()
+                    .unwrap()
+                    .iter()
+                    .filter(|e| e["fact"]["data"]["phase"] == "fright:hit")
+                {
+                    assert!(hit.get("sounds").is_none());
+                    assert!(hit["receiver"]["radius"].as_f64().unwrap() > 0.);
+                    let data = &hit["fact"]["data"];
+                    assert_eq!(data["source"]["owner"], id);
+                    assert!(hits.insert((
+                        hit["tick"].as_u64().unwrap(),
+                        data["target"].as_u64().unwrap()
+                    )));
+                }
+                assert_eq!(hits.len(), 4);
+                assert_eq!(hits.iter().filter(|(tick, _)| *tick == 27).count(), 2);
                 let paths = baseline["shotPaths"].as_object().unwrap();
                 assert_eq!(paths.len(), 2);
                 for path in paths.values() {
@@ -155,6 +526,7 @@ fn lethal_hit_uses_the_projectiles_attack_and_impact_point() {
         Fact::Fired(tower, target, 99),
         Fact::ProjectileHit {
             trigger: clash_battle_core::ProjectileTrigger::Recipient,
+            action: None,
             path: clash_battle_core::ContactPath::Homing,
             projectile: 99,
             direction: Some(Point::new(0., 1.)),
@@ -735,6 +1107,7 @@ fn a_first_contact_blast_is_not_attached_to_the_shielded_interceptor_on_either_s
             assert_eq!(contacts.len(), 1);
             let hit = contacts[0];
             assert_eq!(hit["fact"]["data"]["trigger"], "firstContact");
+            assert_eq!(hit["fact"]["data"]["action"], "active");
             assert_eq!(hit["fact"]["data"]["target"], victim);
             assert!(hit.get("receiver").is_none());
             let cues = hit["sounds"].as_array().unwrap();
@@ -744,6 +1117,7 @@ fn a_first_contact_blast_is_not_attached_to_the_shielded_interceptor_on_either_s
             let baseline = history.since(None);
             let tails: Vec<_> = baseline.contact_tails.iter().filter(|e| shot(e)).collect();
             assert_eq!(tails.len(), 1);
+            assert_eq!(tails[0]["fact"]["data"]["action"], "active");
             assert!(tails[0].get("sounds").is_none());
             assert!(tails[0].get("receiver").is_none());
         }

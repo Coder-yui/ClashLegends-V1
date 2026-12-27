@@ -3,6 +3,8 @@ import type { Result } from "../platform/api";
 import type { SummonFlight } from "./summon-flight";
 import type { BattleEvent, BattleSound, EventWindow, Point } from "./presentation";
 export interface Unit {
+  // Client only. Detached particles need the pose before interpolation.
+  stepOrigin?: Pick<Unit, "x" | "y" | "facing">;
   dormant?: boolean;
   readyTick?: number;
   deployStart?: number;
@@ -72,6 +74,7 @@ export interface Unit {
     weaponStanceStart?: number;
     formTicks?: number;
     formHaste?: [number, number];
+    kayleEnrage?: [start: number, end: number];
     structureHaste?: [number, number];
     worldEnder?: [number, number];
     deathbringerReady?: boolean;
@@ -303,8 +306,14 @@ export type PoseInput = Pick<Unit, "activity" | "since" | "movementRate" | "cont
   { frozenAt?: number };
 type LastBody = Pick<Unit, "kind" | "team" | "alternateForm" | "x" | "y" | "facing" |
   "radius" | "deployStart" | "readyTick">;
+type SocketSample = [tick: number, position: Point, facing: Point, radius: number, hit: number | null];
 export interface MotionTrack {
   keys: [number, PoseInput][];
+  scrape?: SocketSample[];
+  idleTrail?: SocketSample[];
+  drainSource?: SocketSample[];
+  awaken?: SocketSample;
+  drain?: [tick: number, position: Point][];
   death?: [number, LastBody];
   hit?: number;
 }

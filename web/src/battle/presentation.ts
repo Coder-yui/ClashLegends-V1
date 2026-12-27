@@ -1,5 +1,7 @@
-import type { MotionHistory, PoseInput, Unit } from "./frame";
+import type { Frame, MotionHistory, PoseInput, Unit } from "./frame";
 import { advanceSlowStrips } from "./status-effects.ts";
+import { walking } from "../motion/locomotion.ts";
+import { ticksAt, ticksPerSecond } from "./time.ts";
 
 // The first snapshot on each connection is the baseline for one-shot effects.
 export const BATTLE_PROTOCOL = 4;
@@ -28,6 +30,7 @@ export interface FlightContact {
 }
 interface ProjectileImpact extends FlightContact, AttackContext {
   trigger?: "recipient" | "firstContact";
+  action?: string;
   source_kind: string;
   team?: "Blue" | "Red";
   volley?: boolean;
@@ -97,7 +100,8 @@ export interface EventWindow {
   contactTails?: BattleEvent[];
   motion?: MotionHistory;
   // On seek or reconnect only. Tick, visible projectile and visible target.
-  shotPaths?: Record<number, [number, Point, Point][]>;
+  shotPaths?: Record<number, [tick: number, position: Point, target: Point, release?: [Point, number | null]][]>;
+  shotTails?: { stop: number; shot: Frame["shots"][number]; aim?: Point & {radius: number; air: boolean} }[];
   slowStrips?: { id: number; start: number; first: number; distance?: number; points: Point[] }[];
   baseline?: boolean;
   after: number;
@@ -124,7 +128,7 @@ function bufferedPose(u: Unit): PoseInput {
   const { rateSince, bodyAction, dormant, hidden } = u;
   return { activity, since, movementRate, controls, attack, skill, castStart, castEnd, impactTick,
     inFlight, knockedBack, visual, rateSince, bodyAction, dormant, hidden, frozenAt: u.frozenPose?.tick,
-    target: u.activity === "Channeling" ? u.target : null };
+    target: activity === "Channeling" ? u.target : null };
 }
 
 export class FrameStream {
@@ -134,7 +138,7 @@ export class FrameStream {
   private baseline = 0;
   private cues: BattleEvent[] = [];
   private contacts?: BattleEvent[];
-  private seed?: Pick<EventWindow, "motion" | "shotPaths" | "slowStrips"> & {
+  private seed?: Pick<EventWindow, "motion" | "shotPaths" | "shotTails" | "slowStrips"> & {
     tick: number; units?: readonly Unit[];
   };
 
@@ -162,8 +166,8 @@ export class FrameStream {
     // render gap, without retaining events, changing the cursor or treating
     // a full workbench frame as a delta. WalkPath also breaks after 5 steps.
     if (reset) {
-      const { motion, shotPaths, slowStrips } = window;
-      this.seed = { tick, units: packet.units, motion, shotPaths, slowStrips };
+      const { motion, shotPaths, shotTails, slowStrips } = window;
+      this.seed = { tick, units: packet.units, motion, shotPaths, shotTails, slowStrips };
     } else if (this.seed && (window.motion || tick > this.seed.tick + 5)) {
       this.seed = undefined;
     } else if (this.seed) {
@@ -172,10 +176,42 @@ export class FrameStream {
       // step for any transition that began before we first drew this frame.
       if (seed.motion && this.tick !== undefined && this.tick > seed.tick && tick > this.tick) {
         const motion = { ...seed.motion };
+        const drained = new Set(seed.units?.flatMap(u => u.visual?.drainTargets ?? []));
         for (const u of seed.units ?? []) {
           const track = motion[u.id];
           if (!track || track.death || (track.keys.at(-1)?.[0] ?? -1) >= this.tick) continue;
-          motion[u.id] = { ...track, keys: [...track.keys, [this.tick, bufferedPose(u)]] };
+          const next = motion[u.id] = { ...track, keys: [...track.keys, [this.tick, bufferedPose(u)]] };
+          if (drained.has(u.id)) {
+            const at = this.tick;
+            next.drain = (track.drain ?? []).filter(([t]) => t < at && t + ticksAt(2) >= at);
+            next.drain.push([at, { x: u.x, y: u.y }]);
+          } else delete next.drain;
+          const hasTrails = u.kind === "nocturne" || u.kind === "aurelionsol";
+          if (u.kind === "fiddlesticks" || u.kind === "scarecrow" || hasTrails) {
+            const at = this.tick;
+            if (at - (track.hit ?? -Infinity) >= ticksAt(.18) && this.cues.some(e => {
+              if (e.tick !== at || e.fact.kind !== "damage") return false;
+              const hit = e.fact.data as { target: number; lost: number; killed: boolean };
+              return hit.target === u.id && hit.lost > 0 && !hit.killed;
+            })) next.hit = at;
+            if (hasTrails) {
+              if (!u.controls.includes("Stasis")) {
+                next.idleTrail = (track.idleTrail ?? []).filter(([t]) => t < at && t + ticksPerSecond >= at);
+                next.idleTrail.push([at, { x: u.x, y: u.y }, u.facing, u.radius, next.hit ?? null]);
+              } else delete next.idleTrail;
+              continue;
+            }
+            if (u.alternateForm && u.visual?.formStart !== undefined && !next.awaken)
+              next.awaken = [at, { x: u.x, y: u.y }, u.facing, u.radius, next.hit ?? null];
+            if (u.visual?.drainTargets?.length) {
+              next.drainSource = (track.drainSource ?? []).filter(([t]) => t < at && t + ticksAt(2) >= at);
+              next.drainSource.push([at, { x: u.x, y: u.y }, u.facing, u.radius, next.hit ?? null]);
+            } else delete next.drainSource;
+            if (u.kind === "fiddlesticks" && walking(u)) {
+              next.scrape = (track.scrape ?? []).filter(([t]) => t < at && t + ticksPerSecond >= at);
+              next.scrape.push([at, { x: u.x, y: u.y }, u.facing, u.radius, next.hit ?? null]);
+            } else delete next.scrape;
+          }
         }
         seed.motion = motion;
       }
@@ -193,7 +229,8 @@ export class FrameStream {
         seed.slowStrips = advanceSlowStrips(seed.slowStrips ?? [], packet.units, tick, incoming);
       }
       seed.units = packet.units;
-      window = { motion: seed.motion, shotPaths: seed.shotPaths, slowStrips: seed.slowStrips, ...window };
+      window = { motion: seed.motion, shotPaths: seed.shotPaths, shotTails: seed.shotTails,
+        slowStrips: seed.slowStrips, ...window };
     }
     this.cursor = window.cursor;
     this.epoch = epoch;

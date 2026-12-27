@@ -74,6 +74,11 @@ export class BattleClock {
     if (!b || tick <= a.tick) return { frame: a, tick };
     const fraction = (tick - a.tick) / (b.tick - a.tick);
     const units = new Map(b.units.map((u) => [u.id, u]));
+    let drained: Set<number> | undefined;
+    for (const u of a.units) {
+      if (!u.visual?.drainTargets?.length) continue;
+      for (const id of u.visual.drainTargets) (drained ??= new Set()).add(id);
+    }
     const waves = new Map(b.waves?.map((w) => [w.caster + "/" + w.start, w]));
     const shots = new Map(b.shots.map((p) => [p.id, p]));
     // The hit snapshot has retired the carrier. Its collision point finishes
@@ -131,6 +136,7 @@ export class BattleClock {
       return {
         ...u,
         attack,
+        ...((u.kind === "fiddlesticks" || u.visual?.drainTargets?.length || drained?.has(u.id)) && { stepOrigin: u }),
         // The interpolated displacement was resolved on the destination step.
         // Keep all buffs and action transitions on their original clock.
         ...(u.visual?.walked !== undefined && u.visual.walked !== v.visual?.walked &&
