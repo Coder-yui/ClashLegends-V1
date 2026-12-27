@@ -6,15 +6,24 @@
     "Attack_Beam": {"fps": 30, "events": [{"system": "apex_turret/beam_cast", "frame": 12, "bone": "AlienInvader_Ring3", "finish": true}], "skill": "apex_turret.hextech-piercing-laser"}
   },
   "aurelionsol": {
-    "Spell4": {"fps": 30, "events": [{"system": "aurelionsol/anim_r_cas", "frame": 1, "bone": "Star2"}], "skill": "aurelionsol.falling-star-the-skies-descend"}
+    "Idle1_Base": {"fps": 30, "events": [{"system": "aurelionsol/stars", "frame": 1, "bone": "Star2"}, {"system": "aurelionsol/stars", "frame": 1, "bone": "Star1"}], "also": ["RunIn", "Run1A", "Run1B", "Run1C", "Run1D", "Spell1_2Idle", "Spell1_2Run", "AurelionSol_Spell1_newtst_anm", "AurelionSol_Spell1_loop_anm"]},
+    "Respawn": {"fps": 30, "events": [{"system": "aurelionsol/stars", "frame": 60, "bone": "Star2"}, {"system": "aurelionsol/stars", "frame": 48, "bone": "Star1"}]},
+    "Spell4": {"fps": 30, "events": [{"system": "aurelionsol/anim_r_cas", "frame": 1, "bone": "Star2"}, {"system": "aurelionsol/stars", "frame": 1, "bone": "Star2"}, {"system": "aurelionsol/stars", "frame": 1, "bone": "Star1"}], "skill": "aurelionsol.falling-star-the-skies-descend"},
+    "AurelionSol_Spell4_base_anm": {"fps": 30, "events": [{"system": "aurelionsol/calamity", "frame": 1, "bone": "Star1", "finish": true}, {"system": "aurelionsol/calamity", "frame": 1, "bone": "Star2", "finish": true}], "skill": "aurelionsol.falling-star-the-skies-descend"},
+    "Death": {"fps": 30, "events": [{"system": "aurelionsol/death", "scaleTime": true, "finish": true}, {"system": "aurelionsol/death_star", "frame": 1, "bone": "Star2", "endFrame": 22, "scaleTime": true}, {"system": "aurelionsol/death_star", "frame": 1, "bone": "Star1", "endFrame": 42, "scaleTime": true}, {"system": "aurelionsol/death_star", "frame": 1, "bone": "Star3", "endFrame": 56, "scaleTime": true}, {"system": "aurelionsol/death_star", "frame": 1, "bone": "Star4", "endFrame": 59, "scaleTime": true}, {"system": "aurelionsol/crumble", "frame": 1, "bone": "Star2", "endFrame": 50, "scaleTime": true}, {"system": "aurelionsol/crumble", "frame": 1, "bone": "Star1", "endFrame": 50, "scaleTime": true}]}
   },
   "azir": {
     "Azir_Attack1_anm": {"fps": 30, "events": [{"system": "azir/cast1", "frame": 1, "bone": "Weapon"}]},
     "Azir_Attack2_anm": {"fps": 30, "events": [{"system": "azir/cast2", "frame": 1, "bone": "Weapon"}]}
   },
+  "belveth": {
+    "AttackSwipe1_in_anm": {"fps": 30, "events": [{"system": "belveth/swipe_1", "frame": 1, "bone": "C_Buffbone_GLB_Layout_Loc", "scaleTime": true}], "continuation": {"clip": "AttackSwipe1_anm", "frame": 9}},
+    "AttackSwipe2_in_anm": {"fps": 30, "events": [{"system": "belveth/swipe_2", "frame": 1, "bone": "C_Buffbone_GLB_Layout_Loc", "scaleTime": true}], "continuation": {"clip": "AttackSwipe2_anm", "frame": 9}}
+  },
   "corki": {
     "Attack1": {"fps": 28.0, "events": [{"system": "corki/anim_ba_cas", "frame": 5, "bone": "BUFFBONE_GLB_WEAPON_1", "finish": true}]},
-    "Attack2": {"fps": 28.0, "events": [{"system": "corki/anim_ba_cas", "frame": 5, "bone": "BUFFBONE_GLB_WEAPON_1", "finish": true}]}
+    "Attack2": {"fps": 28.0, "events": [{"system": "corki/anim_ba_cas", "frame": 5, "bone": "BUFFBONE_GLB_WEAPON_1", "finish": true}]},
+    "Death": {"fps": 30, "events": [{"system": "corki/death", "bone": "root", "scaleTime": true, "finish": true}]}
   },
   "daisy": {
     "IvernMinion_spawn_anm": {"fps": 30, "events": [{"system": "ivern/spawn", "frame": 29, "bone": "Root", "finish": true}]},
@@ -54,6 +63,16 @@
     "Attack1": {"fps": 30, "events": [{"system": "kassadin/anim_ba_trail01", "bone": "C_Buffbone_GLB_Layout_Loc", "finish": true}]},
     "Attack2": {"fps": 30, "events": [{"system": "kassadin/anim_ba_trail02", "bone": "C_Buffbone_GLB_Layout_Loc", "finish": true}]},
     "Spell4": {"fps": 30, "events": [{"system": "kassadin/vanish", "bone": "C_Buffbone_Glb_Center_Loc"}], "skill": "kassadin.riftwalk"}
+  },
+  "kayle": {
+    "kayle_attack1_anm": {"fps": 30, "events": [{"system": "kayle/swipe", "frame": 7, "bone": "C_Buffbone_Glb_Center_Loc", "scaleTime": true, "finish": true}]},
+    "kayle_attack2_anm": {"fps": 30, "events": [{"system": "kayle/swipe_2", "frame": 7, "bone": "C_Buffbone_Glb_Center_Loc", "scaleTime": true, "finish": true}]},
+    "Death": {"fps": 30, "events": [{"system": "kayle/dissolve", "frame": 60, "bone": "Root", "scaleTime": true}]}
+  },
+  "kayle_ranged": {
+    "Kayle_Attack3_anm": {"fps": 30, "events": [{"system": "kayle/swipe_passive", "frame": 5, "bone": "C_Buffbone_Glb_Center_Loc", "scaleTime": true}]},
+    "Kayle_Attack4_anm": {"fps": 30, "events": [{"system": "kayle/swipe_passive_2", "frame": 5, "bone": "C_Buffbone_Glb_Center_Loc", "scaleTime": true}]},
+    "Death": {"fps": 30, "events": [{"system": "kayle/dissolve", "frame": 60, "bone": "Root", "scaleTime": true}]}
   },
   "malphite": {
     "Attack1": {"fps": 30, "events": [{"system": "malphite/anim_ba_sweep_01", "frame": 5, "bone": "C_Buffbone_GLB_Layout_Loc", "finish": true}]},
