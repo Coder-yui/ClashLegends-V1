@@ -285,8 +285,10 @@ try {
   await click("清空挂载");
   await pick("gnar");
   await model("gnar");
+  assert.equal(await button("阵营盘").count(), 1);
   await choose("形态","alternate");
   await model("gnar-alt");
+  assert.equal(await button("阵营盘").count(), 1);
   await pick("heavy_minion_squad");
   await model("super-order");
   assert.equal(await button("阵营盘").count(), 0);

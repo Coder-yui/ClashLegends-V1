@@ -108,8 +108,8 @@ function deployProgress(u: Unit, tick: number) {
 }
 
 export function usesTeamDisk(u: Pick<Unit, "kind" | "team" | "alternateForm" | "visual">, tick?: number) {
-  return u.kind !== "nexus" && u.kind !== "princess_tower" &&
-    profileFor(u, tick, 0)?.asset === profileFor(u, tick, 1)?.asset;
+  // Hold the form and tick fixed. Only the viewer's side changes.
+  return profileFor(u, tick, 0)?.asset === profileFor(u, tick, 1)?.asset;
 }
 
 // One ground pass for both affiliations and deployment arcs, depth-tested
@@ -216,8 +216,7 @@ export class GroundMarks {
   ) {
     let count = 0;
     for (const u of units) {
-      if (u.kind === "nexus" || u.kind === "princess_tower" ||
-          !bodyHudVisible(u, tick)) continue;
+      if (!bodyHudVisible(u, tick)) continue;
       const opacity = pillarRingOpacity(u, tick);
       if (opacity > 0) {
         const sign = me ? -1 : 1;

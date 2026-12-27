@@ -5,6 +5,7 @@ import { readFileSync } from "node:fs";
 import { fileURLToPath } from "node:url";
 import { build } from "esbuild";
 import { chromium } from "playwright-core";
+import { models, roster } from "../src/motion/registry.ts";
 
 function installFixture(T, ParticleLibrary, ParticleActor, ParticleBackdrop, GroundMarks, HasteWind, impactPixels, fadedSurface, bodyFadeUniforms) {
   const renderer = new T.WebGLRenderer({ alpha: true, antialias: true });
@@ -378,7 +379,7 @@ function installFixture(T, ParticleLibrary, ParticleActor, ParticleBackdrop, Gro
 
   // Compare both movement effects inside real team disks with the same
   // composition in reverse order, then follow the stopped native wake.
-  window.movementPixels = async (kinds) => {
+  window.movementPixels = async (modelCases) => {
     const probe = new T.Scene(), marks = new GroundMarks(1);
     const eye = new T.OrthographicCamera(-64,64,64,-64,.1,500);
     eye.position.set(0,200,.01);
@@ -412,15 +413,12 @@ function installFixture(T, ParticleLibrary, ParticleActor, ParticleBackdrop, Gro
       // Draw the ground alone so a wide base cannot mask a missing disk.
       const center = (128*256+128)*4 + (team ? 0 : 2);
       if (base[center] <= bare[center] + 40) throw Error("Missing team colour " + team);
-      const paired = ["princess_tower", "nexus", "inhibitor", "target_dummy", "training_dummy",
-        "training_unit_dummy", "melee_minion", "ranged_minion", "siege_minion", "super_minion"];
-      for (const kind of kinds) {
-        mark({kind});
-        const expected = paired.includes(kind) ? bare : base;
-        if (pixels()[center] !== expected[center]) throw Error("Team disk " + kind + "/" + team);
-      }
-      for (const kind of paired.slice(2)) {
-        mark({kind,deployStart:0,readyTick:16});
+      for (const { kind, alternateForm, paired } of modelCases) {
+        mark({kind, alternateForm});
+        const expected = paired ? bare : base;
+        if (pixels()[center] !== expected[center]) throw Error("Team disk " + kind + "/" + team + "/" + alternateForm);
+        if (!paired) continue;
+        mark({kind, alternateForm, deployStart:0, readyTick:16});
         const arc = pixels();
         if (arc[center] !== bare[center] || !arc.some((v,i) => v > bare[i] + 40))
           throw Error("Missing or filled deployment arc " + kind);
@@ -1399,10 +1397,16 @@ async function run(browser) {
   console.log("Untargetable alpha", minAlpha, maxAlpha);
   assert.equal(minAlpha, 102, "the least opaque part must stay at 40%");
   assert.ok(Math.abs(maxAlpha / 255 - .84) < .005);
-  const styles = JSON.parse(readFileSync(new URL("../src/unit-bar-styles.json", import.meta.url)));
-  const kinds = [...Object.keys(styles), "training_dummy", "training_unit_dummy", "princess_tower", "nexus"];
-  const movement = await page.evaluate(kinds => window.movementPixels(kinds), kinds);
-  console.log("Ground marks verified for both teams", kinds.length);
+  // A pair in the model registry represents sides. Roster entries list forms.
+  const modelCases = [
+    ...Object.entries(models).map(([kind, entry]) => ({
+      kind, paired: Array.isArray(entry) && entry[0].asset !== entry[1].asset,
+    })),
+    ...Object.entries(roster).flatMap(([kind, forms]) =>
+      forms.map((_, i) => ({ kind, alternateForm: i > 0, paired: false }))),
+  ];
+  const movement = await page.evaluate(rows => window.movementPixels(rows), modelCases);
+  console.log("Ground marks verified for both teams", modelCases.length);
   console.log("movement", movement);
   for (const row of movement) {
     assert(row.over > 1000 && row.over > row.under*1.6, JSON.stringify(row));
