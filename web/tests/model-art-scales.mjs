@@ -110,7 +110,7 @@ for (const [id, names] of Object.entries({
   "sett.haymaker": ["sett/cast_body", "sett/max", "sett/min"],
   "gwen.hallowed-mist": ["gwen_tristana/mist"],
   "teemo.blinding-dart": ["teemo/blind"], "twitch.spray-and-pray": ["twitch/pierce"],
-  "corki.missile-barrage": ["corki/rocket"],
+  "corki.missile-barrage": ["corki/rocket", "corki/big_rocket", "corki/blast", "corki/big_blast"],
 })) {
   const kind = id.split(".")[0];
   for (const skill of [undefined, ...rules[kind].active_skills.map(s => s.id)]) {
@@ -118,6 +118,15 @@ for (const [id, names] of Object.entries({
     for (const name of names) assert.equal(warm.includes(name), skill === id, name + " / " + skill);
   }
 }
+
+for (const [action, variant, radius] of [["active", "", 200], ["active_big", "big_", 300]]) {
+  const flight = missile({ sourceKind: "corki", volley: true, action });
+  assert.equal(flight.system, "corki/" + variant + "rocket");
+  near(flight.scale, art.corki * 40);
+  near(previewScale("corki/" + variant + "blast", "corki", [], 0),
+    rules.corki.active_skills[0].projectile_explosion_radius / radius);
+}
+assert.equal(missile({ sourceKind: "corki", action: "active_big" }).system, "corki/bullet");
 
 const saved = new Map();
 globalThis.localStorage = { getItem: key => saved.get(key) ?? null, setItem: (k, v) => saved.set(k, v) };
@@ -150,13 +159,28 @@ for (const [kind, a] of Object.entries(art)) for (const team of [0, 1]) {
     for (const id of ranged ? [kind, "voidfish_ranged_single", "voidfish_ranged_army"] : [kind]) {
       const rig = profileFor({kind: id, team});
       near(rig.scale * baked[rig.asset], expected, id + " body");
-      for (const segment of [0, 1]) assert.equal(attackImpact(id, {segment}, team), undefined);
-      const systems = associatedSystems(id, ranged ? [id + ".void-regeneration"] : []);
-      assert(!systems.some(s => s.endsWith("/hit") || s.endsWith("/melee_hit")));
+      for (const segment of [0, 1]) {
+        assert.equal(attackImpact(id, {segment}, team), undefined);
+        assert.equal(attackImpact(id, {segment, buff: true}, team),
+          ranged ? "voidfish_ranged/hit" : kind === "tibbers" ? "tibbers/hit" : undefined);
+      }
+      const skill = id === "voidfish_ranged_single" ? "虚空再生" : id + ".void-regeneration";
+      const systems = associatedSystems(id, ranged ? [skill] : []);
+      assert.deepEqual(systems.filter(s => s.endsWith("/hit") || s.endsWith("/melee_hit")),
+        ranged ? ["voidfish_ranged/hit"] : []);
       if (kind === "tibbers") {
+        const skill = "airdrop_bear.furious-arrival";
+        assert(!equippedSystems("airdrop_bear").includes("tibbers/hit"));
+        assert(!equippedSystems(id).includes("tibbers/hit"));
+        assert(equippedSystems("airdrop_bear", skill).includes("tibbers/hit"));
+        near(previewScale("tibbers/hit", id, [], team), .4, "bear hit");
         near(previewScale("airdrop_bear/arm", id, [], team), expected, "bear flame");
         near(previewScale("airdrop_bear/swipe1", id, [], team), expected, "bear swipe");
       } else {
+        const hit = ranged ? "voidfish_ranged/hit" : "voidfish/melee_hit";
+        near(previewScale(hit, id, [], team), .4, id + " hit preview");
+        assert(!equippedSystems(id).includes(hit));
+        if (ranged) assert(equippedSystems(id, skill).includes(hit));
         near(previewScale("voidfish_ranged/spawn", id, [], team), expected, id + " egg");
         const teeth = kind + "/idle_teeth";
         assert(associatedSystems(id, []).includes(teeth), id + " teeth light without a skill");
@@ -194,6 +218,12 @@ for (const [kind, a] of Object.entries(art)) for (const team of [0, 1]) {
     near(previewScale("jayce/first_hit_m", kind, [], team), .4, "hammer impact");
   }
   if (kind.endsWith("_minion")) {
+    const hit = kind === "siege_minion" ? "baron/siege_hit" : kind === "ranged_minion" ? "baron/ranged_hit"
+      : team ? "baron/red_melee_hit" : "baron/blue_melee_hit";
+    assert.equal(attackImpact(kind, {buff: true}, team), undefined);
+    assert.equal(attackImpact(kind, {baron: true}, team), hit);
+    assert(!equippedSystems(kind).includes(hit));
+    assert(equippedSystems(kind, kind + ".hand-of-baron").includes(hit));
     const p = { owner: 2, sourceKind: kind, kind: "minion_birth", team: team ? "Red" : "Blue",
       start: 1, end: 25, impact: 1, path: [{x: 4, y: 9}] };
     const fx = { facing: () => ({}), place: (_key, name, _tick, scale) => {

@@ -178,7 +178,7 @@ try {
     check(window.hasMark("#ff687f") && !hasFx("status/attack_slow") && !hasFx("sett/warning"), "blind should return, cancelled warning should not");
     // Trigger actual rejections on the paused host. The text follows the moving
     // body and the original contact tick, independent of the player's wall clock.
-    const resistance = async (card, kind, text) => {
+    const resistance = async (card, kind, text, capture = kind) => {
       const id = unit(card).id;
       const cue = window.frame.impactTails?.find(e => e.fact.kind === "resisted" &&
         e.fact.data.target === id && e.fact.data.resistance === kind);
@@ -187,7 +187,7 @@ try {
       const label = window.combatNotices[0];
       check(label.alpha === 1 && Math.abs(label.x - (160 + unit(card).x)) < .01 &&
         label.y < 160 + unit(card).y, "expected model centre for " + kind);
-      await window.captureNotice?.(kind);
+      await window.captureNotice?.(capture);
       return label;
     };
     async function untilPaint(test) {
@@ -254,6 +254,39 @@ try {
     await untilPaint(() => window.combatNotices.length === 1 && window.combatNotices[0].text === "不可阻挡");
     await send({action:"kill", id:unit("rift_herald").id});
     await untilPaint(() => !window.combatNotices.length);
+    // The same entity becomes a killable egg. Before release it loses its
+    // windup. After release the area and its full-size rim are independent.
+    for (const release of [false, true]) {
+      await send({ action:"scene", scene:"dummy", card:"anivia", skill:"anivia.glacial-storm", team:0 });
+      await until(() => unit("anivia")?.readyTick < window.frame.tick);
+      const id = unit("anivia").id;
+      const castAt = (await send({ action:"cast" })).tick;
+      await until(() => window.frame.tick === castAt + (release ? 15 : 14));
+      const storm = () => window.frame.areas.some(a => a.effect === "frost_storm");
+      check(storm() === release, "storm release boundary");
+      if (release) await untilPaint(() => hasFx("anivia/storm"));
+      const born = (await send({ action:"kill", id })).tick;
+      check(unit("anivia_egg")?.id === id && unit("anivia_egg").hp === 165, "egg identity");
+      await apply("freeze");
+      await resistance("anivia_egg", "unstoppable", "不可阻挡", release ? "egg-storm" : "egg-windup");
+      check(!unit("anivia_egg").controls.includes("Freeze"), "frozen revival");
+      await step();
+      check(storm() === release && hasFx("anivia/storm") === release, "storm followed the egg");
+      if (release) {
+        await send({ action:"kill", id });
+        await until(() => window.frame.tick === born + 59);
+        check(!unit("anivia_egg") && storm() && hasFx("anivia/storm"), "shatter cancelled the storm");
+        await step();
+        check(!storm() && !hasFx("anivia/storm"), "expired storm");
+      } else {
+        await until(() => window.frame.tick === born + 59);
+        await apply("stasis");
+        await resistance("anivia_egg", "unstoppable", "不可阻挡", "egg-last-tick");
+        await step();
+        await apply("stun");
+        check(unit("anivia")?.id === id && unit("anivia").controls.includes("Stun"), "hatch protection leaked");
+      }
+    }
     // A chase, a refresh and a forced stop on real simulation steps.
     await send({ action:"clear" });
     await send({ action:"deploy", card:"sett", team:0, x:140, y:830 });

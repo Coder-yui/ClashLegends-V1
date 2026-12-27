@@ -27,9 +27,13 @@ const derivatives = Object.entries(rules).filter(
   ([, rule]) => rule.selectable === false && typeof rule.hp === "number",
 );
 const note = {
+  thorn_spitter: "普攻保留荆棘弹体。致命棘刺期间发射的弹体才有 Q 植物命中，按离手状态判断。[双株复核](units/荆棘喷射者与藤蔓鞭击者.md)",
+  vine_lasher: "两段鞭击均保留减速，缠绕之根期间生效的鞭击才有 E 植物命中。[双株复核](units/荆棘喷射者与藤蔓鞭击者.md)",
+  soul_tentacle: "双方共用青色身体，敌方另有橙红地光，省去通用阵营盘。预警按观察席着色，拍空保留地面拍击。过界信仰期间，每名实际命中的目标各有一次蓝闪，火花沿拍击方向散开。[逐卡记录](units/灵魂触手.md)",
+  target_dummy: `余震减伤附身，到期在木桩中心按半径 ${rules.target_dummy.active_skills[0].radius} 爆炸，每个命中目标各播一次闪光和火花。[逐卡记录](units/训练木桩.md)`,
   powder_keg: "敌我预警圈从部署持续至移除，死亡共用桶心爆炸。仅主动烈性火药追加逐目标命中。[逐卡记录](units/火药桶.md)",
   pillar_of_ice: "柱身和光环共用原皮 E 的 11 个启用层，冰封领域只扩大光环。巨魔 W 仅借音效。[逐卡记录](units/凛冬之柱.md)",
-  jack_in_the_box: "普攻逐目标发射弹体，无命中粒子。破隐与主动惊吓共用按判定半径缩放的波纹。[逐卡记录](units/惊吓魔盒.md)",
+  jack_in_the_box: "部署开始在盒脚播放一次闪光和烟雾。普攻仅发射弹体。破隐与主动惊吓共用范围波纹，成功眩晕时逐目标播放命中粒子。[逐卡记录](units/惊吓魔盒.md)",
   evolution_turret: "两式普攻共用原皮炮口喷焰和追踪弹体。组装火花只用于海克斯修复，不另播部署和命中特效。[逐卡记录](units/进化炮台.md)",
   apex_turret: "自制火焰炮弹与半径 40 的爆炸。强化普攻沿矩形穿透，每个受击者播放一次原皮 Charged_Tar。死亡保留闪光、气浪、火花和余烬，去掉烟柱。[逐卡记录](units/尖端炮台.md)",
   severing_bolt: "孤立或硬控命中才有目标粒子，普通播放 QW 受击全部五层，攢聚惊雷显示彗被动受击。两者的基准倍率均为 0.4。",
@@ -38,7 +42,7 @@ const note = {
   pantheon: "部署时友方蓝色、敌方红色预警覆盖滑行路径。长矛飞入插地，俯冲撞地后彗星与气罩同步扫过，余震后实体取矛。部署伤害不播目标命中特效。无常驻，普攻枪盾轨迹，满层覆光，普通和强化短 Q 按宽度在地面等比缩放，高度跟随模型，从中心向前判定 200 × 40，逐目标受击沿出枪方向消散。[逐卡记录](units/潘森.md)",
   jayce: "双形态常驻肩光、炮形态常驻武器电弧、换形闪光、挥锤轨迹、被动首击和双形态 W。[原皮引用与实测](units/杰斯.md)",
   jinx: "机枪开火、火箭溅射及被动刷新。[原皮引用与实测](units/金克丝.md)",
-  airdrop_bear: "落地、强化灼烧、体火和挥爪分开。提伯斯普攻无命中粒子。",
+  airdrop_bear: "仅焚怒降临召唤的提伯斯有普攻命中火花，攻速加成结束后仍保留。落地和周期灼烧分别结算。[命中专项](复核证据/2026-12-27/提伯斯焚怒命中/复核.md)",
   heal: "救赎预警与落地按观看席位分色，生命实际增加时使用项目通用回血特效。[治疗术复核](units/治疗术.md)",
   sona: "治疗周期、武器挂点与 R 飞行尾迹",
   ashe: "普攻从右手出箭，万箭齐发从弓发射八箭。同一轮齐射对每个目标只触发一次命中。两种受击均挂静态主体中心。",
@@ -54,13 +58,13 @@ const note = {
   freeze: "场地使用原生法术效果，单位全身覆冰蓝，轮廓带浅霜",
   ivern: "查看召唤单位小菊",
   pix: "吸血回复按实际治疗事件触发",
-  void_summoning: "近战鱼显形时亮起牙齿常驻光，普攻无命中粒子。",
-  voidfish_ranged_army: "六只鱼各自挂牙齿光，普攻无命中粒子。再生冲击后接自制持续光，期间阵亡的成员原地重新孵化。",
-  voidfish_ranged: "三只鱼各自挂牙齿光，普攻无命中粒子。再生冲击后接自制持续光，期间阵亡的成员原地重新孵化。",
+  void_summoning: "近战鱼显形时亮起牙齿常驻光。近战命中素材仅供工作台预览。",
+  voidfish_ranged_army: "六只鱼分别判定。仅虚空再生期间发射的弹体有命中粒子，原地重新孵化的鱼不继承强化。[专项记录](units/虚空召唤.md)",
+  voidfish_ranged: "三只鱼分别判定。仅虚空再生期间发射的弹体有命中粒子，原地重新孵化的鱼不继承强化。[专项记录](units/虚空召唤.md)",
   kayle: "远程形态与独立攻击波",
 };
 for (const kind of ["melee_minion", "ranged_minion", "siege_minion", "super_minion"])
-  note[kind] = "每个小兵的出生点播一次出生光，己方蓝、敌方红。近战兵和超级兵共用蒙皮覆层，远程兵挂杖头光，炮车挂炮筒光。远程兵与炮车各用对应的强化弹体及命中。参见[红蓝小兵实战与原包取舍](units/小兵男爵之力.md)。";
+  note[kind] = "每个小兵的出生点播一次出生光，己方蓝、敌方红。近战兵和超级兵共用蒙皮覆层，远程兵挂杖头光，炮车挂炮筒光。强化后近战兵和超级兵按敌我使用近战普攻蓝闪或红闪，远程兵用紫色散点，炮车每发播放一次范围爆炸。[红蓝小兵专项](units/小兵男爵之力.md)";
 const referenced = new Set();
 function systemList(id, skills) {
   const names = associatedSystems(id, skills, members[id] ?? []);
@@ -124,9 +128,14 @@ const publicUses = new Map([
   ["annie/stunned", "特效工作台独立预览"],
   ["status/move_slow", "通用移动减速，受影响单位主动行走时按实际路径绘制原版 Global_Slow"],
   ["freeze/body", "特效工作台独立预览"],
-  ["jack_in_the_box/hit", "魔盒普攻命中粒子仅供展台预览"],
+  ["voidfish/melee_hit", "近战虚空鱼尚无技能，命中素材仅供展台预览"],
   ["convergent_pulse/hit", "聚合脉冲受击预留，仅供展台预览"],
   ["tidal_wave/hit", "浪潮受击预留，仅供展台预览"],
+  ["heal/hit", "救赎的友方受疗粒子，仅供展台预览"],
+  ["corrosion/hit", "莫甘娜 W 的持续粒子候选，仅供展台预览"],
+  ["solar_flare/hit", "蕾欧娜 R 的目标粒子，仅供展台预览"],
+  ["medium_lightning/hit", "沃利贝尔 E 的 Hit_01，仅供展台预览"],
+  ["medium_lightning/hit_right", "沃利贝尔 E 命中字段指定的右爪受击，仅供展台预览"],
 ]);
 for (const name of Object.values(controlEffects)) {
   publicUses.set(name, "通用控制状态，归受控目标");

@@ -124,16 +124,27 @@ if (!structures && !roster) {
 if (encounters) {
   for (const [kind, stages] of Object.entries({
     void_gate: ["void_gate/spawn", "void_gate/spit", "void_gate/spit burst", "void_gate/death", "void_spawn/trail"],
-    soul_tentacle: ["soul_tentacle/slam", "soul_tentacle/slam empty",
+    soul_tentacle: ["soul_tentacle/slam", "soul_tentacle/slam empty", "soul_tentacle/hit",
       "soul_tentacle/avatar", "soul_tentacle/base_active", "soul_tentacle/avatar death", "soul_tentacle/base_active death"],
-    scarecrow: ["fiddlesticks/respawn_soul"], target_dummy: ["aftershock/native/AOE"],
-    vine_lasher: ["status/move_slow", "status/move_slow tail", "status/move_slow fading"],
+    scarecrow: ["fiddlesticks/respawn_soul", "fiddlesticks/hand_sparks", "fiddlesticks/awaken", "fiddlesticks/awaken tail",
+      "fiddlesticks/eye_flash", "fiddlesticks/drain_target", "fiddlesticks/drain_target moving",
+      "fiddlesticks/drain_target late moving"], target_dummy: ["aftershock/native/AOE", "aftershock/native/Tar"],
+    thorn_spitter: ["thorn_spitter/buff", "thorn_spitter/hit"],
+    vine_lasher: ["thorn_spitter/buff", "vine_lasher/hit", "status/move_slow", "status/move_slow tail", "status/move_slow fading"],
   })) {
     const checks = results[kind + "--Red--0"].checks;
     for (const stage of stages) assert.ok(checks.includes("silent seek " + stage), kind + " missing " + stage);
   }
   assert.ok(results["soul_tentacle--Red--0"].checks.includes("fireLine only flashes once at activation"));
+  for (const name of ["only buffed tentacle contacts flash", "tentacle flash at body center", "tentacle sparks follow the locked strip"])
+    assert.ok(results["soul_tentacle--Red--0"].checks.includes(name), name);
+  assert.ok(results["scarecrow--Red--0"].checks.includes("interpolated births fiddlesticks/hand_sparks"));
   assert.ok(results["void_gate--Red--0"].checks.includes("Void Burst shares one spit and keeps two child voices"));
+  for (const kind of ["thorn_spitter", "vine_lasher"])
+    for (const name of ["one enhanced plant hit", "no ordinary plant hit", "plant flash at body center", "enrage follows the enlarged plant"])
+      assert.ok(results[kind + "--Red--0"].checks.includes(name), kind + " missing " + name);
+  for (const radius of [24, 30])
+    assert.ok(results["thorn_spitter--Red--0"].checks.includes("thorn leaves weapon at radius " + radius));
   const thorns = results["thorn_spitter--Red--0"].missileSeekError;
   for (const state of ["live", "resized", "gone"])
     assert.ok(thorns?.[state]?.samples > 0 && thorns[state].head < .02, "thorn seek " + state);
@@ -147,6 +158,9 @@ if (encounters) {
   }
 }
 if (process.argv.includes("--roster")) {
+  for (const branch of [0, 1])
+    assert.ok(results["malzahar--Blue--" + branch].checks.includes(
+      "Avatar1 follows the summoned voidling for up to two seconds"));
   assert.ok(results["void_gate--Blue--0"].checks.includes("Void Burst shares one spit and keeps two child voices"));
   for (const check of ["spawn dust starts at the overhead joint", "spawn dust clears the terrain after its native offset"])
     assert.ok(results["void_gate--Blue--0"].checks.includes(check), check);
@@ -156,7 +170,10 @@ if (process.argv.includes("--roster")) {
   assert.deepEqual(rage.motionEdges.filter(e => e.kind === "tryndamere" && e.at <= 94)
     .map(e => [e.at, e.to]), [[20, "HeldAttack1"], [54, "HeldAttack2"], [88, "HeldCrit"]]);
   const aura = rage.tracks["tryndamere/rage"];
-  assert.deepEqual([aura?.start, aura?.first], [56, 57]);
+  // Cast is committed on T55. The first post-cast snapshot already
+  // advances the same aura by one tick, including after a seek.
+  const cast = rage.rageSwings.find(s => s.castTick != null);
+  assert.deepEqual([aura?.start, aura?.first], [cast.castTick, cast.tick]);
   const normal = { start: 54, release: 60, segment: 1 };
   const next = { start: 88, release: 94, segment: 2 };
   assert.deepEqual(rage.rageSwings.filter(s => s.tick >= 54 && s.tick <= 94), [
@@ -197,7 +214,7 @@ const expected = {
   ],
   fiddlesticks: ["channel"],
   heimerdinger: ["charged"],
-  malzahar: ["portal_end"],
+  malzahar: ["portal_start", "portal_end", "spawn", "spawn_override"],
   pantheon: ["indicator_blue", "indicator_red", "spear_flight", "spear_impact", "tap", "tap_empowered", "tap_hit", "tap_hit_empowered", "enraged", "comet", "landing", "slide", "damage", "aftershock"],
   reksai: ["travel", "knockup"],
   void_spawn: ["energy", "glow", "burst"],
@@ -218,17 +235,17 @@ for (const id of structures ? [
   "airdrop_bear/swipe1", "airdrop_bear/swipe2",
 ] : summons ? [
   "airdrop_bear/swipe1", "airdrop_bear/swipe2", "voidfish_ranged/spawn",
-  "voidfish/idle_teeth", "voidfish_ranged/idle_teeth", "voidfish_ranged/missile", "voidfish_ranged/regeneration",
+  "voidfish/idle_teeth", "voidfish_ranged/idle_teeth", "voidfish_ranged/missile", "voidfish_ranged/regeneration", "voidfish_ranged/hit",
 ] : attacks ? [
   "blitzcrank/hit", "darius/execute_hit", "garen/anim_q_land", "garen/anim_q_sword_trail",
   "kayle/ranged_hit", "kayn/hit_3", "malphite/cas", "malphite/anim_ba_sweep_02", "malphite/break",
   "nocturne/anim_ba_02_trail", "pantheon/anim_ba_2_swipe", "reksai/anim_ba2_trail_cas",
   "samira/ranged_hit", "sett/anim_ba_swipe_01", "sett/anim_w_max_swipe", "tryndamere/crit_hit",
   ...["01", "02", "03", "04"].map(i => "twisted_fate/anim_ba_slash_" + i), "twistedfate/crit_hit",
-  "blitzcrank/etar", "kayle/native/sword", "kayle/native/wave", "kayn/sweep", "reksai/swipe_second",
+  "blitzcrank/etar", "kayle/native/sword", "kayle/native/wave", "kayle/wave_hit", "kayn/sweep", "reksai/swipe_second",
   "samira/bullet", "sett/cast_body", "sett/full_body", "sett/min", "sett/max",
 ] : encounters ? [
-  "queen_nest/sleep", "queen_nest/anger",
+  "queen_nest/sleep", "queen_nest/anger", +seat ? "queen_nest/team_green" : "queen_nest/team_red",
   "fiddlesticks/respawn_soul", "fiddlesticks/hand_sparks", "fiddlesticks/tendrils", "fiddlesticks/healing_sparks",
   "fiddlesticks/channel", "fiddlesticks/tether", "thorn_spitter/missile", "thorn_spitter/hit", "thorn_spitter/buff",
   "soul_tentacle/" + (+seat ? "indicator_blue" : "indicator_red"), "soul_tentacle/slam", "soul_tentacle/activation",
@@ -237,7 +254,8 @@ for (const id of structures ? [
   "scuttle_crab/spawn", "scuttle_crab/foot", "void_scuttle_crab/spawn", "void_scuttle_crab/foot",
   "reksai/buff", "reksai/swipe", "reksai/swipe_second", "azir/spawn",
   "sru_riftherald/spin_hands", "sru_riftherald/swipe", "void_spawn/trail", "void_spawn/spawn", "demacian_standard/shield",
-  "aurelionsol_r/strong_tell", "aurelionsol_r/strong_missile", "aurelionsol_r/strong_impact", "aurelionsol_r/wave",
+  "aurelionsol_r/strong_tell", "aurelionsol_r/strong_missile", "aurelionsol_r/strong_impact", "aurelionsol_r/wave_hit",
+  Number(seat) === 0 ? "aurelionsol_r/wave_enemy" : "aurelionsol_r/wave",
   Number(seat) === 0 ? "aurelionsol_r/tell_enemy" : "aurelionsol_r/tell",
 ] : factions ? [
   "baron/body", "baron/siege_cast", "baron/siege_flight", "baron/siege_hit",
@@ -322,6 +340,8 @@ if (summons) {
       assert(result.tracks[result.summon.asset + "/idle_teeth"].last > 115, id + " still lit after regeneration");
     }
     if (id.startsWith("voidfish_ranged")) {
+      assert.deepEqual(result.summon.hitLayers?.sort(),
+        ["Dark_Backdrop2", "Flare2", "Glow2", "Parent_PositionOffset", "StaticBits1"], id + " impact layers");
       const { replacement, birth, egg, reveal, ready, firstAttack } = result.summon;
       assert(replacement, id + " must redeploy a new single fish after death");
       assert.equal(egg, birth + 1, id + " egg in the first new snapshot");
@@ -335,7 +355,7 @@ if (summons) {
       assert.equal(Object.keys(result.regeneration).length, expected, id + " regeneration owners");
       for (const impact of Object.values(result.regeneration))
         assert.equal(impact.length, 11, id + " transform impact emitters");
-      for (const phase of ["missile", "regeneration"])
+      for (const phase of ["missile", "regeneration", "hit"])
         assert(result.tracks["voidfish_ranged/" + phase], id + " missing " + phase);
     }
   }

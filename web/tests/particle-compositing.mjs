@@ -5,7 +5,7 @@ import { readFileSync } from "node:fs";
 import { fileURLToPath } from "node:url";
 import { build } from "esbuild";
 import { chromium } from "playwright-core";
-import { models, roster } from "../src/motion/registry.ts";
+import { models, roster, teamDiskExemptions } from "../src/motion/registry.ts";
 
 function installFixture(T, ParticleLibrary, ParticleActor, ParticleBackdrop, GroundMarks, HasteWind, impactPixels, fadedSurface, bodyFadeUniforms) {
   const renderer = new T.WebGLRenderer({ alpha: true, antialias: true });
@@ -27,6 +27,7 @@ function installFixture(T, ParticleLibrary, ParticleActor, ParticleBackdrop, Gro
   let actor;
 
   window.impactPixels = () => impactPixels(T, ParticleActor, library, renderer, backdrop);
+  window.checkAirModels = () => window.airModels(renderer, library, ParticleActor, backdrop);
 
   // Read the real material's alpha in isolation, away from silhouette edges
   // where multisampling would include uncovered background.
@@ -80,6 +81,79 @@ function installFixture(T, ParticleLibrary, ParticleActor, ParticleBackdrop, Gro
     }
     fx.dispose();
     return { simulated, drawn: [...drawn].sort() };
+  };
+
+  window.drainMotion = async () => {
+    const name = "fiddlesticks/drain_target", track = await library.load(name);
+    const layer = track.layers.findIndex(l => l.name === "bright3");
+    const actor = new ParticleActor(name, track);
+    const forward = new T.Vector3(1, .3, -.8).normalize();
+    const particles = new Map();
+    let before = 0, after = 0, detached = 0, min = 1;
+    for (let t = 0; t <= 35; t++) {
+      // Flip the receiver's return axis mid-drain. A live +Z check alone
+      // would miss a turn applied retroactively to a detached spark.
+      const sign = t < 16 ? 1 : -1;
+      actor.root.quaternion.setFromUnitVectors(new T.Vector3(0, 0, 1), forward.clone().multiplyScalar(sign));
+      actor.sample(t / 20, "high", new Set(), true);
+      const batch = actor.batches.get(layer);
+      if (!batch?.mesh.visible) continue;
+      const { data, mesh } = batch;
+      for (let j = 0; j < mesh.geometry.instanceCount; j++) {
+        const at = j * data.stride, id = data.array[at];
+        const world = mesh.localToWorld(new T.Vector3().fromArray(data.array, at + 1));
+        const p = particles.get(id);
+        if (!p) {
+          if (t !== 16) particles.set(id, { world, sign });
+          continue;
+        }
+        const delta = world.clone().sub(p.world);
+        p.world = world;
+        if (delta.lengthSq() < 1e-8) continue;
+        min = Math.min(min, delta.normalize().dot(forward) * p.sign);
+        if (sign !== p.sign) detached++;
+        else if (sign === 1) before++;
+        else after++;
+      }
+    }
+    actor.dispose();
+    return { before, after, detached, min };
+  };
+
+  window.scrapeMotion = async () => {
+    const name = "fiddlesticks/hand_sparks", track = await library.load(name);
+    // Flip the wrist but keep the same seed, origins and particle ages.
+    // Only the local launch turns. Both layers still fall toward the floor.
+    const sample = angle => {
+      const actor = new ParticleActor(name, track);
+      actor.root.rotation.z = angle;
+      actor.root.scale.setScalar(.48);
+      const points = new Map();
+      for (let t = 0; t <= 20; t++) {
+        actor.root.position.x = t * 2;
+        actor.sample(t / 20, "high", new Set(), true);
+        for (const [idx, {mesh, data}] of actor.batches) {
+          if (!mesh.visible || idx === 0) continue;
+          for (let j = 0; j < mesh.geometry.instanceCount; j++) {
+            const at = j * data.stride;
+            const world = mesh.localToWorld(new T.Vector3().fromArray(data.array, at + 1));
+            const born = actor.live.rows[40 * (actor.live.offsets[idx] + j) + 38];
+            points.set([idx, t, data.array[at]].join("/"), { world, age: t / 20 - born });
+          }
+        }
+      }
+      actor.dispose();
+      return points;
+    };
+    const straight = sample(0), flipped = sample(Math.PI);
+    const stones = [], sparks = [];
+    for (const [key, {world, age}] of straight) {
+      const other = flipped.get(key).world;
+      if (key.startsWith("1/")) stones.push(world.distanceTo(other));
+      // The average cancels the opposite launches, leaving 1/2 a t².
+      else if (age > .15) sparks.push(Math.abs((world.y + other.y) / 2 + .48 * 250 * age ** 2));
+    }
+    return [stones.length, sparks.length, Math.max(...stones), Math.max(...sparks)];
   };
 
   window.beamContact = async () => {
@@ -153,7 +227,7 @@ function installFixture(T, ParticleLibrary, ParticleActor, ParticleBackdrop, Gro
         const visual = tick >= 30 && tick < 130
           ? { slowFieldRadius:200, skillBuffStart:30 } : { slowFieldRadius:110 };
         marks.update([{...unit, castStart:tick >= 30 ? 30 : 0, visual}], [], me, 0, 0, tick);
-        result.push(marks.mesh.count === 2 ? [data.getX(0), data.getZ(0), -data.getW(0)] : null);
+        result.push(marks.mesh.count === 1 && data.getW(0) < 0 ? [data.getX(0), data.getZ(0), -data.getW(0)] : null);
         if (tick === 24) {
           renderer.render(field, eye);
           pixel(105);
@@ -168,10 +242,10 @@ function installFixture(T, ParticleLibrary, ParticleActor, ParticleBackdrop, Gro
       pixel(113);
       if (rgba[3] > 3) throw Error("Pillar extends beyond its radius");
       marks.update([{...unit, castStart:0, visual:{slowFieldRadius:110, stasisExit:101}}], [], me, 0, 0, 105);
-      if (marks.mesh.count !== 2 || data.getX(0) !== 110 || data.getW(0) !== -.5) throw Error("Uncast pillar after stasis");
+      if (marks.mesh.count !== 1 || data.getX(0) !== 110 || data.getW(0) !== -.5) throw Error("Uncast pillar after stasis");
       for (const override of [{hp:0}, {controls:["Stasis"]}]) {
         marks.update([{...unit, ...override, visual:{slowFieldRadius:110}}], [], me, 0, 0, 40);
-        if (marks.mesh.count > 1) throw Error("Inactive pillar aura");
+        if (marks.mesh.count !== 0) throw Error("Inactive pillar aura");
       }
     }
     marks.dispose();
@@ -180,10 +254,10 @@ function installFixture(T, ParticleLibrary, ParticleActor, ParticleBackdrop, Gro
 
   // A lane should not slice off the lower half of the burst. Compare the
   // same particle vertices with and without an invisible depth-only floor.
-  window.kegBurst = async () => {
-    const name = "powder_keg/explosion", track = await library.load(name);
+  window.burstDepth = async (name, scale, layers, age = .1) => {
+    const track = await library.load(name);
     const fx = new ParticleActor(name, track, "structure/7/64/" + name);
-    fx.root.scale.setScalar(.5);
+    fx.root.scale.setScalar(scale);
     const room = new T.Scene();
     const floor = new T.Mesh(new T.PlaneGeometry(2000, 2000).rotateX(-Math.PI / 2),
       new T.MeshBasicMaterial({ colorWrite: false }));
@@ -198,10 +272,15 @@ function installFixture(T, ParticleLibrary, ParticleActor, ParticleBackdrop, Gro
       return data;
     }
     const samples = [];
-    for (const layer of ["sparks", "pop_spikes"]) {
-      fx.sample(.1, "high", new Set(track.layers.map(l => l.name).filter(n => n !== layer)), false);
+    for (const layer of layers) {
+      fx.sample(age, "high", new Set(track.layers.map(l => l.name).filter(n => n !== layer)), false);
       const a = draw(false), b = draw(true);
-      samples.push({ layer, drawn: fx.drawn, clipped: a.reduce((n, c, i) => n + (Math.abs(c - b[i]) > 2), 0) });
+      fx.root.visible = false;
+      const empty = draw(true);
+      fx.root.visible = true;
+      samples.push({ name, layer, drawn: fx.drawn,
+        lit: b.reduce((n, c, i) => n + (Math.abs(c - empty[i]) > 2), 0),
+        clipped: a.reduce((n, c, i) => n + (Math.abs(c - b[i]) > 2), 0) });
     }
     fx.dispose();
     floor.geometry.dispose();
@@ -413,11 +492,11 @@ function installFixture(T, ParticleLibrary, ParticleActor, ParticleBackdrop, Gro
       // Draw the ground alone so a wide base cannot mask a missing disk.
       const center = (128*256+128)*4 + (team ? 0 : 2);
       if (base[center] <= bare[center] + 40) throw Error("Missing team colour " + team);
-      for (const { kind, alternateForm, paired } of modelCases) {
+      for (const { kind, alternateForm, hideDisk } of modelCases) {
         mark({kind, alternateForm});
-        const expected = paired ? bare : base;
+        const expected = hideDisk ? bare : base;
         if (pixels()[center] !== expected[center]) throw Error("Team disk " + kind + "/" + team + "/" + alternateForm);
-        if (!paired) continue;
+        if (!hideDisk) continue;
         mark({kind, alternateForm, deployStart:0, readyTick:16});
         const arc = pixels();
         if (arc[center] !== bare[center] || !arc.some((v,i) => v > bare[i] + 40))
@@ -473,11 +552,13 @@ function installFixture(T, ParticleLibrary, ParticleActor, ParticleBackdrop, Gro
 
   // Use the actual system on patterned terrain. A flat clear color would make
   // the refraction invisible and hide a lost distortion mask.
-  window.layerAlpha = async (system, light) => {
+  window.layerAlpha = async (system, light, warpOnly = false) => {
     const pantheon = system.startsWith("pantheon/");
     const swipe = system.startsWith("jayce/swipe_") || system.startsWith("pantheon/anim_ba_");
-    const size = swipe ? 768 : 256;
-    if (swipe) renderer.setSize(size, size);
+    // A 0.001 UV ripple moves at most a quarter pixel on the small target.
+    const fineGrid = swipe || (warpOnly && system === "sona/heal_self");
+    const size = fineGrid ? 768 : 256;
+    if (fineGrid) renderer.setSize(size, size);
     const track = await library.load(system);
     const fx = new ParticleActor(system, track);
     const lux = system.startsWith("final_spark/"), beam = system === "final_spark/beam";
@@ -542,14 +623,14 @@ function installFixture(T, ParticleLibrary, ParticleActor, ParticleBackdrop, Gro
     const tile = document.createElement("canvas");
     tile.width = tile.height = 16;
     const ctx = tile.getContext("2d");
-    ctx.fillStyle = swipe ? (light ? "#888" : "#000") : (light ? "#a9ae97" : "#202c38");
+    ctx.fillStyle = fineGrid ? (light ? "#888" : "#000") : (light ? "#a9ae97" : "#202c38");
     ctx.fillRect(0, 0, 16, 16);
-    ctx.fillStyle = swipe ? (light ? "#fff" : "#999") : (light ? "#dadbc1" : "#435363");
+    ctx.fillStyle = fineGrid ? (light ? "#fff" : "#999") : (light ? "#dadbc1" : "#435363");
     ctx.fillRect(0, 0, 8, 8);
     ctx.fillRect(8, 8, 8, 8);
     const pattern = new T.CanvasTexture(tile);
     pattern.wrapS = pattern.wrapT = T.RepeatWrapping;
-    pattern.repeat.setScalar(swipe ? 32 : 8);
+    pattern.repeat.setScalar(fineGrid ? 32 : 8);
     pattern.colorSpace = T.SRGBColorSpace;
     probe.background = pattern;
     const gl = renderer.getContext();
@@ -581,6 +662,7 @@ function installFixture(T, ParticleLibrary, ParticleActor, ParticleBackdrop, Gro
     );
     if (foreground) foreground.renderOrder = -2_000_000_000;
     for (const [index, layer] of track.layers.entries()) {
+      if (warpOnly && !layer.distortion) continue;
       fx.onlyLayers = new Set([layer.name]);
       // Frame narrow, low-opacity ground accents at their authored positions.
       // Fitting the entire 3410-unit beam on 256 pixels loses subpixel details.
@@ -590,7 +672,7 @@ function installFixture(T, ParticleLibrary, ParticleActor, ParticleBackdrop, Gro
           if (i !== index) batch.mesh.visible = false;
         }
         // Suction's two flat trails are perpendicular. From x=0 the dark one is edge-on.
-        if (unit || mega || bard || hwei || redemption || system === "stellar_convergence/suction") {
+        if (unit || mega || bard || hwei || redemption || warpOnly || system === "stellar_convergence/suction") {
           const center = fx.root.position.clone();
           const batch = fx.batches.get(index);
           if (batch?.mesh.visible && !layer.trail) {
@@ -737,7 +819,7 @@ function installFixture(T, ParticleLibrary, ParticleActor, ParticleBackdrop, Gro
         // Bard multiplies the scene by his coloured symbol. Isolate displacement
         // on a uniform background with both colour lookups set to neutral white.
         const image = material.uniforms.image.value, ramp = material.uniforms.ramp.value;
-        if (bard) {
+        if (bard || warpOnly) {
           material.uniforms.image.value = library.white;
           material.uniforms.ramp.value = library.white;
         }
@@ -783,6 +865,7 @@ function installFixture(T, ParticleLibrary, ParticleActor, ParticleBackdrop, Gro
       }
       // The native quad distortion shader reads opacity from the lifetime texture.
       const nativeWarp = material.defines.QUAD_DISTORTION;
+      if (warpOnly && !nativeWarp) throw Error(system + "/" + layer.name + " lost distortion mask");
       const ramp = material.uniforms.ramp.value;
       const clear = nativeWarp && new T.DataTexture(new Uint8Array([255,255,255,0]), 1, 1);
       if (clear) { clear.needsUpdate = true; material.uniforms.ramp.value = clear; }
@@ -797,7 +880,7 @@ function installFixture(T, ParticleLibrary, ParticleActor, ParticleBackdrop, Gro
     host?.geometry.dispose();
     host?.material.dispose();
     fx.dispose();
-    if (swipe) renderer.setSize(256, 256);
+    if (fineGrid) renderer.setSize(256, 256);
     return result;
   };
   // A mean over a circle still detects the correct radius with half its arcs missing.
@@ -1275,6 +1358,8 @@ const bundle = await build({
       import {arrivalScale} from "./src/bindings/pantheon-arrival";
       Object.assign(window, {arrivalFlight, arrivalScale});
       import {impactPixels} from "./tests/impact-centers.js";
+      import {airModels} from "./tests/air-models.js";
+      window.airModels = airModels;
       window.tapRange = tapRange;
       import {ruleEffectScale} from "./src/effects/size/calibration";
       import {GroundMarks} from "./src/models/unit-ground-marks";
@@ -1312,7 +1397,8 @@ async function run(browser) {
           new URL("../public/media/battle/rift-arena.webp", import.meta.url),
         ),
       });
-    if (!/^\/play\/media\/vfx\/[a-f0-9]+\.(png|mesh\.json|vfx\.gz)$/.test(path))
+    if (!/^\/play\/media\/models\/((kayle|kayle_ranged|aurelionsol|corki|voidling)\.glb|kayle-materials\/kayle_base_\w+\.png)$/.test(path) &&
+        !/^\/play\/media\/vfx\/[a-f0-9]+\.(png|mesh\.json|vfx\.gz)$/.test(path))
       return r.abort();
     return r.fulfill({
       path: fileURLToPath(
@@ -1321,6 +1407,15 @@ async function run(browser) {
     });
   });
   await page.goto("http://vfx.test/");
+  console.log("Air model wing and mesh beam samples", await page.evaluate(() => window.checkAirModels()));
+  for (const system of ["sona/cast", "sona/heal_self", "nocturne/cleave",
+    "aurelionsol_r/tell", "aurelionsol_r/tell_enemy", "aurelionsol_r/strong_tell",
+    "aurelionsol_r/impact", "aurelionsol_r/strong_impact", "corki/blast", "corki/big_blast", "corki/death"]) {
+    const rows = await page.evaluate(s => window.layerAlpha(s, false, true), system);
+    assert.equal(rows.length, system === "sona/heal_self" ? 2 : 1, system + " distortion layers");
+    for (const row of rows)
+      assert(row.peak > 0 && row.residual === 0, system + " " + JSON.stringify(row));
+  }
   for (const [system, layer, expected] of [
     ["soul_tentacle/avatar", "Edges", [3.04, -4, 1]],
     ["aftershock/native/Buff", "RimLighting", [.59, -.5, 2]],
@@ -1337,6 +1432,12 @@ async function run(browser) {
     if (system === "void_spawn/glow") assert.deepEqual(drawn, ["blimp", "blimp1"]);
   }
   console.log("impact centres", await page.evaluate(() => window.impactPixels()));
+  const scrape = await page.evaluate(() => window.scrapeMotion());
+  console.log("hand scrape, stone and spark counts and maximum errors", scrape);
+  assert(scrape[0] > 0 && scrape[1] > 0 && scrape[2] < .001 && scrape[3] < .01);
+  const drain = await page.evaluate(() => window.drainMotion());
+  assert(drain.before && drain.after && drain.detached && drain.min > 0,
+    "W_Tar sparks must travel along their birth +Z: " + JSON.stringify(drain));
   const contact = await page.evaluate(() => window.beamContact());
   console.log("apex contact", contact);
   assert.deepEqual(contact, [[0, 0], [30, 22.5], [60, 35]]);
@@ -1349,8 +1450,13 @@ async function run(browser) {
   assert.deepEqual(await page.evaluate(() => window.pillarRing()), [1,0].flatMap(ally =>
     [null, null, [110,ally,.15625], [110,ally,.5],
       ...[110,110,124.0625,155,185.9375,200,200,200,185.9375,155,124.0625,110,155,110].map(radius => [radius,ally,1])]));
-  for (const layer of await page.evaluate(() => window.kegBurst())) {
-    assert(layer.drawn > 0 && layer.clipped < 8, JSON.stringify(layer));
+  for (const args of [
+    ["powder_keg/explosion", .5, ["sparks", "pop_spikes"]],
+    ["corki/blast", 55 / 200, ["CenterFlare", "CenterFlare1"]],
+    ["corki/big_blast", 55 / 300, ["CenterFlare", "CenterFlare1"]],
+    ["aurelionsol/death", .4, ["StarRays"], .75],
+  ]) for (const layer of await page.evaluate(a => window.burstDepth(...a), args)) {
+    assert(layer.drawn > 0 && layer.lit > 0 && layer.clipped < 8, JSON.stringify(layer));
   }
   const pillar = await page.evaluate(() => window.pillarLayers());
   assert.equal(pillar.count, 11);
@@ -1400,10 +1506,10 @@ async function run(browser) {
   // A pair in the model registry represents sides. Roster entries list forms.
   const modelCases = [
     ...Object.entries(models).map(([kind, entry]) => ({
-      kind, paired: Array.isArray(entry) && entry[0].asset !== entry[1].asset,
+      kind, hideDisk: teamDiskExemptions.has(kind) || (Array.isArray(entry) && entry[0].asset !== entry[1].asset),
     })),
     ...Object.entries(roster).flatMap(([kind, forms]) =>
-      forms.map((_, i) => ({ kind, alternateForm: i > 0, paired: false }))),
+      forms.map((_, i) => ({ kind, alternateForm: i > 0, hideDisk: teamDiskExemptions.has(kind) }))),
   ];
   const movement = await page.evaluate(rows => window.movementPixels(rows), modelCases);
   console.log("Ground marks verified for both teams", modelCases.length);
@@ -1445,6 +1551,7 @@ async function run(browser) {
     "turret/red_bolt/trail1",
     ...[2, 3, 4, 5, 6].map(n => "turret/blue_bolt/trail" + n),
     "explosive_cask/flight/Trail_Boost", "explosive_cask/flight/Trail_Glow",
+    "aurelionsol/death_star/CometTrail", "aurelionsol/death_star/Trail1",
     "jinx/bullet/Trail_Darkness",
   ];
   const failed = [];
@@ -1548,7 +1655,9 @@ async function run(browser) {
         const key = system + "/" + row.name;
         if (vertexMasks.has(key)) vertexMasks.set(key, Math.max(row.vertexFade ?? 0, vertexMasks.get(key)));
         if (row.fixedMask) fixedMasks.delete(key);
-        if (!row.peak || row.residual !== 0) championFailures.push([system, light, row]);
+        // The ranged voidling's parent only positions its visible child system.
+        const carrier = key === "voidfish_ranged/hit/Parent_PositionOffset";
+        if (carrier ? row.peak !== 0 : !row.peak || row.residual !== 0) championFailures.push([system, light, row]);
       }
     }
   }

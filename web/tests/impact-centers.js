@@ -5,6 +5,11 @@ import { Vector3 } from "three";
 export function checkImpactCenter(actor, center) {
   const f = actor.boundHeight > 0 ? actor.boundHeight * .005 : 1;
   const expected = {
+    "thorn_spitter/hit": { flash: 0, flash_02: 0, flash_03: 0 },
+    "vine_lasher/hit": { flash: 0, flash_02: 0, flash_03: 0 },
+    "aftershock/native/Tar": { linearBuildUp: 0, linearBuildUpFlashes: 0 },
+    "jack_in_the_box/hit": { Temp_GroundGlow: 0, Glow: 0, flash: 0 },
+    "soul_tentacle/hit": { bright_flash: 0 },
     "apex_turret/beam_hit": { Flash_Anim: 0, bubble: 0, flash: -50 },
     "pantheon/tap_hit": { Temp_GroundGlow: 0, sword_sub: 0 },
     "pantheon/tap_hit_empowered": { Temp_GroundGlow: 0, Temp_Sphere: 0, sword6: -170 },
@@ -50,6 +55,7 @@ export async function impactPixels(T, ParticleActor, library, renderer, backdrop
   const results = [];
   const muted = new Set();
   for (const [name, reference] of Object.entries({
+    "thorn_spitter/hit": 30, "vine_lasher/hit": 30,
     "apex_turret/beam_hit": 100,
     "pantheon/tap_hit": 120, "pantheon/tap_hit_empowered": 120, "final_spark/hit": 100,
     "severing_bolt/hit": 75, "severing_bolt/passive_hit": 75, "explosive_cask/hit": 42.5, "powder_keg/hit": 40,

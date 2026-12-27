@@ -549,8 +549,12 @@ async function inspect(BattleModels, drawHealthBar, roster, rules, map, seat, fl
   sivir.facing = {x: 1, y: 0};
   sivir.activity = "Windup";
   sivir.attack = {cycle: 1, start: 161, release: 169, end: 179, released: false};
-  const block = ++seq, night = ++seq, stopped = ++seq;
+  // A zero-duration cast can be consumed before the next snapshot.
+  // Keep its shared contact flash without resurrecting the full shell.
+  const castShield = ++seq, block = ++seq, night = ++seq, stopped = ++seq;
   frame.cues = [
+    {seq: castShield, tick: 162, fact: {kind: "cast", data: {
+      caster: target.id, skill: "nocturne.shroud-of-darkness", origin: target, direction: target.facing}}},
     {seq: block, tick: 162, fact: {kind: "effectBlocked", data: sivir.id}},
     {seq: night, tick: 162, fact: {kind: "effectBlocked", data: target.id}},
     {seq: stopped, tick: 162, fact: {kind: "projectileDefended", data: {
@@ -558,6 +562,8 @@ async function inspect(BattleModels, drawHealthBar, roster, rules, map, seat, fl
   ];
   await draw(164, () => fx("blocked/" + block)?.actor && fx("blocked/" + night)?.actor);
   const nightBlock = fx("blocked/" + night);
+  if ([...view.effects.instances.values()].some(effect => effect.name === "nocturne/shield"))
+    throw Error("An already consumed shield must not play as a new cast");
   near(nightBlock.actor.root.localToWorld(v.clone().set(0,85,0)).distanceTo(
     view.actors.get(target.id).bodyPoint("shieldRest", v.clone())), 0, "airborne shield contact");
   if ([...view.effects.instances.keys()].some(k => k.startsWith("hit/" + stopped)))
@@ -1255,7 +1261,37 @@ async function inspect(BattleModels, drawHealthBar, roster, rules, map, seat, fl
     await draw(born + 3);
     if ([...view.effects.instances.values()].some(e => e.name.startsWith("jack_in_the_box/")))
       throw Error("box impact must retire the missile without a new hit");
+    // Both fright paths emit one area wave and a separate confirmed contact
+    // per stunned unit. A seek can restore the hits without the box present.
+    const source = { kind: box.kind, owner: box.id, team: "Blue" };
+    const wave = {seq: ++seq, tick: born + 4, fact: {kind: "actionPhase", data: {
+      source, phase: radiusFactor > 1 ? "stealth:exit" : "active:impact", position: box,
+    }}};
+    const hits = victims.map(u => ({seq: ++seq, tick: born + 4, fact: {kind: "actionPhase", data: {
+      source, phase: "fright:hit", target: u.id, position: {x: u.x, y: u.y},
+    }}}));
+    frame.cues = [wave, ...hits];
+    const verifyFright = async tick => {
+      await draw(tick, () => hits.every(e => fx("phase/" + e.seq)?.actor?.drawn));
+      const active = [...view.effects.instances.values()].filter(e => e.name === "jack_in_the_box/hit");
+      if (active.length !== victims.length) throw Error("box fright count");
+      hits.forEach((e, i) => {
+        const hit = fx("phase/" + e.seq), target = victims[i];
+        if (hit.hitReceiver !== target.id || hit.sizeOwner !== target.id) throw Error("box fright receiver");
+        near(hit.position.distanceTo(view.actors.get(target.id).bodyPoint("center", v.clone())), 0, "fright center");
+        near(hit.actor.root.scale.x, .4, "fright scale");
+        if (tick === born + 5 && ![0, 1, 2, 3].every(j => hit.actor.batches.get(j)?.mesh.visible))
+          throw Error("box fright missing native layer");
+      });
+    };
+    await verifyFright(born + 5);
+    if (fx("phase/" + wave.seq)?.name !== "jack_in_the_box/aoe") throw Error("missing fright wave");
     frame.cues = [];
+    view.reset(seq);
+    victims[1].x += 15;
+    frame.presentation.contactTails = hits;
+    await verifyFright(born + 6);
+    delete frame.presentation.contactTails;
     boxSamples.push({radiusFactor, before, launch, after, errors});
   }
   // The disc fires from a masked attack on top of a moving idle. A seek

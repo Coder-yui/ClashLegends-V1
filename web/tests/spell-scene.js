@@ -272,9 +272,13 @@ window.runSpell = async (file, record, bench) => {
     .flatMap((f) => f.cues)
     .find((e) => e.fact.kind === "spellPlayed" && e.fact.data.key === key);
   const spell = played.fact.data;
-  const bearAudit = key === "airdrop_bear" ? { cast: played.tick, warning: {}, sockets: {}, swipes: {} } : undefined;
+  const bearAudit = key === "airdrop_bear" ? {
+    cast: played.tick, warning: {}, sockets: {}, swipes: {}, contacts: {}, burns: 0,
+  } : undefined;
   const legacyClock = key === "lightning" ? new BattleClock() : undefined;
   const paths = associatedSystems(key, spell.enhanced ? [battleRules[key].active_skills[0].id] : [], members[key]);
+  if (bearAudit && paths.includes("tibbers/hit") !== spell.enhanced)
+    throw Error("Tibbers hit preload must follow Furious Arrival");
   if (paths.includes("tidal_wave/hit") || paths.includes("convergent_pulse/hit"))
     throw Error("Preview-only hit was preloaded");
   if (key === "tidal_wave" && paths.includes("tidal_wave/haste") !== spell.enhanced)
@@ -293,7 +297,7 @@ window.runSpell = async (file, record, bench) => {
       final_spark: [played.tick - 1, spell.impact + 20, spell.impact + 61],
       void_summoning: [32], explosive_cask: [11, 21]}[key] ?? [])]);
   const snapshots = () => view.effects.trace().filter(fx => paths.includes(fx.system) &&
-    /^(spell\/|phase\/|spell-contact\/|disabled\/|shield-break\/|unit\/|suction\/)/.test(fx.key))
+    (fx.system === "tibbers/hit" || /^(spell\/|phase\/|spell-contact\/|disabled\/|shield-break\/|unit\/|suction\/)/.test(fx.key)))
     .map(({ key, system, start, hitReceiver, orientation }) => [key, system, start, hitReceiver,
       system === "final_spark/hit" || system === "mega_inferno_bomb/hit" ? orientation : undefined]).sort();
   const traces = [], childTraces = [],
@@ -567,6 +571,23 @@ window.runSpell = async (file, record, bench) => {
       }
       if (view.actors.has(-spell.id) !== falling) throw Error("Bear descent " + f.tick);
       const bear = f.units.find(u => u.kind === "tibbers");
+      if (bear) bearAudit.id = bear.id;
+      for (const {seq, tick, fact, receiver} of f.cues) {
+        if (fact.kind !== "damage" || !bearAudit.id || fact.data.source !== bearAudit.id) continue;
+        const {target, contact} = fact.data, key = "contact/" + seq;
+        const hit = view.effects.instances.get(key);
+        if (!contact) {
+          if (hit) throw Error("A burn pulse replayed a claw hit");
+          bearAudit.burns++;
+          continue;
+        }
+        if (contact.buff !== spell.enhanced || hit?.name !== (spell.enhanced ? "tibbers/hit" : undefined))
+          throw Error("Tibbers attack disagrees with the summon variant at " + tick);
+        if (hit && (hit.start !== tick || hit.hitReceiver !== target || hit.followAnchor?.id !== target ||
+            hit.followAnchor.slot !== "center")) throw Error("Wrong claw receiver at " + tick);
+        bearAudit.contacts[key] = { tick, target, segment: contact.segment, facing: receiver.facing };
+        if (hit) sampleTicks.add(tick + 2);
+      }
       if (!!bear !== (f.tick >= spell.impact && f.tick < 280)) throw Error("Bear spawn " + f.tick);
       const body = view.actors.get(falling ? -spell.id : bear?.id);
       if ((bear && bear.radius !== 25) || (body && Math.abs(body.root.scale.y * baked.tibbers - art.tibbers * 40) > 1e-5))
@@ -902,6 +923,26 @@ window.runSpell = async (file, record, bench) => {
       throw Error("Reserved pulse hit played at " + f.tick);
     const counts = new Map();
     for (const fx of view.effects.trace()) {
+      if (fx.system === "tibbers/hit") {
+        const event = bearAudit?.contacts[fx.key];
+        if (!spell.enhanced || !event || event.tick !== fx.start || event.target !== fx.hitReceiver)
+          throw Error("Unexpected Tibbers hit " + fx.key);
+        event.first ??= f.tick;
+        event.last = f.tick;
+        const axis = new Vector3(0, 0, 1).applyQuaternion(view.effects.instances.get(fx.key).actor.root.quaternion);
+        if ((seat ? -1 : 1) * (axis.x * event.facing.x + axis.z * event.facing.y) < .99999)
+          throw Error("Tibbers hit did not keep the receiver's facing");
+        if (f.tick === fx.start + 2) {
+          const center = view.actors.get(event.target).bodyPoint("center", new Vector3());
+          const {actor} = view.effects.instances.get(fx.key);
+          event.bound = actor.boundHeight;
+          event.center = center.toArray();
+          if (actor.root.position.distanceTo(center) > .02 || fx.scale.some(v => Math.abs(v - .4) > .00001))
+            throw Error("Tibbers hit moved away from target or inherited bear scale");
+          const meshes = [...actor.batches.values()].map(b => b.mesh).filter(m => m.visible);
+          if (!record) event.pixels = changedPixels(meshes);
+        }
+      }
       if (fx.system === "final_spark/hit") {
         const event = frames[spell.impact].cues.find(e => fx.key === "spell-contact/" + e.seq);
         const rig = view.actors.get(fx.hitReceiver);
@@ -1342,7 +1383,8 @@ window.runSpell = async (file, record, bench) => {
         (key === "convergent_pulse" && [10, 13, 16, 19, 22].includes(f.tick)) ||
         (key === "lightning" && [0, 14, 20, 23, 34, 40].includes(f.tick - spell.impact)) ||
         (key === "freeze" && spell.enhanced && f.tick === spell.impact + 65) ||
-        (key === "airdrop_bear" && [20, 5, 1, -1].includes(spell.impact - f.tick)))
+        (key === "airdrop_bear" && ([20, 5, 1, -1].includes(spell.impact - f.tick) ||
+          (spell.enhanced && f.tick === 138))))
       (boltImages ??= {})["tick" + f.tick] = canvas.toDataURL("image/png").split(",")[1];
     analyser.getFloatTimeDomainData(samples);
     for (const v of samples) peak = Math.max(peak, Math.abs(v));
@@ -1385,7 +1427,7 @@ window.runSpell = async (file, record, bench) => {
   for (const [tick, expected] of seekSamples) {
     const f = { ...frames[tick], cues: [] };
     if (f.impactTails?.some(e => e.sounds)) throw Error("Retained combat sound");
-    view.reset(f.presentation.cursor);
+    view.reset(f.presentation.cursor, f.presentation.motion);
     for (let pass = 0; pass < 2; pass++) {
       view.render(f, tick);
       const seen = snapshots();

@@ -68,7 +68,8 @@ window.replay = async (url) => {
     t.last = tick;
   };
   const registered = new Map();
-  const directedContacts = new Set(["baron/ranged_hit", "baron/siege_hit", "turret/blue_hit",
+  const meleeHits = ["baron/blue_melee_hit", "baron/red_melee_hit"];
+  const directedContacts = new Set([...meleeHits, "baron/ranged_hit", "baron/siege_hit", "voidfish_ranged/hit", "turret/blue_hit",
     "turret/red_hit", "sun_disc/hit", "aatrox/passive_hit"]);
   const owners = {
     blitzcrank: "blitzcrank", ekko: "ekko", jayce: "jayce", fiddlesticks: "scarecrow",
@@ -121,6 +122,7 @@ window.replay = async (url) => {
   const summon = id === "tibbers" || id.startsWith("voidfish") ? { hits: 0, ids: new Set() } : undefined;
   const regeneration = {};
   const ranged = id.startsWith("voidfish_ranged");
+  const fishShots = new Map();
   const checkLights = (f) => {
     const lights = fx.trace().filter(a => a.system === "status/void_regeneration");
     const owners = f.units.filter(u => u.visual?.regenerationStart !== undefined &&
@@ -309,8 +311,23 @@ window.replay = async (url) => {
   const swingParticles = new Map();
   const castIds = new Set(), splatSeeks = [], deathSeeks = [], missileSeeks = [];
   const leapSeeks = [];
-  const buildingSeeks = new Map(), entranceMarkers = [], emptySlams = new Set();
-  function slowVertices(item) {
+  const effectSeeks = new Map(), entranceMarkers = [], emptySlams = new Set();
+  const plant = id === "thorn_spitter" || id === "vine_lasher";
+  const shortFlashes = new Set(["aftershock/native/Tar", "soul_tentacle/hit", "thorn_spitter/hit", "vine_lasher/hit"]);
+  let aftershock;
+  function movementVertices(item) {
+    if ((shortFlashes.has(item?.name) || ["fiddlesticks/hand_sparks", "fiddlesticks/awaken", "fiddlesticks/drain_target"].includes(item?.name)) && item.actor?.drawn) {
+      const points = [];
+      for (const [layer, { mesh, data }] of item.actor.batches) {
+        if (!mesh.visible) continue;
+        for (let j = 0; j < mesh.geometry.instanceCount; j++) {
+          const at = j * data.stride;
+          const point = new Vector3().fromArray(data.array, at + 1);
+          points.push(layer, data.array[at], ...mesh.localToWorld(point).toArray());
+        }
+      }
+      return points;
+    }
     if (!item?.walk || !item.actor?.drawn) return;
     const mesh = item.actor.batches.get(0).mesh;
     const { drawRange, attributes } = mesh.geometry;
@@ -369,23 +386,84 @@ window.replay = async (url) => {
         await new Promise((r) => setTimeout(r, 5));
       m.render(f, tick);
     }
-    if (f.presentation.motion && ["void_gate", "target_dummy", "scarecrow", "vine_lasher", "soul_tentacle"].includes(id)) {
+    if (f.presentation.motion && (plant || ["void_gate", "target_dummy", "scarecrow", "soul_tentacle"].includes(id))) {
+      if (plant) {
+        const owner = f.units.find(u => u.kind === id);
+        const items = [...fx.instances.values()];
+        const hits = items.filter(i => i.name === id + "/hit");
+        for (const {fact: {kind, data}} of f.cues) {
+          if (data?.source_kind !== id || kind !== (id === "thorn_spitter" ? "projectileHit" : "damage")) continue;
+          const attack = kind === "projectileHit" ? data : data.contact;
+          if (!attack) continue;
+          const matches = hits.filter(i => i.start === tick && i.hitReceiver === data.target);
+          check(attack.buff ? "one enhanced plant hit" : "no ordinary plant hit", matches.length === Number(attack.buff));
+        }
+        for (const hit of hits) if (tick === hit.start + 1) {
+          const center = m.actors.get(hit.hitReceiver)?.bodyPoint("center", new Vector3());
+          check("plant flash at body center", center && hit.position.distanceTo(center) < .02 &&
+            hit.actor?.drawn > 0 && approach(hit.actor.root.scale.x, .4, .0001));
+          if (center) checkImpactCenter(hit.actor, center);
+        }
+        const buff = items.find(i => i.name === "thorn_spitter/buff");
+        if (owner?.visual?.buff && buff?.actor?.drawn) {
+          const bone = m.actors.get(owner.id).socket("C_Buffbone_Glb_Center_Loc");
+          check("enrage follows the enlarged plant", owner.radius === 30 &&
+            bone.getWorldPosition(new Vector3()).distanceTo(buff.position) < .01);
+        }
+      }
+      if (id === "target_dummy") {
+        const blast = f.cues.find(e => e.fact.data?.phase === "aftershock:explode");
+        if (blast) {
+          const { source, position } = blast.fact.data;
+          const targets = f.cues.filter(e => e.fact.kind === "damage" && e.fact.data.source === source.owner)
+            .map(e => e.fact.data.target);
+          const sounds = f.cues.filter(e => e.fact.data?.source?.owner === source.owner &&
+            e.fact.data.phase?.startsWith("aftershock:")).flatMap(e => e.sounds ?? []);
+          check("one sound for the whole aftershock", sounds.length === 1 && sounds[0].phase === "aftershock:explode");
+          aftershock = { start: tick, targets, position };
+        }
+        if (aftershock && tick === aftershock.start + 2) {
+          const items = [...fx.instances.values()];
+          const areas = items.filter(i => i.name === "aftershock/native/AOE");
+          const hits = items.filter(i => i.name === "aftershock/native/Tar");
+          check("aftershock covers radius 120 at the caster", areas.length === 1 && areas[0].actor?.drawn &&
+            almost(areas[0].position.toArray(), world(aftershock.position, f)) &&
+            approach(areas[0].actor.root.scale.x * 311.40326, 120, .001));
+          check("one aftershock per damaged receiver", hits.length === 2 && aftershock.targets.length === 2 &&
+            aftershock.targets.every(id => hits.some(h => h.hitReceiver === id)));
+          for (const h of hits) {
+            const body = m.actors.get(h.hitReceiver);
+            const center = body?.bodyPoint("center", new Vector3());
+            check("aftershock flashes and sparks on the receiver", body && h.start === aftershock.start &&
+              h.sizeBody === body.effectBody && h.position.distanceTo(center) < .02 &&
+              approach(h.actor?.root.scale.x, .4, .0001) &&
+              [0, 1, 2].every(i => h.actor.batches.get(i)?.mesh.visible));
+            if (center && h.actor) checkImpactCenter(h.actor, center);
+          }
+          capture("aftershock");
+        }
+      }
       for (const e of f.cues) {
         if (e.fact.kind === "attackReleased" && e.effectSource?.kind === "soul_tentacle" && !e.fact.data.target)
           emptySlams.add(e.tick);
       }
       for (const [key, item] of fx.instances) {
-        if (!["void_gate/spawn", "void_gate/spit", "void_gate/death", "void_spawn/trail",
-          "aftershock/native/AOE", "fiddlesticks/respawn_soul", "status/move_slow", "soul_tentacle/slam",
-          "soul_tentacle/base_active", "soul_tentacle/avatar"].includes(item.name)) continue;
-        if (item.actor?.drawn && tick >= item.start + 5) {
+        const shortFlash = shortFlashes.has(item.name);
+        if (!shortFlash && !["void_gate/spawn", "void_gate/spit", "void_gate/death", "void_spawn/trail",
+          "aftershock/native/AOE", "fiddlesticks/respawn_soul", "fiddlesticks/hand_sparks", "status/move_slow", "soul_tentacle/slam",
+          "fiddlesticks/awaken", "fiddlesticks/eye_flash", "fiddlesticks/drain_target",
+          "soul_tentacle/base_active", "soul_tentacle/avatar", "thorn_spitter/buff"].includes(item.name)) continue;
+        if (item.actor?.drawn && tick >= item.start + (shortFlash ? 2 : 5)) {
           const suffix = item.walk && item.cutoff !== undefined ? (tick - item.start > 54 ? " fading" : " tail") :
+            item.name === "fiddlesticks/awaken" && tick >= item.start + 10 ? " tail" :
+            item.name === "fiddlesticks/drain_target" && f.units.some(u => u.id === item.hitReceiver && u.kind === "melee_minion")
+              ? tick >= item.start + 30 ? " late moving" : " moving" :
             item.name === "void_gate/spit" && !f.units.some(u => u.kind === "void_gate") ? " burst" :
             item.name.startsWith("soul_tentacle/") && !f.units.some(u => u.kind === "soul_tentacle") ? " death" :
             item.name === "soul_tentacle/slam" && emptySlams.has(item.start) ? " empty" : "";
-          const stage = item.name + suffix;
-          if (!buildingSeeks.has(stage)) buildingSeeks.set(stage, { f, key, start: item.start,
-            position: item.position.clone(), rotation: item.rotation.clone(), drawn: item.actor.drawn, vertices: slowVertices(item) });
+          const stage = item.name + (item.name === "fiddlesticks/hand_sparks" && tick >= item.start + 21 ? " stride" : suffix);
+          if (!effectSeeks.has(stage)) effectSeeks.set(stage, { f, key, start: item.start,
+            position: item.position.clone(), rotation: item.rotation.clone(), drawn: item.actor.drawn, vertices: movementVertices(item) });
         }
       }
     }
@@ -624,9 +702,29 @@ window.replay = async (url) => {
       const has = name => stages.some(i => i.name === name);
       if (u?.skill === "malzahar.void-swarm")
         check("Void Swarm never channels Nether Grasp", !has("malzahar/grasp"));
+      for (const birth of stages.filter(i => i.name === "malzahar/spawn_override" && i.actor?.drawn)) {
+        const child = m.actors.get(birth.owner)?.root;
+        check("Avatar1 follows the summoned voidling for up to two seconds",
+          child && birth.stop === birth.start + 40 && tick < birth.stop &&
+          birth.position.distanceTo(child.getWorldPosition(new Vector3())) < .01 &&
+          Math.abs(birth.rotation.dot(child.getWorldQuaternion(birth.rotation.clone()))) > .9999 &&
+          [...birth.actor.overlays.values()].some(group => group.meshes.some((mesh, i) =>
+            mesh.visible && mesh.matrixWorld.equals(group.hosts[i].source.matrixWorld))));
+      }
       if (u?.skill === "aurelionsol.falling-star-the-skies-descend")
         check("Falling Star interrupts both the beam and its loop", !has("aurelionsol_q") &&
           !has("aurelionsol_q/end") && !f.soundLayers?.some(s => s.kind === id && s.phase === "continuous_attack:sustain"));
+      if (u?.kind === "aurelionsol" && u.target != null) {
+        const link = fx.instances.get("tether/" + u.id + "/" + u.target);
+        if (link?.actor?.drawn) {
+          const jaw = m.actors.get(u.id)?.socket("Jaw")?.getWorldPosition(new Vector3());
+          const hit = fx.instances.get("channel-end/" + u.id + "/" + u.target);
+          check("Breath of Light starts at the animated Jaw", jaw && jaw.distanceTo(link.position) < .01);
+          check("Breath of Light ends at the current receiver", hit?.hitReceiver === u.target &&
+            new Vector3(0, 0, link.beamWorldLength).applyQuaternion(link.rotation)
+              .add(link.position).distanceTo(hit.position) < .01);
+        }
+      }
       if (u?.kind === "xin") {
         const glow = stages.find(i => i.name === "xin_dash/buff");
         if (u.equippedSkill === "xin.audacious-charge") {
@@ -699,13 +797,35 @@ window.replay = async (url) => {
         }
       }
       for (const cue of f.cues ?? []) {
+        const { kind, data } = cue.fact;
+        if (ranged && kind === "fired") {
+          const caster = f.units.find(u => u.id === data[0]);
+          if (caster?.kind.startsWith("voidfish_ranged"))
+            fishShots.set(data[2], cue.tick >= caster.visual?.regenerationStart && cue.tick < caster.visual?.regenerationUntil);
+        }
+        if (ranged && kind === "projectileHit" && data.source_kind.startsWith("voidfish_ranged")) {
+          const active = fishShots.get(data.projectile);
+          const hit = fx.instances.get("hit/" + cue.seq);
+          check("Fish impact uses regeneration at release", data.buff === active &&
+            hit?.name === (active ? "voidfish_ranged/hit" : undefined));
+          if (active) check("Regeneration hit belongs to the struck body", hit?.start === cue.tick &&
+            hit.hitReceiver === data.target && hit.followAnchor?.id === data.target && hit.followAnchor.slot === "center");
+        }
         if (cue.sounds?.some(s => s.phase === "hit" && (s.kind === id || (summon.replacement && s.owner === summon.replacement)))) {
           summon.hits++;
-          check("Attack resolves without a target particle", !fx.instances.has("hit/" + cue.seq));
+          if (!ranged) check("No melee summon contact particle", !fx.instances.has("contact/" + cue.seq));
         }
       }
       for (const effect of fx.instances.values()) {
-        check("No summon hit particle", !["tibbers/hit", "voidfish/melee_hit", "voidfish_ranged/hit"].includes(effect.name));
+        check("No reserved or removed summon hit", !["tibbers/hit", "voidfish/melee_hit"].includes(effect.name));
+        if (effect.name === "voidfish_ranged/hit" && effect.actor?.drawn) {
+          const layers = summon.hitLayers ??= [];
+          for (const [i, batch] of effect.actor.batches) {
+            const layer = effect.actor.track.layers[i];
+            if (batch.mesh.visible && !layers.includes(layer.name)) layers.push(layer.name);
+          }
+          if (!pictures.fishHit && tick === effect.start + 2) capture("fishHit");
+        }
         if (effect.name !== "voidfish_ranged/regeneration" || !effect.actor?.drawn) continue;
         const owner = f.units.find(u => u.id === effect.owner);
         const end = owner?.visual?.regenerationUntil;
@@ -729,12 +849,22 @@ window.replay = async (url) => {
     for (const e of f.cues ?? []) registered.set(e.seq, e);
     for (const [key, item] of fx.instances) {
       if (!item.actor?.drawn || !directedContacts.has(item.name) || !/^(hit|contact)\//.test(key)) continue;
-      const data = registered.get(Number(key.split("/")[1]))?.fact.data;
-      check("Recorded impact direction/" + item.name, data?.direction);
-      if (!data?.direction) continue;
+      const event = registered.get(Number(key.split("/")[1]));
+      const meleeFlash = meleeHits.includes(item.name);
+      const direction = item.name === "voidfish_ranged/hit" || meleeFlash
+        ? event?.receiver?.facing : event?.fact.data.direction;
+      check("Recorded impact direction/" + item.name, direction);
+      if (!direction) continue;
       const axis = new Vector3(0, 0, 1).applyQuaternion(item.actor.root.quaternion);
-      const expected = new Vector3(sign * data.direction.x, 0, sign * data.direction.y);
+      const expected = new Vector3(sign * direction.x, 0, sign * direction.y);
       check("Locked impact direction/" + item.name, axis.dot(expected) > .99999);
+      if (tick === item.start + (meleeFlash ? 3 : 2) && (meleeFlash || ["baron/ranged_hit", "voidfish_ranged/hit"].includes(item.name))) {
+        const center = m.actors.get(item.hitReceiver)?.bodyPoint("center", new Vector3());
+        if (center) check("Burst at the struck body center", item.position.distanceTo(center) < .02);
+        if (f.presentation.contactTails && !effectSeeks.has(item.name))
+          effectSeeks.set(item.name, { f, key, start: item.start, position: item.position.clone(),
+            rotation: item.rotation.clone(), drawn: item.actor.drawn });
+      }
       if (item.name === "baron/siege_hit" && [1, 4].includes(tick - item.start)) {
         const slash = item.actor.root.getObjectByName("VoidSlash");
         const p = slash.geometry.getAttribute("p0");
@@ -813,6 +943,14 @@ window.replay = async (url) => {
           if (path && tick > path.pose.cast_end && current.drawn) checks.add("E tail draws after the cast ends");
         }
       }
+      if (factions) for (const {seq, fact} of f.cues) {
+        const d = fact.data;
+        if (fact.kind !== "damage" || !d.contact || !["melee_minion", "super_minion"].includes(d.source_kind)) continue;
+        const hit = fx.instances.get("contact/" + seq);
+        check("Melee and super minions only add their side's BA3c with Baron",
+          d.contact.baron ? hit?.name === meleeHits[Number(d.sourceTeam !== seat)] && hit.hitReceiver === d.target &&
+            hit.sizeOwner === d.target && approach(hit.dimensions?.scale, .4, .00001) : !hit);
+      }
       if (baronScenario) {
         for (const shot of f.shots.filter(s => s.sourceKind === id)) {
           const item = fx.instances.get("shot/" + shot.id);
@@ -854,13 +992,15 @@ window.replay = async (url) => {
           }
           if (sample && tick === shot.born + 2) sample.inFlight = item.position.toArray();
         }
-        if (id === "ranged_minion" && !pictures.baronHit) {
+        if (id !== "siege_minion" && !pictures.baronHit) {
+          const ranged = id === "ranged_minion";
           const hit = [...fx.instances.values()].find(item =>
-            item.name === "baron/ranged_hit" && item.actor?.drawn && tick === item.start + 2);
+            (ranged ? item.name === "baron/ranged_hit" : meleeHits.includes(item.name)) &&
+            item.actor?.drawn && tick === item.start + (ranged ? 2 : 3));
           if (hit) {
-            check("Baron Motes emitter follows the struck body center, with free particles",
+            check("Baron contact follows the struck body center, with free particles",
               hit.followAnchor?.id === hit.hitReceiver && hit.followAnchor?.slot === "center" &&
-              hit.actor.track.layers.length === 1 && hit.actor.track.layers[0].name === "Motes" &&
+              hit.actor.track.layers.length === 1 && hit.actor.track.layers[0].name === (ranged ? "Motes" : "flash") &&
               hit.actor.track.layers[0].bind === 0);
             capture("baronHit");
           }
@@ -933,8 +1073,6 @@ window.replay = async (url) => {
               fx.instances.get("hit/" + seq)?.sizeOwner === d.target &&
               approach(fx.instances.get("hit/" + seq)?.dimensions?.scale, .4, .00001));
           }
-          if (fact.kind === "damage" && d.contact && d.source === unit?.id)
-            check("Melee and super minions have no added contact effect", !fx.instances.has("contact/" + seq));
           if (fact.kind === "damage" && d.target === unit?.id)
             check("Receiving damage never creates a Baron shield flash", !fx.instances.has("baron-guard/" + seq));
         }
@@ -947,9 +1085,33 @@ window.replay = async (url) => {
       }
       if (id === "queen_nest") {
         const nests = f.units.filter(u => u.kind === id);
-        const marks = fx.trace().filter(a => a.system.startsWith("queen_nest/"));
+        const marks = fx.trace().filter(a => a.system === "queen_nest/sleep" || a.system === "queen_nest/anger");
+        // The first glow particle can still be transparent at deployment.
+        const glows = [...fx.instances].filter(([, a]) => a.name.startsWith("queen_nest/team_"));
+        check("destroyed nests leave no team glow", glows.every(([key, a]) =>
+          nests.some(u => key === "unit/" + u.id + "/" + a.name + "/Root")));
         check("destroyed nests leave no signs", marks.every(a => nests.some(u => a.key === "nest/" + u.id)));
         for (const u of nests) {
+          if (!u.controls.includes("Stasis") && u.hp > 0 && tick >= (u.deployStart ?? 0)) {
+            const glow = glows.filter(([, a]) => a.owner === u.id);
+            check("one viewer-relative nest glow across deployment and wake", glow.length === 1 &&
+              glow[0][1].name === (u.team === seat ? "queen_nest/team_green" : "queen_nest/team_red") &&
+              glow[0][1].start === (u.deployStart ?? 0));
+            const item = glow[0]?.[1], root = m.actors.get(u.id)?.socket("Root");
+            const mouth = new Vector3(u.facing.x * sign, 0, u.facing.y * sign).normalize();
+            check("nest glow drifts from Root towards the mouth in both seats", !!item && !!root &&
+              item.position.distanceTo(root.getWorldPosition(new Vector3())) < .001 &&
+              new Vector3(0, 0, -1).applyQuaternion(item.rotation).dot(mouth) > .999);
+            const actor = item?.actor;
+            if (actor?.drawn) {
+              const batch = actor.batches.get(0);
+              for (let p = 0; p < actor.drawn; p++) {
+                const offset = new Vector3().fromArray(batch.data.array, 40 * p + 1);
+                check("nest smoke stays on the open side of the rocks",
+                  offset.applyQuaternion(actor.root.quaternion).dot(mouth) > 0);
+              }
+            }
+          }
           const mark = marks.find(a => a.key === "nest/" + u.id);
           if (tick < u.readyTick || u.controls.includes("Stasis") || (u.alternateForm && tick >= u.castStart + 18)) {
             check("deploying, suspended and empty nests are unmarked", !mark);
@@ -971,6 +1133,37 @@ window.replay = async (url) => {
         }
       }
       if (id === "scarecrow" || id === "fiddlesticks") {
+        const caster = f.units.find(u => u.kind === "scarecrow" || u.kind === "fiddlesticks");
+        const active = (caster?.visual?.drainTargets ?? []).filter(target =>
+          f.units.some(u => u.id === target && !u.controls.includes("Stasis")));
+        const contacts = [...fx.instances.values()].filter(i => i.name === "fiddlesticks/drain_target");
+        check("each W_Tar emits back along its own 3D tether", contacts.every(hit => {
+          const beam = fx.instances.get("tether/" + caster.id + "/" + hit.hitReceiver);
+          if (!beam) return false;
+          const back = beam.position.clone().sub(hit.position);
+          return back.lengthSq() < 1e-10 ||
+            new Vector3(0, 0, 1).applyQuaternion(hit.actor?.root.quaternion ?? hit.rotation).dot(back.normalize()) > .99999;
+        }));
+        check("one contact per active drain link", contacts.length === active.length &&
+          active.every(target => {
+            const hit = fx.instances.get("channel-end/" + caster.id + "/" + target);
+            const beam = fx.instances.get("tether/" + caster.id + "/" + target);
+            return hit?.hitReceiver === target && hit.sizeOwner === target && hit.start === caster.since &&
+              beam?.start === hit.start && new Vector3(0, 0, beam.beamWorldLength).applyQuaternion(beam.rotation)
+                .add(beam.position).distanceTo(hit.position) < .01;
+          }));
+        const age = caster?.alternateForm ? tick - caster.castStart : Infinity;
+        for (const [name, bone, start, end] of [
+          ["awaken", "Chest", 0, 32], ["eye_flash", "Head", 4, 8],
+        ]) {
+          const effect = [...fx.instances.values()].find(i => i.name === "fiddlesticks/" + name);
+          if (age < start || age > end) check("no stray " + name, !effect?.actor?.drawn);
+          if (age >= start && age <= 6) {
+            const socket = m.actors.get(caster.id)?.socket(bone);
+            check("transformation " + name + " follows " + bone, effect?.actor?.drawn > 0 &&
+              effect.start === caster.castStart && socket?.getWorldPosition(new Vector3()).distanceTo(effect.position) < .01);
+          }
+        }
         const attachments = {
           respawn_soul: ["fiddlesticks_respawn", "Demon_Soul"],
           hand_sparks: ["fiddlesticks_run", "R_Buffbone_Glb_Hand_Loc"],
@@ -989,6 +1182,27 @@ window.replay = async (url) => {
       if (id === "soul_tentacle") {
         const u = f.units.find(u => u.kind === id);
         const items = [...fx.instances.values()];
+        const release = f.cues.find(e => e.fact.kind === "attackReleased" && e.effectSource?.kind === id);
+        if (release) {
+          const expected = f.cues.filter(e => e.fact.kind === "damage" &&
+            e.fact.data.source === release.fact.data.source && e.fact.data.contact?.buff);
+          const contacts = items.filter(i => i.name === "soul_tentacle/hit" && i.start === release.tick);
+          check("only buffed tentacle contacts flash", contacts.length === expected.length &&
+            expected.every(e => contacts.some(i => i.hitReceiver === e.fact.data.target)));
+        }
+        for (const [key, hit] of fx.instances) {
+          if (hit.name !== "soul_tentacle/hit" || !hit.actor?.drawn || tick - hit.start !== 2) continue;
+          const event = registered.get(Number(key.split("/")[1]));
+          const target = m.actors.get(hit.hitReceiver);
+          const center = target?.bodyPoint("center", new Vector3());
+          const axis = event.fact.data.sourceFacing;
+          const forward = new Vector3(sign * axis.x, 0, sign * axis.y);
+          check("tentacle flash at body center", center && hit.position.distanceTo(center) < .02 &&
+            hit.actor.batches.get(1)?.mesh.visible && approach(hit.actor.root.scale.x, .4, .0001));
+          if (center) checkImpactCenter(hit.actor, center);
+          check("tentacle sparks follow the locked strip", hit.actor.batches.get(0)?.mesh.visible &&
+            new Vector3(0, 0, -1).applyQuaternion(hit.rotation).dot(forward) > .99999);
+        }
         const avatar = items.find(a => a.name === "soul_tentacle/avatar");
         const host = m.actors.get(avatar?.owner);
         if (host && avatar.actor?.drawn && !host.hasSurfaceOverride)
@@ -1015,6 +1229,11 @@ window.replay = async (url) => {
         for (const shot of f.shots.filter(s => s.sourceKind === id)) {
           const view = fx.instances.get("shot/" + shot.id);
           check("thorn saves release facing and weapon", shot.releaseFacing && view?.muzzle);
+          if (tick === shot.born && owner) {
+            const hand = m.actors.get(owner.id).socket("Buffbone_Glb_Weapon_1").getWorldPosition(new Vector3());
+            check("thorn leaves weapon at radius " + owner.radius, shot.releaseRadius === owner.radius &&
+              view?.muzzle?.distanceTo(hand) < .01 && view.position.distanceTo(hand) < .01);
+          }
           if (!view?.muzzle || ![2,4,6].includes(tick - shot.born)) continue;
           const target = !owner ? "gone" : owner.radius !== shot.releaseRadius ? "resized" : "live";
           missileSeeks.push({f, id: shot.id, target, origin: view.muzzle.clone(), head: view.position.clone()});
@@ -1333,7 +1552,8 @@ window.replay = async (url) => {
     for (const a of fx.trace()) {
       trace(a.system, tick, a.position, a.scale, a.start, tracks);
       if (summon && /^(voidfish(_ranged)?\/|airdrop_bear\/swipe)/.test(a.system))
-        check("Summon effect initial scale/" + a.system, a.scale.every(v => approach(v, summon.scale, 1e-5)));
+        check("Summon effect initial scale/" + a.system,
+          a.scale.every(v => approach(v, a.system === "voidfish_ranged/hit" ? .4 : summon.scale, 1e-5)));
       tracks[a.system].orientation ??= a.orientation;
       tracks[a.system].key ??= a.key;
       check(
@@ -1828,7 +2048,7 @@ window.replay = async (url) => {
       capture(String(tick));
   }
   if (baronScenario) {
-    if (id === "ranged_minion") check("Enhanced caster impact was drawn", !!pictures.baronHit);
+    if (id !== "siege_minion") check("Enhanced single-target impact was drawn", !!pictures.baronHit);
     check("Enemy Zap still draws on empowered minions", !!tracks["lightning_spells/stormsurge"]);
     for (const [shot, sample] of minionShots) {
       if (!sample.inFlight) continue;
@@ -1917,7 +2137,7 @@ window.replay = async (url) => {
         burst.position.distanceTo(at) < .01 && burst.rotation.angleTo(rotation) < .001 && burst.actor.root.scale.x === scale);
     }
   }
-  for (const [stage, {f, key, start, position, rotation, drawn, vertices}] of buildingSeeks) {
+  for (const [stage, {f, key, start, position, rotation, drawn, vertices}] of effectSeeks) {
     m.reset(f.presentation.cursor, f.presentation.motion);
     m.render({...f, cues: []}, f.tick);
     const restored = fx.instances.get(key);
@@ -1933,9 +2153,29 @@ window.replay = async (url) => {
       fx.quality = quality;
     }
     if (vertices) {
-      const replay = slowVertices(restored);
-      check("same wake vertices and texture coordinates " + stage, replay?.length === vertices.length &&
+      const replay = movementVertices(restored);
+      check((restored?.walk ? "same wake vertices and texture coordinates " : "same detached particles ") + stage, replay?.length === vertices.length &&
         vertices.every((v, i) => Math.abs(replay[i] - v) < .001));
+      if (restored?.name === "fiddlesticks/hand_sparks" || restored?.name === "fiddlesticks/drain_target" ||
+          restored?.name === "fiddlesticks/awaken") {
+        // First paint is 4ms past the tick, with two more display samples
+        // before the next tick. All three must agree on earlier births.
+        const steps = frames.filter(v => v.tick >= f.tick - 5 && v.tick <= f.tick);
+        m.reset(steps[0].presentation.cursor, steps[0].presentation.motion);
+        for (let i = 1; i < steps.length; i++) {
+          const clock = new BattleClock();
+          clock.push(steps[i - 1], 0);
+          clock.push(steps[i], 50);
+          for (const ms of [104, 104 + 50 / 3, 104 + 100 / 3]) {
+            const { frame, tick } = clock.sample(ms);
+            m.render(frame, tick);
+          }
+        }
+        m.render(f, f.tick);
+        const points = movementVertices(fx.instances.get(key));
+        check("interpolated births " + stage, points?.length === vertices.length &&
+          vertices.every((v, i) => Math.abs(points[i] - v) < .001));
+      }
     }
     if (vertices || stage === "soul_tentacle/avatar death" || stage === "soul_tentacle/base_active death") {
       for (const lag of [1,3,5]) {
@@ -1952,7 +2192,7 @@ window.replay = async (url) => {
         m.reset(baselineCursor(frame), frame.presentation.motion);
         m.render(frame, f.tick);
         const batched = fx.instances.get(key);
-        const replay = slowVertices(batched);
+        const replay = movementVertices(batched);
         check(lag + " deltas before first paint " + stage, batched?.start === start && batched?.actor?.drawn === drawn &&
           (!vertices || (vertices.length === replay?.length && vertices.every((v,i) => Math.abs(replay[i] - v) < .001))));
       }

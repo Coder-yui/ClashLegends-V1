@@ -42,7 +42,8 @@ function check(result) {
   }
   if (key === "airdrop_bear" || key === "void_summoning") {
     assert(result.childTraces.some(t => t.phase === "hit" && t.action === "play"), key + " needs an audible attack");
-    assert(!tracks["tibbers/hit"] && !tracks["voidfish/melee_hit"]);
+    assert(!tracks["voidfish/melee_hit"]);
+    assert.equal(!!tracks["tibbers/hit"], key === "airdrop_bear" && spell.enhanced);
     for (const [name, track] of Object.entries(tracks)) {
       const a = name === "voidfish_ranged/spawn" || name === "voidfish/idle_teeth" ? art.voidfish :
         /^airdrop_bear\/(body|arm|hand|leg|foot|swipe1|swipe2)$/.test(name) ? art.tibbers : undefined;
@@ -70,6 +71,17 @@ function check(result) {
       }
     }
     assert.equal(Object.keys(result.bearAudit.sockets).length, spell.enhanced ? 10 : 0);
+    const contacts = Object.values(result.bearAudit.contacts);
+    assert.deepEqual(new Set(contacts.map(c => c.segment % 2)), new Set([0, 1]));
+    assert.equal(result.bearAudit.burns > 0, spell.enhanced);
+    if (spell.enhanced) {
+      assert.deepEqual(tracks["tibbers/hit"].layers, [0, 1, 2, 3, 4]);
+      assert(contacts.some(c => c.tick >= spell.impact + 100));
+      for (const c of contacts) {
+        assert(c.first === c.tick + 1 && c.last >= c.tick + 2, JSON.stringify(c));
+        if (c.pixels !== undefined) assert(c.pixels > 0, JSON.stringify(c));
+      }
+    }
     const hit = traces.find(t => t.phase === "spell:impact");
     assert.deepEqual(hit.position, spell.position);
     assert.deepEqual(traces.map(t => [t.phase, t.tick]), [["spell:cast", 25], ["spell:impact", 35],
