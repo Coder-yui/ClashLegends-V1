@@ -1,5 +1,5 @@
 import { RecordingSettings } from "../recordings/recording-options";
-import { Face, cardStyle, cardFilters, cardCategory, CardDetails } from "../cards/card-info";
+import { Face, cardStyle, cardFilters, cardCategory, CardDetails, SlotSkill } from "../cards/card-info";
 import { activeSlots, deckSize, replaceCard, swapCards, randomDeck } from "../cards/deck";
 import { FullscreenButton } from "../platform/fullscreen";
 import { useEffect, useLayoutEffect, useRef, useState } from "react";
@@ -175,6 +175,12 @@ export function Preparation(p: Props) {
     setPending(-1);
     setContext(null);
   }
+  function chooseSkill(id: string, skill: string) {
+    if (p.busy) return;
+    setPreferences(old => ({ ...old, [id]: skill }));
+    if (filled.includes(id))
+      p.change({ ...deck, skills: { ...deck.skills, [id]: skill } });
+  }
   const { drag, ghost, ghostStyle, boardProps } = usePreparationDrag(
     p.busy,
     p.index,
@@ -308,8 +314,17 @@ export function Preparation(p: Props) {
                       }
                     }}
                   >
-                    <Face key={id} card={c} rune={i < activeSlots} empty={i + 1} />
+                    <Face key={id} card={c} empty={i + 1} />
                   </button>
+                  {c && i < activeSlots && (
+                    <SlotSkill
+                      key={id}
+                      card={c}
+                      selected={deck.skills[id]}
+                      disabled={p.busy}
+                      choose={skill => chooseSkill(id, skill)}
+                    />
+                  )}
                 </div>
               );
             })}
@@ -451,10 +466,10 @@ export function Preparation(p: Props) {
           className="prep-card prep-drag-ghost"
           style={{ ...cardStyle(draggedCard), ...ghostStyle }}
         >
-          <Face
-            card={draggedCard}
-            rune={drag.source.slot !== null && drag.source.slot < activeSlots}
-          />
+          <Face card={draggedCard} />
+          {drag.source.slot !== null && drag.source.slot < activeSlots && (
+            <SlotSkill card={draggedCard} selected={deck.skills[draggedCard.id]} />
+          )}
         </div>
       )}
       {panel === "recording" && (
@@ -483,11 +498,7 @@ export function Preparation(p: Props) {
           card={detail}
           selected={deck.skills[detail.id] ?? preferences[detail.id] ?? ""}
           close={() => setDetail(null)}
-          choose={(s) => {
-            setPreferences((old) => ({ ...old, [detail.id]: s }));
-            if (filled.includes(detail.id))
-              p.change({ ...deck, skills: { ...deck.skills, [detail.id]: s } });
-          }}
+          choose={skill => chooseSkill(detail.id, skill)}
         />
       )}
       {panel === "room" && (

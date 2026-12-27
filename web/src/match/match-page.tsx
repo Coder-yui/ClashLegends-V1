@@ -1,4 +1,4 @@
-import { activeSlots } from "../cards/deck";
+import { activeSlots, handSkill } from "../cards/deck";
 import { battleTime, ticksPerSecond } from "../battle/time.ts";
 import { GameIcon } from "../game-icon";
 import { bookmarkReplay } from "../platform/player-data";
@@ -405,6 +405,7 @@ export function MatchPage({
             <div className="battle-hand">
               {frame.hand.map((id, i) => {
                 const c = card(id)!;
+                const skill = handSkill(match.deck, id, id === "mirror" ? mirrorSource : c);
                 const cost = playCost(frame, i, selected === i ? armedSkill : undefined);
                 return (
                   <button
@@ -424,8 +425,8 @@ export function MatchPage({
                         cost={cost}
                       />
                       <kbd>{keyLabel(bindings[actions[i][0]])}</kbd>
-                      {match.deck.cards.slice(0, activeSlots).includes(id) && (
-                        <i className="active-rune" title="主动槽卡牌" />
+                      {skill?.image && (
+                        <img className="hand-skill" src={skill.image} alt={skill.name} />
                       )}
                     </div>
                   </button>

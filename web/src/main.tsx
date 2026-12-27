@@ -208,7 +208,7 @@ function App({ url }: { url: string }) {
             )}
           </div>
         ) : hall ? (
-          <Hall catalog={catalog} room={room} session={session} setup={setup} />
+          <Hall catalog={catalog} room={room} session={session} setup={setup} reloadFields={reloadFields} />
         ) : page === "workbench" && workbench ? (
           <Suspense fallback={<p>正在打开工作台…</p>}>
             <Workbench catalog={catalog} />

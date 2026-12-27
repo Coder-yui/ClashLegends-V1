@@ -35,6 +35,11 @@ try {
       return img.naturalWidth ? img : undefined;
     };
     const text = ctx.fillText.bind(ctx);
+    const drawImage = ctx.drawImage.bind(ctx);
+    ctx.drawImage = (image, ...args) => {
+      if (args.length === 4 && args[2] === 30) window.handIcons.push(new URL(image.src).pathname);
+      drawImage(image, ...args);
+    };
     let labels, paint, frame;
     ctx.fillText = (s, x, y, ...args) => {
       const point = ctx.getTransform().transformPoint({ x, y });
@@ -47,13 +52,14 @@ try {
         next: "freeze", nextCost: 4, map: { id: "rift" }, active: [], remaining: 1200,
         baseline: 1, version: 0, tick: 80, gold: 6,
       };
-      const deck = { cards: frame.hand, skills: {} };
+      const deck = { cards: ["olaf", "mirror", ...frame.hand.slice(1)], skills: { olaf: "olaf.ragnarok" } };
       paint = overlay.createCaptureOverlay(ctx, { me: 0, deck }, cards, image, hud);
       return sample(80);
     };
     window.sample = (tick, patch = {}) => {
       frame = { ...frame, ...patch };
       labels = {};
+      window.handIcons = [];
       ctx.fillStyle = "#2e4a42";
       ctx.fillRect(0, 0, 720, 1280);
       paint(frame, tick, 1, 560);
@@ -74,6 +80,10 @@ try {
   };
   const deal = { tick: 81, version: 1, hand: ["olaf", "gold_ward", "solar_flare", "freeze"], next: "jinx", gold: 2 };
   const initial = await sample(80);
+  assert.deepEqual(await page.evaluate(() => window.handIcons), ["/play/media/battle/olaf_1.webp"]);
+  await sample(80, { hand: ["mirror", "gold_ward", "solar_flare", "final_spark"], lastCard: "olaf" });
+  assert.deepEqual(await page.evaluate(() => window.handIcons), ["/play/media/battle/olaf_1.webp"]);
+  await page.evaluate(() => start());
   const start = await sample(81, deal);
   assert.equal(start["冰冻"].x, initial["冰冻"].x);
   const flying = await sample(83.5, { tick: 83 });

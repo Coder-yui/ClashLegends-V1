@@ -5,8 +5,14 @@ export const deckSize = 8;
 export const activeSlots = 2;
 export const blankDeck = (): Deck => ({ cards: Array(deckSize).fill(""), skills: {} });
 
-function skillFor(card: Card, preferred?: string) {
-  return card.skills.find((s) => s.id === preferred)?.id ?? card.skills[0]?.id;
+export function skillFor(card: Card, preferred?: string) {
+  return card.skills.find((s) => s.id === preferred) ?? card.skills[0];
+}
+
+// Mirror uses its own slot and the copied card's chosen skill.
+export function handSkill(deck: Deck, id: string, source?: Card) {
+  if (!source || !deck.cards.slice(0, activeSlots).includes(id)) return;
+  return skillFor(source, deck.skills[source.id]);
 }
 
 // Preserve positions when a saved card or skill disappears from this catalog.
@@ -17,7 +23,7 @@ export function restoreDeck(catalog: Catalog, saved: Deck): Deck {
     if (!card || deck.cards.includes(id)) return;
     deck.cards[i] = id;
     const skill = skillFor(card, saved.skills?.[id]);
-    if (skill) deck.skills[id] = skill;
+    if (skill) deck.skills[id] = skill.id;
   });
   return deck;
 }
@@ -30,7 +36,7 @@ export function replaceCard(deck: Deck, index: number, card?: Card, preferred?: 
   cards[index] = card?.id ?? "";
   if (card) {
     const skill = skillFor(card, preferred);
-    if (skill) skills[card.id] = skill;
+    if (skill) skills[card.id] = skill.id;
   }
   return { cards, skills };
 }
@@ -54,7 +60,7 @@ export function randomDeck(pool: readonly Card[], preferences: Deck["skills"], r
     deck.skills[card.id] =
       i < activeSlots
         ? card.skills[Math.floor(random() * card.skills.length)].id
-        : skillFor(card, preferences[card.id]);
+        : skillFor(card, preferences[card.id]).id;
   }
   return deck;
 }

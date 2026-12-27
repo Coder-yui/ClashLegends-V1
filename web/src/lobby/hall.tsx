@@ -1,8 +1,8 @@
 import { useState, type CSSProperties } from "react";
-import { CardDetails, Face, cardStyle } from "../cards/card-info";
+import { CardDetails, Face, SlotSkill, cardStyle } from "../cards/card-info";
 import { activeSlots, deckSize } from "../cards/deck";
 import { href, type Card, type Catalog, type Room, type Session } from "../platform/api";
-import { activeSlot, selectSlot, slotFor, slotKeys } from "../platform/player-data";
+import { activeSlot, saveField, selectSlot, slotFor, slotKeys } from "../platform/player-data";
 import type { RoomSetup } from "./room-dialog";
 import { GameIcon } from "../game-icon";
 import "./hall.css";
@@ -36,12 +36,21 @@ function Arena() {
   );
 }
 
-function HallDeck({ session, catalog }: { session: Session; catalog: Catalog }) {
+type HallDeckProps = { session: Session; catalog: Catalog; reloadFields: () => Promise<void> };
+
+function HallDeck({ session, catalog, reloadFields }: HallDeckProps) {
   const [index, setIndex] = useState(() => activeSlot(session));
   const [detail, setDetail] = useState<{ card: Card; skill: string }>();
   const { deck, name } = slotFor(session, catalog, index);
   const cards = deck.cards.map((id) => catalog.cards.find((card) => card.id === id));
   const count = cards.filter(Boolean).length;
+  async function chooseSkill(id: string, skill: string) {
+    await saveField(session, slotKeys[index], {
+      name,
+      deck: { ...deck, skills: { ...deck.skills, [id]: skill } },
+    });
+    await reloadFields();
+  }
   return (
     <section className="hall-deck" aria-label="备战卡组">
       <div className="hall-deck-inner">
@@ -100,12 +109,16 @@ function HallDeck({ session, catalog }: { session: Session; catalog: Catalog }) 
                     title={skillName ? card.name + " · " + skillName : card.name}
                     onClick={() => setDetail({ card, skill: skill ?? "" })}
                   >
-                    <Face card={card} rune={active} />
+                    <Face card={card} />
                   </button>
                 ) : (
                   <a className="empty-card" href={href("decks")} aria-label={label + " · 添加卡牌"}>
                     +
                   </a>
+                )}
+                {active && card && (
+                  <SlotSkill key={card.id} card={card} selected={skill}
+                    choose={id => chooseSkill(card.id, id)} />
                 )}
               </div>
             );
@@ -129,11 +142,10 @@ export function Hall({
   catalog,
   room,
   session,
+  reloadFields,
   setup,
-}: {
-  catalog: Catalog;
+}: HallDeckProps & {
   room?: Room;
-  session: Session;
   setup: (kind: RoomSetup) => void;
 }) {
   const map = room && catalog.maps.find((item) => item.id === room.map);
@@ -184,7 +196,7 @@ export function Hall({
           </button>
         </div>
       </div>
-      <HallDeck key={session.name} session={session} catalog={catalog} />
+      <HallDeck key={session.name} session={session} catalog={catalog} reloadFields={reloadFields} />
     </div>
   );
 }

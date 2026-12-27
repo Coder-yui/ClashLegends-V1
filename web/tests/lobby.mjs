@@ -229,7 +229,7 @@ try {
   const c = await json(a, "battle/catalog");
   assert.ok(c.cards.length >= 100);
   assert.ok(c.cards.reduce((n, card) => n + card.skills.length, 0) >= 105);
-  const slots = a.locator(".prep-slots button"),
+  const slots = a.locator(".prep-slots button.prep-card"),
     pool = a.locator(".prep-collection button");
   assert.equal(await slots.count(), 8);
   assert.equal(await pool.count(), c.cards.length - 8);
@@ -325,9 +325,9 @@ try {
   if (process.env.PREP_DESKTOP_SCREENSHOT)
     await g.screenshot({ path: process.env.PREP_DESKTOP_SCREENSHOT });
   await g
-    .locator(".prep-slots button")
+    .locator(".prep-slots button.prep-card")
     .nth(0)
-    .dragTo(g.locator(".prep-slots button").nth(1));
+    .dragTo(g.locator(".prep-slots button.prep-card").nth(1));
   await g.getByRole("button", { name: "应用到本局" }).click();
   await g.getByText("已应用到本局").waitFor();
   await g.waitForURL("**/rooms/" + rid);

@@ -434,19 +434,19 @@ main:has(> .hall) > :is(.error, .notice) {
   .hall-mode:nth-child(3) { animation-delay: 155ms; }
   .hall-join { animation-delay: 205ms; }
   .hall-slot { animation: hall-draw .36s var(--ease-out) calc(var(--slot) * 32ms) backwards; }
-  .mode-paint, .hall :is(button, a) svg, .hall-slot > :is(button, a) {
+  .mode-paint, .hall :is(button, a) svg, .hall-slot {
     transition: transform .32s var(--ease-out), filter .16s;
   }
   .hall-mode:focus-visible .mode-paint { transform: scale(1.07); }
   .hall-mode:focus-visible .mode-paint::before { animation: mode-sheen .58s var(--ease-out); }
-  .hall-slot > :focus-visible { transform: translateY(-5%) scale(1.04); }
+  .hall-slot:has(> :focus-visible) { transform: translateY(-5%) scale(1.04); }
   .hall :is(button, a):active { transform: scale(.98); }
   @media (hover: hover) and (pointer: fine) {
     .hall-mode:hover { translate: 6px 0; }
     .hall-mode:hover .mode-paint { transform: scale(1.07); }
     .hall-mode:hover .mode-paint::before { animation: mode-sheen .58s var(--ease-out); }
     .hall-mode:hover svg, .kit-edit:hover svg { transform: translateX(5px); }
-    .hall-slot > :hover { transform: translateY(-5%) scale(1.04); }
+    .hall-slot:hover { transform: translateY(-5%) scale(1.04); }
   }
 }
 @keyframes mode-sheen {

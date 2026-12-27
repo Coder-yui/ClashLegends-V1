@@ -148,7 +148,7 @@ try {
   await page.getByRole("link", { name: "我的卡组", exact: true }).click();
   await button("随机").click();
   const randomDeck = await page
-    .locator(".prep-slots button")
+    .locator(".prep-slots button.prep-card")
     .evaluateAll((nodes) => nodes.map((n) => n.dataset.card));
   assert.equal(randomDeck.filter(Boolean).length, 8);
   assert.equal(new Set(randomDeck).size, 8);

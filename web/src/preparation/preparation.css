@@ -38,7 +38,7 @@ body:has(.prep-screen) main > .notice {
   gap: calc(14 * var(--u));
 }
 .prep-board h1,
-.prep-board h2 {
+.prep-board .prep-section-title h2 {
   font-family: inherit;
   letter-spacing: 0;
   margin: 0;
@@ -137,8 +137,9 @@ body:has(.prep-screen) main > .notice {
   margin: calc(10 * var(--u)) auto 0;
 }
 .prep-cradle {
+  --slot-inset: calc(12 * var(--u));
   position: relative;
-  padding: calc(12 * var(--u)) calc(12 * var(--u)) calc(18 * var(--u));
+  padding: var(--slot-inset) var(--slot-inset) calc(18 * var(--u));
   min-width: 0;
 }
 .prep-cradle.runic {
@@ -198,12 +199,70 @@ body:has(.prep-screen) main > .notice {
   font: bold max(11px, calc(20 * var(--u)))/1 system-ui;
   color: #352009;
 }
-.prep-rune {
+.slot-skill {
   position: absolute;
-  right: 1%;
-  top: 1%;
-  width: 26%;
-  height: auto;
+  right: var(--slot-inset, 0px);
+  top: var(--slot-inset, 0px);
+  width: clamp(22px, 30%, 38px);
+  aspect-ratio: 1;
+  padding: 0;
+  border: 0;
+  border-radius: 50%;
+  background: transparent;
+  box-shadow: 0 1px 4px #000c;
+  touch-action: manipulation;
+}
+.slot-skill img {
+  display: block;
+  width: 100%;
+  aspect-ratio: 1;
+  border-radius: 50%;
+  object-fit: cover;
+  pointer-events: none;
+}
+button.slot-skill::after {
+  content: "";
+  position: absolute;
+  inset: -5px;
+}
+.slot-options {
+  display: grid;
+  gap: 10px;
+}
+.slot-options button {
+  display: grid;
+  gap: 6px;
+  padding: 12px;
+  color: #d5e2e6;
+  line-height: 1.5;
+  text-align: left;
+  font-weight: 400;
+  background: #0e1e27;
+}
+.slot-options button[aria-pressed="true"] {
+  border-color: #d9b570;
+  background: #27383d;
+}
+.slot-options span {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  color: #ffdf99;
+  font-size: 16px;
+}
+.slot-options span small {
+  margin-left: auto;
+}
+.slot-options img {
+  width: 36px;
+  aspect-ratio: 1;
+  border-radius: 50%;
+  object-fit: cover;
+}
+.slot-options button > small {
+  color: #afc6cd;
+  font-size: 12px;
+  text-wrap: balance;
 }
 .prep-empty {
   height: 100%;
@@ -508,7 +567,8 @@ body:has(.prep-screen) main > .notice {
 @keyframes fit-card {
   from { transform: translateY(-8%) scale(1.12); opacity: .45; }
 }
-.prep-card[data-drag-source] { opacity: 0.45; }
+.prep-card[data-drag-source],
+.prep-card[data-drag-source] + .slot-skill { opacity: 0.45; }
 .prep-cradle[data-drop-target] .prep-card,
 .prep-pool[data-drop-target] {
   outline: 2px solid var(--gold);

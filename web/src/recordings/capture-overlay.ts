@@ -1,7 +1,7 @@
 import type { Frame } from "../battle/frame";
 import { battleTime, nexusResultDelay, tickMs } from "../battle/time";
 import { cardArt } from "../cards/card-art";
-import { activeSlots } from "../cards/deck";
+import { activeSlots, handSkill } from "../cards/deck";
 import { dealDuration, goldSteps, handChange } from "../match/hand-motion";
 import type { Card, Match, Result } from "../platform/api";
 
@@ -106,8 +106,23 @@ export function createCaptureOverlay(
     ctx.font = "bold " + (13 + size * 4) + "px sans-serif";
     ctx.fillText((mirror ? "镜·" : "") + card.name, w / 2, h - 7, w - 6);
     if (coin) ctx.drawImage(coin, 1, 1, badge, badge);
+    if (size > 0) {
+      const skill = handSkill(match.deck, id, card);
+      const icon = skill?.image && image(skill.image);
+      const side = 30 * size;
+      if (icon) skillIcon(icon, w - 3 - side / 2, 3 + side / 2, side);
+    }
     ctx.fillStyle = coin ? "#382514" : "#fff5dc";
     ctx.fillText(cost === undefined || cost === 99 ? "?" : String(cost), 1 + badge / 2, badge * .72);
+    ctx.restore();
+  }
+
+  function skillIcon(icon: HTMLImageElement, x: number, y: number, side: number) {
+    ctx.save();
+    ctx.beginPath();
+    ctx.arc(x, y, side / 2, 0, 2 * Math.PI);
+    ctx.clip();
+    ctx.drawImage(icon, x - side / 2, y - side / 2, side, side);
     ctx.restore();
   }
 
@@ -137,7 +152,7 @@ export function createCaptureOverlay(
         ctx.restore();
         continue;
       }
-      if (icon) ctx.drawImage(icon, x - 20, 31, 40, 40);
+      if (icon) skillIcon(icon, x, 51, 40);
       ctx.font = "bold 18px sans-serif";
       ctx.fillText(String(frame.active[slot]?.uses ?? 0), x, 92);
     }

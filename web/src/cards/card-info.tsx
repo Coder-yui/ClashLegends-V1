@@ -1,7 +1,8 @@
-import type { CSSProperties, ReactNode } from "react";
-import type { Card } from "../platform/api";
+import { useState, type CSSProperties, type ReactNode } from "react";
+import type { Card, Skill } from "../platform/api";
 import { Choice, Modal } from "../controls";
 import { cardArt } from "./card-art";
+import { skillFor } from "./deck";
 import metadata from "../preparation-data.json" with { type: "json" };
 
 type Section = { title: string; attributes: { name: string; value: string }[] };
@@ -40,12 +41,10 @@ export function cardCategory(card: Pick<Card, "id" | "type">) {
 }
 export function Face({
   card,
-  rune = false,
   empty,
   preview,
 }: {
   card?: Card;
-  rune?: boolean;
   empty?: number;
   preview?: string;
 }) {
@@ -60,9 +59,6 @@ export function Face({
       <span className="prep-coin">
         {card.id === "mirror" ? "?" : card.cost}
       </span>
-      {rune && (
-        <img className="prep-rune" src="/play/media/battle/rune.webp" alt="" />
-      )}
       <b className="prep-card-name">{card.name}</b>
     </>
   ) : (
@@ -75,6 +71,90 @@ export function Face({
 export function cardStyle(card?: Card): CSSProperties {
   return { "--edge": card ? info[card.id]?.color : undefined } as CSSProperties;
 }
+
+function skillTerms(card: Card, skill: Skill, rule?: CardInfo["skills"][number]) {
+  if (card.type === "spell") {
+    const cost = rule?.cost ?? skill.cost ?? 0;
+    return `主动槽法术可直接使用。先选技能再出牌，${cost ? `额外消耗 ${cost} 金币` : "无需额外金币"}。`;
+  }
+  if (!rule) return;
+  const cost = rule.costByUse.length
+    ? rule.costByUse.join(" → ") + (rule.unlimited ? "（封顶）" : "")
+    : rule.cost;
+  const uses = rule.unlimited ? "次数不限" : "最多 " + rule.uses + " 次";
+  return `金币消耗 ${cost} · ${rule.group ? "本次编队" : "单个单位"}${uses} · 冷却 ${rule.cooldown} 秒`;
+}
+
+// A sibling of the card button so opening the picker never captures a card drag.
+export function SlotSkill({ card, selected, choose, disabled }: {
+  card: Card;
+  selected?: string;
+  choose?: (id: string) => void | Promise<void>;
+  disabled?: boolean;
+}) {
+  const [open, setOpen] = useState(false);
+  const [saving, setSaving] = useState(false);
+  const [error, setError] = useState("");
+  const current = skillFor(card, selected);
+  if (!current?.image) return null;
+  const icon = <img src={current.image} alt="" draggable={false} />;
+  if (!choose) return <span className="slot-skill">{icon}</span>;
+  const multiple = card.skills.length > 1;
+  async function pick(id: string) {
+    if (saving) return;
+    setSaving(true);
+    try {
+      if (id !== current.id) await choose?.(id);
+      setOpen(false);
+    } catch (e) {
+      setError((e as Error).message);
+    } finally {
+      setSaving(false);
+    }
+  }
+  return (
+    <>
+      <button
+        type="button"
+        className="slot-skill"
+        aria-label={`${multiple ? "切换" : "查看"}主动技能 · ${card.name} · ${current.name}`}
+        aria-haspopup="dialog"
+        title={current.name}
+        disabled={disabled}
+        onClick={() => { setError(""); setOpen(true); }}
+      >
+        {icon}
+      </button>
+      {open && (
+        <Modal title={card.name + " · 主动技能"} onClose={() => !saving && setOpen(false)}>
+          <div className="slot-options">
+            {card.skills.map(skill => {
+              const rule = info[card.id]?.skills.find(s => s.id === skill.id);
+              const terms = skillTerms(card, skill, rule);
+              const active = skill.id === current.id;
+              const description = rule?.description || skill.description;
+              return (
+                <button key={skill.id} type="button" aria-pressed={active}
+                  disabled={saving} onClick={() => void pick(skill.id)}>
+                  <span>
+                    {skill.image && <img src={skill.image} alt="" />}
+                    <strong>{skill.name}</strong>
+                    {active && <small>已选</small>}
+                  </span>
+                  {terms && <small>{terms}</small>}
+                  {description.startsWith(skill.name + "：")
+                    ? description.slice(skill.name.length + 1) : description}
+                </button>
+              );
+            })}
+          </div>
+          {error && <p role="alert">{error}</p>}
+        </Modal>
+      )}
+    </>
+  );
+}
+
 export function CardDetails({
   card,
   selected,
@@ -112,12 +192,9 @@ export function CardInformation({
 }) {
   const data = info[card.id];
   const sections = data?.sections ?? [];
-  const index = Math.max(
-    0,
-    card.skills.findIndex((s) => s.id === selected),
-  );
-  const skill = card.skills[index],
+  const skill = skillFor(card, selected),
     rule = data?.skills.find((s) => s.id === skill?.id);
+  const terms = skill && skillTerms(card, skill, rule);
   return (
     <div className="prep-detail">
       <div className="prep-identity">
@@ -189,23 +266,7 @@ export function CardInformation({
                 compact
               />
             </div>
-            {card.type === "spell" ? (
-              <small>
-                主动槽法术可直接使用。先选技能再出牌，额外消耗 {rule?.cost ?? skill.cost ?? 0} 金币。
-              </small>
-            ) : rule && (
-              <small>
-                金币消耗{" "}
-                {rule.costByUse.length
-                  ? rule.costByUse.join(" → ") +
-                    (rule.unlimited ? "（封顶）" : "")
-                  : rule.cost}
-                　·　
-                {rule.group ? "本次编队" : "单个单位"}
-                {rule.unlimited ? "次数不限" : "最多 " + rule.uses + " 次"}
-                　·　冷却 {rule.cooldown} 秒
-              </small>
-            )}
+            {terms && <small>{terms}</small>}
             <p>{rule?.description || skill.description}</p>
             {rule?.attackTiming && (
               <p className="prep-skill-timing">{rule.attackTiming}</p>

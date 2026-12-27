@@ -22,7 +22,7 @@ try {
     assert.ok(response.ok(), await response.text());
     const room = await response.json();
     await page.goto("/play/rooms/" + room.id);
-    const slots = page.locator(".prep-slots button");
+    const slots = page.locator(".prep-slots button.prep-card");
     const pool = page.locator(".prep-pool");
     const search = page.getByRole("searchbox", { name: "搜索卡牌" });
     const ghost = page.locator(".prep-drag-ghost");
@@ -119,6 +119,22 @@ try {
     const expected = [...original];
     expected[0] = incoming.id;
     assert.deepEqual(await cards(), expected);
+    const icon = page.locator('[data-deck-slot="0"] .slot-skill');
+    assert.equal(await icon.locator("img").evaluate(el => getComputedStyle(el).borderRadius), "50%");
+    assert.equal(await icon.locator("img").getAttribute("src"), incoming.skills[1].image);
+    for (const skill of incoming.skills) {
+      if (mobile) await icon.tap();
+      else await icon.press("Enter");
+      await dialog.waitFor();
+      assert.equal(await page.locator(".prep-menu, .prep-drag-ghost").count(), 0);
+      const option = dialog.getByRole("button", { name: new RegExp("^" + skill.name) });
+      if (mobile) await option.tap();
+      else await option.click();
+      await dialog.waitFor({ state: "hidden" });
+      assert.ok(await icon.evaluate(el => el === document.activeElement));
+      assert.equal(await icon.locator("img").getAttribute("src"), skill.image);
+      assert.deepEqual(await cards(), expected);
+    }
     await search.fill("");
     assert.equal(
       await pool.locator('[data-card="' + original[0] + '"]').count(),
@@ -127,6 +143,9 @@ try {
     await drag(slots.nth(5), slots.nth(0));
     [expected[0], expected[5]] = [expected[5], expected[0]];
     assert.deepEqual(await cards(), expected);
+    assert.equal(await page.locator('[data-deck-slot="5"] .slot-skill').count(), 0);
+    const replacement = catalog.cards.find(c => c.id === expected[0]);
+    assert.equal(await icon.locator("img").getAttribute("src"), replacement.skills[0].image);
     await drag(slots.nth(5), pool);
     expected[5] = "";
     assert.deepEqual(await cards(), expected);

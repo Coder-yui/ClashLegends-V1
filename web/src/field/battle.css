@@ -507,13 +507,13 @@ body:has(.battle-layout) #root > header {
   background: url("/media/battle/coin.svg") center/contain no-repeat;
   font: bold max(8px, calc(17 * var(--u)))/1 system-ui;
 }
-.battle-layout .active-rune {
-  position: absolute;
-  right: calc(3 * var(--u));
-  top: calc(3 * var(--u));
+.battle-card > img.hand-skill {
+  inset: calc(3 * var(--u)) calc(3 * var(--u)) auto auto;
   width: calc(30 * var(--u));
+  height: auto;
   aspect-ratio: 1;
-  background: url("/media/battle/rune.webp") center/contain no-repeat;
+  border-radius: 50%;
+  box-shadow: 0 1px 4px #000c;
   pointer-events: none;
 }
 .battle-hand kbd {
@@ -998,8 +998,10 @@ main:has(> .recordings) { width: min(1040px, 92%); }
   border-color: #ffe58e;
   box-shadow: 0 0 0 calc(3 * var(--u)) #90601a, 0 0 calc(16 * var(--u)) #ffc655;
 }
-.battle-skills .spell-skill[aria-pressed="true"] .skill-uses,
-.battle-hand button[data-enhanced] .active-rune {
+.battle-skills .spell-skill[aria-pressed="true"] .skill-uses {
   color: #211604;
   background-color: #ffe58e;
+}
+.battle-hand button[data-enhanced] .hand-skill {
+  outline: max(1px, calc(2 * var(--u))) solid #ffe58e;
 }

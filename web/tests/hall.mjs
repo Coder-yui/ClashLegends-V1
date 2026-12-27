@@ -12,6 +12,15 @@ async function checkHall(width, height, mobile) {
     hasTouch: mobile,
   });
   await page.context().addCookies([{ name: "clash_account", value: "guest", url: baseURL }]);
+  await page.addInitScript(() => {
+    const key = "clashlegends.guest.v1";
+    if (!localStorage.getItem(key)) localStorage.setItem(key, JSON.stringify({
+      slot0: { name: "卡组 1", deck: {
+        cards: ["garen", "freeze", "xin", "tombstone", "ashe", "mirror", "teemo", "gnar"],
+        skills: { garen: "garen.decisive-strike" },
+      } },
+    }));
+  });
   const errors = [];
   page.on("pageerror", (e) => errors.push(e.message));
   page.setDefaultTimeout(15000);
@@ -124,9 +133,35 @@ async function checkHall(width, height, mobile) {
   await dialog.waitFor({ state: "hidden" });
   assert.ok(await focused(card), "Card details should restore focus to the inspected slot");
 
+  const skill = deck.locator(".slot-skill").first();
+  assert.equal(await deck.locator(".slot-skill").count(), 2);
+  const round = locator => locator.evaluate(el => {
+    const rect = el.getBoundingClientRect();
+    return Math.abs(rect.width - rect.height) < 1 && getComputedStyle(el).borderRadius === "50%";
+  });
+  assert.ok(await round(skill.locator("img")));
+  assert.equal(await skill.locator("img").getAttribute("src"), "/play/media/battle/garen_0.webp");
+  await activate(skill);
+  await checkDialog();
+  const judgment = dialog.getByRole("button", { name: /^审判/ });
+  assert.ok(await round(judgment.locator("img")));
+  assert.equal(await judgment.getAttribute("aria-pressed"), "false");
+  if (mobile) await judgment.tap();
+  else await judgment.press("Enter");
+  await dialog.waitFor({ state: "hidden" });
+  assert.ok(await focused(skill));
+  await page.reload();
+  await hall.waitFor();
+  assert.equal(await skill.locator("img").getAttribute("src"), "/play/media/battle/garen_1.webp");
+  await activate(deck.locator(".slot-skill").last());
+  await checkDialog();
+  assert.equal(await dialog.getByRole("button", {pressed: true, name: /^强化冰冻/}).count(), 1);
+  await activate(dialog.getByRole("button", { name: "关闭", exact: true }));
+
   if (mobile) await slot(4).tap();
   else await slot(4).press("Enter");
   await checkSlot(4);
+  assert.equal(await deck.locator(".slot-skill").count(), 0);
   assert.equal(await deck.getByRole("link", { name: /添加卡牌$/ }).count(), 8);
   await checkWidth();
   await activate(link("管理卡组"));

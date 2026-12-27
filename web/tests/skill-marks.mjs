@@ -45,6 +45,8 @@ try {
   const frames = pages.map(observe);
   await Promise.all(pages.map(p => p.goto("/play/matches/" + matchId)));
   const buttons = pages.map((p, side) => p.locator(".skill-slot").nth(side).locator("button[data-caster]"));
+  // An opening turret can expire while the other seat cycles its whole deck.
+  const inHand = pages.map(() => Promise.withResolvers());
   await Promise.all(pages.map(async (page, side) => {
     const hand = page.locator(".battle-hand button");
     const field = page.getByLabel("对战战场");
@@ -63,6 +65,13 @@ try {
     for (let i = 0; i < 5; i++) {
       const f = await until(f => f.started && !f.pending.length && f.gold >= f.costs[slot(f)]);
       const index = slot(f), deploy = f.hand[index] === card;
+      if (deploy) {
+        const icon = hand.nth(index).locator(".hand-skill");
+        assert.equal(await icon.getAttribute("src"), icons[side]);
+        assert.equal(await icon.evaluate(el => getComputedStyle(el).borderRadius), "50%");
+        inHand[side].resolve();
+        await inHand[1 - side].promise;
+      }
       const position = {x: box.width * (deploy ? .36 : .7), y: box.height * (deploy ? .72 : .6)};
       if (side) { await hand.nth(index).tap(); await field.tap({position}); }
       else { await hand.nth(index).click(); await field.click({position}); }

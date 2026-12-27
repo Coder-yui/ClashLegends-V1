@@ -59,6 +59,8 @@ try {
       const slot = hand >= 0 ? hand : f.costs.indexOf(Math.min(...f.costs));
       const button = page.locator(".battle-hand button").nth(slot);
       if (hand >= 0) {
+        const spell = catalog.cards.find(c => c.id === f.hand[slot]);
+        assert.equal(await button.locator(".hand-skill").getAttribute("src"), spell.skills[0].image);
         const toggle = page.locator('.spell-skill[data-hand="' + slot + '"]');
         await tap(toggle);
         await page.waitForSelector('.spell-skill[aria-pressed="true"]');
