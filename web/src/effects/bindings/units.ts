@@ -27,6 +27,7 @@ const {
 } = battleRules;
 
 export const unitEffectSockets: Record<string, string> = {
+  "fiddlesticks/channel": "Buffbone_Glb_Ground_Loc",
   "sun_disc/cast": "joint2",
   "xin_dash/buff": "Weapon_Main",
   "aatrox/empowered": "C_Buffbone_Glb_Center_Loc",
@@ -273,13 +274,13 @@ export const buffEffects: Record<string, string> = {
   soul_tentacle: "soul_tentacle/activation",
 };
 export const spawnEffects: Record<string, string> = {
-  void_gate: "void_gate/spawn",
   voidling: "malzahar/spawn",
   sand_soldier: "azir/spawn",
   shurima_guard: "azir/spawn",
 };
 // These births follow the unit's deployment clock and can be restored from a snapshot.
 export const deploymentEffects: Record<string, string> = {
+  void_gate: "void_gate/spawn",
   voidfish: voidfishBirth.system,
   voidfish_ranged: voidfishBirth.system,
   voidfish_ranged_army: voidfishBirth.system,
@@ -386,7 +387,7 @@ export const channelSystems: Record<string, string> = {
   fiddlesticks: "fiddlesticks/tether",
   scarecrow: "fiddlesticks/tether",
 };
-const sacrificeEffects = ["energy", "glow", "trail", "burst"].map(part => "void_spawn/" + part);
+const sacrificeEffects = ["energy", "glow", "burst"].map(part => "void_spawn/" + part);
 export const stagedSystems: Record<string, string[]> = {
   stellar_convergence: ["stellar_convergence/suction"],
   void_gate: ["void_gate/spit"],
@@ -411,7 +412,7 @@ export const stagedSystems: Record<string, string[]> = {
   malzahar: ["malzahar/portal_start", "malzahar/portal_end", "malzahar/grasp_zone", "malzahar/grasp_zone_red"],
   fiddlesticks: ["fiddlesticks/channel"],
   void_spawn: sacrificeEffects,
-  void_spawn_single: ["void_spawn/spawn", ...sacrificeEffects],
+  void_spawn_single: ["void_spawn/spawn", "void_spawn/trail", ...sacrificeEffects],
   daisy: ["ivern/slam"],
   demacian_standard: [
     "demacian_standard/fall",

@@ -18,6 +18,7 @@ export function animationClipEffects(rig: string, clip: string) {
 }
 
 const sharedRigs: Record<string, string> = {
+  fiddlesticks: "scarecrow",
   "jayce-alt": "jayce",
   nest_reksai: "reksai",
   olaf_single: "olaf",
@@ -27,9 +28,12 @@ export function animationEffectSystems(
   kind: string,
   skills: readonly string[],
 ) {
-  return Object.values(byRig[sharedRigs[kind] ?? kind] ?? {})
-    .filter((clip) => !clip.skill || skills.includes(clip.skill))
-    .flatMap((clip) => clip.events.map((event) => event.system));
+  return Object.entries(byRig[sharedRigs[kind] ?? kind] ?? {})
+    .filter(([name, clip]) => {
+      if (kind === "scarecrow" && name === "fiddlesticks_run") return skills.includes("scarecrow.dread-effigy");
+      return !clip.skill || skills.includes(clip.skill);
+    })
+    .flatMap(([, clip]) => clip.events.map((event) => event.system));
 }
 
 // Inspect one authored clip at a time. Simultaneous sockets in that clip share a pose.

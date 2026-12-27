@@ -158,6 +158,15 @@ for (const [kind, forms] of Object.entries(catalog.units)) {
               assert.equal(shown.clip, split ?? node.clip, label);
               assert.ok(Math.abs(shown.time - marker) < 0.001, label);
               assert.ok(shown.weight > .999 && shown.outgoing.every(o => o.weight < .001), label);
+              if (kind === "soul_tentacle") {
+                // The graph's ground sound starts while the arm still winds up.
+                // Measure the mixed pose independently of the configured marker.
+                const bones = rigged.bones();
+                for (const n of ["Tentacle7", "Tentacle10", "Tentacle13"]) {
+                  const [, y, z] = bones.get(n).elements.slice(12);
+                  assert.ok(Math.abs(y) < 30 * rigged.p.scale && z > 400 * rigged.p.scale, label + "/" + n);
+                }
+              }
               releases++;
             }
           }
@@ -168,6 +177,13 @@ for (const [kind, forms] of Object.entries(catalog.units)) {
   }
 }
 console.log(releases, "weighted GLB releases at constant and changing attack speeds");
+
+for (const kind of ["void_spawn", "void_spawn_single"]) {
+  const { p, player } = await rig(unit(kind));
+  const duration = player.actions.get(p.death.clip).getClip().duration;
+  assert.ok(p.death.holdEnd && p.death.ticks === Math.ceil(duration * 20),
+    kind + " ordinary death keeps the native body time, independent of particle tails");
+}
 
 let checks = 0;
 function compareBones(label, first, second) {

@@ -1,9 +1,10 @@
 import { type ModelPoint, type TargetPoint } from "../geometry/anchors";
 import { type EffectBody } from "./size/dimensions";
-import { Vector3, Mesh, type Object3D, type AnimationClip } from "three";
+import { Vector3, Mesh, type Object3D, type AnimationClip, type Quaternion } from "three";
 import type { ModelProfile } from "../motion/index";
 import type { Frame, Unit } from "../battle/frame";
 import type { BodyFade } from "./special/body-fade";
+import type { FlightPath } from "./particles/index";
 
 export interface Launch {
   form?: boolean;
@@ -16,6 +17,7 @@ export interface Launch {
 // Model callbacks read the final sampled pose for this frame.
 export interface EffectModels {
   pillars?: readonly { unit: Unit; death?: number; useModel: boolean }[];
+  tentacles?: readonly { unit: Unit; death?: number; ticks: number }[];
   standards?: readonly Unit[]; // Visible poles, including the sinking death pose.
   launches: Map<number, Launch>;
   bars: ReadonlyMap<number, number>;
@@ -30,9 +32,13 @@ export interface EffectModels {
   playing?: (
     id: number,
   ) =>
-    { clip?: string; time?: number; cycle?: number; profileAsset?: string; motionKey?: string } | undefined;
+    { clip?: string; time?: number; cycle?: number; profileAsset?: string; motionKey?: string; motionStart?: number } | undefined;
   modelPoint?: ModelPoint;
   releasedBody?: (shot: Frame["shots"][number]) => EffectBody | undefined;
+  voidBirthPose?: (profile: ModelProfile) => { offset: Vector3; first: Vector3 } | undefined;
+  entrancePath?: (unit: Unit, socket: string) => FlightPath | undefined;
+  leapImpact?: (source: Pick<Unit, "kind" | "team" | "radius">) =>
+    { body: EffectBody; height: number; rotation: Quaternion } | undefined;
 }
 
 export interface EffectFrame extends EffectModels {

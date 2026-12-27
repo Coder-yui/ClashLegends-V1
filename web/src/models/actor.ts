@@ -227,6 +227,15 @@ export class ActorModel {
     }
   }
   private effectMeshes?: Mesh[];
+  // IllaoiMinion's MatOverride is fully transparent. Keep the skinned
+  // source available to attached particles even when its own draw is off.
+  useTentacleAvatar(drawn: boolean) {
+    if (this.profile.asset !== "soul_tentacle") return;
+    for (const mesh of this.skinMeshes()) {
+      if (drawn && (this.surface === "normal" || this.surface === "hit")) mesh.layers.disable(0);
+      else mesh.layers.enable(0);
+    }
+  }
   skinMeshes() {
     if (!this.effectMeshes) {
       this.effectMeshes = [];
@@ -324,7 +333,7 @@ export class ActorModel {
   private readonly shieldRest?: Vector3;
   private sockets = new Map<string, Object3D>();
   socket(name: string) { return this.sockets.get(name.toLowerCase()); }
-  sacrificeOffset?: Vector3;
+  readonly sacrificeOffset?: Vector3;
   lastUnit?: Unit;
   death?: number;
   deathFollow?: ModelProfile["death"];
@@ -335,6 +344,7 @@ export class ActorModel {
     dock = false,
   ) {
     this.root = clone(asset.scene);
+    this.sacrificeOffset = asset.releaseSockets?.impact?.point;
     if (asset.nexusTrails) this.nexusTrails = new NexusTrails(asset.nexusTrails);
     if (asset.swordMask) this.passiveSword = passiveSwordMaterial(this.root, asset.swordMask, true);
     this.dockMaterials = dock ? applyDockStructureMaterials(this.root, profile) : [];

@@ -323,6 +323,10 @@ def profile(key, form, options):
         "casts": casts,
         "air": form.get("is_air", False),
     }
+    if form["asset"] == "void_spawn":
+        # The original proxy lives for the particle tail. Its mesh plays
+        # Death at native speed and disappears after 0.35 s.
+        result["death"].update(ticks=7, holdEnd=True)
     if "death_clip_end" in anim:
         result["death"]["clipEnd"] = anim["death_clip_end"]
     if "followup" in form:

@@ -312,6 +312,17 @@ pub fn audio_encounters(mut visit: impl FnMut(bool, &mut Workbench)) -> usize {
         scene.world.control(id, crate::Control::Freeze).unwrap();
         scene.step(2);
     });
+    // In a crowd these buildings usually transform and both beasts leap.
+    // Exercise their ordinary destruction sounds without any skill or tower.
+    for kind in ["queen_nest", "scarecrow", "void_spawn", "void_spawn_single"] {
+        run(&mut |scene| {
+            let id = scene.unit(kind, 0, pos);
+            scene.step(if kind == "scarecrow" { 45 } else { 25 });
+            let source = scene.target(pos - Point::new(0., 110.), 10000);
+            scene.damage(source, id, 9999);
+            scene.step(1);
+        });
+    }
     for kind in ["missfortune", "soul_tentacle", "tryndamere", "queen_nest"] {
         run(&mut |scene| {
             let id = scene.unit(kind, 0, pos);

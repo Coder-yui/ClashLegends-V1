@@ -455,6 +455,11 @@ def main():
 
     variants, profiles, unique = {}, [], {}
     for name, data in resolved.items():
+        if name.split("/")[0] in ("void_spawn", "void_spawn_single"):
+            # The jumper dies on takeoff. Both voices belong to the detached
+            # jump and survive the unit's same-step cancellation.
+            for phase in ("sacrifice:start", "sacrifice:impact"):
+                data["events"][phase]["owner"] = "result"
         if name.split("/")[0] == "mirror":
             data["events"] = mirror
         if name.split("/")[0] == "pantheon":

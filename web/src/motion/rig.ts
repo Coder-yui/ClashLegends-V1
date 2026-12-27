@@ -38,6 +38,7 @@ const overrides: Record<string, Partial<RigPolicy>> = {
   apex_turret: { release: "hand" },
   evolution_turret: { release: "hand" },
   jack_in_the_box: { release: "hand" },
+  thorn_spitter: { release: "hand" },
   gnar: { release: "hands" },
   "ranged-order": { release: "hand" },
   "ranged-chaos": { release: "hand", correction: "staff" },

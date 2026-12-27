@@ -3,6 +3,7 @@ import { pillarFieldRadius } from "../bindings/pillar-of-ice";
 import { StandardAura } from "./special/standard-aura";
 import { standardFlagScale, standardLanding } from "../bindings/demacian-standard";
 import { placeTap } from "./bindings/pantheon";
+import { fitTentacleArea } from "./bindings/tentacle";
 import { viewTeam } from "../battle/projection";
 import { discShieldRate, discSpawnSeconds } from "../bindings/sun-disc";
 import { estimatedBodyHeight, groundElevation } from "../geometry/model-height";
@@ -12,6 +13,7 @@ import { visibleSkill } from "../bindings/loadout";
 import battleRules from "../../../content/battle_rules.json" with { type: "json" };
 import { effectBody, worldPerParticleUnit, type EffectBody } from "./size/dimensions";
 import { profileFor, windupProgress } from "../motion/index";
+import { gateExit, voidBirth } from "../bindings/void-spawn";
 import { effectPhase, fixedEffectScale, gnarMiniScale, gnarMegaScale, ruleEffectScale, nativeAreaRadius, voidfishBirth, haymakerNearEdge, haymakerScale } from "./size/calibration";
 import { Vector3, type Object3D } from "three";
 import { restorationDuration } from "./special/restoration-heal";
@@ -41,7 +43,7 @@ import { ticksPerSecond } from "../battle/time";
 import type { EffectFrame } from "./frame";
 import { EffectScene, up, voidfishBirthStart } from "./scene";
 
-const { soul_tentacle, jayce: jayceRules, jinx: jinxRules } = battleRules;
+const { jayce: jayceRules, jinx: jinxRules } = battleRules;
 
 const jayceSkillTicks = jayceRules.active_skills[0].duration * ticksPerSecond;
 function rewind(scene: EffectScene,
@@ -167,6 +169,22 @@ const pillarMesh = new Set(["ice_pillar"]);
 
 export function updateUnits(scene: EffectScene, input: EffectFrame) {
   const { frame, tick, units, unitBodies, anchor, socket, model, playing, pointAt, controlsOnly } = input;
+  // The avatar follows the death pose. The fixed base stops producing new
+  // particles and plays its final three seconds over the dying body's clip.
+  if (!controlsOnly && input.tentacles) for (const { unit, death, ticks } of input.tentacles) {
+    const start = unit.deployStart ?? 0;
+    for (const name of ambientEffects.soul_tentacle) {
+      const entry = scene.place("unit/" + unit.id + "/" + name, name, start, 0.4,
+        unit, unit.facing, frame, anchor(unit.id)?.y ?? 0, true);
+      if (!entry) continue;
+      entry.owner = unit.id;
+      if (name === "soul_tentacle/base_active" && death !== undefined) {
+        entry.cutoff = (death - start) / ticksPerSecond;
+        entry.sampleAge = entry.cutoff + 3 * (tick - death) / ticks;
+        entry.lingerAtRest = true;
+      }
+    }
+  }
   // The pillar is itself a PlagueBlock emitter. Continue the deploy instance
   // through the sinking pose, including on a replay restored without a death cue.
   if (!controlsOnly && input.pillars) for (const { unit, death, useModel } of input.pillars) {
@@ -300,6 +318,12 @@ export function updateUnits(scene: EffectScene, input: EffectFrame) {
         radius / nativeAreaRadius.gwenMist, center, scene.facing(u.team), frame, 0, true);
     }
     if (stasis || controlsOnly) continue;
+    if (u.kind === "void_gate" && u.deployStart !== undefined &&
+        tick < u.deployStart + systems["void_gate/spawn"].duration * ticksPerSecond) {
+      // Deployment can outlive the event window. Sampling stops emission
+      // on readyTick and removes the surviving particles on destruction.
+      attach("void_gate/spawn", u.deployStart, worldPerParticleUnit, false);
+    }
     if (u.kind === "sun_disc") {
       const born = u.deployStart ?? 0, ready = u.readyTick ?? born;
       const scale = artScales.sun_disc * 40;
@@ -385,29 +409,39 @@ export function updateUnits(scene: EffectScene, input: EffectFrame) {
     const pose = playing?.(u.id);
     const clip = pose?.clip && animationClipEffects(pose.profileAsset ?? u.kind, pose.clip);
     // The gate's single child plays VoidSpawn_Spawn (34 frames at 30 fps).
-    // Chest dust follows the jump; the splat samples its overhead XZ once at frame 18.
+    // Chest dust follows the jump. The splat samples the overhead socket once at frame 18.
     if (u.kind === "void_spawn_single" && u.deployStart !== undefined && u.readyTick !== undefined) {
       const born = u.deployStart, ready = u.readyTick;
-      const duration = 34 / 30;
-      const age = pose?.clip === "VoidSpawn_Spawn_anm" && pose.time !== undefined
+      const { duration } = voidBirth;
+      const age = pose?.clip === voidBirth.clip && pose.time !== undefined
         ? pose.time : duration + (tick - ready) / ticksPerSecond;
       if (age >= 0 && age < duration + 0.4 && (u.visual?.poseStop ?? -1) < born) {
         const trail = attach("void_spawn/trail", born, artScales.void_spawn * 40, true, 0, "Thorax");
         if (trail) {
+          trail.flight ??= input.entrancePath?.(u, "Thorax");
           trail.cutoff = duration;
+          trail.actionOwner = u.id;
+          trail.stop = ready + .4 * ticksPerSecond;
           trail.sampleAge = age;
         }
       }
-      const splatTick = born + (ready - born) * 18 / 34;
+      const splatTick = born + (ready - born) * voidBirth.seconds / duration;
       const splatKey = "spawn-splat/" + u.id;
       const birth = u.visual?.voidBirthOrigin ?? (tick < ready ? u : undefined);
-      if (birth && age >= 0.6 && age < 2.8 && !scene.instances.has(splatKey) && (u.visual?.poseStop ?? -1) < born) {
-        // VoidSpawn_Spawn frame 18, C_Buffbone_Glb_Overhead_Loc in the
-        // exported body measures (0, 1.68046882, 0.253710948) in model space.
-        // A seek after the child turned or walked still needs the entrance pose.
-        const facing = scene.facing(u.team);
-        const landing = { x: birth.x, y: birth.y + facing.y * 0.253710948 * profileFor(u, tick, scene.seat)!.scale };
-        const splat = scene.place(splatKey, "void_spawn/spawn", splatTick, artScales.void_spawn * 40, landing, facing, frame, 0.6);
+      const profile = birth && age >= voidBirth.seconds && age < 2.8 && !scene.instances.has(splatKey)
+        && (u.visual?.poseStop ?? -1) < born && profileFor(u, tick, scene.seat);
+      const marker = profile && input.voidBirthPose?.(profile);
+      if (birth && profile && marker) {
+        // Use the entrance pose even after the creature has turned, grown or moved.
+        const { offset, first } = marker;
+        const gate = u.visual?.voidGateOrigin;
+        const exit = gate && gateExit(gate, birth, first, profile.scale, voidBirth.seconds / duration);
+        const facing = exit?.facing ?? scene.facing(u.team);
+        const landing = {
+          x: (exit ?? birth).x + facing.y * offset.x + facing.x * offset.z,
+          y: (exit ?? birth).y + facing.y * offset.z - facing.x * offset.x,
+        };
+        const splat = scene.place(splatKey, "void_spawn/spawn", splatTick, artScales.void_spawn * 40, landing, facing, frame, offset.y);
         if (splat) {
           splat.sizeOwner = u.id;
           splat.stop = ready + (2.8 - duration) * ticksPerSecond;
@@ -430,12 +464,19 @@ export function updateUnits(scene: EffectScene, input: EffectFrame) {
         const old = scene.instances.get(key);
         // A channel can interrupt recovery long enough for the emitter to
         // expire. Frame-zero and clip-timed effects share the swing seed.
-        const born = old?.start ?? (swing && (!mark.frame || mark.scaleTime) && !mark.loop
+        // Frame-zero systems live across strides. On seek, the clip's local
+        // time may have wrapped (run) or be compressed (deployment).
+        const clipStart = !mark.frame && !mark.loop
+          ? motion === "deploy" ? u.deployStart ?? pose.motionStart : motion === "run" ? pose.motionStart : undefined
+          : undefined;
+        const born = old?.start ?? clipStart ?? (swing && (!mark.frame || mark.scaleTime) && !mark.loop
           ? swing.start : tick - elapsed * ticksPerSecond);
         const entry = attach(mark.system, born, worldPerParticleUnit, true, 0, mark.bone, generation);
         if (!entry) continue;
         entry.seen = true;
         entry.sampleAge = mark.scaleTime ? elapsed : (tick - born) / ticksPerSecond;
+        if (mark.system === "fiddlesticks/respawn_soul" && mark.bone)
+          entry.flight ??= input.entrancePath?.(u, mark.bone);
         // The last sword overlay particle stays skinned while its life curve finishes.
         if (mark.system === "aatrox/passive_sheathe") entry.lingerAtRest = true;
         entry.animation = { lastTick: tick, finish: !!mark.finish, bone: mark.bone };
@@ -741,34 +782,13 @@ export function updateUnits(scene: EffectScene, input: EffectFrame) {
     if (
       u.kind === "soul_tentacle" &&
       u.attack &&
+      !u.attack.released &&
       tick >= u.attack.start &&
-      tick < u.attack.end
+      tick < u.attack.release
     ) {
-      const slam = tick >= u.attack.release,
-        ally = u.team === scene.seat;
-      const system = slam
-        ? "slam"
-        : ally
-          ? "indicator_blue"
-          : "indicator_red";
-      const halfLength = slam ? 517.5 : ally ? 506 : 540.5;
-      const entry = attach(
-        "soul_tentacle/" + system,
-        slam ? u.attack.release : u.attack.start,
-      );
-      if (entry) {
-        const z = soul_tentacle.fixed_attack_length / (2 * halfLength);
-        (entry.axes ??= new Vector3()).set(
-          soul_tentacle.fixed_attack_width / (slam ? 500 : ally ? 240 : 280),
-          0.4,
-          z,
-        );
-        entry.position.add(
-          scene.delta
-            .set(0, 0, (halfLength - (slam ? 430 : 460)) * z)
-            .applyQuaternion(entry.rotation),
-        );
-      }
+      const system = u.team === scene.seat ? "indicator_blue" : "indicator_red";
+      const warning = attach("soul_tentacle/" + system, u.attack.start);
+      if (warning) fitTentacleArea(scene, warning);
     }
     if (u.kind === "reksai" || u.kind === "enraged_reksai") {
       const nestSpawn = u.kind === "enraged_reksai";
@@ -851,6 +871,7 @@ export function updateUnits(scene: EffectScene, input: EffectFrame) {
       }
     }
     for (const name of ambientEffects[u.kind] ?? []) {
+      if (u.kind === "soul_tentacle" && input.tentacles) continue;
       const start = u.deployStart ?? 0;
       if (u.kind === "powder_keg") {
         if (name === ambientEffects.powder_keg[side] && tick >= start && u.hp > 0)
@@ -867,9 +888,14 @@ export function updateUnits(scene: EffectScene, input: EffectFrame) {
     if (u.visual?.buff && buffEffects[u.kind]) {
       const sys = buffEffects[u.kind];
       if (sys === "xin_dash/buff") attach(sys, u.castStart);
-      else if (sys === "thorn_spitter/buff" || sys === "soul_tentacle/activation" || sys === "aftershock/native/Buff") {
+      else if (sys === "soul_tentacle/activation") {
+        // fireLine is a single opening flash. The body keeps its own avatar.
+        const start = u.visual.skillBuffStart;
+        if (start != null && tick < start + systems[sys].duration * ticksPerSecond)
+          attach(sys, start, 0.4, false);
+      } else if (sys === "thorn_spitter/buff" || sys === "aftershock/native/Buff") {
         if (u.visual.skillBuffStart != null) attach(sys, u.visual.skillBuffStart);
-      } else attach(sys, since(sys));
+      } else attach(sys, u.visual.skillBuffStart ?? u.castStart);
     }
     // Repair is this turret's only cast. Its zero-length lock never exposes
     // u.skill in match snapshots, and equippedSkill is workbench-only.

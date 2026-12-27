@@ -79,6 +79,7 @@ export class AnimationPlayer {
     const duration = animation?.getClip().duration;
     return {
       motionKey: this.key,
+      motionStart: this.previousMotion?.start,
       clip: animation?.getClip().name,
       time: animation?.time,
       cycle: duration && this.key === "run" ? Math.floor(this.loopTime / duration) : 0,

@@ -1,3 +1,4 @@
+import { voidImpact } from "../bindings/void-spawn";
 import { placeTap, recordedTapDirection } from "./bindings/pantheon";
 import { placeTowerDisable, towerDisableSystem } from "./bindings/medium-lightning";
 import type { Spell } from "./bindings/spells";
@@ -205,30 +206,29 @@ export function applyCue(scene: EffectScene, event: BattleEvent, input: EffectFr
       );
     }
     if (d.phase === "sacrifice:impact") {
-      const burst = scene.placeHit(d.source.owner,
-        "burst/" + event.seq,
-        "void_spawn/burst",
-        event.tick,
-        worldPerParticleUnit,
-        d.position,
-        scene.facing(team),
-        frame,
-      );
-      const leap = frame.effectPaths?.find(
-        (p) =>
-          p.kind === "sacrifice" &&
-          p.target === d.source.owner &&
-          p.impact === event.tick &&
-          Math.hypot(
-            p.path.at(-1)!.x - d.position.x,
-            p.path.at(-1)!.y - d.position.y,
-          ) < 0.001,
-      );
-      const joint = leap && socket?.(leap.owner, "Buffbone_Glb_Channel_Loc");
-      if (burst && leap) burst.sizeOwner = leap.owner;
-      if (burst && joint) {
+      // Keep the burst on the original launcher's channel, even on a miss.
+      // Older events named the building as owner and lacked a released pose.
+      const { radius, target } = data as { radius?: number; target?: number | null };
+      const leap = frame.effectPaths?.find(p => p.kind === "sacrifice" && p.impact === event.tick &&
+        (radius !== undefined ? p.owner === d.source.owner : p.target === d.source.owner &&
+          Math.hypot(p.path.at(-1)!.x - d.position.x, p.path.at(-1)!.y - d.position.y) < .001));
+      const burst = scene.place("burst/" + event.seq, "void_spawn/burst", event.tick,
+        worldPerParticleUnit, d.position, d.direction ?? scene.facing(team), frame);
+      if (!burst) return;
+      if (target != null) burst.hitReceiver = target;
+      const joint = leap && socket?.(leap.owner, voidImpact.socket);
+      if (leap && joint) {
+        burst.sizeOwner = leap.owner;
         joint.getWorldPosition(burst.position);
         joint.getWorldQuaternion(burst.rotation);
+      } else if (radius !== undefined) {
+        // A late paint or a replay baseline may have no body left to sample.
+        const impact = input.leapImpact?.({ kind: d.source.kind, team, radius });
+        if (impact) {
+          burst.sizeBody = impact.body;
+          burst.position.y = impact.height;
+          burst.rotation.multiply(impact.rotation);
+        }
       }
     }
     const phase = phaseEffects[d.source.kind]?.[d.phase];
@@ -317,15 +317,20 @@ export function applyCue(scene: EffectScene, event: BattleEvent, input: EffectFr
     }
   } else if (kind === "summoned") {
     const { source } = data as { source: number };
-    const gate = actor(source);
+    const gate = actor(source) ?? event.effectSource;
     if (gate?.kind === "void_gate") {
       // The two children of Void Burst share a single Spit animation.
       const spit = scene.place("spit/" + source + "/" + event.tick, "void_gate/spit",
         event.tick, 0.4, gate, gate.facing, frame);
-      if (spit) spit.owner = source;
+      if (spit) {
+        spit.owner = source;
+        // An ordinary wave ends with the gate. Void Burst fires on the
+        // destruction step itself and shares a single detached spit.
+        if (!event.effectSource) spit.actionOwner = source;
+      }
     }
   } else if (kind === "spawned" || kind === "died") {
-    const unit = actor(Number(data));
+    const unit = actor(Number(data)) ?? event.effectSource;
     const system =
       unit && (kind === "died" ? deathEffects : spawnEffects)[unit.kind];
     if (
@@ -349,7 +354,8 @@ export function applyCue(scene: EffectScene, event: BattleEvent, input: EffectFr
       );
       if (spawned && system.startsWith("void_gate/")) spawned.owner = unit.id;
       if (spawned && system === "void_spawn/death") {
-        socket?.(unit.id, "Buffbone_Glb_Channel_Loc")?.getWorldPosition(spawned.position);
+        socket?.(unit.id, voidImpact.socket)?.getWorldPosition(spawned.position);
+        if (!input.unitBodies.has(unit.id)) spawned.sizeBody = input.leapImpact?.(unit)?.body;
       }
       if (spawned && system === "azir/spawn") {
         // Both spawned soldier rigs play 1.8 seconds of dust at the entrance.

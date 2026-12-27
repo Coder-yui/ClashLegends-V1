@@ -64,6 +64,7 @@ export function sampleInstances(scene: EffectScene, input: EffectFrame) {
       !(item.name === jinxPassive.streaks && item.cutoff !== undefined);
     const groundOnly = masked && item.hitReceiver !== undefined && contactAnchor(item.name) === "world";
     const expired =
+      item.name === "soul_tentacle/base_active" ? !item.seen :
       item.walk ? item.cutoff !== undefined && age >= item.cutoff + slowLifetime :
       item.cutoff !== undefined
         ? age >= (item.animation ? duration : Math.min(

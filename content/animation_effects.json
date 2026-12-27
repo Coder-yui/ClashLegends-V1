@@ -96,6 +96,11 @@
     "Attack1_BASE": {"fps": 60.0, "events": [{"system": "sand_soldier/anim_soldier_cast1_sound"}]},
     "Attack2_BASE": {"fps": 60.0, "events": [{"system": "sand_soldier/anim_soldier_cast2_sound"}]}
   },
+  "scarecrow": {
+    "fiddlesticks_respawn": {"fps": 30, "events": [{"system": "fiddlesticks/respawn_soul", "bone": "Demon_Soul", "scaleTime": true}]},
+    "fiddlesticks_run": {"fps": 30, "events": [{"system": "fiddlesticks/hand_sparks", "bone": "R_Buffbone_Glb_Hand_Loc"}]},
+    "fiddlesticks_spell2_channel": {"fps": 30, "events": [{"system": "fiddlesticks/tendrils", "bone": "C_Buffbone_Glb_Chest_Loc", "scaleTime": true}, {"system": "fiddlesticks/healing_sparks", "bone": "C_Buffbone_Glb_Center_Loc", "scaleTime": true}]}
+  },
   "scuttle_crab": {
     "Crab_Spawn": {"fps": 30, "events": [{"system": "scuttle_crab/spawn", "bone": "C_Buffbone_Glb_Center_Loc", "finish": true}]},
     "Run": {"fps": 50, "events": [{"system": "scuttle_crab/foot", "bone": "Buffbone_Cstm_R_Foot", "finish": true, "loop": true}, {"system": "scuttle_crab/foot", "bone": "Buffbone_Cstm_L_Foot", "finish": true, "loop": true}]}

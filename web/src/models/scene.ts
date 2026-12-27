@@ -1,6 +1,7 @@
 import { ticksPerSecond, tickMs } from "../battle/time.ts";
 import { rewindHidesBody } from "../battle/status-effects";
 import { standardLanding } from "../bindings/demacian-standard";
+import { gateExit, voidImpact } from "../bindings/void-spawn";
 import { reusesRig } from "../motion/rig.ts";
 import { restoreMotion, type MotionHistory } from "../motion/history";
 import { visibleSkill } from "../bindings/loadout";
@@ -30,10 +31,12 @@ import { enableStructureShadows } from "./surfaces.ts";
 import { type ModelAsset, ModelResources } from "./assets.ts";
 import { ActorModel } from "./actor.ts";
 import { blastHeight, withBeamTails } from "../effects/special/apex-artillery";
+import { entrancePath } from "../effects/special/entrance-path";
 import { discReleaseSocket } from "./player.ts";
 
 const animatedMuzzles = new Set([
   "gnar", "siege_minion", "ranged_minion", "sun_disc", "apex_turret", "evolution_turret", "jack_in_the_box",
+  "thorn_spitter",
 ]);
 
 export class BattleModels {
@@ -253,29 +256,39 @@ export class BattleModels {
     return actor;
   }
 
+  private resizeBody(actor: ActorModel, id: number, body: Pick<Unit, "kind" | "radius" | "alternateForm">) {
+    actor.resize(body);
+    if (this.effectBodies.get(id) !== actor.effectBody) {
+      this.effectBodies.set(id, actor.effectBody);
+      this.resized.add(id);
+    }
+  }
+
   private place(actor: ActorModel, u: Unit, frame: Frame, tick: number) {
     const { width, height } = frame.map;
     const sign = this.me ? -1 : 1;
-    actor.resize(u);
-    if (this.effectBodies.get(u.id) !== actor.effectBody) {
-      this.effectBodies.set(u.id, actor.effectBody);
-      this.resized.add(u.id);
-    }
+    this.resizeBody(actor, u.id, u);
     actor.placeFlight(u, tick);
     actor.root.visible = u.kind === "demacian_standard"
       ? tick >= standardLanding(u)
       : !rewindHidesBody(u, tick);
+    const gate = u.visual?.voidGateOrigin;
+    const first = gate && this.load(actor.profile)?.releaseSockets?.thorax;
+    const exit = gate && first && u.deployStart !== undefined && u.readyTick !== undefined && tick < u.readyTick
+      ? gateExit(gate, u.visual?.voidBirthOrigin ?? u, first, actor.profile.scale,
+        (tick - u.deployStart) / (u.readyTick - u.deployStart)) : undefined;
+    const facing = exit?.facing ?? u.facing;
     actor.root.position.set(
-      sign * (u.x - width / 2),
+      sign * ((exit ?? u).x - width / 2),
       actor.elevation,
-      sign * (u.y - height / 2),
+      sign * ((exit ?? u).y - height / 2),
     );
     actor.root.rotation.y =
       (actor.profile.fixedFacing
         ? u.team === this.me
           ? Math.PI
           : 0
-        : Math.atan2(sign * u.facing.x, sign * u.facing.y)) +
+        : Math.atan2(sign * facing.x, sign * facing.y)) +
       (actor.profile.yaw ?? 0);
   }
 
@@ -351,7 +364,10 @@ export class BattleModels {
         attack: null, skill: null, target: null, ...last,
       };
       const profile = profileFor(unit, tick, this.me);
-      if (!profile || (death && !profile.followup && tick >= death[0] + profile.death.ticks)) {
+      // Older paths have no pose. Keep the departed actor's launch scale
+      // until the jump ends, even after the short ordinary death clip.
+      const jumping = death && frame.effectPaths?.some(p => p.kind === "sacrifice" && p.owner === id);
+      if (!profile || (death && !jumping && !profile.followup && tick >= death[0] + profile.death.ticks)) {
         delete this.pendingMotion[id];
         continue;
       }
@@ -384,7 +400,13 @@ export class BattleModels {
       this.seq = event.seq;
       if (event.fact.kind === "died") {
         const actor = this.actors.get(Number(event.fact.data));
-        if (actor) actor.death = event.tick;
+        if (actor) {
+          // An interrupted entrance has no more model offset. Death and its
+          // detached explosion share the body's last public location.
+          if (actor.lastUnit?.visual?.voidGateOrigin && event.effectSource)
+            this.place(actor, { ...actor.lastUnit, ...event.effectSource, visual: undefined }, frame, event.tick);
+          actor.death = event.tick;
+        }
       }
       const data = event.fact.data;
       if (event.fact.kind === "damage") {
@@ -611,6 +633,7 @@ export class BattleModels {
     let discBases: Pick<Unit, "x" | "y">[] | undefined;
     let standards: Unit[] | undefined;
     let pillars: { unit: Unit; death?: number; useModel: boolean }[] | undefined;
+    let tentacles: { unit: Unit; death?: number; ticks: number }[] | undefined;
     for (const path of frame.effectPaths ?? []) {
       if (!["apex_turret", "voidmite", "gold_ward", "powder_keg", "inhibitor", "nexus", "sun_disc"].includes(path.kind) ||
           !path.pose || tick < path.start || (path.kind !== "nexus" && tick >= path.pose.cast_end)) continue;
@@ -658,6 +681,7 @@ export class BattleModels {
       // Let final hits settle while the last simulation step is held.
       actor.updateSurface(deathTick, live, this.me, this.effects.quality !== "off");
       if (leap) {
+        if (leap.pose) this.resizeBody(actor, id, { kind: leap.sourceKind ?? "void_spawn", radius: leap.pose.radius });
         actor.root.visible = tick < leap.impact;
         actor.death = undefined;
         const a = leap.path[0],
@@ -675,23 +699,15 @@ export class BattleModels {
           clip: actor.profile.attacks[0].clip,
           start: leap.start,
           end: leap.impact,
-          clipEnd: 23 / 30,
+          clipEnd: voidImpact.seconds,
           blend: 0,
         };
-        if (!actor.sacrificeOffset) {
-          actor.sample(motion, leap.impact, false);
-          actor.sacrificeOffset =
-            actor
-              .socket("Buffbone_Glb_Channel_Loc")
-              ?.getWorldPosition(new Vector3())
-              .sub(actor.root.position) ?? new Vector3();
-        }
+        const offset = this.vector.copy(actor.sacrificeOffset!).multiplyScalar(actor.root.scale.x * progress)
+          .applyQuaternion(actor.root.quaternion);
         actor.root.position.set(
-          sign * (a.x + (b.x - a.x) * progress - width / 2) -
-            actor.sacrificeOffset.x * progress,
+          sign * (a.x + (b.x - a.x) * progress - width / 2) - offset.x,
           actor.elevation,
-          sign * (a.y + (b.y - a.y) * progress - height / 2) -
-            actor.sacrificeOffset.z * progress,
+          sign * (a.y + (b.y - a.y) * progress - height / 2) - offset.z,
         );
         actor.sample(motion, tick, false);
         continue;
@@ -741,6 +757,9 @@ export class BattleModels {
         if (actor.root.visible && actor.lastUnit) (standards ??= []).push(actor.lastUnit);
       }
       const death = actor.deathFollow ?? actor.profile.death;
+      if (actor.profile.asset === "soul_tentacle" && actor.lastUnit &&
+          (live || (actor.death !== undefined && deathTick < actor.death + death.ticks)))
+        (tentacles ??= []).push({ unit: live ?? actor.lastUnit, death: actor.death, ticks: death.ticks });
       const u = units.get(id);
       if (
         actor.death !== undefined &&
@@ -786,7 +805,7 @@ export class BattleModels {
         if (actor.structureShadowChanged()) this.renderer.shadowMap.needsUpdate = true;
       }
     }
-    return { discBases, standards, pillars };
+    return { discBases, standards, pillars, tentacles };
   }
 
   private updateLaunches(frame: Frame, units: ReadonlyMap<number, Unit>, tick: number) {
@@ -838,7 +857,7 @@ export class BattleModels {
       if (tick - launch.tick > 3 && !anchoredShots.has(id)) this.launches.delete(id);
   }
 
-  private updateAttachments(frame: Frame, deployed: Unit[], deathTick: number, { standards, pillars }: Pick<EffectModels, "standards" | "pillars">) {
+  private updateAttachments(frame: Frame, deployed: Unit[], deathTick: number, { standards, pillars, tentacles }: Pick<EffectModels, "standards" | "pillars" | "tentacles">) {
     // HUD marks sample the same pose as their 3D contact effects.
     for (const u of deployed) {
       if (!u.visual?.blind) continue;
@@ -848,7 +867,7 @@ export class BattleModels {
       });
     }
     this.effects.render(frame, deathTick, {
-      standards, pillars,
+      standards, pillars, tentacles,
       launches: this.launches,
       bars: this.bars,
       unitBodies: this.effectBodies,
@@ -866,6 +885,48 @@ export class BattleModels {
       model: (id) => this.actors.get(id)?.root,
       playing: (id) => this.actors.get(id)?.playing(),
       modelPoint: (id, slot, out) => this.actors.get(id)?.bodyPoint(slot, out),
+      entrancePath: (unit, name) => {
+        const actor = this.actors.get(unit.id);
+        const profile = actor?.profile;
+        if (!profile?.deploy) return;
+        const asset = this.load(profile);
+        const socket = asset?.scene.getObjectByName(name);
+        const clip = asset?.animations.find(a => a.name === profile.deploy);
+        if (!asset || !socket || !clip) return;
+        const gate = unit.visual?.voidGateOrigin;
+        const landing = unit.visual?.voidBirthOrigin ?? unit;
+        const first = asset.releaseSockets?.thorax;
+        const sign = this.me ? -1 : 1;
+        const { width, height } = frame.map;
+        const forward = this.effects.facing(unit.team);
+        const scale = profile.scale;
+        const elevation = groundElevation(profile);
+        return entrancePath(clip, asset.scene, socket, (progress, matrix) => {
+          const exit = gate && first && gateExit(gate, landing, first, scale, progress);
+          const { x, y } = exit ?? landing;
+          const face = exit?.facing ?? forward;
+          matrix.makeRotationY(Math.atan2(sign * face.x, sign * face.y) + (profile.yaw ?? 0));
+          matrix.scale(this.vector.setScalar(scale));
+          matrix.setPosition(sign * (x - width / 2), elevation, sign * (y - height / 2));
+        });
+      },
+      voidBirthPose: profile => {
+        const sockets = this.load(profile)?.releaseSockets;
+        if (!sockets?.birth || !sockets.thorax) return;
+        const offset = this.vector.copy(sockets.birth).multiplyScalar(profile.scale);
+        offset.y += groundElevation(profile);
+        return { offset, first: sockets.thorax };
+      },
+      leapImpact: (source) => {
+        const profile = profileFor(source)!;
+        const asset = this.load(profile);
+        const impact = asset?.releaseSockets?.impact;
+        if (!asset || !impact) return;
+        const growth = bodyGrowth(source);
+        const body = effectBody(profile.asset, asset.bounds.max.y - asset.bounds.min.y, profile.scale, growth);
+        const height = groundElevation(profile) + impact.point.y * profile.scale * growth;
+        return { body, height, rotation: impact.rotation };
+      },
       releasedBody: shot => {
         if (shot.releaseRadius === undefined) return;
         const source = { kind: shot.sourceKind, team: shot.team, alternateForm: shot.form, radius: shot.releaseRadius };
@@ -874,6 +935,10 @@ export class BattleModels {
         if (profile && bounds) return effectBody(profile.asset, bounds.max.y - bounds.min.y, profile.scale, bodyGrowth(source));
       },
     });
+    for (const { unit } of tentacles ?? []) {
+      const skin = this.effects.instances.get("unit/" + unit.id + "/soul_tentacle/avatar")?.actor;
+      this.actors.get(unit.id)?.useTentacleAvatar(!!skin?.drawn);
+    }
     for (const id of this.effectBodies.keys()) if (!this.actors.has(id)) this.effectBodies.delete(id);
   }
 

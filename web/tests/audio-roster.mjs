@@ -160,6 +160,15 @@ try {
     for (const kind of ["nest_reksai", "enraged_reksai"])
       assert(!profileForSound(kind, team).events["deploy:start"]);
     assert(profileForSound("reksai", team).events["deploy:start"]);
+    for (const kind of ["void_spawn", "void_spawn_single"]) {
+      const events = profileForSound(kind, team).events;
+      for (const phase of ["sacrifice:start", "sacrifice:impact"]) {
+        const sound = { kind, team, phase, owner: 18, key: 40 };
+        assert.equal(events[phase].owner, "result");
+        assert.deepEqual(soundEvents(sound, team), []);
+        assert.deepEqual(soundEvents({ ...sound, released: true }, team).map(s => s.name), [phase]);
+      }
+    }
     // The moving loop and trail must reach the same bend on a late first frame.
     const tunnel = { kind: "reksai", owner: 48, start: 5, impact: 20, end: 80,
       path: [{ x: 100, y: 100 }, { x: 160, y: 180 }, { x: 160, y: 180 }, { x: 130, y: 220 }] };
@@ -235,8 +244,13 @@ try {
           for (const id of spec.pool) observedClips.add(id);
         }
   }
-  // These native definitions are inherited by the alternate profile. Deployment
-  // happens in base form, and only cannon-form Jayce can start Hyper Charge.
+  // Shared definitions do not imply two possible triggers. The one-way
+  // effigy switch is already in mobile form in the cast step's snapshot.
+  for (const team of [0, 1]) {
+    assert.deepEqual(profileForSound("scarecrow", team).events["active:cast"],
+      profileForSound("scarecrow", team, true).events["active:cast"]);
+    assert.ok(sounds.some(s => s.kind === "scarecrow" && s.phase === "active:cast" && s.form && s.team === team));
+  }
   const inherited = new Set(
     [
       ["aatrox", "deploy:voice"],
@@ -245,6 +259,7 @@ try {
       ["jayce", "burst:start"],
     ].map(([kind, cue]) => kind + "/" + c.variants[kind + "/1/0"] + "/" + cue),
   );
+  inherited.add("scarecrow/" + c.variants["scarecrow/0/0"] + "/active:cast");
   const missingLive = [];
   let total = 0,
     matched = 0;
@@ -257,7 +272,7 @@ try {
       if (inherited.has(key)) {
         assert.ok(
           !observed.has(name),
-          "Unexpected repeat in alternate form: " + key,
+          "Unexpected trigger in the other form: " + key,
         );
       } else if (
         !observed.has(name) &&

@@ -1,4 +1,5 @@
 import { burrowFlight } from "../bindings/reksai";
+import { voidImpact } from "../bindings/void-spawn";
 import { viewTeam } from "../battle/projection";
 import { discDeathRate } from "../bindings/sun-disc";
 import { groundElevation } from "../geometry/model-height";
@@ -241,6 +242,8 @@ export function renderPath(scene: EffectScene,
     }
   } else if (path.kind === "sacrifice") {
     if (tick >= impact) return;
+    // TurretAttack1 has only these two attachments before TurretDeath.
+    // The channel joint moves to the building early. It is not a trail.
     for (const [particle, bone] of [
       ["energy", "C_Buffbone_Glb_Overhead_Loc"],
       ["glow", "Buffbone_Glb_Weapon_1"],
@@ -251,22 +254,9 @@ export function renderPath(scene: EffectScene,
       if (e) {
         e.sizeOwner = path.owner;
         joint.getWorldPosition(e.position);
-        e.sampleAge = (23 / 30) * progress;
+        e.sampleAge = voidImpact.seconds * progress;
       }
     }
-    const point = {
-      x: from.x + (to.x - from.x) * progress,
-      y: from.y + (to.y - from.y) * progress,
-    };
-    const trail = add("void_spawn/trail", start, artScales.void_spawn * 40, point, 20, {
-      x: to.x - from.x,
-      y: to.y - from.y,
-    });
-    if (trail) trail.sizeOwner = path.owner;
-    if (trail)
-      socket?.(path.owner, "Buffbone_Glb_Channel_Loc")?.getWorldPosition(
-        trail.position,
-      );
   } else if (path.kind === "hook") {
     const origin =
       socket?.(path.owner, "R_hand")?.getWorldPosition(new Vector3()) ??

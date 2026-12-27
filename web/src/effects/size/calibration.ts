@@ -175,7 +175,9 @@ const holds: Record<string, number> = {
 };
 // These attachments emit throughout their owning state, beyond the preview window.
 export function continuousEmission(name: string) {
-  return name === "powder_keg/warning_ally" || name === "powder_keg/warning_enemy" ||
+  return name === "fiddlesticks/hand_sparks" ||
+    name === "soul_tentacle/base_active" ||
+    name === "powder_keg/warning_ally" || name === "powder_keg/warning_enemy" ||
     name === "pillar_of_ice/pillar" || name === "pantheon/enraged" || name === "jayce/stance_m" || name === "jayce/stance_r" || name === "jayce/stance_hammer" ||
     name === "voidfish/idle_teeth" || name === "voidfish_ranged/idle_teeth" ||
     name === "baron/body" || name === "baron/siege_glow" ||

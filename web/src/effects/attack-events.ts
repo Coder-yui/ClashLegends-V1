@@ -10,6 +10,7 @@ import { sourceSize } from "./size/spell-references";
 import { worldPerParticleUnit } from "./size/dimensions";
 import { nativeAreaRadius } from "./size/calibration";
 import { attackImpact, contactBlasts, impactAnchor } from "./bindings/attack-impact";
+import { fitTentacleArea } from "./bindings/tentacle";
 import { jinxEmptyCastLayers, jinxParticleScale, jinxWeapon, jinxRocket, jinxShotForm, jinxMinigunCast } from "./bindings/jinx-effects";
 import { castBindings, impacts, missiles, volleyImpacts } from "./bindings/units";
 import { missileOrientation } from "./particles/index";
@@ -44,7 +45,16 @@ export function applyAttackCue(
         }
       }
     }
-    if (release && !release.missed) return;
+    if (release && !release.missed) {
+      // A ground strike survives the loss of its target, recovery or caster.
+      const source = event.effectSource ?? actor(release.source);
+      if (source?.kind === "soul_tentacle") {
+        const slam = scene.place("slam/" + event.seq, "soul_tentacle/slam", event.tick,
+          0.4, source, source.facing, frame);
+        if (slam) fitTentacleArea(scene, slam);
+      }
+      return;
+    }
     const [owner, target, projectile] = kind === "attackReleased" ? [data.source, data.target, 0] : data;
     const u = actor(owner);
     if (u?.kind === "jinx") {

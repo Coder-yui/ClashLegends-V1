@@ -4813,8 +4813,9 @@
       ],
       "death": {
         "clip": "Death",
-        "ticks": 44.0,
-        "blend": 0
+        "ticks": 7,
+        "blend": 0,
+        "holdEnd": true
       },
       "roles": {
         "attack": [
@@ -4853,8 +4854,9 @@
       ],
       "death": {
         "clip": "Death",
-        "ticks": 44.0,
-        "blend": 0
+        "ticks": 7,
+        "blend": 0,
+        "holdEnd": true
       },
       "roles": {
         "attack": [

@@ -1,4 +1,5 @@
-import { type AnimationMixer, Vector3 } from "three";
+import { type AnimationMixer, Quaternion, Vector3 } from "three";
+import { voidBirth, voidImpact } from "../bindings/void-spawn.ts";
 import type { GLTF } from "three/addons/loaders/GLTFLoader.js";
 import { attackClipMarker, type ModelProfile } from "../motion/profiles.ts";
 import { rigFor } from "../motion/rig.ts";
@@ -36,8 +37,7 @@ export function measureReleaseSockets(profile: ModelProfile, asset: GLTF, mixer:
   // without the fired event. Sample on the shared source before cloning actors.
   const release = rigFor(profile.asset).release;
   const hands = release === "hands" ? profile.hands : release === "hand" && profile.hand ? [profile.hand] : undefined;
-  if (!hands?.length) return;
-  const sample = (clip: string, socket: string, marker?: number) => {
+  const sample = (clip: string, socket: string, marker?: number, rotation?: Quaternion) => {
     const bone = asset.scene.getObjectByName(socket);
     const source = asset.animations.find(a => a.name === clip);
     if (!bone || !source || marker === undefined)
@@ -47,9 +47,18 @@ export function measureReleaseSockets(profile: ModelProfile, asset: GLTF, mixer:
     action.time = marker;
     mixer.update(0);
     const point = asset.scene.worldToLocal(bone.getWorldPosition(new Vector3()));
+    if (rotation) asset.scene.getWorldQuaternion(rotation).invert().multiply(bone.getWorldQuaternion(new Quaternion()));
     mixer.stopAllAction();
     return point;
   };
+  if (profile.asset === "void_spawn") {
+    const rotation = new Quaternion();
+    const point = sample(profile.attacks[0].clip, voidImpact.socket, voidImpact.seconds, rotation);
+    const birth = sample(voidBirth.clip, voidBirth.socket, voidBirth.seconds);
+    const thorax = sample(voidBirth.clip, "Thorax", 0);
+    return { birth, thorax, impact: { point, rotation } };
+  }
+  if (!hands?.length) return;
   const attacks = profile.attacks.map(({ clip }, i) =>
     sample(clip, hands[i % hands.length], attackClipMarker(profile, clip)));
   // Attack_Beam and Attack1 reference the same ANM but different cast frames.

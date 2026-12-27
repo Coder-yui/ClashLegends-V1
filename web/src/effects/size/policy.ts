@@ -61,6 +61,7 @@ export const sizeGroups = {
     "daisy/anim_ba",
     "ekko/anim_p_trail_1", "ekko/anim_p_trail_2", "ekko/anim_p_trail_3", "ekko/idle_weapon_glow",
     "fiddlesticks/idle_demon_arm_fresnel", "fiddlesticks/idle_scythe_glow",
+    "fiddlesticks/respawn_soul", "fiddlesticks/hand_sparks", "fiddlesticks/tendrils", "fiddlesticks/healing_sparks",
     "garen/anim_aa_atk_01", "garen/anim_aa_atk_02", "garen/anim_aa_sword_swipe_front", "garen/anim_q_jump", "garen/anim_q_jump_blur", "garen/anim_q_land", "garen/anim_q_sword_trail", "garen/strike",
     "graves/idle",
     "gwen/anim_ba_atk_swipe01", "gwen/anim_ba_atk_swipe02", "gwen/anim_ba_atk_swipe03", "gwen/anim_ba_weapontrail01", "gwen/anim_q_hand_trail", "gwen/anim_q_weapontrail_atk01", "gwen/anim_w_weapontrail_generic",
