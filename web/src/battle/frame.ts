@@ -29,6 +29,7 @@ export interface Unit {
     skillBuffStart?: number;
     voidEmpowerStart?: number;
     voidBirthOrigin?: Point;
+    voidGateOrigin?: Point;
     sandWardUntil?: number;
     fieldUntil?: number;
     hyperChargeUntil?: number;
@@ -295,7 +296,7 @@ export interface Frame {
   result: Result | null;
 }
 
-type PoseInput = Pick<Unit, "activity" | "since" | "movementRate" | "controls" |
+export type PoseInput = Pick<Unit, "activity" | "since" | "movementRate" | "controls" |
   "rateSince" | "bodyAction" | "castStart" | "castEnd" | "impactTick" | "visual"> &
   Partial<Pick<Unit, "hidden" | "dormant" | "inFlight" | "knockedBack" | "target" | "attack" | "skill">> &
   { frozenAt?: number };
@@ -304,5 +305,6 @@ type LastBody = Pick<Unit, "kind" | "team" | "alternateForm" | "x" | "y" | "faci
 export interface MotionTrack {
   keys: [number, PoseInput][];
   death?: [number, LastBody];
+  hit?: number;
 }
 export type MotionHistory = Record<number, MotionTrack>;

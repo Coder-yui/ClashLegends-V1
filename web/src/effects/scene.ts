@@ -117,6 +117,7 @@ export class EffectScene {
   readonly attackSlow = new Map<number, { start: number; effect: AttackSlow }>();
   readonly haste = new Map<number, { start: number; effect: HasteWind }>();
   readonly slowPaths = new Map<number, WalkPath>();
+  restoreSlow = true;
   readonly mirrors = new Map<number, { start: number; system: string; effect: MirrorCast }>();
   readonly nests = new Map<number, QueenNestSigns>();
   readonly restoration = new Map<number, { start: number; pulse: RestorationHeal }>();
@@ -411,6 +412,7 @@ export class EffectScene {
   reset(cursor: number) {
     this.contactCursor = 0;
     this.slowPaths.clear();
+    this.restoreSlow = true;
     for (const { effect } of this.mirrors.values()) effect.dispose();
     this.mirrors.clear();
     for (const entries of [this.attackSlow, this.haste]) {

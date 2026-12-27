@@ -50,11 +50,23 @@ pub(super) struct Scene {
     pub(super) units: BTreeMap<Id, Pose>,
     pub(super) shots: BTreeMap<Id, Shot>,
     areas: BTreeSet<Id>,
+    // Visible detached bodies retain the launch transform after the unit dies.
+    pub(super) leaps: BTreeMap<Id, (Point, f64)>,
 }
 impl Scene {
     pub(super) fn from_field(field: &Snapshot) -> Self {
         Self {
             areas: field.areas.iter().map(|a| a.id).collect(),
+            leaps: field
+                .effect_paths
+                .iter()
+                .filter(|p| p.kind == "sacrifice")
+                .filter_map(|p| {
+                    p.pose
+                        .as_ref()
+                        .map(|pose| (p.owner, (pose.facing, pose.radius)))
+                })
+                .collect(),
             units: field.units.iter().map(|u| (u.id, Pose::from(u))).collect(),
             shots: field
                 .projectiles
@@ -94,7 +106,7 @@ pub(super) struct Visibility<'a> {
     team: usize,
     current: &'a Scene,
     previous: &'a Scene,
-    pub(super) dead: BTreeSet<Id>,
+    pub(super) dead: BTreeMap<Id, u64>,
     fired: BTreeSet<Id>,
 }
 
@@ -108,7 +120,7 @@ impl<'a> Visibility<'a> {
         let dead = facts
             .iter()
             .filter_map(|e| match e.fact {
-                Fact::Died(id) if previous.units.contains_key(&id) => Some(id),
+                Fact::Died(id) if previous.units.contains_key(&id) => Some((id, e.tick)),
                 _ => None,
             })
             .collect();
@@ -122,7 +134,7 @@ impl<'a> Visibility<'a> {
     }
 
     pub(super) fn unit(&self, id: &Id) -> bool {
-        self.current.units.contains_key(id) || self.dead.contains(id)
+        self.current.units.contains_key(id) || self.dead.contains_key(id)
     }
 
     fn projectile(&self, id: &Id) -> bool {
@@ -168,6 +180,8 @@ impl<'a> Visibility<'a> {
                 };
                 (source.owner == 0
                     || self.unit(&source.owner)
+                    || (*phase == "sacrifice:impact"
+                        && self.current.leaps.contains_key(&source.owner))
                     || self.projectile(&source.owner)
                     || self.current.areas.contains(&source.owner)
                     || self.previous.areas.contains(&source.owner)

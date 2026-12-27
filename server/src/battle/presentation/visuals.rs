@@ -1,20 +1,46 @@
 //! Seat-visible effects that outlive their original event. Keep their start tick
 //! and projection inputs for seeking, before attaching any one-shot audio.
-use super::scene::Scene;
-use clash_battle_core::{Event, Fact, Id, Point, Snapshot};
+use super::scene::{Pose, Scene};
+use clash_battle_core::{Control, Event, Fact, Id, Point, Snapshot};
 use serde_json::{json, Value};
-use std::collections::{BTreeMap, BTreeSet};
+use std::collections::{BTreeMap, BTreeSet, VecDeque};
 use std::sync::Arc;
 
 // 0.8 s at 20 Hz. Mirrored in web/src/field/combat-text.ts.
 const COMBAT_TEXT_TICKS: u64 = 16;
 
+fn effect_source(id: Id, pose: &Pose) -> Value {
+    json!({
+        "id":id, "kind":pose.kind, "team":pose.team.index(), "radius":pose.radius,
+        "x":pose.point.x, "y":pose.point.y, "facing":pose.facing,
+    })
+}
+
 // Only the visible segment of an in-flight shot can seed its particle trail on seek.
 pub(super) type ShotPaths = BTreeMap<Id, Vec<(u64, Point, Point)>>;
+
+// Global_Slow leaves detached footprints for 2.4 seconds. Keep only the
+// public positions actually walked, split where a new strip begins.
+#[derive(Clone, serde::Serialize)]
+pub(super) struct SlowStrip {
+    id: Id,
+    start: u64,
+    first: u64,
+    // Global_Slow tiles by total distance, including the pruned prefix.
+    distance: f64,
+    points: VecDeque<Point>,
+}
+impl SlowStrip {
+    fn end(&self) -> u64 {
+        self.first + self.points.len() as u64
+    }
+}
 
 #[derive(Default)]
 pub(super) struct Visuals {
     pub(super) shot_paths: ShotPaths,
+    pub(super) slow_strips: Vec<SlowStrip>,
+    blinked: BTreeSet<Id>,
     // Per-step aim, shared by a thrust and its individual impacts.
     tap_directions: BTreeMap<(u64, Id), Point>,
     pool_shields: BTreeSet<Id>,
@@ -62,6 +88,47 @@ impl Visuals {
         // the cursor. Lifetimes are upper bounds in 20 Hz steps.
         let mut baseline_only = false;
         let lifetime = match event.fact {
+            Fact::Blinked(id, _) => {
+                self.blinked.insert(id);
+                0
+            }
+            Fact::ActionPhase {
+                source,
+                phase: "aftershock:explode",
+                ..
+            } if source.kind == "target_dummy" => {
+                baseline_only = true;
+                60
+            }
+            Fact::Summoned { source: id, .. } | Fact::Died(id)
+                if unit(id).is_some_and(|p| p.kind == "void_gate")
+                    || (matches!(event.fact, Fact::Died(_))
+                        && !current.leaps.contains_key(&id)
+                        && unit(id).is_some_and(|p| {
+                            matches!(p.kind, "void_spawn" | "void_spawn_single")
+                        })) =>
+            {
+                // A self-destroying gate can spit on its last step. Ordinary
+                // deaths also outlive the body. Capture only the visible pose.
+                if !current.units.contains_key(&id) {
+                    item["effectSource"] = effect_source(id, &previous.units[&id]);
+                }
+                baseline_only = true;
+                if matches!(event.fact, Fact::Died(_)) {
+                    44
+                } else {
+                    52
+                }
+            }
+            Fact::AttackReleased { source, .. }
+                if unit(source).is_some_and(|p| p.kind == "soul_tentacle") =>
+            {
+                // The ground strike commits even when the original target has
+                // left the rectangle. Its heading must survive reacquisition.
+                item["effectSource"] = effect_source(source, unit(source).unwrap());
+                baseline_only = true;
+                100 // Illaoi_Base_P_TentacleCas, 5 seconds.
+            }
             Fact::AttackReleased {
                 source,
                 skill: Some(_),
@@ -91,6 +158,20 @@ impl Visuals {
                 100
             }
             Fact::GoldReward { .. } => 24,
+            Fact::ActionPhase {
+                source,
+                phase: "sacrifice:impact",
+                ..
+            } => {
+                let Some(&(direction, radius)) = current.leaps.get(&source.owner) else {
+                    return;
+                };
+                let data = &mut item["fact"]["data"];
+                data["direction"] = json!(direction);
+                data["radius"] = json!(radius);
+                baseline_only = true;
+                44 // Jade_VoidSpawn_Base_TurretDeath, 2.2 seconds.
+            }
             Fact::ActionPhase {
                 source,
                 phase: "stealth:exit" | "active:impact",
@@ -234,7 +315,61 @@ impl Visuals {
         }
     }
 
+    fn record_slow_strips(&mut self, field: &Snapshot) {
+        const TAIL: u64 = 48;
+        let tick = field.tick;
+        self.slow_strips.retain_mut(|strip| {
+            // Repeated workbench edits replace this tick, never extend it.
+            if strip.end() > tick {
+                strip.points.pop_back();
+            }
+            !strip.points.is_empty() && strip.end() + TAIL > tick + 1
+        });
+        for u in &field.units {
+            if !u.visual.move_slow
+                || u.visual.walked != Some(true)
+                || u.hp <= 0
+                || u.structure
+                || u.in_flight
+                || u.knocked_back
+                || u.movement_rate == 0
+                || u.controls.iter().any(|c| {
+                    matches!(
+                        c,
+                        Control::Stun | Control::Root | Control::Freeze | Control::Stasis
+                    )
+                })
+            {
+                continue;
+            }
+            let last = self.slow_strips.iter_mut().rev().find(|s| s.id == u.id);
+            if let Some(strip) = last.filter(|s| s.end() == tick && !self.blinked.contains(&u.id)) {
+                let d = u.position - *strip.points.back().unwrap();
+                if (0.001..=20.).contains(&d.length()) {
+                    strip.points.push_back(u.position);
+                    // Keep the same window as WalkPath. After the walk ends
+                    // its knots (and their tangents) freeze until it fades.
+                    if strip.first + TAIL < tick {
+                        let first = strip.points.pop_front().unwrap();
+                        strip.distance += (strip.points[0] - first).length();
+                        strip.first += 1;
+                    }
+                    continue;
+                }
+            }
+            self.slow_strips.push(SlowStrip {
+                id: u.id,
+                start: tick,
+                first: tick,
+                distance: 0.,
+                points: VecDeque::from([u.position]),
+            });
+        }
+        self.blinked.clear();
+    }
+
     pub(super) fn finish_step(&mut self, field: &Snapshot, cursor: u64, scene: &Scene) {
+        self.record_slow_strips(field);
         let mut paths = ShotPaths::new();
         for shot in &field.projectiles {
             if shot.source_kind != "jack_in_the_box" {

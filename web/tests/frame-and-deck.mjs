@@ -6,7 +6,7 @@ import { baselineCursor, endsFlight, firstContactBlast, flightContact, FrameStre
 import { BattleClock } from "../src/battle/clock.ts";
 import { entranceShake } from "../src/field/entrance-shake.ts";
 import { drawCombatNotices } from "../src/field/combat-text.ts";
-import { bodyOpacity, controlRow, WalkPath, moveStatus, rewindHidesBody, showUntargetable, slowLifetime } from "../src/battle/status-effects.ts";
+import { bodyOpacity, controlRow, WalkPath, moveStatus, restoreSlowStrips, rewindHidesBody, showUntargetable, slowLifetime } from "../src/battle/status-effects.ts";
 import {
   activeSlots,
   blankDeck,
@@ -248,6 +248,22 @@ test("slow trails require actual self-propelled steps, even between two host fra
   assert.equal(moveStatus({...unit,structure:true}), undefined);
 });
 
+test("a recovered slow strip keeps the distance walked before its retained window", () => {
+  const active = new Map(), strips = [];
+  const points = Array.from({ length: 49 }, (_, i) => ({ x: 3 * i, y: 4 * i }));
+  const presentation = { slowStrips: [
+    { id: 7, start: 5, first: 17, distance: 60, points },
+    { id: 8, start: 11, first: 11, points: points.slice(0, 25) },
+  ] };
+  restoreSlowStrips({ tick: 65, presentation }, active, (_, path, end) => strips.push([path.start, end.distance]));
+  assert.deepEqual(strips, [[5, 300], [11, 120]]);
+  assert.equal(active.has(8), false);
+  const moving = active.get(7);
+  moving.sample({ x: 147, y: 196, activity: "Chase", movementRate: 700, controls: [] }, 66);
+  assert.equal(moving.points.at(-1).distance, 305);
+  assert.equal(moving.points[0].distance, 65);
+});
+
 test("silent contacts survive a batched baseline but never become live or cross a seek", () => {
   const stream = new FrameStream();
   const first = packet(20, 0, 3, true);
@@ -259,6 +275,84 @@ test("silent contacts survive a batched baseline but never become live or cross 
   assert.deepEqual(sequences(next.frame.cues), [4]);
   assert.deepEqual(sequences(next.incoming), [4]);
   assert.equal(stream.read(packet(17, 0, 2, true)).frame.presentation.contactTails, undefined);
+});
+
+test("a delta before the first paint keeps visible bodies and projectile paths without reviving a prior timeline", () => {
+  const stream = new FrameStream();
+  const body = {id:7,kind:"soul_tentacle",x:80,y:120,radius:24,team:1,deployStart:4,readyTick:24,
+    facing:{x:0,y:1}, alternateForm:false, equip:"private"};
+  const keys = [[24, { activity:"Idle" }]], motion = {7:{keys,hit:29}};
+  const shotPaths = {9:[[28,{x:45,y:51},{x:80,y:120}]]};
+  const frame = stream.read({ tick:30, units:[body], presentation:{ after:4,cursor:4,events:[],motion,shotPaths } }).frame;
+  const delta = (tick, events=[]) => stream.read({ tick, units:[], presentation:{
+    after:4, cursor:5, events,
+  } });
+  const died = { tick:30,seq:5,fact:{kind:"died",data:7} };
+  const { frame: next, incoming } = delta(31, [died]);
+  assert.deepEqual(incoming,[died]);
+  assert.equal(baselineCursor(next),4);
+  assert.equal(next.presentation.shotPaths,shotPaths);
+  assert.equal(frame.presentation.motion[7].death,undefined);
+  const restored = next.presentation.motion[7];
+  assert.equal(restored.keys,keys);
+  assert.equal(restored.death[0],30);
+  assert.equal(restored.death[1].deployStart,4);
+  assert.equal(restored.death[1].equip,undefined);
+  assert.equal(restored.hit,undefined);
+  assert.equal(delta(32).frame.presentation.motion[7],restored);
+  assert.equal(delta(36).frame.presentation.motion,undefined);
+  stream.read(frame);
+  stream.reconnect();
+  assert.equal(delta(32).frame.presentation.shotPaths,undefined);
+});
+
+test("a batched slow strip follows walking, stops at a blink, and clears on a seek or a full lab frame", () => {
+  const first = packet(22,0,0,true);
+  first.presentation.slowStrips = [{id:7,start:1,first:21,distance:42,points:[{x:2,y:3},{x:5,y:7}]}];
+  const unit = {id:7, x:8,y:11,hp:100,activity:"Chase",movementRate:700,controls:[],visual:{moveSlow:true}};
+  for (const blink of [false,true]) {
+    const stream = new FrameStream();
+    stream.read(first);
+    const events = blink ? [{tick:23,seq:1,fact:{kind:"blinked",data:[7]}}] : [];
+    const {frame} = stream.read({tick:23, units:[unit],presentation:{after:0,cursor:events.length,events}});
+    const active = new Map(), out = [];
+    restoreSlowStrips(frame,active,(_,path,end)=>out.push([path.start,end.tick,end.distance]));
+    assert.deepEqual(out,[[1,blink ? 22 : 23,blink ? 47 : 52]]);
+    assert.equal(active.get(7).start,blink ? 23 : 1);
+    assert.equal(active.get(7).points.length,blink ? 1 : 3);
+    assert.equal(first.presentation.slowStrips[0].points.length,2);
+    assert.equal(stream.read(packet(23,0,1)).frame.presentation.slowStrips,undefined);
+    stream.read(first);
+    assert.equal(stream.read(packet(22,0,0,true)).frame.presentation.slowStrips,undefined);
+  }
+});
+
+test("an intermediate turn and a new channel survive multiple deltas before the first paint", () => {
+  const stream = new FrameStream();
+  const first = packet(22, 0, 0, true);
+  first.presentation.motion = {8:{keys:[[20,{activity:"Idle"}]]}};
+  first.presentation.slowStrips = [{id:7,start:1,first:21,distance:42,points:[{x:2,y:3},{x:5,y:7}]}];
+  stream.read(first);
+  const receive = (tick,x,y,walking) => stream.read({tick, presentation:{after:0,cursor:0,events:[]}, units:[
+    {id:7, x,y,hp:100,activity:"Chase",movementRate:700,controls:[],visual:{moveSlow:walking}},
+    {id:8,kind:"scarecrow",x:85,y:123,activity:"Channeling",since:23,target:7,
+      equippedSkill:"private",controls:[],visual:{action:["channel",23,28]}},
+  ]}).frame;
+  const turn = receive(23,8,11,true);
+  receive(24,11,7,true);
+  const stopped = receive(25,14,7,false);
+  const active = new Map(), out = [];
+  restoreSlowStrips(stopped, active, (_,path,end) => out.push([path.start,end.tick,end.distance]));
+  assert.deepEqual(out,[[1,24,57]]);
+  assert.equal(active.size,0);
+  assert.equal(turn.presentation.slowStrips[0].points.length,3);
+  assert.equal(turn.presentation.motion[8].keys.length,1);
+  const keys = stopped.presentation.motion[8].keys;
+  assert.deepEqual(keys.map(([tick,pose]) => [tick,pose.activity]),[[20,"Idle"],[23,"Channeling"],[24,"Channeling"]]);
+  assert.equal(keys[1][1].target,7);
+  assert.equal(keys[1][1].x,undefined);
+  assert.equal(keys[1][1].equippedSkill,undefined);
+  assert.deepEqual(stopped.cues,[]);
 });
 
 test("snapshots keep motion, skip historical cues and accept new events at the same tick", () => {

@@ -1,3 +1,6 @@
+import type { MotionHistory, PoseInput, Unit } from "./frame";
+import { advanceSlowStrips } from "./status-effects.ts";
+
 // The first snapshot on each connection is the baseline for one-shot effects.
 export const BATTLE_PROTOCOL = 4;
 export type Point = { x: number; y: number };
@@ -47,6 +50,7 @@ export interface BattleSound extends AttackContext {
   key: number;
 }
 export interface BattleEvent {
+  effectSource?: Point & { id: number; kind: string; team: number; radius: number; facing: Point };
   receiver?: Point & { facing: Point; radius: number; air: boolean; structure: boolean };
   sounds?: BattleSound[];
   seq: number;
@@ -91,9 +95,10 @@ export function firstContactBlast(hit: ProjectileImpact) {
 export interface EventWindow {
   // Silent, still active contacts on a seek or isolated workbench frame.
   contactTails?: BattleEvent[];
-  motion?: import("./frame").MotionHistory;
+  motion?: MotionHistory;
   // On seek or reconnect only. Tick, visible projectile and visible target.
   shotPaths?: Record<number, [number, Point, Point][]>;
+  slowStrips?: { id: number; start: number; first: number; distance?: number; points: Point[] }[];
   baseline?: boolean;
   after: number;
   cursor: number;
@@ -111,6 +116,17 @@ export function baselineCursor(frame: { presentation: EventWindow; cues?: Battle
   return first ? first.seq - 1 : frame.presentation.cursor;
 }
 
+// Same inputs as presentation/motion.rs. Do not overwrite the live transform,
+// rig or current unit data with an earlier frame during restoreMotion.
+function bufferedPose(u: Unit): PoseInput {
+  const { activity, since, movementRate, controls, attack, skill, castStart, castEnd, impactTick,
+    inFlight, knockedBack, visual } = u.frozenPose ?? u;
+  const { rateSince, bodyAction, dormant, hidden } = u;
+  return { activity, since, movementRate, controls, attack, skill, castStart, castEnd, impactTick,
+    inFlight, knockedBack, visual, rateSince, bodyAction, dormant, hidden, frozenAt: u.frozenPose?.tick,
+    target: u.activity === "Channeling" ? u.target : null };
+}
+
 export class FrameStream {
   private cursor?: number;
   private tick?: number;
@@ -118,15 +134,20 @@ export class FrameStream {
   private baseline = 0;
   private cues: BattleEvent[] = [];
   private contacts?: BattleEvent[];
+  private seed?: Pick<EventWindow, "motion" | "shotPaths" | "slowStrips"> & {
+    tick: number; units?: readonly Unit[];
+  };
 
   reconnect() {
     this.cursor = undefined;
     this.cues = [];
     this.contacts = undefined;
+    this.seed = undefined;
   }
 
-  read<T extends { tick: number; presentation: EventWindow }>(packet: T, epoch?: number) {
-    const { tick, presentation: window } = packet;
+  read<T extends { tick: number; presentation: EventWindow; units?: readonly Unit[] }>(packet: T, epoch?: number) {
+    const { tick } = packet;
+    let window = packet.presentation;
     const previous = this.cursor;
     const reset =
       previous === undefined ||
@@ -137,6 +158,43 @@ export class FrameStream {
       previous > window.cursor;
     const incoming = reset ? [] : window.events.filter((e) => e.seq > previous);
     if (reset) this.baseline++;
+    // Histories are sent only once per seek. Keep them through a short
+    // render gap, without retaining events, changing the cursor or treating
+    // a full workbench frame as a delta. WalkPath also breaks after 5 steps.
+    if (reset) {
+      const { motion, shotPaths, slowStrips } = window;
+      this.seed = { tick, units: packet.units, motion, shotPaths, slowStrips };
+    } else if (this.seed && (window.motion || tick > this.seed.tick + 5)) {
+      this.seed = undefined;
+    } else if (this.seed) {
+      const seed = this.seed;
+      // The new frame is sampled directly. Save the preceding intermediate
+      // step for any transition that began before we first drew this frame.
+      if (seed.motion && this.tick !== undefined && this.tick > seed.tick && tick > this.tick) {
+        const motion = { ...seed.motion };
+        for (const u of seed.units ?? []) {
+          const track = motion[u.id];
+          if (!track || track.death || (track.keys.at(-1)?.[0] ?? -1) >= this.tick) continue;
+          motion[u.id] = { ...track, keys: [...track.keys, [this.tick, bufferedPose(u)]] };
+        }
+        seed.motion = motion;
+      }
+      for (const e of incoming) {
+        if (e.fact?.kind !== "died") continue;
+        const id = Number(e.fact.data);
+        const track = seed.motion?.[id];
+        const body = track && seed.units?.find(u => u.id === id);
+        if (!track || !body || track.death) continue;
+        const { kind, team, alternateForm, x, y, facing, radius, deployStart, readyTick } = body;
+        seed.motion = { ...seed.motion, [id]: { keys: track.keys, death: [e.tick,
+          { kind, team, alternateForm, x, y, facing, radius, deployStart, readyTick }] } };
+      }
+      if (packet.units && this.tick !== undefined && tick > this.tick) {
+        seed.slowStrips = advanceSlowStrips(seed.slowStrips ?? [], packet.units, tick, incoming);
+      }
+      seed.units = packet.units;
+      window = { motion: seed.motion, shotPaths: seed.shotPaths, slowStrips: seed.slowStrips, ...window };
+    }
     this.cursor = window.cursor;
     this.epoch = epoch;
     this.tick = tick;

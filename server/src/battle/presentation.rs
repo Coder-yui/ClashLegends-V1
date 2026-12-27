@@ -166,6 +166,7 @@ impl Stream {
                 .collect(),
             motion: self.motion.clone(),
             shot_paths: self.visuals.shot_paths.clone(),
+            slow_strips: self.visuals.slow_strips.clone(),
             cursor: self.cursor,
             events: self.events.iter().map(|(_, _, v)| Arc::clone(v)).collect(),
         }
@@ -177,6 +178,7 @@ impl Stream {
         window.motion = Some(&history.motion);
         window.contact_tails = &history.contacts;
         window.shot_paths = Some(&history.shot_paths).filter(|paths| !paths.is_empty());
+        window.slow_strips = &history.slow_strips;
         json!(window)
     }
     #[cfg(test)]
@@ -190,6 +192,7 @@ impl Stream {
 pub(super) struct History {
     contacts: Vec<Arc<Value>>,
     shot_paths: visuals::ShotPaths,
+    slow_strips: Vec<visuals::SlowStrip>,
     motion: motion::MotionHistory,
     pub cursor: u64,
     events: Vec<Arc<Value>>,
@@ -202,6 +205,8 @@ pub(super) struct Window<'a> {
     motion: Option<&'a motion::MotionHistory>,
     #[serde(skip_serializing_if = "Option::is_none", rename = "shotPaths")]
     shot_paths: Option<&'a visuals::ShotPaths>,
+    #[serde(skip_serializing_if = "<[_]>::is_empty", rename = "slowStrips")]
+    slow_strips: &'a [visuals::SlowStrip],
     after: u64,
     cursor: u64,
     #[serde(skip_serializing_if = "std::ops::Not::not")]
@@ -224,6 +229,11 @@ impl History {
             motion: valid.is_none().then_some(&self.motion),
             shot_paths: (valid.is_none() && !self.shot_paths.is_empty())
                 .then_some(&self.shot_paths),
+            slow_strips: if valid.is_none() {
+                &self.slow_strips
+            } else {
+                &[]
+            },
             events: &self.events[(after - oldest) as usize..],
         }
     }

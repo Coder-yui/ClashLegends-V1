@@ -31,7 +31,7 @@ import { BattleAudio, type DeploymentAudio } from "../audio/player";
 import { BattleClock } from "../battle/clock";
 import {
   bodyOpacity, flowMaxOpacity, flowMinOpacity, flowPhase, hasteTrailTicks,
-  moveStatus, bodyPresent, showUntargetable, slowLifetime, WalkPath,
+  moveStatus, bodyPresent, showUntargetable, slowLifetime, restoreSlowStrips, WalkPath,
 } from "../battle/status-effects";
 import type { ParticleQuality } from "../effects/particles/index";
 import type { ModelResources, BattleModels } from "../models/index";
@@ -584,6 +584,7 @@ export function Battlefield({
           shake.reset(cursor);
           paths.active.clear();
           paths.traces.clear();
+          if (geometry) restoreSlowStrips(frame, paths.active, (_, path) => paths.traces.add(path.points));
           models?.reset(cursor, frame.presentation.motion);
           audio.reset(cursor);
         }

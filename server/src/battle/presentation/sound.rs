@@ -107,7 +107,8 @@ impl Step {
                     sounds.push(u.spawn(id));
                 }
             }
-            Fact::Died(id) => local(id, "death", tick),
+            // Takeoff already owns the spin sound. Only a normal kill uses death.
+            Fact::Died(id) if !current.leaps.contains_key(&id) => local(id, "death", tick),
             Fact::AttackStarted(id, _) => {
                 if let Some(u) = unit(&id) {
                     let mut cue = u.cue(id, "windup", u.point, tick);

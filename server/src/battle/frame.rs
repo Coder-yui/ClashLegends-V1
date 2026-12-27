@@ -159,6 +159,7 @@ pub(super) fn shot(p: &clash_battle_core::Projectile) -> Value {
         "apex_turret"
             | "evolution_turret"
             | "jack_in_the_box"
+            | "thorn_spitter"
             | "ranged_minion"
             | "siege_minion"
             | "gnar"

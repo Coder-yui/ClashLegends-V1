@@ -365,6 +365,7 @@ export class BattleModels {
       const actor = this.actorFor(id, profile, skill);
       if (!actor) continue;
       delete this.pendingMotion[id];
+      if (live && track.hit !== undefined) actor.hit(track.hit, track.hit);
       restoreMotion(track, unit, death?.[0] ?? frame.tick, profile, actor.sequence,
         (input, motion, at, frozen) => {
           actor.lastUnit = input;

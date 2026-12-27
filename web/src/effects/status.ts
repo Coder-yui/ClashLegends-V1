@@ -1,6 +1,6 @@
 import { estimatedBodyHeight } from "../geometry/model-height";
 import { referenceHeight, worldPerParticleUnit } from "./size/dimensions";
-import { bodyHudVisible, moveStatus, slowSystem, WalkPath } from "../battle/status-effects";
+import { bodyHudVisible, moveStatus, restoreSlowStrips, slowSystem, WalkPath } from "../battle/status-effects";
 import { AttackSlow } from "./special/attack-slow";
 import { HasteWind } from "./special/movement";
 import { nestSign, QueenNestSigns } from "./special/queen-nest";
@@ -14,6 +14,19 @@ export function updateStatus(scene: EffectScene, input: EffectFrame) {
   const { frame, tick, units, unitBodies, pointAt } = input;
   const visible = (u: Unit | undefined): u is Unit => !!u && u.hp > 0 &&
     bodyHudVisible(u, tick);
+  if (scene.restoreSlow) {
+    scene.restoreSlow = false;
+    restoreSlowStrips(frame, scene.slowPaths, (id, path, end) => {
+      if (end.tick === frame.tick) return; // attached in the unit pass below
+      const key = "unit/" + id + "/" + slowSystem + "/" + path.start;
+      const trail = scene.place(key, slowSystem, path.start, worldPerParticleUnit,
+        end, scene.facing(0), frame, 0, true, true);
+      if (trail) {
+        trail.walk = path.points;
+        trail.cutoff = (end.tick - path.start) / ticksPerSecond;
+      }
+    });
+  }
   for (const [id, signs] of scene.nests) {
     const u = units.get(id);
     if (visible(u) && u.kind === "queen_nest" && nestSign(u, tick)) continue;
@@ -75,7 +88,9 @@ export function updateStatus(scene: EffectScene, input: EffectFrame) {
       // Pin the strip to the arena plane, including under airborne models.
       // The original emitOffset provides its own clearance above the floor.
       const key = "unit/" + u.id + "/" + slowSystem + "/" + path.start;
-      const trail = scene.place(key, slowSystem, path.start, worldPerParticleUnit, u, u.facing, frame, 0, true, true);
+      // Each knot uses the heading of its path at birth. Keep the parent in
+      // the same arena space as a restored strip, even if the walker turns.
+      const trail = scene.place(key, slowSystem, path.start, worldPerParticleUnit, u, scene.facing(0), frame, 0, true, true);
       if (trail) trail.walk = path.points;
       continue;
     }

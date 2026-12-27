@@ -116,6 +116,50 @@ export class WalkPath {
   }
 }
 
+type SlowStrips = NonNullable<Frame["presentation"]["slowStrips"]>;
+
+function unpackStrip({ start, first, distance = 0, points }: SlowStrips[number]) {
+  const path = new WalkPath("slow");
+  path.start = start;
+  for (const [i, { x, y }] of points.entries()) {
+    if (i) distance += Math.hypot(x - points[i - 1].x, y - points[i - 1].y);
+    path.points.push({ x, y, tick: first + i, distance });
+  }
+  return path;
+}
+
+// Preserve turns between a seek and the first paint. Only contiguous samples
+// fit the wire format. A blink, stop or gap leaves the old strip fading.
+export function advanceSlowStrips(strips: SlowStrips, units: readonly Unit[], tick: number, cues: Frame["cues"]) {
+  const result = strips.slice();
+  for (const u of units) {
+    if (!u.visual?.moveSlow || moveStatus(u) !== "slow") continue;
+    const i = result.findIndex(s => s.id === u.id && s.first + s.points.length === tick);
+    const path = i < 0 ? new WalkPath("slow") : unpackStrip(result[i]);
+    path.sample(u, tick, cues);
+    if (!path.points.length) continue;
+    const { tick: first, distance } = path.points[0];
+    const strip = { id: u.id, start: path.start, first, distance, points: path.points.map(({ x, y }) => ({ x, y })) };
+    if (path.points.length === 1) result.push(strip);
+    else result[i] = strip;
+  }
+  return result;
+}
+
+// A seek may land after the last walked step. Such a strip keeps fading
+// independently while only a strip ending now can accept a new sample.
+export function restoreSlowStrips(frame: Frame, active: Map<number, WalkPath>,
+  restore: (id: number, path: WalkPath, end: Step) => void) {
+  for (const strip of frame.presentation.slowStrips ?? []) {
+    const { id } = strip;
+    const path = unpackStrip(strip);
+    const end = path.points.at(-1);
+    if (!end || frame.tick - end.tick >= path.duration) continue;
+    if (end.tick === frame.tick) active.set(id, path);
+    if (path.points.length > 1) restore(id, path, end);
+  }
+}
+
 // Low-discrepancy samples fill the disk, including its centre. Each stroke
 // keeps its XZ until the whole tail has gone past the bottom of the body.
 export const rainCapacity = 52;

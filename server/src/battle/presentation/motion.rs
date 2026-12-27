@@ -5,7 +5,7 @@ use clash_battle_core::{
 };
 use serde::Serialize;
 use std::{
-    collections::{BTreeMap, BTreeSet, VecDeque},
+    collections::{BTreeMap, VecDeque},
     sync::Arc,
 };
 
@@ -138,6 +138,10 @@ pub(super) struct Track {
     last: Body,
     #[serde(skip_serializing_if = "Option::is_none")]
     death: Option<(u64, Body)>,
+    // Baselines only. Reconstruct the current flash / roll without a
+    // second damage event, its attacker or any sound.
+    #[serde(skip_serializing_if = "Option::is_none")]
+    hit: Option<u64>,
 }
 
 #[derive(Default, Clone, Serialize)]
@@ -157,17 +161,18 @@ impl MotionHistory {
     pub fn advance(
         &mut self,
         field: &Snapshot,
-        dead: &BTreeSet<Id>,
+        dead: &BTreeMap<Id, u64>,
         same_tick: bool,
         reactions: &BTreeMap<Id, Reaction>,
         visible: impl Fn(&Id) -> bool,
     ) {
         let tick = field.tick;
-        for id in dead {
+        // A snapshot can arrive a step after a public death. Match the
+        // live cue's origin for both the clip and attached emitter tails.
+        for (id, &at) in dead {
             if let Some(track) = self.0.get_mut(id) {
-                track
-                    .death
-                    .get_or_insert_with(|| (tick, track.last.clone()));
+                track.hit = None;
+                track.death.get_or_insert_with(|| (at, track.last.clone()));
             }
         }
         // Leaving visibility without a public death drops all history.
@@ -196,13 +201,25 @@ impl MotionHistory {
                 keys: VecDeque::new(),
                 last: body.clone(),
                 death: None,
+                hit: None,
             });
+            // The mobile effigy keeps the same rig and mixer. A switch during
+            // recovery must retain the previous channel-to-idle transition.
+            let same_effigy = track.last.kind == "scarecrow" && body.kind == "fiddlesticks";
             if track.death.take().is_some()
-                || track.last.kind != body.kind
-                || track.last.alternate_form != body.alternate_form
                 || track.last.deploy_start != body.deploy_start
+                || (!same_effigy
+                    && (track.last.kind != body.kind
+                        || track.last.alternate_form != body.alternate_form))
             {
                 track.keys.clear();
+                track.hit = None;
+            }
+            // ActorModel.hit accepts at most one reaction in four host steps.
+            if track.hit.is_none_or(|at| tick >= at + 4) {
+                track.hit = reactions
+                    .get(&u.id)
+                    .and_then(|&(action, at, _)| (action == "hit" && tick < at + 4).then_some(at));
             }
             track.last = body;
             let mut input = Input::new(u);
@@ -296,18 +313,19 @@ mod tests {
         field.units.push(saved);
         stream.advance(&field, &[], &[]);
         field.units.clear();
+        let died = field.tick;
         field.tick += 1;
         stream.advance(
             &field,
             &[Event {
-                tick: field.tick,
+                tick: died,
                 sequence: 1,
                 fact: Fact::Died(id),
             }],
             &[],
         );
         let retired = json!(stream.history().since(None));
-        assert_eq!(retired["motion"][&key]["death"][0], field.tick);
+        assert_eq!(retired["motion"][&key]["death"][0], died);
         assert_eq!(retired["motion"][&key]["keys"].as_array().unwrap().len(), 1);
         assert_eq!(retired["events"], json!([]));
         field.tick += DEATH_TICKS;
@@ -356,6 +374,54 @@ mod tests {
                 key[1]["dormant"].as_bool().unwrap_or_default(),
                 name == "Dormant"
             );
+        }
+    }
+
+    #[test]
+    fn baselines_only_carry_the_visible_hit_time_within_the_flinch_window() {
+        let mut world = Battle::new(Arena::classic()).unwrap();
+        let id = world
+            .spawn(Team::Blue, Point::new(300., 300.), UnitDef::melee())
+            .unwrap();
+        let other = world
+            .spawn(Team::Red, Point::new(380., 300.), UnitDef::melee())
+            .unwrap();
+        let mut field = world.snapshot();
+        let mut stream = Stream::default();
+        stream.advance(&field, &[], &[]);
+        for (tick, source, expected) in [
+            (1, Some(999), None),
+            (2, Some(other), Some(2)),
+            (3, Some(other), Some(2)),
+            (5, None, Some(2)),
+            (6, None, None),
+            (7, Some(other), Some(7)),
+        ] {
+            field.tick = tick;
+            let hits = source.map(|source| Event {
+                tick,
+                sequence: tick,
+                fact: Fact::Damage {
+                    source,
+                    target: id,
+                    contact: None,
+                    secondary: false,
+                    direction: None,
+                    requested: 55,
+                    lost: 55,
+                    absorbed: 0,
+                    killed: false,
+                },
+            });
+            stream.advance(&field, hits.as_slice(), &[]);
+            let history = stream.history();
+            let base = json!(history.since(None));
+            assert_eq!(base["events"], json!([]));
+            assert_eq!(base["motion"][id.to_string()]["hit"].as_u64(), expected);
+            assert!(base["motion"][other.to_string()].get("hit").is_none());
+            assert!(json!(history.since(Some(history.cursor)))
+                .get("motion")
+                .is_none());
         }
     }
 

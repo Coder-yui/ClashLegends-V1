@@ -1,5 +1,60 @@
 use super::*;
 use clash_battle_core::{Arena, Battle, Control, Point, Team, UnitDef};
+
+#[test]
+fn slow_tracks_only_restore_visible_steps_and_never_join_two_walks() {
+    let mut battle = Battle::new(Arena::classic()).unwrap();
+    let id = battle
+        .spawn(Team::Blue, Point::new(220., 820.), UnitDef::melee())
+        .unwrap();
+    let mut field = battle.snapshot();
+    field.units.retain(|u| u.id == id);
+    let mut stream = Stream::default();
+    for t in 1..=72 {
+        field.tick = t;
+        let u = &mut field.units[0];
+        u.visual.walked = Some(t != 64);
+        u.visual.move_slow = true;
+        u.movement_rate = 700;
+        u.position.x += 1.;
+        let blink = Event {
+            tick: t,
+            sequence: 1,
+            fact: Fact::Blinked(id, u.position),
+        };
+        let events = [blink];
+        stream.advance(&field, if t == 68 { &events } else { &[] }, &[]);
+        if t == 70 {
+            stream.advance(&field, &[], &[]);
+        }
+    }
+    let history = stream.history();
+    let baseline = json!(history.since(None));
+    assert!(json!(history.since(Some(history.cursor)))["slowStrips"].is_null());
+    let strips = baseline["slowStrips"].as_array().unwrap();
+    assert_eq!(strips.len(), 3);
+    for (s, (start, first, count)) in strips.iter().zip([(1, 15, 49), (65, 65, 3), (68, 68, 5)]) {
+        assert_eq!(s["id"], id);
+        assert_eq!(s["start"], start);
+        assert_eq!(s["first"], first);
+        assert_eq!(s["distance"], f64::from(first - start));
+        assert_eq!(s["points"].as_array().unwrap().len(), count);
+    }
+    field.units.clear();
+    field.tick = 73;
+    stream.advance(&field, &[], &[]);
+    assert_eq!(
+        stream.lab_window()["slowStrips"][2]["points"]
+            .as_array()
+            .unwrap()
+            .len(),
+        5
+    );
+    field.tick = 72 + 48;
+    stream.advance(&field, &[], &[]);
+    assert!(stream.lab_window()["slowStrips"].is_null());
+}
+
 #[test]
 fn each_socket_recovers_only_undelivered_events_and_overflow_resets() {
     let battle = Battle::new(Arena::classic()).unwrap();
