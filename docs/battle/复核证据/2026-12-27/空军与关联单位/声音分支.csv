@@ -1,0 +1,128 @@
+﻿对象,范围,分支,声音配置,事件 ShortID,声部容器,池,可替换数,总线,额外/节点增益（逐片 dB）,时钟、避重与循环参数,席0声音,席1声音,实播片号,首实播样本,恢复次数
+anivia,本批,attack_launch,3,511029056,511772585,28 29 30,3,Combat,28→0.0 29→0.0 30→0.0,"{""shuffle_avoid"":0,""fade_in"":0.1}",33,33,28 29 30,frost-0 T31,0
+anivia,本批,death,3,313754548,,1588,1,Combat,1588→0,,4,4,1588,frost-0 T202,0
+anivia,本批,deploy:voice,3,2667772315 3955988821,,34 35,2,Voice,34→0.0 35→0.0,,10,10,34 35,frost-0 T5,0
+anivia,本批,frost_storm:start,3,1414845678,,36,1,Combat,36→0.0,,6,6,36,frost-0 T63,0
+anivia,本批,frost_storm:zone_end,3,3610503524,,37,1,Combat,37→0.0,,4,4,37,frost-0 T138,0
+anivia,本批,frost_storm:zone_sustain,3,1414845678,,38,1,Combat,38→0.0,,4,4,38,frost-0 T78,42
+anivia,本批,death:voice,3,1808815934,9686,31 32 33,3,Voice,31→0.0 32→0.0 33→0.0,"{""shuffle_avoid"":2}",4,4,31 32,frost-0 T202,0
+anivia,本批,attack_hit,3,3535932114,471369807,24 25 26,3,Combat,24→0.0 25→0.0 26→0.0,"{""shuffle_avoid"":0}",32,32,24 25 26,frost-0 T35,0
+anivia,本批,attack_swing#1,3,2722190902,,27,1,Combat,27→0.0,"{""shuffle_avoid"":0,""lead"":0.075}",20,20,27,frost-0 T29.5,0
+anivia,本批,attack_swing#2,3,2722190902,,27,1,Combat,27→0.0,"{""shuffle_avoid"":0,""lead"":0.075}",14,14,27,frost-0 T170.5,0
+anivia_egg,本批,death,4,1808815934,9686,31 32 33,3,Voice,31→0.0 32→0.0 33→0.0,"{""shuffle_avoid"":2}",3,3,31 32,shatter-0 T58,0
+anivia_egg,本批,revival:sustain,4,3510664673,,39,1,Combat,39→0.0,,6,6,39,frost-0 T85,66
+aurelionsol,本批,active:impact,7,361331667,342287895,78 79 80,3,Combat,78→0.0 79→0.0 80→0.0,"{""shuffle_avoid"":1}",4,4,78 79,star-0 T89,0
+aurelionsol,本批,active:start,7,2553594109,,81,1,Combat,81→0.0,"{""owner"":""result""}",4,4,81,star-0 T64,0
+aurelionsol,本批,active:sustain,7,4162034424,,82,1,Combat,82→0.0,,5,5,82,star-0 T56,32
+aurelionsol,本批,active_strong:impact,7,3692241899,,83,1,Combat,83→0.0,,2,2,83,sky-0 T220,0
+aurelionsol,本批,active_strong:start,7,2309761105,,84,1,Combat,84→0.0,"{""owner"":""result"",""delay"":0.5}",2,2,84,sky-0 T190,0
+aurelionsol,本批,active_strong:sustain,7,3803278248,,85,1,Combat,85→0.0,,2,2,85,sky-0 T175,4
+aurelionsol,本批,active_strong:wave_hit,7,2637623209,667843370,86 87 88,3,Combat,86→0.0 87→0.0 88→0.0,"{""shuffle_avoid"":2}",12,12,86 87 88,sky-0 T221,0
+aurelionsol,本批,continuous_attack:end,7,2470934330,804716813,89 90 91,3,Combat,89→0.0 90→0.0 91→0.0,"{""shuffle_avoid"":1}",22,22,89 90 91,star-0 T56,0
+aurelionsol,本批,continuous_attack:release,7,398105608,438206187,92 93 94,3,Combat,92→0.0 93→0.0 94→0.0,"{""shuffle_avoid"":1}",23,23,92 93 94,star-0 T25,0
+aurelionsol,本批,continuous_attack:start,7,3095077577,,95,1,Combat,95→0.0,"{""initial_gain_db"":-15,""initial_seconds"":1}",23,23,95,star-0 T25,0
+aurelionsol,本批,continuous_attack:sustain,7,3477141528,,96,1,Combat,96→0.0,"{""loop_samples"":[44100,247916],""fade_in"":0.2,""fade_in_curve"":""sine_recip"",""fade_out"":0.25,""fade_out_curve"":""exp1""}",23,23,96,star-0 T25,238
+aurelionsol,本批,death,7,4022835935,,1589,1,Combat,1589→0,,10,10,1589,star-0 T190,0
+aurelionsol,本批,deploy:start,7,2229428896,,100,1,Combat,100→0.0,,11,11,100,star-0 T5,0
+aurelionsol,本批,death:voice,7,2928834675,479579081,97 98 99,3,Voice,97→0.0 98→0.0 99→0.0,"{""shuffle_avoid"":2}",10,10,97 98 99,star-0 T190,0
+aurelionsol,本批,death:layer,7,4022835935,,1590,1,Combat,1590→0,,10,10,1590,star-0 T190,0
+belveth,本批,active:cast,9,1388897306,,112,1,Combat,112→0.0,,7,7,112,queen-0 T59,0
+belveth,本批,active:hit,9,2238245198,,113,1,Combat,113→0.0,,11,11,113,queen-0 T62,0
+belveth,本批,death,9,195052053,,114,1,Combat,114→0.0,,5,5,114,queen-0 T226,0
+belveth,本批,deploy:start,9,1856027515,,115,1,Combat,115→0.0,,7,7,115,queen-0 T5,0
+belveth,本批,attack_hit,9,2565307532,756293116,106 107 108,3,Combat,106→0.0 107→0.0 108→0.0,"{""shuffle_avoid"":0}",15,15,106 107 108,queen-0 T31,0
+belveth,本批,attack_swing#1,9,1708073633,154656296,109 110 111,3,Combat,109→0.0 110→0.0 111→0.0,"{""shuffle_avoid"":0,""lead"":0.0}",10,10,109 110 111,queen-0 T31,0
+belveth,本批,attack_swing#2,9,1708073633,154656296,109 110 111,3,Combat,109→0.0 110→0.0 111→0.0,"{""shuffle_avoid"":0,""lead"":0.0}",5,5,109 110,queen-0 T72,0
+voidfish,女皇衍生,death,116,3574210214,,1431 1432,2,Combat,1431→0.0 1432→0.0,,2,2,1431 1432,scatter-0 T108,0
+voidfish,女皇衍生,spawn:start,116,1661000856,,1433 1434 1435,3,Combat,1433→0.0 1434→0.0 1435→0.0,,41,41,1433 1434 1435,queen-0 T227,0
+voidfish,女皇衍生,attack_hit,116,588435714,,1429,1,Combat,1429→0.0,,97,97,1429,queen-0 T259,0
+voidfish,女皇衍生,attack_swing,116,177384484,,1430,1,Combat,1430→0.0,,116,116,1430,queen-0 T247,0
+corki,本批,active:hit,12,2793050431,9129,142 143 144,3,Combat,142→0.0 143→0.0 144→0.0,"{""shuffle_avoid"":0}",6,6,142 143 144,rockets-0 T65,0
+corki,本批,active:release,12,1248875518,,145,1,Combat,145→0.0,"{""owner"":""result""}",11,11,145,rockets-0 T59,0
+corki,本批,active:start,12,2608109770,9126,146 147 148,3,Combat,146→0.0 147→0.0 148→0.0,"{""shuffle_avoid"":0}",12,12,146 147 148,rockets-0 T56,0
+corki,本批,active_big:hit,12,3513109727,,149,1,Combat,149→0.0,,2,2,149,rockets-0 T195,0
+corki,本批,active_big:release,12,4041642782,,150,1,Combat,150→0.0,"{""owner"":""result""}",3,3,150,rockets-0 T189,0
+corki,本批,active_big:start,12,2608109770,9126,146 147 148,3,Combat,146→0.0 147→0.0 148→0.0,"{""shuffle_avoid"":0}",3,3,147,rockets-0 T186,0
+corki,本批,attack_launch,12,3672669250,,151,1,Combat,151→0.0,,19,19,151,rockets-0 T27,0
+corki,本批,death,12,3318815412,9823,152 153 154,3,Voice,152→0.0 153→0.0 154→0.0,"{""shuffle_avoid"":2}",6,6,152 154,rockets-0 T216,0
+corki,本批,deploy:voice,12,561198170 3745140863,,155 156 157,3,Voice,155→-16.5 156→0.0 157→0.0,,8,8,155,rockets-0 T5,0
+corki,本批,attack_hit,12,571197884,,140,1,Combat,140→0.0,,18,18,140,rockets-0 T32,0
+corki,本批,attack_swing#1,12,2530408212,,141,1,Combat,141→0.0,,12,12,141,rockets-0 T25,0
+corki,本批,attack_swing#2,12,2530408212,,141,1,Combat,141→0.0,,7,7,141,rockets-0 T49,0
+kayle,本批,active:cast,44,345486885,822224701,580 581 582,3,Combat,580→0.0 581→0.0 582→0.0,"{""shuffle_avoid"":0}",3,3,580 581 582,grace-0 T30,0
+kayle,本批,death,44,2297803006,,583,1,Combat,583→0.0,,4,4,583,grace-0 T212,0
+kayle,本批,deploy:voice,44,124909785,719274286,584 585 586,3,Voice,584→0.0 585→0.0 586→0.0,"{""shuffle_avoid"":2}",4,4,584,grace-0 T5,0
+kayle,本批,deploy:start,44,528291544,,1591,1,Combat,1591→0,,4,4,1591,grace-0 T5,0
+kayle,本批,attack_hit_by_segment#1,44,2334137144,352263669,574 575 576,3,Combat,574→0.0 575→0.0 576→0.0,"{""shuffle_avoid"":0}",8,8,574 575 576,grace-0 T30,0
+kayle,本批,attack_hit_by_segment#2,44,2334137144,352263669,574 575 576,3,Combat,574→0.0 575→0.0 576→0.0,"{""shuffle_avoid"":0}",8,8,574 576,grace-0 T58,0
+kayle,本批,attack_swing#1,44,2257960232,636951055,577 578 579,3,Combat,577→0.0 578→0.0 579→0.0,"{""shuffle_avoid"":0}",8,8,577 578 579,grace-0 T25,0
+kayle,本批,attack_swing#2,44,2257960232,636951055,577 578 579,3,Combat,577→0.0 578→0.0 579→0.0,"{""shuffle_avoid"":0}",8,8,577 578 579,grace-0 T53,0
+kayle_ranged,本批,active:cast,45,345486885,822224701,580 581 582,3,Combat,580→0.0 581→0.0 582→0.0,"{""shuffle_avoid"":0}",4,4,580 582,sword-0 T28,0
+kayle_ranged,本批,attack_wave:hit,45,3585322935,,589,1,Combat,589→0.0,,29,29,589,sword-0 T39,0
+kayle_ranged,本批,attack_wave:launch,45,3491543752,471334443,590 591 592,3,Combat,590→0.0 591→0.0 592→0.0,"{""shuffle_avoid"":0}",29,29,590 591 592,sword-0 T32,0
+kayle_ranged,本批,death,45,2297803006,,583,1,Combat,583→0.0,,9,9,583,sword-0 T197,0
+kayle_ranged,本批,deploy:voice,45,124909785,146257562,593 594 595,3,Voice,593→0.0 594→0.0 595→0.0,"{""shuffle_avoid"":2}",9,9,593,sword-0 T5,0
+kayle_ranged,本批,deploy:start,45,528291544,,1591,1,Combat,1591→0,,9,9,1591,sword-0 T5,0
+kayle_ranged,本批,attack_hit_by_segment#1,45,1239455841,,587,1,Combat,587→0.0,"{""shuffle_avoid"":0}",13,13,587,sword-0 T38,0
+kayle_ranged,本批,attack_hit_by_segment#2,45,1239455841,,587,1,Combat,587→0.0,"{""shuffle_avoid"":0}",13,13,587,sword-0 T66,0
+kayle_ranged,本批,attack_launch_by_segment#1,45,432423175,,588,1,Combat,588→0,"{""shuffle_avoid"":0}",16,16,588,sword-0 T30,0
+kayle_ranged,本批,attack_launch_by_segment#2,45,432423175,,588,1,Combat,588→0,"{""shuffle_avoid"":0}",13,13,588,sword-0 T58,0
+kayle_ranged,本批,attack_swing#1,45,2257960232,636951055,577 578 579,3,Combat,577→0.0 578→0.0 579→0.0,"{""shuffle_avoid"":0}",17,17,577 578 579,sword-0 T25,0
+kayle_ranged,本批,attack_swing#2,45,2257960232,636951055,577 578 579,3,Combat,577→0.0 578→0.0 579→0.0,"{""shuffle_avoid"":0}",13,13,577 578 579,sword-0 T53,0
+malzahar,本批,attack_launch,52,1653065144,9201,675 676 677,3,Combat,675→0.0 676→0.0 677→0.0,"{""shuffle_avoid"":0}",33,33,675 676 677,grasp-0 T29,0
+malzahar,本批,channel:sustain,52,2082455547,,678,1,Combat,678→0.0,"{""fade_out"":0.3}",3,3,678,grasp-0 T57,22
+malzahar,本批,channel:zone_sustain,52,2926901394,242601651,679 680,2,Combat,679→0.0 680→0.0,"{""random_avoid"":1}",5,5,679 680,grasp-0 T57,142
+malzahar,本批,death,52,2441237288,712421541,681 682 683,3,Combat,681→0.0 682→0.0 683→0.0,"{""random_avoid"":1}",9,9,681 682 683,grasp-0 T165,0
+malzahar,本批,deploy:voice,52,客户端,,684,1,Voice,684→-12.5,,9,9,684,grasp-0 T5,0
+malzahar,本批,summon:start,52,1582461006,71092492,685 686 687,3,Combat,685→-18 686→-18 687→-18,"{""owner"":""result"",""random_avoid"":1}",13,13,685 686 687,grasp-0 T65,0
+malzahar,本批,summon:layer,52,1582461006,157413235,1594 1595 1596,3,Combat,1594→-23 1595→-23 1596→-23,"{""owner"":""result"",""random_avoid"":1}",13,13,1594 1595 1596,grasp-0 T65,0
+malzahar,本批,summon:tail,52,1582461006,595972400,1597,1,Combat,1597→-21,"{""owner"":""result""}",13,13,1597,grasp-0 T65,0
+malzahar,本批,attack_hit,52,1751427162,9202,669 670 671,3,Combat,669→0.0 670→0.0 671→0.0,"{""shuffle_avoid"":0}",32,32,669 670 671,grasp-0 T35,0
+malzahar,本批,attack_swing#1,52,2263081486,9203,672 673 674,3,Combat,672→0.0 673→0.0 674→0.0,"{""shuffle_avoid"":0}",19,19,672 673 674,grasp-0 T25,0
+malzahar,本批,attack_swing#2,52,2263081486,9203,672 673 674,3,Combat,672→0.0 673→0.0 674→0.0,"{""shuffle_avoid"":0}",14,14,672 673 674,grasp-0 T47,0
+voidling,本批,death,118,2819564303,937095624,1444 1445 1446,3,Combat,1444→-16 1445→-16 1446→-16,"{""random_avoid"":1}",1,1,1444,ling-0 T139,0
+voidling,本批,death:layer,118,2819564303,914763309,1598 1599,2,Combat,1598→-18 1599→-18,"{""random_avoid"":1}",1,1,1599,ling-0 T139,0
+voidling,本批,attack_hit,118,3527800858,6323,1438 1439 1440,3,Combat,1438→0.0 1439→0.0 1440→0.0,"{""shuffle_avoid"":0}",126,126,1438 1439 1440,grasp-0 T101,0
+voidling,本批,attack_swing#1,118,4144944846,9213,1441 1442 1443,3,Combat,1441→0 1442→0 1443→0,"{""shuffle_avoid"":0,""delay"":0.04}",50,50,1441 1442 1443,grasp-0 T96.8,0
+voidling,本批,attack_swing#2,118,4144944846,9213,1441 1442 1443,3,Combat,1441→0 1442→0 1443→0,"{""shuffle_avoid"":0,""delay"":0.04}",44,44,1441 1442 1443,grasp-0 T114.8,0
+voidling,本批,attack_swing#3,118,4144944846,9213,1441 1442 1443,3,Combat,1441→0 1442→0 1443→0,"{""shuffle_avoid"":0,""delay"":0.04}",36,36,1441 1442 1443,grasp-0 T132.8,0
+nocturne,本批,death,64,165702720,,796,1,Combat,796→0.0,,11,11,796,ward-0 T168,0
+nocturne,本批,deploy:voice,64,客户端,,797,1,Voice,797→0.0,"{""stereo_balance"":true}",17,17,797,intercept-0 T5,0
+nocturne,本批,effect_shield:start,64,691682749,1085,798 799 800,3,Combat,798→0.0 799→0.0 800→0.0,"{""shuffle_avoid"":0}",12,12,798 799 800,intercept-0 T28,0
+nocturne,本批,empowered_swing,64,2813193866,1090,801 802 803,3,Combat,801→0.0 802→0.0 803→0.0,"{""shuffle_avoid"":0}",6,6,801 802 803,cleave-0 T54,0
+nocturne,本批,attack_hit_by_segment#1,64,2236238210,681824312,787 788 789,3,Combat,787→0.0 788→0.0 789→0.0,"{""shuffle_avoid"":0}",26,26,787 788 789,intercept-0 T91,0
+nocturne,本批,attack_hit_by_segment#2,64,2236238210,681824312,787 788 789,3,Combat,787→0.0 788→0.0 789→0.0,"{""shuffle_avoid"":0}",13,13,787 788 789,wave_block-0 T128,0
+nocturne,本批,attack_swing#1,64,1589380390,1052,790 791 792,3,Combat,790→0.0 791→0.0 792→0.0,"{""shuffle_avoid"":0}",28,28,790 791 792,intercept-0 T86,0
+nocturne,本批,attack_swing#2,64,1589380390,1052,790 791 792,3,Combat,790→0.0 791→0.0 792→0.0,"{""shuffle_avoid"":0}",13,13,790 791 792,wave_block-0 T123,0
+nocturne,本批,empowered_hit,64,3408196235,1091,793 794 795,3,Combat,793→0.0 794→0.0 795→0.0,"{""shuffle_avoid"":0}",4,4,793 794 795,cleave-0 T59,0
+pix,本批,attack_launch,69,3034225045,613590161,892 893 894,3,Combat,892→0.0 893→0.0 894→0.0,"{""shuffle_avoid"":0}",33,33,892 893 894,fairies-0 T30,0
+pix,本批,spawn:start,69,3161361626,603526211,895 896 897,3,Combat,895→0.0 896→0.0 897→0.0,"{""shuffle_avoid"":0}",6,6,895 896 897,fairies-0 T5,0
+pix,本批,attack_hit,69,4243641310,767897014,889 890 891,3,Combat,889→0.0 890→0.0 891→0.0,"{""shuffle_avoid"":0}",36,36,889 890 891,fairies-0 T34,0
+pix_single,本批,attack_launch,69,3034225045,613590161,892 893 894,3,Combat,892→0.0 893→0.0 894→0.0,"{""shuffle_avoid"":0}",5,5,892 893 894,single-0 T52,0
+pix_single,本批,spawn:start,69,3161361626,603526211,895 896 897,3,Combat,895→0.0 896→0.0 897→0.0,"{""shuffle_avoid"":0}",3,3,895 896,dash-0 T36,0
+pix_single,本批,attack_hit,69,4243641310,767897014,889 890 891,3,Combat,889→0.0 890→0.0 891→0.0,"{""shuffle_avoid"":0}",5,5,889 890 891,single-0 T56,0
+sona,本批,attack_launch,93,46264810,617915092,1157 1158 1159,3,Combat,1157→0.0 1158→0.0 1159→0.0,"{""shuffle_avoid"":0}",34,34,1157 1158 1159,song-0 T29,0
+sona,本批,crescendo:hit,93,436801028,663176688,1160 1161 1162,3,Combat,1160→0.0 1161→0.0 1162→0.0,"{""shuffle_avoid"":0}",12,12,1160 1161 1162,song-0 T100,0
+sona,本批,crescendo:release,93,432013306,,1163,1,Combat,1163→0.0,"{""owner"":""result""}",7,7,1163,song-0 T100,0
+sona,本批,crescendo:sustain,93,813295724,,1164,1,Combat,1164→0.0,,8,8,1164,song-0 T94,28
+sona,本批,deploy:voice,93,客户端,,1165,1,Voice,1165→-12.5,,9,9,1165,song-0 T5,0
+sona,本批,heal_aura:start,93,2677506363,407308802,1166 1167 1168,3,Combat,1166→0.0 1167→0.0 1168→0.0,"{""shuffle_avoid"":0}",12,12,1166 1167 1168,song-0 T65,0
+sona,本批,heal_aura:sustain,93,1568347451,318482632,1169 1592 1593,3,Combat,1169→0.0 1592→0.0 1593→0.0,"{""random_avoid"":1,""fade_out"":0.25}",14,14,1169 1592 1593,song-0 T65,84
+sona,本批,attack_hit,93,305159092,365088332,1151 1152 1153,3,Combat,1151→0.0 1152→0.0 1153→0.0,"{""shuffle_avoid"":0}",34,34,1151 1152 1153,song-0 T33,0
+sona,本批,attack_swing#1,93,2253993052,855398078,1154 1155 1156,3,Combat,1154→0.0 1155→0.0 1156→0.0,"{""shuffle_avoid"":0,""lead"":0.1}",14,14,1154 1155 1156,song-0 T27,0
+sona,本批,attack_swing#2,93,2253993052,855398078,1154 1155 1156,3,Combat,1154→0.0 1155→0.0 1156→0.0,"{""shuffle_avoid"":0,""lead"":0.1}",11,11,1155 1156,song-0 T55,0
+sona,本批,attack_swing#3,93,2253993052,855398078,1154 1155 1156,3,Combat,1154→0.0 1155→0.0 1156→0.0,"{""shuffle_avoid"":0,""lead"":0.1}",9,9,1154 1155 1156,song-0 T83,0
+lulu,关联入口对照,active:cast,50,3863496358,,639 640 641,3,Combat,639→0.0 640→0.0 641→0.0,,0,0,,无,0
+lulu,关联入口对照,attack_launch,50,3243859952,,642 643 644,3,Combat,642→0.0 643→0.0 644→0.0,,6,6,642 643 644,companions-0 T29,0
+lulu,关联入口对照,death,50,476788918,,645,1,Combat,645→0.0,,1,1,645,companions-0 T168,0
+lulu,关联入口对照,deploy:voice,50,2270563611,,646 647 648,3,Voice,646→-12.5 647→0.0 648→0.0,,1,1,646,companions-0 T5,0
+lulu,关联入口对照,attack_hit,50,1807011906,,636 637 638,3,Combat,636→0.0 637→0.0 638→0.0,,6,6,636 637,companions-0 T34,0
+sivir,关联入口对照,attack_launch,91,3385220941,,1131 1132 1133,3,Combat,1131→0.0 1132→0.0 1133→0.0,,0,0,,无,0
+sivir,关联入口对照,attack_return:launch,91,1646723331,,1134 1135 1136,3,Combat,1134→0 1135→0 1136→0,,0,0,,无,0
+sivir,关联入口对照,death,91,4051731619,,1137,1,Combat,1137→0.0,,0,0,,无,0
+sivir,关联入口对照,deploy:voice,91,客户端,,1138,1,Voice,1138→0,,0,0,,无,0
+nocturne ← sivir,公用抵挡,effect_shield:block,91,2360257221,,1139,1,Combat,1139→0.0,,9,9,1139,intercept-0 T31,0
+sivir,关联入口对照,effect_shield:end,91,2360257221,,1139,1,Combat,1139→0.0,,0,0,,无,0
+sivir,关联入口对照,effect_shield:start,91,4008136820,,1140 1141,2,Combat,1140→0.0 1141→0.0,,0,0,,无,0
+sivir,关联入口对照,attack_hit,91,1419197874,,1125 1126 1127,3,Combat,1125→0.0 1126→0.0 1127→0.0,,0,0,,无,0
+sivir,关联入口对照,attack_swing,91,4176229329,,1128 1129 1130,3,Combat,1128→0.0 1129→0.0 1130→0.0,,0,0,,无,0

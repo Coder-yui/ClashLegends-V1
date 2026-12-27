@@ -1,0 +1,322 @@
+﻿资产,来源片,目标片,原始边秒,实际选择,过渡步,出现次数,样本场景,视角,步,对象,动作键,起步混合秒与权重,补测步差/目标权重/矩阵数/同帧重采最大差/混合后净片差/来源/过渡步
+anivia,,Attack2,,default,2,6,respawn,0,112,7,swing:112:attack,Attack2 0.00000×1.00000,
+anivia,,Death,,entry,0,6,shatter,0,58,7,death,Death 0.00000×1.00000,
+anivia,,Idle1,,default,2,22,frost,0,5,7,deploy:0,Idle1 0.00000×1.00000,
+anivia,Attack1,Attack2,,default,2,20,frost,0,59,7,swing:59:attack,Attack1 1.13333×1.00000,
+anivia,Attack1,Death,0.0,native,0,4,frost,0,202,7,death,Death 0.00000×1.00000,0/1/62/0/0/native/0 | 1/1/62/0/0/native/0
+anivia,Attack1,Run,,default,2,4,finale,0,56,10,run,Attack1 0.94286×1.00000,
+anivia,Attack1,Spell4,,default,2,4,frost_stop,0,48,7,frost_storm:48:0,Attack1 0.87143×1.00000,
+anivia,Attack2,Attack1,,default,2,18,frost,0,200,7,swing:200:attack,Attack2 1.13333×1.00000,
+anivia,Attack2,Attack2,,default,2,2,frost_air,0,211,7,swing:211:attack,,
+anivia,Attack2,Death,0.0,native,0,4,frost_air,0,229,7,death,Death 0.00000×1.00000,0/1/62/0/0/native/0 | 1/1/62/0/0/native/0
+anivia,Attack2,Idle1,,default,2,2,frost_air,0,75,7,controlled-idle,Attack2 0.48966×1.00000,
+anivia,Attack2,Spell4,,default,2,8,frost,0,63,7,frost_storm:63:0,Attack2 0.31111×1.00000,
+anivia,Idle1,Attack1,,default,2,20,frost,0,25,7,swing:25:attack,Idle1 2.40000×1.00000,
+anivia,Idle1,Attack2,,default,2,2,frost,0,166,7,swing:166:attack,Idle1 1.05000×1.00000,
+anivia,Idle1,Idle1,,default,2,2,frost_air,0,96,7,idle,,
+anivia,Idle1,Run,,default,2,4,finale,0,25,10,run,Idle1 2.40000×1.00000,
+anivia,Run,Attack1,,default,2,2,finale,0,30,10,swing:30:attack,Run 0.25000×1.00000,
+anivia,Run,Attack2,,default,2,4,finale,0,117,10,swing:117:attack,Run 2.00000×1.00000,
+anivia,Run,Idle1,,default,2,2,finale,0,57,10,controlled-idle,Attack1 0.94286×0.50000 / Run 0.05000×0.50000,
+anivia,Spell4,Attack1,,default,2,2,respawn,0,156,7,swing:156:attack,Spell4 1.16667×1.00000,
+anivia,Spell4,Attack2,,default,2,4,frost_stop,0,74,7,swing:74:attack,Spell4 1.16667×1.00000,
+anivia_egg,,Idle1,,default,2,14,frost,0,85,7,deploy:0,Idle1 0.00000×1.00000,
+anivia_egg,Idle1,Idle1,,default,2,14,frost,0,86,7,idle,,
+aurelionsol,,Respawn,,default,2,22,star,0,5,7,deploy:0,Respawn 0.00000×1.00000,
+aurelionsol,AurelionSol_Spell1_loop_anm,AurelionSol_Spell1_new_looptoin_anm,,default,2,6,breath,0,55,7,enter:AurelionSol_Spell1_new_looptoin_anm:55,AurelionSol_Spell1_loop_anm 0.90000×1.00000,
+aurelionsol,AurelionSol_Spell1_loop_anm,AurelionSol_Spell1_newtst_anm,0.5,native,10,4,breath,0,104,7,enter:AurelionSol_Spell1_newtst_anm:104,AurelionSol_Spell1_loop_anm 0.51667×1.00000,0/0/108/0/-/native/10 | 5/0.5/108/0/-/native/10 | 10/1/108/0/0/native/10 | 11/1/108/0/0/native/10
+aurelionsol,AurelionSol_Spell1_loop_anm,AurelionSol_Spell4_base_anm,0.25,native,5,4,sky,0,175,7,active_strong:175:0,AurelionSol_Spell1_loop_anm 3.45000×1.00000,0/0/108/0/-/native/5 | 2.5/0.5/108/0/-/native/5 | 5/1/108/0/0/native/5 | 6/1/108/0/0/native/5
+aurelionsol,AurelionSol_Spell1_loop_anm,Death,,entry,0,8,star,0,190,7,death,Death 0.00000×1.00000,
+aurelionsol,AurelionSol_Spell1_loop_anm,Idle1_Base,,default,2,8,star,0,141,7,controlled-idle,AurelionSol_Spell1_loop_anm 0.20000×1.00000,
+aurelionsol,AurelionSol_Spell1_loop_anm,RunIn,,default,2,6,star,0,120,7,bridge:120,AurelionSol_Spell1_loop_anm 0.65000×1.00000,
+aurelionsol,AurelionSol_Spell1_loop_anm,Spell1_2Idle,,default,2,2,breath_exit,0,52,7,bridge:52,AurelionSol_Spell1_loop_anm 0.75000×1.00000,
+aurelionsol,AurelionSol_Spell1_loop_anm,Spell4,0.25,native,5,10,star,0,56,7,active:56:0,AurelionSol_Spell1_loop_anm 0.95000×1.00000,0/0/108/0/-/native/5 | 2.5/0.5/108/0/-/native/5 | 5/1/108/0/0/native/5 | 6/1/108/0/0/native/5
+aurelionsol,AurelionSol_Spell1_new_looptoin_anm,AurelionSol_Spell1_newtst_anm,,default,2,6,breath,0,62,7,enter:AurelionSol_Spell1_newtst_anm:61.666666865348816,AurelionSol_Spell1_new_looptoin_anm 0.33333×0.83333 / AurelionSol_Spell1_newtst_anm 0.01667×0.16667,
+aurelionsol,AurelionSol_Spell1_newtst_anm,AurelionSol_Spell1_loop_anm,,default,2,48,star,0,38,7,channel:8,AurelionSol_Spell1_loop_anm 0.05000×0.50000 / AurelionSol_Spell1_newtst_anm 0.60000×0.50000,
+aurelionsol,AurelionSol_Spell1_newtst_anm,RunIn,,default,2,2,breath,0,117,7,bridge:117,AurelionSol_Spell1_newtst_anm 0.60000×1.00000,
+aurelionsol,AurelionSol_Spell1_newtst_anm,Spell1_2Idle,,default,2,2,breath_exit,0,81,7,bridge:81,AurelionSol_Spell1_newtst_anm 0.20000×1.00000,
+aurelionsol,AurelionSol_Spell4_base_anm,AurelionSol_Spell1_newtst_anm,0.0,native,0,2,sky,0,213,7,enter:AurelionSol_Spell1_newtst_anm:213,AurelionSol_Spell1_newtst_anm 0.00000×1.00000,0/1/108/0/0/native/0 | 1/1/108/0/0/native/0
+aurelionsol,AurelionSol_Spell4_base_anm,Death,,entry,0,2,sky_guard,0,182,7,death,Death 0.00000×1.00000,
+aurelionsol,Idle1_Base,AurelionSol_Spell1_newtst_anm,0.0,native,0,6,star,0,162,7,enter:AurelionSol_Spell1_newtst_anm:162,AurelionSol_Spell1_newtst_anm 0.00000×1.00000,0/1/108/0/0/native/0 | 1/1/108/0/0/native/0
+aurelionsol,Idle1_Base,Death,,entry,0,2,drift,0,159,7,death,Death 0.00000×1.00000,
+aurelionsol,Respawn,AurelionSol_Spell1_newtst_anm,0.0,native,0,22,star,0,25,7,enter:AurelionSol_Spell1_newtst_anm:25,AurelionSol_Spell1_newtst_anm 0.00000×1.00000,0/1/108/0/0/native/0 | 1/1/108/0/0/native/0
+aurelionsol,Run1A,Death,,entry,0,4,sky_turn,0,180,7,death,Death 0.00000×1.00000,
+aurelionsol,Run1A,Run1B,0.0,native,0,2,sky_turn,0,138,7,cycle:Run1B,Run1B 0.03333×1.00000,0/1/108/0/0/native/0 | 1/1/108/0/0/native/0
+aurelionsol,Run1B,Run1C,0.0,native,0,10,breath,0,140,7,cycle:Run1C,Run1C 0.01667×1.00000,0/1/108/0/0/native/0 | 1/1/108/0/0/native/0
+aurelionsol,Run1C,Run1D,0.0,native,0,10,breath,0,154,7,cycle:Run1D,Run1D 0.05000×1.00000,0/1/108/0/0/native/0 | 1/1/108/0/0/native/0
+aurelionsol,Run1D,AurelionSol_Spell1_newtst_anm,0.0,native,0,2,breath,0,158,7,enter:AurelionSol_Spell1_newtst_anm:158,AurelionSol_Spell1_newtst_anm 0.00000×1.00000,0/1/108/0/0/native/0 | 1/1/108/0/0/native/0
+aurelionsol,Run1D,Run1A,0.0,native,0,6,sky_turn,0,125,7,cycle:Run1A,Run1A 0.05000×1.00000,0/1/108/0/0/native/0 | 1/1/108/0/0/native/0
+aurelionsol,RunIn,AurelionSol_Spell1_newtst_anm,0.0,native,0,4,star,0,125,7,enter:AurelionSol_Spell1_newtst_anm:125,AurelionSol_Spell1_newtst_anm 0.00000×1.00000,0/1/108/0/0/native/0 | 1/1/108/0/0/native/0
+aurelionsol,RunIn,Run1B,0.0,native,0,8,breath,0,127,7,cycle:Run1B,Run1B 0.03333×1.00000,0/1/108/0/0/native/0 | 1/1/108/0/0/native/0
+aurelionsol,Spell1_2Idle,RunIn,,default,2,4,breath_exit,0,71,7,bridge:71,Spell1_2Idle 0.95000×1.00000,
+aurelionsol,Spell4,AurelionSol_Spell1_newtst_anm,0.0,native,0,6,star,0,95,7,enter:AurelionSol_Spell1_newtst_anm:95,AurelionSol_Spell1_newtst_anm 0.00000×1.00000,0/1/108/0/0/native/0 | 1/1/108/0/0/native/0
+aurelionsol,Spell4,Death,,entry,0,4,falling,0,62,7,death,Death 0.00000×1.00000,
+belveth,,Respawn_Ult_anm,,default,2,14,queen,0,5,7,deploy:0,Respawn_Ult_anm 0.00000×1.00000,
+belveth,AttackSwipe1_anm,AttackSwipe2_in_anm,,default,2,6,scatter,0,60,7,swing:60:attack,AttackSwipe1_anm 3.00000×1.00000,
+belveth,AttackSwipe1_anm,Spell1_ult_in_anm,0.05,native,1,6,queen,0,59,7,active:59:0,AttackSwipe1_anm 2.89655×1.00000,0/0/159/0/-/native/1 | 0.5/0.5/159/0/-/native/1 | 1/1/159/0/0/native/1 | 2/1/159/0/0/native/1
+belveth,AttackSwipe1_in_anm,AttackSwipe1_anm,0.0,native,0,20,queen,0,31,7,swing:27:attack:hit,AttackSwipe1_anm 0.00000×1.00000,0/1/159/0/0/native/0 | 1/1/159/0/0/native/0
+belveth,AttackSwipe2_anm,AttackSwipe1_in_anm,,default,2,6,queen,0,101,7,swing:101:attack,AttackSwipe2_anm 3.00000×1.00000,
+belveth,AttackSwipe2_in_anm,AttackSwipe2_anm,0.0,native,0,10,queen,0,72,7,swing:68:attack:hit,AttackSwipe2_anm 0.00000×1.00000,0/1/159/0/0/native/0 | 1/1/159/0/0/native/0
+belveth,Idle_Ult_anm,Run_Ult_anm,,default,2,2,queen_stop,0,53,7,run,Idle_Ult_anm 1.40000×1.00000,
+belveth,Respawn_Ult_anm,Run_Ult_anm,,default,2,14,queen,0,25,7,run,Respawn_Ult_anm 1.73333×1.00000,
+belveth,Run_Ult_anm,AttackSwipe1_in_anm,,default,2,10,queen,0,27,7,swing:27:attack,Run_Ult_anm 0.10000×1.00000,
+belveth,Run_Ult_anm,Idle_Ult_anm,0.35,native,7,2,queen_stop,0,32,7,controlled-idle,Run_Ult_anm 0.35000×1.00000,0/0/159/0/-/native/7 | 3.5/0.5/159/0/-/native/7 | 7/1/159/0/0/native/7 | 8/1/159/0/0/native/7
+belveth,Run_Ult_anm,Spell1_ult_in_anm,0.05,native,1,8,dash,0,34,7,active:34:0,Run_Ult_anm 0.45000×1.00000,0/0/159/0/-/native/1 | 0.5/0.5/159/0/-/native/1 | 1/1/159/0/0/native/1 | 2/1/159/0/0/native/1
+belveth,Spell1_ult_in_anm,AttackSwipe1_in_anm,,default,2,2,dash_freeze,0,57,7,swing:57:attack,Spell1_ult_in_anm 0.16667×1.00000,
+belveth,Spell1_ult_in_anm,Spell1_ult_out_anm,0.0,native,0,12,queen,0,63,7,active:59:1,Spell1_ult_out_anm 0.03333×1.00000,0/1/159/0/0/native/0 | 1/1/159/0/0/native/0
+belveth,Spell1_ult_out_anm,Spell1_ult_toidle_anm,0.0,native,0,12,queen,0,67,7,bridge:67,Spell1_ult_toidle_anm 0.00000×1.00000,0/1/159/0/0/native/0 | 1/1/159/0/0/native/0
+belveth,Spell1_ult_toidle_anm,AttackSwipe1_in_anm,,default,2,2,queen_stop,0,102,7,swing:102:attack,Spell1_ult_toidle_anm 0.05000×1.00000,
+belveth,Spell1_ult_toidle_anm,AttackSwipe2_in_anm,,default,2,6,queen,0,68,7,swing:68:attack,Spell1_ult_toidle_anm 0.05000×1.00000,
+belveth,Spell1_ult_toidle_anm,Run_Ult_anm,,default,2,4,dash,0,43,7,run,Spell1_ult_toidle_anm 0.05000×1.00000,
+corki,,Idle1,,default,2,16,rockets,0,5,7,deploy:0,Idle1 0.00000×1.00000,
+corki,Attack1,Attack2,,default,2,6,rockets,0,49,7,swing:49:attack,Attack1 1.00000×1.00000,
+corki,Attack1,Death,0.0,native,0,2,rockets,0,216,7,death,Death 0.00000×1.00000,0/1/58/0/0/native/0 | 1/1/58/0/0/native/0
+corki,Attack1,Run,,default,2,2,standoff,0,29,7,run,Attack1 0.25757×1.00000,
+corki,Attack1,Spell4,,default,2,14,rockets,0,121,7,active:121:0,Attack1 0.36894×1.00000,
+corki,Attack2,Attack1,,default,2,6,rockets,0,114,7,swing:114:attack,Attack2 1.00000×1.00000,
+corki,Attack2,Death,0.0,native,0,2,barrage_stop,0,142,7,death,Death 0.00000×1.00000,0/1/58/0/0/native/0 | 1/1/58/0/0/native/0
+corki,Attack2,Spell4,,default,2,4,rockets,0,56,7,active:56:0,Attack2 0.36894×1.00000,
+corki,Idle1,Attack1,,default,2,12,rockets,0,25,7,swing:25:attack,Idle1 1.00000×1.00000,
+corki,Idle1,Run,,default,2,8,miss,0,25,7,run,Idle1 1.00000×1.00000,
+corki,Run,Attack1,,default,2,2,miss,0,151,7,swing:151:attack,Run 0.45000×1.00000,
+corki,Run,Death,0.0,native,0,2,miss_big,0,189,7,death,Death 0.00000×1.00000,0/1/58/0/0/native/0 | 1/1/58/0/0/native/0
+corki,Run,Idle1,,default,2,4,miss_big,0,46,7,idle,Run 0.40000×1.00000,
+corki,Run,Spell4,,default,2,12,miss,0,28,7,active:28:0,Run 0.15000×1.00000,
+corki,Spell4,Attack1,,default,2,4,rockets,0,66,7,swing:66:attack,Spell4 1.00000×1.00000,
+corki,Spell4,Attack2,,default,2,8,rockets,0,131,7,swing:131:attack,Spell4 1.00000×1.00000,
+corki,Spell4,Death,0.0,native,0,6,intercept,0,33,7,death,Death 0.00000×1.00000,0/1/58/0/0/native/0 | 1/1/58/0/0/native/0
+corki,Spell4,Run,,default,2,12,miss,0,38,7,run,Spell4 1.00000×1.00000,
+kayle,,Respawn,,default,2,8,grace,0,5,7,deploy:0,Respawn 0.00000×1.00000,
+kayle,Idle1_Base,Run_In,,transition,0,2,grace_move,0,74,7,bridge:74,Run_In 0.00000×1.00000,
+kayle,Respawn,Run_In,0.1,native,2,2,grace_move,0,25,7,bridge:25,Respawn 2.86667×1.00000,0/0/163/0/-/native/2 | 1/0.5/163/0/-/native/2 | 2/1/163/0/0/native/2 | 3/1/163/0/0/native/2
+kayle,Respawn,kayle_attack1_anm,0.1,native,2,6,grace,0,25,7,swing:25:attack,Respawn 2.86667×1.00000,0/0/163/0/-/native/2 | 1/0.5/163/0/-/native/2 | 2/1/163/0/0/native/2 | 3/1/163/0/0/native/2
+kayle,Run1,Death,0.0,native,0,4,grace_move,0,158,7,death,Death 0.00000×1.00000,0/1/163/0/0/native/0 | 1/1/163/0/0/native/0
+kayle,Run1,Idle1_Base,,default,2,2,grace_move,0,53,7,idle,Run1 0.49000×1.00000,
+kayle,Run_In,Run1,,default,2,4,grace_move,0,45,7,run,Run_In 1.00000×1.00000,
+kayle,Spell2_0,kayle_attack2_anm,,exit,2.4,2,grace,0,167,7,swing:147:attack,kayle_attack2_anm 1.96111×1.00000,
+kayle,kayle_attack1_anm,kayle_attack2_anm,,default,2,16,grace,0,53,7,swing:53:attack,kayle_attack1_anm 2.16667×1.00000,
+kayle,kayle_attack2_anm,Death,0.0,native,0,4,grace,0,212,7,death,Death 0.00000×1.00000,0/1/163/0/0/native/0 | 1/1/163/0/0/native/0
+kayle,kayle_attack2_anm,Run1,,default,2,2,grace_end,0,131,7,run,kayle_attack2_anm 1.85943×1.00000,
+kayle,kayle_attack2_anm,Spell2_0,,entry,1.2,2,grace,0,155,7,active:155:0,kayle_attack2_anm 0.72778×1.00000,
+kayle,kayle_attack2_anm,kayle_attack1_anm,,default,2,10,grace,0,79,7,swing:79:attack,kayle_attack2_anm 2.16667×1.00000,
+kayle_ranged,,Respawn,,default,2,18,sword,0,5,7,deploy:0,Respawn 0.00000×1.00000,
+kayle_ranged,IdlePassive,Kayle_Attack4_anm,,default,2,4,sword_heal,0,105,7,swing:105:attack,IdlePassive 1.05000×1.00000,
+kayle_ranged,IdlePassive,Kayle_RunInPassive_anm,,transition,0,2,sword_move,0,79,7,bridge:79,Kayle_RunInPassive_anm 0.00000×1.00000,
+kayle_ranged,Kayle_Attack3_anm,Death,,entry,0,6,release,0,33,7,death,Death 0.00000×1.00000,
+kayle_ranged,Kayle_Attack3_anm,IdlePassive,0.1,native,2,2,sword_heal,0,84,7,controlled-idle,Kayle_Attack3_anm 0.26667×1.00000,0/0/163/0/-/native/2 | 1/0.5/163/0/-/native/2 | 2/1/163/0/0/native/2 | 3/1/163/0/0/native/2
+kayle_ranged,Kayle_Attack3_anm,Kayle_Attack3_anm,,default,2,2,sword_immune,0,148,7,swing:148:attack,,
+kayle_ranged,Kayle_Attack3_anm,Kayle_Attack4_anm,,default,2,20,sword,0,53,7,swing:53:attack,Kayle_Attack3_anm 2.16667×1.00000,
+kayle_ranged,Kayle_Attack3_anm,Kayle_RunPassive_anm,,default,2,2,sword_lost,0,32,7,run,Kayle_Attack3_anm 0.41867×1.00000,
+kayle_ranged,Kayle_Attack3_anm,Spell2_0,,entry,1.2,2,sword_heal,0,41,7,active:41:0,Kayle_Attack3_anm 1.16781×1.00000,
+kayle_ranged,Kayle_Attack4_anm,Death,,entry,0,8,sword,0,197,7,death,Death 0.00000×1.00000,
+kayle_ranged,Kayle_Attack4_anm,Kayle_Attack3_anm,,default,2,16,sword,0,80,7,swing:80:attack,Kayle_Attack4_anm 2.16667×1.00000,
+kayle_ranged,Kayle_Attack4_anm,Kayle_RunPassive_anm,,default,2,2,sword_end,0,120,7,run,Kayle_Attack4_anm 1.48267×1.00000,
+kayle_ranged,Kayle_RunInPassive_anm,Kayle_RunPassive_anm,,edge,3.6,4,sword_move,0,45,7,run,Kayle_RunInPassive_anm 1.00000×1.00000,
+kayle_ranged,Kayle_RunPassive_anm,Death,,entry,0,4,sword_move,0,156,7,death,Death 0.00000×1.00000,
+kayle_ranged,Kayle_RunPassive_anm,IdlePassive,,default,2,4,sword_move,0,58,7,idle,Kayle_RunPassive_anm 0.74000×1.00000,
+kayle_ranged,Respawn,Kayle_Attack3_anm,0.1,native,2,16,sword,0,25,7,swing:25:attack,Respawn 2.86667×1.00000,0/0/163/0/-/native/2 | 1/0.5/163/0/-/native/2 | 2/1/163/0/0/native/2 | 3/1/163/0/0/native/2
+kayle_ranged,Respawn,Kayle_RunInPassive_anm,,transition,4.8,2,sword_move,0,25,7,bridge:25,Respawn 2.86667×1.00000,
+kayle_ranged,Spell2_0,Kayle_Attack4_anm,,exit,2.4,2,sword_heal,0,53,7,swing:53:attack,Spell2_0 1.00000×1.00000,
+malzahar,,Idle1,,default,2,18,grasp,0,5,7,deploy:0,Idle1 0.00000×1.00000,
+malzahar,Attack1,Attack1,0.0,native,0,38,grasp,0,29,7,swing:25:attack:hit,Attack1 0.29508×1.00000,0/1/64/0/0/native/0 | 1/1/64/0/0/native/0
+malzahar,Attack1,Attack2,,default,2,16,grasp,0,144,7,swing:144:attack,Attack1 0.98361×1.00000,
+malzahar,Attack1,Death,0.0,native,0,10,grasp_stop,0,90,7,death,Death 0.00000×1.00000,0/1/64/0/0/native/0 | 1/1/64/0/0/native/0
+malzahar,Attack1,Idle1,,default,2,10,grasp,0,46,7,idle,Attack1 0.88033×1.00000,
+malzahar,Attack1,Spell2,,default,2,2,swarm,0,183,7,void_swarm:183:0,Attack1 0.39836×1.00000,
+malzahar,Attack1,Spell4,,default,2,2,grasp_wait,0,75,7,channel:75:0,Attack1 0.50164×1.00000,
+malzahar,Attack2,Attack1,,default,2,18,grasp,0,120,7,swing:120:attack,Attack2 0.98361×1.00000,
+malzahar,Attack2,Attack2,0.0,native,0,28,grasp,0,51,7,swing:47:attack:hit,Attack2 0.26230×1.00000,0/1/64/0/0/native/0 | 1/1/64/0/0/native/0
+malzahar,Attack2,Death,0.0,native,0,4,grasp,0,165,7,death,Death 0.00000×1.00000,0/1/64/0/0/native/0 | 1/1/64/0/0/native/0
+malzahar,Attack2,Spell2,,default,2,4,swarm,0,60,7,void_swarm:60:0,Attack2 0.51475×1.00000,
+malzahar,Attack2,Spell4,,default,2,4,grasp,0,57,7,channel:57:0,Attack2 0.47869×1.00000,
+malzahar,Idle1,Attack1,,default,2,16,grasp,0,25,7,swing:25:attack,Idle1 2.00000×1.00000,
+malzahar,Idle1,Attack2,,default,2,10,grasp,0,47,7,swing:47:attack,Attack1 0.88033×0.50000 / Idle1 0.90000×0.50000,
+malzahar,Idle1,Run,,default,2,4,grasp_wait,0,25,7,run,Idle1 2.00000×1.00000,
+malzahar,Run,Attack1,,default,2,2,grasp_wait,0,65,7,swing:65:attack,Run 0.00000×1.00000,
+malzahar,Run,Death,0.0,native,0,2,move_swarm,0,75,7,death,Death 0.00000×1.00000,0/1/64/0/0/native/0 | 1/1/64/0/0/native/0
+malzahar,Run,Spell2,,default,2,2,move_swarm,0,33,7,void_swarm:33:0,Run 0.40000×1.00000,
+malzahar,Spell2,Attack1,,default,2,2,swarm,0,80,7,swing:80:attack,Spell2 1.00000×1.00000,
+malzahar,Spell2,Attack2,,default,2,2,swarm,0,217,7,swing:217:attack,Spell2 1.00000×1.00000,
+malzahar,Spell2,Death,0.0,native,0,2,swarm_dead,0,68,7,death,Death 0.00000×1.00000,0/1/64/0/0/native/0 | 1/1/64/0/0/native/0
+malzahar,Spell2,Run,,default,2,2,move_swarm,0,53,7,run,Spell2 1.00000×1.00000,
+malzahar,Spell4,Attack1,,entry,0,2,grasp_wait,0,125,7,swing:65:attack:hit,Attack1 0.98361×1.00000,
+malzahar,Spell4,Attack2,,entry,0,2,grasp,0,107,7,swing:47:attack:hit,Attack2 0.98361×1.00000,
+malzahar,Spell4,Idle1,,default,2,2,grasp_stop,0,62,7,controlled-idle,Spell4 0.99667×1.00000,
+nocturne,,Idle1,,default,2,34,intercept,0,5,8,deploy:0,Idle1 0.00000×1.00000,
+nocturne,Attack1,Attack2,,default,2,20,ward,0,51,7,swing:51:attack,Attack1 0.96667×1.00000,
+nocturne,Attack1,Death,0.0,native,0,14,ward_end,0,105,7,death,Death 0.00000×1.00000,0/1/62/0/0/native/0 | 1/1/62/0/0/native/0
+nocturne,Attack1,Idle1,,default,2,8,cleave,0,53,7,idle,Attack1 0.87971×1.00000,
+nocturne,Attack1,Run,,default,2,8,wave_block,0,87,8,run,Attack1 0.56087×1.00000,
+nocturne,Attack1,Spell2,,entry,3.2,6,ward_end,0,41,7,effect_shield:start:41:0,Attack1 0.53188×1.00000,
+nocturne,Attack2,Attack1,,default,2,16,ward,0,73,7,swing:73:attack,Attack2 0.96667×1.00000,
+nocturne,Attack2,Death,0.0,native,0,4,blade_wait,0,116,7,death,Death 0.00000×1.00000,0/1/62/0/0/native/0 | 1/1/62/0/0/native/0
+nocturne,Attack2,Idle1,,default,2,2,ward_cue,0,76,7,controlled-idle,Attack2 0.73478×1.00000,
+nocturne,Attack3,Attack1,,default,2,6,cleave,0,82,7,swing:82:attack,Attack3 0.96667×1.00000,
+nocturne,Attack3,Attack2,,default,2,2,blade_wait,0,110,7,swing:110:attack,Attack3 0.96667×1.00000,
+nocturne,Attack3,Death,0.0,native,0,2,blade_blind,0,239,7,death,Death 0.00000×1.00000,0/1/62/0/0/native/0 | 1/1/62/0/0/native/0
+nocturne,Attack3,Idle1,,default,2,2,blade_hold,0,58,7,controlled-idle,Attack3 0.24750×1.00000,
+nocturne,Idle1,Attack1,,default,2,2,ward_cue,0,97,7,swing:97:attack,Idle1 1.80000×1.00000,
+nocturne,Idle1,Attack3,,default,2,10,cleave,0,54,7,swing:54:empowered_attack,Attack1 0.87971×0.50000 / Idle1 1.05000×0.50000,
+nocturne,Idle1,Run,,default,2,34,intercept,0,25,8,run,Idle1 8.00000×1.00000,
+nocturne,Run,Attack1,,default,2,32,intercept,0,86,8,swing:86:attack,Run 3.05000×1.00000,
+nocturne,Run,Attack2,,default,2,4,wave_block,0,123,8,swing:123:attack,Run 1.80000×1.00000,
+nocturne,Run,Attack3,,default,2,2,blade_wait,0,82,7,swing:82:empowered_attack,Run 2.85000×1.00000,
+nocturne,Run,Death,0.0,native,0,2,ward,0,168,7,death,Death 0.00000×1.00000,0/1/62/0/0/native/0 | 1/1/62/0/0/native/0
+nocturne,Spell2,Attack1,,edge,3.2,6,ward_end,0,51,7,swing:28:attack,Attack1 0.82174×1.00000,
+pix,,Attack1,,default,2,8,companions,0,30,11,swing:30:attack,Attack1 0.00000×1.00000,
+pix,,Idle1,,default,2,16,dash,0,36,11,deploy:0,Idle1 0.00000×1.00000,
+pix,Attack1,Attack2,,default,2,34,fairies,0,87,11,swing:87:attack,Attack1 1.26667×1.00000,
+pix,Attack1,Run,,default,2,8,fairies,0,35,8,run,Attack1 0.74417×1.00000,
+pix,Attack2,Attack1,,default,2,24,fairies,0,89,9,swing:89:attack,Attack2 1.26667×1.00000,
+pix,Attack2,Idle1,,default,2,2,single,0,87,7,controlled-idle,Attack2 1.21917×1.00000,
+pix,Attack2,Run,,default,2,4,fairies,0,52,11,run,Attack2 0.55137×1.00000,
+pix,Idle1,Attack1,,default,2,10,fairies,0,25,7,swing:25:attack,Idle1 2.36667×1.00000,
+pix,Idle1,Attack2,,default,2,4,fairies,0,69,9,swing:69:attack,Idle1 0.70000×1.00000,
+pix,Idle1,Run,,default,2,10,fairies,0,25,8,run,Idle1 2.36667×1.00000,
+pix,Run,Attack1,,default,2,10,fairies,0,26,8,swing:26:attack,Idle1 2.36667×0.50000 / Run 0.05000×0.50000,
+pix,Run,Attack2,,default,2,4,fairies,0,47,11,swing:47:attack,Run 0.60000×1.00000,
+pix,Run,Idle1,,default,2,8,fairies,0,53,11,idle,Attack2 0.55137×0.50000 / Run 0.05000×0.50000,
+sona,,Idle1,,default,2,18,song,0,5,7,deploy:0,Idle1 0.00000×1.00000,
+sona,Attack1,Attack2,,default,2,14,song,0,53,7,swing:53:attack,Attack1 1.00000×1.00000,
+sona,Attack1,Death,0.0,native,0,4,song_cut,0,133,7,death,Death 0.00000×1.00000,0/1/90/0/0/native/0 | 1/1/90/0/0/native/0
+sona,Attack1,Spell4,,default,2,10,finale,0,48,7,crescendo:48:0,Attack1 0.86806×1.00000,
+sona,Attack2,Attack3,,default,2,18,song,0,81,7,swing:81:attack,Attack2 1.00000×1.00000,
+sona,Attack2,Death,0.0,native,0,4,song,0,265,7,death,Death 0.00000×1.00000,0/1/90/0/0/native/0 | 1/1/90/0/0/native/0
+sona,Attack3,Attack1,,default,2,10,song,0,216,7,swing:216:attack,Attack3 1.00000×1.00000,
+sona,Attack3,Death,0.0,native,0,4,solo,0,178,7,death,Death 0.00000×1.00000,0/1/90/0/0/native/0 | 1/1/90/0/0/native/0
+sona,Attack3,Spell4,,default,2,4,song,0,94,7,crescendo:94:0,Attack3 0.60417×1.00000,
+sona,Idle1,Attack1,,default,2,14,song,0,25,7,swing:25:attack,Idle1 6.66667×1.00000,
+sona,Idle1,Attack2,,default,2,2,song_cut,0,71,7,swing:71:attack,Idle1 0.25000×1.00000,
+sona,Idle1,Run,,default,2,4,song_walk,0,25,7,run,Idle1 6.66667×1.00000,
+sona,Run,Death,0.0,native,0,4,song_walk,0,153,7,death,Death 0.00000×1.00000,0/1/90/0/0/native/0 | 1/1/90/0/0/native/0
+sona,Run,Spell4,,default,2,2,solo_wave,0,37,7,crescendo:37:0,Run 0.60000×1.00000,
+sona,Spell4,Attack1,,default,2,4,song,0,114,7,swing:114:attack,Spell4 1.00000×1.00000,
+sona,Spell4,Attack2,,default,2,6,song_block,0,51,7,swing:51:attack,Spell4 1.00000×1.00000,
+sona,Spell4,Death,0.0,native,0,2,finale,0,55,7,death,Death 0.00000×1.00000,0/1/90/0/0/native/0 | 1/1/90/0/0/native/0
+sona,Spell4,Idle1,,default,2,2,song_cut,0,66,7,controlled-idle,Spell4 1.00000×1.00000,
+sona,Spell4,Run,,default,2,2,solo_wave,0,57,7,run,Spell4 1.00000×1.00000,
+voidfish,,Idle1,,default,2,2,fish,0,5,7,deploy:0,Idle1 0.00000×1.00000,
+voidfish,,Idle1,,entry,0,80,queen,0,227,12,scatter_birth:227:0,Idle1 0.00000×1.00000,
+voidfish,Idle1,Run,,default,2,2,fish,0,25,7,run,Idle1 1.43333×1.00000,
+voidfish,Idle1,Run,,exit,1.6,66,queen,0,247,12,run,Idle1 1.43333×1.00000,
+voidfish,Idle1,attack_1_anm,,exit,1.6,14,queen,0,247,13,swing:247:attack,Idle1 1.43333×1.00000,
+voidfish,Run,attack_1_anm,,default,2,66,queen,0,250,12,swing:250:attack,Run 0.15000×1.00000,
+voidfish,attack_1_anm,Death,,entry,0,4,scatter,0,108,10,death,Death 0.00000×1.00000,
+voidfish,attack_1_anm,Run,,default,2,12,scatter,0,119,14,run,attack_1_anm 0.53881×1.00000,
+voidfish,attack_1_anm,attack_1_anm,,default,2,152,queen,0,272,13,swing:272:attack,,
+voidling,,Idle1,,default,2,2,ling,0,5,7,idle,Idle1 0.00000×1.00000,
+voidling,,Run,,default,2,60,grasp,0,65,13,run,Run 0.00000×1.00000,
+voidling,Attack1,Attack2,,default,2,82,grasp,0,114,13,swing:114:attack,Attack1 1.00000×1.00000,
+voidling,Attack1,Run,,default,2,12,swarm,0,123,13,run,Attack1 0.41191×1.00000,
+voidling,Attack2,Attack3,,default,2,72,grasp,0,132,13,swing:132:attack,Attack2 1.00000×1.00000,
+voidling,Attack2,Death,0.0,native,0,2,ling,0,139,7,death,Death 0.00000×1.00000,0/1/34/0/0/native/0 | 1/1/34/0/0/native/0
+voidling,Attack2,Run,,default,2,2,swarm,0,177,14,run,Attack2 0.41191×1.00000,
+voidling,Attack3,Attack1,,default,2,58,grasp,0,150,13,swing:150:attack,Attack3 1.00000×1.00000,
+voidling,Attack3,Run,,default,2,2,swarm,0,293,22,run,Attack3 0.41191×1.00000,
+voidling,Idle1,Attack2,,default,2,6,swarm,0,135,13,swing:135:attack,Idle1 0.55000×1.00000,
+voidling,Idle1,Attack3,,default,2,2,swarm,0,189,14,swing:189:attack,Idle1 0.55000×1.00000,
+voidling,Idle1,Run,,default,2,2,ling,0,6,7,run,Idle1 0.05000×1.00000,
+voidling,Run,Attack1,,default,2,44,grasp,0,96,13,swing:96:attack,Run 0.48333×1.00000,
+voidling,Run,Attack2,,default,2,2,swarm,0,171,14,swing:171:attack,Run 0.21667×1.00000,
+voidling,Run,Idle1,,default,2,8,swarm,0,124,13,idle,Attack1 0.41191×0.50000 / Run 0.05000×0.50000,
+anivia,Death,Death,0.0,仅混合器补测,,0,,,,,,,0/1/62/0/0/native/0 | 1/1/62/0/0/native/0
+anivia,Idle1,Death,0.0,仅混合器补测,,0,,,,,,,0/1/62/0/0/native/0 | 1/1/62/0/0/native/0
+anivia,Run,Death,0.0,仅混合器补测,,0,,,,,,,0/1/62/0/0/native/0 | 1/1/62/0/0/native/0
+anivia,Spell4,Death,0.0,仅混合器补测,,0,,,,,,,0/1/62/0/0/native/0 | 1/1/62/0/0/native/0
+anivia_egg,Death,Death,0.0,仅混合器补测,,0,,,,,,,0/1/13/0/0/native/0 | 1/1/13/0/0/native/0
+anivia_egg,Idle1,Death,0.0,仅混合器补测,,0,,,,,,,0/1/13/0/0/native/0 | 1/1/13/0/0/native/0
+aurelionsol,Death,AurelionSol_Spell1_newtst_anm,0.0,仅混合器补测,,0,,,,,,,0/1/108/0/0/native/0 | 1/1/108/0/0/native/0
+aurelionsol,Run1A,AurelionSol_Spell1_newtst_anm,0.0,仅混合器补测,,0,,,,,,,0/1/108/0/0/native/0 | 1/1/108/0/0/native/0
+aurelionsol,Run1B,AurelionSol_Spell1_newtst_anm,0.0,仅混合器补测,,0,,,,,,,0/1/108/0/0/native/0 | 1/1/108/0/0/native/0
+aurelionsol,Run1C,AurelionSol_Spell1_newtst_anm,0.0,仅混合器补测,,0,,,,,,,0/1/108/0/0/native/0 | 1/1/108/0/0/native/0
+aurelionsol,Spell1_2Idle,AurelionSol_Spell1_newtst_anm,0.0,仅混合器补测,,0,,,,,,,0/1/108/0/0/native/0 | 1/1/108/0/0/native/0
+aurelionsol,Idle1_Base,Idle1_Base,0.0,仅混合器补测,,0,,,,,,,0/1/108/0/0/native/0 | 1/1/108/0/0/native/0
+aurelionsol,Run1A,Run1A,0.0,仅混合器补测,,0,,,,,,,0/1/108/0/0/native/0 | 1/1/108/0/0/native/0
+aurelionsol,Run1B,Run1A,0.0,仅混合器补测,,0,,,,,,,0/1/108/0/0/native/0 | 1/1/108/0/0/native/0
+aurelionsol,Run1C,Run1A,0.0,仅混合器补测,,0,,,,,,,0/1/108/0/0/native/0 | 1/1/108/0/0/native/0
+aurelionsol,RunIn,Run1A,0.0,仅混合器补测,,0,,,,,,,0/1/108/0/0/native/0 | 1/1/108/0/0/native/0
+aurelionsol,Run1B,Run1B,0.0,仅混合器补测,,0,,,,,,,0/1/108/0/0/native/0 | 1/1/108/0/0/native/0
+aurelionsol,Run1C,Run1B,0.0,仅混合器补测,,0,,,,,,,0/1/108/0/0/native/0 | 1/1/108/0/0/native/0
+aurelionsol,Run1D,Run1B,0.0,仅混合器补测,,0,,,,,,,0/1/108/0/0/native/0 | 1/1/108/0/0/native/0
+aurelionsol,Run1A,Run1C,0.0,仅混合器补测,,0,,,,,,,0/1/108/0/0/native/0 | 1/1/108/0/0/native/0
+aurelionsol,Run1C,Run1C,0.0,仅混合器补测,,0,,,,,,,0/1/108/0/0/native/0 | 1/1/108/0/0/native/0
+aurelionsol,Run1D,Run1C,0.0,仅混合器补测,,0,,,,,,,0/1/108/0/0/native/0 | 1/1/108/0/0/native/0
+aurelionsol,RunIn,Run1C,0.0,仅混合器补测,,0,,,,,,,0/1/108/0/0/native/0 | 1/1/108/0/0/native/0
+aurelionsol,Run1A,Run1D,0.0,仅混合器补测,,0,,,,,,,0/1/108/0/0/native/0 | 1/1/108/0/0/native/0
+aurelionsol,Run1B,Run1D,0.0,仅混合器补测,,0,,,,,,,0/1/108/0/0/native/0 | 1/1/108/0/0/native/0
+aurelionsol,Run1D,Run1D,0.0,仅混合器补测,,0,,,,,,,0/1/108/0/0/native/0 | 1/1/108/0/0/native/0
+aurelionsol,RunIn,Run1D,0.0,仅混合器补测,,0,,,,,,,0/1/108/0/0/native/0 | 1/1/108/0/0/native/0
+aurelionsol,AurelionSol_Spell1_new_looptoin_anm,AurelionSol_Spell4_base_anm,0.25,仅混合器补测,,0,,,,,,,0/0/108/0/-/native/5 | 2.5/0.5/108/0/-/native/5 | 5/1/108/0/0/native/5 | 6/1/108/0/0/native/5
+aurelionsol,AurelionSol_Spell1_newtst_anm,AurelionSol_Spell4_base_anm,0.25,仅混合器补测,,0,,,,,,,0/0/108/0/-/native/5 | 2.5/0.5/108/0/-/native/5 | 5/1/108/0/0/native/5 | 6/1/108/0/0/native/5
+aurelionsol,AurelionSol_Spell4_base_anm,AurelionSol_Spell4_base_anm,0.25,仅混合器补测,,0,,,,,,,0/0/108/0/-/native/5 | 2.5/0.5/108/0/-/native/5 | 5/1/108/0/0/native/5 | 6/1/108/0/0/native/5
+aurelionsol,Death,AurelionSol_Spell4_base_anm,0.25,仅混合器补测,,0,,,,,,,0/0/108/0/-/native/5 | 2.5/0.5/108/0/-/native/5 | 5/1/108/0/0/native/5 | 6/1/108/0/0/native/5
+aurelionsol,Idle1_Base,AurelionSol_Spell4_base_anm,0.25,仅混合器补测,,0,,,,,,,0/0/108/0/-/native/5 | 2.5/0.5/108/0/-/native/5 | 5/1/108/0/0/native/5 | 6/1/108/0/0/native/5
+aurelionsol,Respawn,AurelionSol_Spell4_base_anm,0.25,仅混合器补测,,0,,,,,,,0/0/108/0/-/native/5 | 2.5/0.5/108/0/-/native/5 | 5/1/108/0/0/native/5 | 6/1/108/0/0/native/5
+aurelionsol,Run1A,AurelionSol_Spell4_base_anm,0.25,仅混合器补测,,0,,,,,,,0/0/108/0/-/native/5 | 2.5/0.5/108/0/-/native/5 | 5/1/108/0/0/native/5 | 6/1/108/0/0/native/5
+aurelionsol,Run1B,AurelionSol_Spell4_base_anm,0.25,仅混合器补测,,0,,,,,,,0/0/108/0/-/native/5 | 2.5/0.5/108/0/-/native/5 | 5/1/108/0/0/native/5 | 6/1/108/0/0/native/5
+aurelionsol,Run1C,AurelionSol_Spell4_base_anm,0.25,仅混合器补测,,0,,,,,,,0/0/108/0/-/native/5 | 2.5/0.5/108/0/-/native/5 | 5/1/108/0/0/native/5 | 6/1/108/0/0/native/5
+aurelionsol,Run1D,AurelionSol_Spell4_base_anm,0.25,仅混合器补测,,0,,,,,,,0/0/108/0/-/native/5 | 2.5/0.5/108/0/-/native/5 | 5/1/108/0/0/native/5 | 6/1/108/0/0/native/5
+aurelionsol,RunIn,AurelionSol_Spell4_base_anm,0.25,仅混合器补测,,0,,,,,,,0/0/108/0/-/native/5 | 2.5/0.5/108/0/-/native/5 | 5/1/108/0/0/native/5 | 6/1/108/0/0/native/5
+aurelionsol,Spell1_2Idle,AurelionSol_Spell4_base_anm,0.25,仅混合器补测,,0,,,,,,,0/0/108/0/-/native/5 | 2.5/0.5/108/0/-/native/5 | 5/1/108/0/0/native/5 | 6/1/108/0/0/native/5
+aurelionsol,Spell4,AurelionSol_Spell4_base_anm,0.25,仅混合器补测,,0,,,,,,,0/0/108/0/-/native/5 | 2.5/0.5/108/0/-/native/5 | 5/1/108/0/0/native/5 | 6/1/108/0/0/native/5
+aurelionsol,AurelionSol_Spell1_new_looptoin_anm,Spell4,0.25,仅混合器补测,,0,,,,,,,0/0/108/0/-/native/5 | 2.5/0.5/108/0/-/native/5 | 5/1/108/0/0/native/5 | 6/1/108/0/0/native/5
+aurelionsol,AurelionSol_Spell1_newtst_anm,Spell4,0.25,仅混合器补测,,0,,,,,,,0/0/108/0/-/native/5 | 2.5/0.5/108/0/-/native/5 | 5/1/108/0/0/native/5 | 6/1/108/0/0/native/5
+aurelionsol,AurelionSol_Spell4_base_anm,Spell4,0.25,仅混合器补测,,0,,,,,,,0/0/108/0/-/native/5 | 2.5/0.5/108/0/-/native/5 | 5/1/108/0/0/native/5 | 6/1/108/0/0/native/5
+aurelionsol,Death,Spell4,0.25,仅混合器补测,,0,,,,,,,0/0/108/0/-/native/5 | 2.5/0.5/108/0/-/native/5 | 5/1/108/0/0/native/5 | 6/1/108/0/0/native/5
+aurelionsol,Idle1_Base,Spell4,0.25,仅混合器补测,,0,,,,,,,0/0/108/0/-/native/5 | 2.5/0.5/108/0/-/native/5 | 5/1/108/0/0/native/5 | 6/1/108/0/0/native/5
+aurelionsol,Respawn,Spell4,0.25,仅混合器补测,,0,,,,,,,0/0/108/0/-/native/5 | 2.5/0.5/108/0/-/native/5 | 5/1/108/0/0/native/5 | 6/1/108/0/0/native/5
+aurelionsol,Run1A,Spell4,0.25,仅混合器补测,,0,,,,,,,0/0/108/0/-/native/5 | 2.5/0.5/108/0/-/native/5 | 5/1/108/0/0/native/5 | 6/1/108/0/0/native/5
+aurelionsol,Run1B,Spell4,0.25,仅混合器补测,,0,,,,,,,0/0/108/0/-/native/5 | 2.5/0.5/108/0/-/native/5 | 5/1/108/0/0/native/5 | 6/1/108/0/0/native/5
+aurelionsol,Run1C,Spell4,0.25,仅混合器补测,,0,,,,,,,0/0/108/0/-/native/5 | 2.5/0.5/108/0/-/native/5 | 5/1/108/0/0/native/5 | 6/1/108/0/0/native/5
+aurelionsol,Run1D,Spell4,0.25,仅混合器补测,,0,,,,,,,0/0/108/0/-/native/5 | 2.5/0.5/108/0/-/native/5 | 5/1/108/0/0/native/5 | 6/1/108/0/0/native/5
+aurelionsol,RunIn,Spell4,0.25,仅混合器补测,,0,,,,,,,0/0/108/0/-/native/5 | 2.5/0.5/108/0/-/native/5 | 5/1/108/0/0/native/5 | 6/1/108/0/0/native/5
+aurelionsol,Spell1_2Idle,Spell4,0.25,仅混合器补测,,0,,,,,,,0/0/108/0/-/native/5 | 2.5/0.5/108/0/-/native/5 | 5/1/108/0/0/native/5 | 6/1/108/0/0/native/5
+aurelionsol,Spell4,Spell4,0.25,仅混合器补测,,0,,,,,,,0/0/108/0/-/native/5 | 2.5/0.5/108/0/-/native/5 | 5/1/108/0/0/native/5 | 6/1/108/0/0/native/5
+aurelionsol,AurelionSol_Spell1_newtst_anm,AurelionSol_Spell1_newtst_anm,0.5,仅混合器补测,,0,,,,,,,0/0/108/0/-/native/10 | 5/0.5/108/0/-/native/10 | 10/1/108/0/0/native/10 | 11/1/108/0/0/native/10
+belveth,Spell1_ult_out_anm,Spell1_ult_torun_anm,0.0,仅混合器补测,,0,,,,,,,0/1/159/0/0/native/0 | 1/1/159/0/0/native/0
+belveth,AttackSwipe1_in_anm,Spell1_ult_in_anm,0.05,仅混合器补测,,0,,,,,,,0/0/159/0/-/native/1 | 0.5/0.5/159/0/-/native/1 | 1/1/159/0/0/native/1 | 2/1/159/0/0/native/1
+belveth,AttackSwipe2_anm,Spell1_ult_in_anm,0.05,仅混合器补测,,0,,,,,,,0/0/159/0/-/native/1 | 0.5/0.5/159/0/-/native/1 | 1/1/159/0/0/native/1 | 2/1/159/0/0/native/1
+belveth,AttackSwipe2_in_anm,Spell1_ult_in_anm,0.05,仅混合器补测,,0,,,,,,,0/0/159/0/-/native/1 | 0.5/0.5/159/0/-/native/1 | 1/1/159/0/0/native/1 | 2/1/159/0/0/native/1
+belveth,Idle_Ult_anm,Spell1_ult_in_anm,0.05,仅混合器补测,,0,,,,,,,0/0/159/0/-/native/1 | 0.5/0.5/159/0/-/native/1 | 1/1/159/0/0/native/1 | 2/1/159/0/0/native/1
+belveth,Respawn_Ult_anm,Spell1_ult_in_anm,0.05,仅混合器补测,,0,,,,,,,0/0/159/0/-/native/1 | 0.5/0.5/159/0/-/native/1 | 1/1/159/0/0/native/1 | 2/1/159/0/0/native/1
+belveth,Spell1_ult_in_anm,Spell1_ult_in_anm,0.05,仅混合器补测,,0,,,,,,,0/0/159/0/-/native/1 | 0.5/0.5/159/0/-/native/1 | 1/1/159/0/0/native/1 | 2/1/159/0/0/native/1
+belveth,Spell1_ult_out_anm,Spell1_ult_in_anm,0.05,仅混合器补测,,0,,,,,,,0/0/159/0/-/native/1 | 0.5/0.5/159/0/-/native/1 | 1/1/159/0/0/native/1 | 2/1/159/0/0/native/1
+belveth,Spell1_ult_toidle_anm,Spell1_ult_in_anm,0.05,仅混合器补测,,0,,,,,,,0/0/159/0/-/native/1 | 0.5/0.5/159/0/-/native/1 | 1/1/159/0/0/native/1 | 2/1/159/0/0/native/1
+belveth,Spell1_ult_torun_anm,Spell1_ult_in_anm,0.05,仅混合器补测,,0,,,,,,,0/0/159/0/-/native/1 | 0.5/0.5/159/0/-/native/1 | 1/1/159/0/0/native/1 | 2/1/159/0/0/native/1
+corki,Death,Death,0.0,仅混合器补测,,0,,,,,,,0/1/58/0/0/native/0 | 1/1/58/0/0/native/0
+corki,Idle1,Death,0.0,仅混合器补测,,0,,,,,,,0/1/58/0/0/native/0 | 1/1/58/0/0/native/0
+kayle,Death,Death,0.0,仅混合器补测,,0,,,,,,,0/1/163/0/0/native/0 | 1/1/163/0/0/native/0
+kayle,Idle1_Base,Death,0.0,仅混合器补测,,0,,,,,,,0/1/163/0/0/native/0 | 1/1/163/0/0/native/0
+kayle,Spell2_0,Death,0.0,仅混合器补测,,0,,,,,,,0/1/163/0/0/native/0 | 1/1/163/0/0/native/0
+kayle,kayle_attack1_anm,Death,0.0,仅混合器补测,,0,,,,,,,0/1/163/0/0/native/0 | 1/1/163/0/0/native/0
+kayle,Respawn,Death,0.1,仅混合器补测,,0,,,,,,,0/0/163/0/-/native/2 | 1/0.5/163/0/-/native/2 | 2/1/163/0/0/native/2 | 3/1/163/0/0/native/2
+kayle,Respawn,Idle1_Base,0.1,仅混合器补测,,0,,,,,,,0/0/163/0/-/native/2 | 1/0.5/163/0/-/native/2 | 2/1/163/0/0/native/2 | 3/1/163/0/0/native/2
+kayle,Respawn,Respawn,0.1,仅混合器补测,,0,,,,,,,0/0/163/0/-/native/2 | 1/0.5/163/0/-/native/2 | 2/1/163/0/0/native/2 | 3/1/163/0/0/native/2
+kayle,Respawn,Run1,0.1,仅混合器补测,,0,,,,,,,0/0/163/0/-/native/2 | 1/0.5/163/0/-/native/2 | 2/1/163/0/0/native/2 | 3/1/163/0/0/native/2
+kayle,Respawn,Spell2_0,0.1,仅混合器补测,,0,,,,,,,0/0/163/0/-/native/2 | 1/0.5/163/0/-/native/2 | 2/1/163/0/0/native/2 | 3/1/163/0/0/native/2
+kayle,Respawn,kayle_attack2_anm,0.1,仅混合器补测,,0,,,,,,,0/0/163/0/-/native/2 | 1/0.5/163/0/-/native/2 | 2/1/163/0/0/native/2 | 3/1/163/0/0/native/2
+kayle_ranged,Death,Death,0.0,仅混合器补测,,0,,,,,,,0/1/163/0/0/native/0 | 1/1/163/0/0/native/0
+kayle_ranged,Spell2_0,Death,0.0,仅混合器补测,,0,,,,,,,0/1/163/0/0/native/0 | 1/1/163/0/0/native/0
+kayle_ranged,Respawn,Death,0.1,仅混合器补测,,0,,,,,,,0/0/163/0/-/native/2 | 1/0.5/163/0/-/native/2 | 2/1/163/0/0/native/2 | 3/1/163/0/0/native/2
+kayle_ranged,Respawn,Kayle_Attack4_anm,0.1,仅混合器补测,,0,,,,,,,0/0/163/0/-/native/2 | 1/0.5/163/0/-/native/2 | 2/1/163/0/0/native/2 | 3/1/163/0/0/native/2
+kayle_ranged,Respawn,Kayle_RunPassive_anm,0.1,仅混合器补测,,0,,,,,,,0/0/163/0/-/native/2 | 1/0.5/163/0/-/native/2 | 2/1/163/0/0/native/2 | 3/1/163/0/0/native/2
+kayle_ranged,Respawn,Respawn,0.1,仅混合器补测,,0,,,,,,,0/0/163/0/-/native/2 | 1/0.5/163/0/-/native/2 | 2/1/163/0/0/native/2 | 3/1/163/0/0/native/2
+kayle_ranged,Respawn,Spell2_0,0.1,仅混合器补测,,0,,,,,,,0/0/163/0/-/native/2 | 1/0.5/163/0/-/native/2 | 2/1/163/0/0/native/2 | 3/1/163/0/0/native/2
+malzahar,Death,Death,0.0,仅混合器补测,,0,,,,,,,0/1/64/0/0/native/0 | 1/1/64/0/0/native/0
+malzahar,Idle1,Death,0.0,仅混合器补测,,0,,,,,,,0/1/64/0/0/native/0 | 1/1/64/0/0/native/0
+malzahar,Spell4,Death,0.0,仅混合器补测,,0,,,,,,,0/1/64/0/0/native/0 | 1/1/64/0/0/native/0
+malzahar,Idle1,Idle1,0.0,仅混合器补测,,0,,,,,,,0/1/64/0/0/native/0 | 1/1/64/0/0/native/0
+malzahar,Run,Run,0.0,仅混合器补测,,0,,,,,,,0/1/64/0/0/native/0 | 1/1/64/0/0/native/0
+malzahar,Spell2,Spell2,0.0,仅混合器补测,,0,,,,,,,0/1/64/0/0/native/0 | 1/1/64/0/0/native/0
+malzahar,Spell4,Spell4,0.0,仅混合器补测,,0,,,,,,,0/1/64/0/0/native/0 | 1/1/64/0/0/native/0
+voidling,Attack1,Death,0.0,仅混合器补测,,0,,,,,,,0/1/34/0/0/native/0 | 1/1/34/0/0/native/0
+voidling,Attack3,Death,0.0,仅混合器补测,,0,,,,,,,0/1/34/0/0/native/0 | 1/1/34/0/0/native/0
+voidling,Death,Death,0.0,仅混合器补测,,0,,,,,,,0/1/34/0/0/native/0 | 1/1/34/0/0/native/0
+voidling,Idle1,Death,0.0,仅混合器补测,,0,,,,,,,0/1/34/0/0/native/0 | 1/1/34/0/0/native/0
+voidling,Run,Death,0.0,仅混合器补测,,0,,,,,,,0/1/34/0/0/native/0 | 1/1/34/0/0/native/0
+nocturne,Death,Death,0.0,仅混合器补测,,0,,,,,,,0/1/62/0/0/native/0 | 1/1/62/0/0/native/0
+nocturne,Idle1,Death,0.0,仅混合器补测,,0,,,,,,,0/1/62/0/0/native/0 | 1/1/62/0/0/native/0
+nocturne,Spell2,Death,0.0,仅混合器补测,,0,,,,,,,0/1/62/0/0/native/0 | 1/1/62/0/0/native/0
+sona,Death,Death,0.0,仅混合器补测,,0,,,,,,,0/1/90/0/0/native/0 | 1/1/90/0/0/native/0
+sona,Idle1,Death,0.0,仅混合器补测,,0,,,,,,,0/1/90/0/0/native/0 | 1/1/90/0/0/native/0
+sona,Idle1,Idle1,0.5,仅混合器补测,,0,,,,,,,0/0/90/0/-/native/10 | 5/0.5/90/0/-/native/10 | 10/1/90/0/0/native/10 | 11/1/90/0/0/native/10
