@@ -135,6 +135,7 @@ impl crate::Battle {
     ) {
         if until <= self.tick
             || (movement >= NORMAL && attack >= NORMAL)
+            || !self.actors[&target].effects_enabled()
             || self.resists(target, crate::resistance::Incoming::Slow)
         {
             return;
@@ -146,6 +147,7 @@ impl crate::Battle {
 
     pub(crate) fn apply_blind(&mut self, target: Id, charges: u8) {
         if charges == 0
+            || !self.actors[&target].effects_enabled()
             || matches!(
                 self.actors[&target].def.action,
                 crate::Action::Beam { .. } | crate::Action::Drain { .. }
@@ -163,7 +165,7 @@ impl crate::Battle {
 impl crate::Actor {
     pub(crate) fn effective_slows(&self) -> (u16, u16) {
         // Existing slows keep their own clocks. Rejected new ones never enter Slows.
-        if self.slow_immune() {
+        if !self.effects_enabled() || self.slow_immune() {
             (NORMAL, NORMAL)
         } else {
             let (movement, attack) = self.slows.rates();
@@ -175,6 +177,9 @@ impl crate::Actor {
     }
 
     pub fn rates(&self) -> (u16, u16, u16) {
+        if !self.effects_enabled() {
+            return (NORMAL, NORMAL, NORMAL);
+        }
         let (mut movement, mut attack) = self.effective_slows();
         if let Some((_, _, haste)) = self.card_state.attacks.hit_haste {
             attack = (u32::from(attack) * u32::from(haste) / 1000) as u16;
@@ -226,10 +231,7 @@ impl crate::Actor {
         let movement = haste.map_or(movement, |rate| {
             (u32::from(movement) * u32::from(rate) / 1000) as u16
         });
-        let Some(b) = self
-            .empowerment
-            .filter(|_| !self.has(crate::Control::Stasis))
-        else {
+        let Some(b) = self.empowerment else {
             return (movement, attack, NORMAL);
         };
         let combine = |a: u16, b: u16| ((u32::from(a) * u32::from(b)) / u32::from(NORMAL)) as u16;

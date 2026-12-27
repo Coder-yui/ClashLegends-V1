@@ -295,7 +295,7 @@ impl Workbench {
             .actors
             .get_mut(&id)
             .ok_or(MatchError::NoAbility)?;
-        if actor.has(Control::Stasis) || !actor.accepts_status(tick) {
+        if !actor.effects_enabled() || !actor.accepts_status(tick) {
             return Err(MatchError::Rule(Error::Controlled));
         }
         match kind {

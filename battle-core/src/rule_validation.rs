@@ -95,7 +95,13 @@ pub(crate) fn validate_fields(rule: &Value) -> Result<(), String> {
         for (name, list) in triggers.as_object().ok_or("expected a trigger map")? {
             if !matches!(
                 name.as_str(),
-                "summon" | "income" | "basic_production" | "timed_form" | "hit_form" | "forge"
+                "summon"
+                    | "income"
+                    | "basic_production"
+                    | "timed_form"
+                    | "hit_form"
+                    | "forge"
+                    | "heal_aura"
             ) {
                 return Err(format!("unknown trigger {name}"));
             }

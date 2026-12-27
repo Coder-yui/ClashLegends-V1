@@ -202,6 +202,23 @@ impl Battle {
     ) {
         let mut blocked = std::collections::BTreeSet::new();
         for &effect in effects {
+            // An independent area can still reach other recipients, but cannot
+            // give its isolated owner a new status or start another ability.
+            if matches!(
+                effect,
+                Effect::Empower { .. }
+                    | Effect::SelfShield { .. }
+                    | Effect::EffectShield { .. }
+                    | Effect::Stealth { .. }
+                    | Effect::Sanctuary { .. }
+                    | Effect::CardAbility(_)
+            ) && !self
+                .actors
+                .get(&ctx.caster)
+                .is_some_and(|a| a.effects_enabled())
+            {
+                continue;
+            }
             if matches!(effect, Effect::Transform(_))
                 || matches!(effect,Effect::Motion(m) if m.autonomous())
             {
@@ -347,13 +364,13 @@ impl Battle {
                     }
                     Effect::HealTroops(n) => {
                         if self.actors[&id].def.role == Role::Troop {
-                            changes.push(Change::new(ctx.caster, id, n))
+                            changes.push(Change::delivered(ctx.caster, id, n))
                         }
                     }
                     Effect::CardAbility(_) | Effect::SelfShield { .. } | Effect::Transform(_) => {
                         unreachable!("resolved by action owner")
                     }
-                    Effect::Heal(n) => changes.push(crate::vitals::Change::new(ctx.caster, id, n)),
+                    Effect::Heal(n) => changes.push(Change::delivered(ctx.caster, id, n)),
                     Effect::Control { kind, ticks } => {
                         let _ = self.apply_control(id, kind, ctx.caster, ticks, self.tick);
                     }

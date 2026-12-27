@@ -1,7 +1,7 @@
 //! Recovery can be once per segment, proportional to that segment's
 //! damage, or a running fractional balance per attacker.
 use super::{Attack, Batch, Change, Strike};
-use crate::{Battle, Control, Fact, Id};
+use crate::{Battle, Fact, Id};
 
 // Only applied strikes reach this accumulator. A fully absorbed
 // contact counts for a flat heal, but adds no HP to ratio-based healing.
@@ -38,7 +38,7 @@ impl Battle {
         let Some(caster) = self
             .actors
             .get_mut(&source)
-            .filter(|a| a.hp > 0 && !a.has(Control::Stasis) && !a.grievous_wounds)
+            .filter(|a| a.hp > 0 && a.effects_enabled() && !a.grievous_wounds)
         else {
             return;
         };

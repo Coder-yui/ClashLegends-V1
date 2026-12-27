@@ -77,7 +77,7 @@ impl From<&Actor> for Body {
             role: a.def.role,
             team: a.team,
             // The tick's status pass has already cleared expired deadlines.
-            isolated: a.has(Control::Stasis) || a.untargetable_until() > 0,
+            isolated: !a.effects_enabled() || a.untargetable_until() > 0,
             hidden: a.hidden_until > 0,
             sanctuary: a.sanctuary,
         }

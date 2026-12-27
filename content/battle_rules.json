@@ -886,6 +886,7 @@
 				"kind": "continuous_area",
 				"max_uses": 1,
 				"name": "审判",
+				"pulse_owner": "cast",
 				"radius": 90.0,
 				"tick_interval": 1.0
 			}
@@ -1226,6 +1227,7 @@
 				"kind": "continuous_area",
 				"max_uses": 1,
 				"name": "恐惧之灵",
+				"pulse_owner": "status",
 				"radius": 120.0,
 				"tick_interval": 0.5
 			}
@@ -1485,7 +1487,7 @@
 				"kind": "attack_burst",
 				"max_uses": 2,
 				"name": "超能电荷 / 闪电领域",
-				"persistent_area": true,
+				"pulse_owner": "status",
 				"radius": 95.0,
 				"tick_interval": 0.5
 			}
@@ -2948,6 +2950,7 @@
 				"kind": "continuous_area",
 				"max_uses": 1,
 				"name": "炼狱扳机",
+				"pulse_owner": "cast",
 				"radius": 180.0,
 				"requires_full_resource": true,
 				"tick_interval": 0.2,

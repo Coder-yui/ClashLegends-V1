@@ -3,6 +3,7 @@
 use super::units::stat;
 use crate::{
     control_rules::{ActionStage, Blockers, Cause, SkillPhase},
+    rule_schema::PulseOwner,
     targeting::Body,
     time::ceil_ticks,
     timeline::Origin,
@@ -27,7 +28,11 @@ pub(crate) enum Stage {
     Pull(Id),
     Forge(Id),
     Release(bool, u32),
-    Pulse(u32),
+    Pulse {
+        owner: PulseOwner,
+        until: u64,
+        period: u64,
+    },
     Snip(i32, &'static str),
     Spawn(u8),
     ExtraHit(Id, i32, crate::combat::StrikeType, crate::AttackContext),
@@ -73,6 +78,7 @@ impl CastQueue {
 enum CasterRequirement {
     Detached,
     Alive,
+    Attached,
     Casting,
 }
 
@@ -81,13 +87,20 @@ impl Stage {
         match self {
             Self::Pull(..) | Self::Sacrifice(..) => CasterRequirement::Detached,
             Self::ExtraHit(..) => CasterRequirement::Alive,
+            Self::Pulse {
+                owner: PulseOwner::Status,
+                ..
+            } => CasterRequirement::Attached,
             Self::Impact(..)
             | Self::Spin
             | Self::Charge(..)
             | Self::HookLaunch(..)
             | Self::Forge(..)
             | Self::Release(..)
-            | Self::Pulse(..)
+            | Self::Pulse {
+                owner: PulseOwner::Cast,
+                ..
+            }
             | Self::Snip(..)
             | Self::Spawn(..) => CasterRequirement::Casting,
         }
@@ -305,11 +318,28 @@ impl Battle {
                         changes.push(Change::strike(job.ctx.caster, id, n, kind).contact(attack));
                     }
                 }
-                Stage::Pulse(left) => {
-                    self.nova(job.ctx, job.spec, &mut changes);
-                    if left > 1 {
-                        job.stage = Stage::Pulse(left - 1);
-                        job.due += u64::from(ceil_ticks(stat(job.spec, "tick_interval", 1.)));
+                Stage::Pulse {
+                    owner,
+                    until,
+                    period,
+                } => {
+                    let caster = &self.actors[&job.ctx.caster];
+                    if owner == PulseOwner::Status
+                        && !caster
+                            .card_state
+                            .status
+                            .field
+                            .is_some_and(|(_, end)| end == until)
+                    {
+                        continue; // superseded by a new instance
+                    }
+                    // Consume even a suppressed pulse. The last scheduled hit
+                    // belongs to the field, including on its exact deadline.
+                    if caster.effects_enabled() {
+                        self.nova(job.ctx, job.spec, &mut changes);
+                    }
+                    job.due += period;
+                    if job.due <= until {
                         self.classic.casts.push(job);
                     }
                 }

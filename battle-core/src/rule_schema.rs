@@ -3,6 +3,14 @@
 use serde::Deserialize;
 use serde_json::Value;
 
+/// What sustains the pulses after release, independent of the opening pose.
+#[derive(Clone, Copy, Debug, Deserialize, PartialEq, Eq)]
+#[serde(rename_all = "snake_case")]
+pub(crate) enum PulseOwner {
+    Cast,
+    Status,
+}
+
 #[derive(Clone, Copy, Debug, Deserialize, PartialEq)]
 #[serde(rename_all = "snake_case")]
 enum Lock {
@@ -25,6 +33,7 @@ struct CastFields {
     cast_move_forward: bool,
     cast_while_controlled: bool,
     cast_locks: Option<Vec<Lock>>,
+    pulse_owner: Option<PulseOwner>,
 }
 
 #[derive(Clone, Copy, Debug)]
@@ -36,6 +45,7 @@ pub(crate) struct CastWindow {
 
 #[derive(Clone, Copy, Debug)]
 pub(crate) struct CastDefinition {
+    pub pulse_owner: Option<PulseOwner>,
     pub windows: [CastWindow; 2],
     pub lock_attack: bool,
     pub lock_move: bool,
@@ -61,6 +71,7 @@ impl CastDefinition {
             }
         };
         Ok(Self {
+            pulse_owner: fields.pulse_owner,
             windows: [
                 window(
                     fields.cast_duration,

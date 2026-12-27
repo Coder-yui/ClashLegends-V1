@@ -294,7 +294,7 @@ impl Battle {
         };
         if let Some(gain) = released["hit_haste_per_stack"]
             .as_f64()
-            .filter(|_| std::ptr::eq(s, released))
+            .filter(|_| a.effects_enabled() && std::ptr::eq(s, released))
         {
             let (_, stacks, _) = a.card_state.attacks.hit_haste.unwrap_or_default();
             let next = (stacks + 1).min(stat(s, "hit_haste_max_stacks", 1.) as u8);
@@ -327,6 +327,7 @@ impl Battle {
             return;
         };
         if !a.card_state.forms.changed
+            || !a.effects_enabled()
             || a.team == target.team
             || a.hp <= 0
             || target.def.role.structure()
@@ -367,14 +368,14 @@ impl Battle {
             .actors
             .get(&target)
             .is_some_and(|a| a.def.role.structure());
-        if let Some((a, s)) = self
-            .actors
-            .get_mut(&id)
-            .and_then(|a| a.def.rules.map(|s| (a, s)))
-        {
-            a.card_state.meter.value = (a.card_state.meter.value
-                + stat(s, "skill_resource_kill_gain", 0.))
-            .min(stat(s, "skill_resource_max", 0.));
+        if let Some(a) = self.actors.get_mut(&id) {
+            if let Some(gain) = a
+                .def
+                .rules
+                .and_then(|s| s["skill_resource_kill_gain"].as_f64())
+            {
+                a.gain_resource(gain, self.tick);
+            }
         }
         let mut audible = vec![];
         if structure {
@@ -384,7 +385,7 @@ impl Battle {
                     .structure_hits
                     .remove(&target)
                     .is_some_and(|until| until >= self.tick)
-                    && !a.has(crate::Control::Stasis)
+                    && a.effects_enabled()
                 {
                     audible.push(a.id);
                     let s = &rules()[a.card_state.forms.base_key.unwrap_or(a.def.key)];

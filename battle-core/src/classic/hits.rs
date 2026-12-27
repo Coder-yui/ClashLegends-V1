@@ -143,20 +143,26 @@ impl Battle {
                     origin: pos,
                     direction: a.facing,
                 };
-                a.card_state.presentation.visual_action =
-                    Some(("channel", self.tick, self.tick + u64::from(duration)));
-                a.card_state.cast.channel = Some(super::casts::Channel {
+                let interrupts = crate::control_rules::Blockers::cast_interrupts(
+                    sk,
+                    crate::control_rules::SkillPhase::Channel,
+                )
+                .expect("validated channel policy");
+                let channel = super::casts::Channel {
                     until: self.tick + u64::from(duration),
                     target,
-                    interrupts: crate::control_rules::Blockers::cast_interrupts(
-                        sk,
-                        crate::control_rules::SkillPhase::Channel,
-                    )
-                    .expect("validated channel policy"),
-                });
+                    interrupts,
+                };
+                // The projectile may have been released before the caster
+                // was disabled. Its independent ground effect still lands.
                 let mut sound = a.action_origin();
                 sound.action = "channel";
-                let _ = self.apply_control(target, Control::Stun, source, duration, self.tick);
+                if a.can_channel(channel) {
+                    a.card_state.presentation.visual_action =
+                        Some(("channel", self.tick, channel.until));
+                    a.card_state.cast.channel = Some(channel);
+                    let _ = self.apply_control(target, Control::Stun, source, duration, self.tick);
+                }
                 self.ground_pulses(ctx, sound, sk);
             }
         }

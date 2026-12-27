@@ -29,7 +29,8 @@ impl Battle {
         let Some(a) = self.actors.get(&source) else {
             return;
         };
-        let raging = a.card_state.status.rage_until > self.tick;
+        let enabled = a.effects_enabled();
+        let raging = enabled && a.card_state.status.rage_until > self.tick;
         let cap = stat(s, "bleed_max_stacks", 4.) as u8;
         let b = self.actors.get_mut(&target).unwrap();
         let killed = b.hp <= 0;
@@ -41,7 +42,7 @@ impl Battle {
         };
         mark.dps = stat(s, "bleed_damage_per_second", 0.) as u32;
         mark.until = self.tick + u64::from(ceil_ticks(stat(s, "bleed_duration", 0.)));
-        if mark.stacks == cap || (execute && killed) {
+        if enabled && (mark.stacks == cap || (execute && killed)) {
             let a = self.actors.get_mut(&source).unwrap();
             a.card_state.status.rage_until =
                 self.tick + u64::from(ceil_ticks(stat(s, "blood_rage_duration", 0.)));
@@ -54,11 +55,13 @@ impl Battle {
         let mut changes = vec![];
         for a in self.actors.values_mut() {
             let id = a.id;
+            let enabled = a.effects_enabled();
             a.card_state.status.bleed.retain(|&source, mark| {
                 let total = mark.remainder + mark.dps * u32::from(mark.stacks);
                 let hz = crate::TICKS_PER_SECOND as u32;
                 mark.remainder = total % hz;
-                if total >= hz {
+                // Advance the original fractional schedule even on skipped ticks.
+                if enabled && total >= hz {
                     changes.push(Change::delivered(source, id, -((total / hz) as i32)));
                 }
                 mark.until > self.tick

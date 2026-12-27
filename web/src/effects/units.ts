@@ -543,7 +543,7 @@ export function updateUnits(scene: EffectScene, input: EffectFrame) {
     if (u.visual?.sunlightUntil)
       granted("solar_flare", "solar_flare/mark", u.visual.sunlightUntil - 50);
     if (u.visual?.explosiveShield)
-      attach("sion_w/Shield", since("sion_w/Shield"));
+      attach("sion_w/Shield", u.castStart);
     if (
       u.kind === "malphite" &&
       u.visual?.deploymentShield &&
@@ -691,8 +691,8 @@ export function updateUnits(scene: EffectScene, input: EffectFrame) {
         }
       }
     }
-    if (u.visual?.fieldUntil)
-      attach("jayce/field", u.visual.fieldUntil - jayceSkillTicks, ruleEffectScale["jayce/field"]);
+    if (u.kind === "jayce" && u.visual?.fieldUntil)
+      attach("jayce/field", u.visual.skillBuffStart ?? u.visual.fieldUntil - jayceSkillTicks, ruleEffectScale["jayce/field"]);
     const chargeEnd = u.visual?.hyperChargeUntil;
     if (u.kind === "jayce" && u.visual?.buff) {
       for (const bone of jayceEffectSockets["jayce/w_ready2"]) {

@@ -67,6 +67,16 @@ impl super::state::CardState {
 }
 
 impl crate::Actor {
+    pub(super) fn can_channel(&self, channel: Channel) -> bool {
+        self.hp > 0
+            && !channel.interrupts.intersects(self.action_blockers())
+            && self
+                .flight
+                .is_none_or(|f| f.kind == crate::motion::MotionKind::Knockback)
+            && !self.has(Control::Silence)
+            && !self.has(Control::Taunt)
+    }
+
     pub(crate) fn reinforcement_flash(&self, end: u64) -> crate::model::EffectPath {
         crate::model::EffectPath {
             source_kind: None,
@@ -212,7 +222,6 @@ impl Battle {
         let keep_job = |job: &Pending| job.ctx.caster != id || !job.interrupted_by(cause);
         self.classic.casts.retain(keep_job);
         if Blockers::POSE.contains(cause) {
-            a.card_state.presentation.persistent_audio_until = 0;
             self.cancel_owned_areas(id);
         }
         if !stage.interrupts(cause) {
@@ -263,11 +272,7 @@ impl Battle {
                     .channel
                     .filter(|channel| {
                         channel.until <= self.tick
-                            || channel.interrupts.intersects(a.action_blockers())
-                            || a.flight
-                                .is_some_and(|f| f.kind != crate::motion::MotionKind::Knockback)
-                            || a.has(Control::Silence)
-                            || a.has(Control::Taunt)
+                            || !a.can_channel(*channel)
                             || !self.actors.contains_key(&channel.target)
                     })
                     .map(|channel| (a.id, channel.target))

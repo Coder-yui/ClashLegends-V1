@@ -202,8 +202,8 @@ impl Actor {
         if let Some((_, end)) = s.mobility.entry.filter(|v| v.1 > tick) {
             state("pre_deploy", end, true);
         }
-        if s.presentation.persistent_audio_until > tick {
-            state("persistent_area", 0, true);
+        if let Some((start, _)) = self.active_field(tick) {
+            state("persistent_area", start, true);
         }
         if self
             .last_pose_stop
@@ -274,7 +274,7 @@ impl Actor {
             state("blood_rage", 0, true);
         }
         if self.shields.explosive_active() {
-            state("explosive_shield", 0, true);
+            state("explosive_shield", s.cast.start, true);
         }
         if key == "sion" && form && tick >= self.ready_tick {
             state("berserk", self.ready_tick, true);
@@ -293,7 +293,11 @@ impl Actor {
         if self.control_immune(tick) && local.is_some_and(|f| f.contains_key("control_immunity")) {
             state("control_immunity", 0, false);
         } else if active_buff {
-            state("active_buff", 0, false);
+            state(
+                "active_buff",
+                self.skill_buff_start(tick).unwrap_or(0),
+                false,
+            );
         }
         if s.attacks.burst.is_some_and(|b| b.0 > tick && b.1 > 0) {
             state("burst", 0, false);
@@ -325,16 +329,9 @@ impl Actor {
             {
                 state("resource", 0, false);
             }
-            if let Some(start) = s.status.heal_cycle {
-                if tick >= start
-                    && tick
-                        < start
-                            + (rules["heal_aura_duration"].as_f64().unwrap_or(0.) * 20.).round()
-                                as u64
-                {
-                    state("heal_aura", start, true);
-                }
-            }
+        }
+        if let Some(start) = self.healing_aura_start(tick) {
+            state("heal_aura", start, true);
         }
         if let Some(v) = self.sanctuary.filter(|v| v.until > tick) {
             add(key, "sanctuary", v.until, false, v.center, false);

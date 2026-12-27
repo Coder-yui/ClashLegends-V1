@@ -10,7 +10,7 @@ use crate::{
     targeting::{gap, Body, TargetRange},
     timeline::Origin,
     vitals::Change,
-    Battle, Control, Id, Layer, Motion, Point, Role,
+    Battle, Id, Layer, Motion, Point, Role,
 };
 use serde_json::Value;
 pub(crate) struct Grant {
@@ -140,7 +140,7 @@ impl Battle {
             if g.due > tick {
                 self.classic.grants.push(g);
             } else if let Some(a) = self.actors.get_mut(&g.target) {
-                if !a.has(Control::Stasis) {
+                if a.effects_enabled() {
                     a.card_state.special.forged = g.multiplier;
                     let pos = a.pos;
                     self.action_phase(g.sound, "forge:arrive", pos, Some(g.target));
@@ -205,7 +205,7 @@ impl Battle {
             if a.ready_tick > tick {
                 continue;
             }
-            if s["terrain_traversal"] == true {
+            if s["terrain_traversal"] == true && a.effects_enabled() {
                 let travel = crate::movement::query(&self.map, &blocks, a);
                 let ordinary = crate::space::Query {
                     terrain: crate::space::TerrainPassage::Ordinary,

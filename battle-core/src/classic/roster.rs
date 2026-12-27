@@ -1,6 +1,6 @@
 //! Executable card choices and formation deployment from the current V1 roster.
 use super::{Card, ClassicMatch, MatchError, PlacementPhase, Play};
-use crate::{Aim, Cast, Control, Id, Point, Team, UnitDef};
+use crate::{Aim, Cast, Id, Point, Team, UnitDef};
 use serde_json::Value;
 use std::sync::OnceLock;
 
@@ -374,7 +374,7 @@ pub(super) fn cast_group(
             continue;
         };
         a.next_skill = next;
-        if a.has(Control::Stasis) {
+        if !a.effects_enabled() {
             continue;
         }
         let Some(skill) = a.def.skill.clone() else {

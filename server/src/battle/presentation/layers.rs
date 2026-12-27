@@ -13,6 +13,10 @@ struct Layer {
     muted: bool,
 }
 
+fn muted_in_stasis(name: &str) -> bool {
+    !matches!(name, "stasis_target" | "sanctuary")
+}
+
 impl Layer {
     fn cue(self, phase: &str) -> Value {
         json!({"kind":self.state.kind,"owner":self.owner,"team":self.team.index(),"form":self.form,
@@ -78,11 +82,7 @@ impl Layers {
                     form,
                     team: u.team,
                     start: field.tick,
-                    muted: in_stasis.contains(&u.id)
-                        && !matches!(
-                            state.name,
-                            "stasis_target" | "sanctuary" | "persistent_area"
-                        ),
+                    muted: in_stasis.contains(&u.id) && muted_in_stasis(state.name),
                 };
                 let continuing = old.filter(|old| {
                     old.state.serial == state.serial && old.state.family == state.family
@@ -94,9 +94,12 @@ impl Layers {
                         sounds.extend(old.state.family.end.iter().map(|cue| old.cue(cue)));
                     }
                     if (state.action
+                        || (state.name == "active_buff" && state.serial != 0)
                         || matches!(
                             state.name,
                             "heal_aura"
+                                | "persistent_area"
+                                | "explosive_shield"
                                 | "haste_aura"
                                 | "lightning_shield"
                                 | "solar_aegis"
@@ -109,10 +112,16 @@ impl Layers {
                     }
                     let just_cast =
                         state.action && casts.contains(&u.id) && state.name == u.cast_action;
+                    // Workbench casts can arrive with the following step. Keep
+                    // their actual onset for seeking, without dropping a live
+                    // start cue or replaying it from a snapshot without facts.
+                    let live_buff = state.name == "active_buff"
+                        && casts.contains(&u.id)
+                        && layer.start == u.cast_start;
                     if !layer.muted
                         && !just_cast
                         && state.name != "deploy"
-                        && layer.start == field.tick
+                        && (layer.start == field.tick || live_buff)
                     {
                         sounds.extend(state.family.start.iter().map(|cue| layer.cue(cue)));
                     }
@@ -139,10 +148,9 @@ impl Layers {
                 let stopped = old.state.action && (cancelled.contains(&(old.owner, old.state.serial))
                     || facts.iter().any(|e| matches!(e.fact,
                         Fact::Controlled(id, clash_battle_core::Control::Freeze | clash_battle_core::Control::Stasis) if id == old.owner)));
-                if !stopped
-                    && !old.muted
-                    && (!in_stasis.contains(&old.owner)
-                        || matches!(old.state.name, "sanctuary" | "persistent_area"))
+                // Use isolation on the expiry tick, just like the simulation.
+                // A layer removed while muted cannot return on a later exit.
+                if !stopped && !(in_stasis.contains(&old.owner) && muted_in_stasis(old.state.name))
                 {
                     sounds.extend(old.state.family.end.iter().map(|cue| old.cue(cue)));
                 }

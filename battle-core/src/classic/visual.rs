@@ -1,7 +1,7 @@
 //! Animation and bar inputs are snapshots of the simulation. A weapon may remain
 //! visible after the target and its AttackTiming have already disappeared.
 use super::units::stat;
-use crate::{time::ceil_ticks, Actor, Control, Role};
+use crate::{time::ceil_ticks, Actor, Role};
 
 impl Actor {
     pub(crate) fn update_attack_pose(&mut self, tick: u64) {
@@ -110,8 +110,7 @@ impl Actor {
             lifesteal_start: state.status.lifesteal_start,
             sand_ward_until: self.shields.restoration_until(),
             hyper_charge_until,
-            field_until: (state.presentation.persistent_audio_until > tick)
-                .then_some(state.presentation.persistent_audio_until),
+            field_until: self.active_field(tick).map(|(_, end)| end),
             sanctuary: self
                 .sanctuary
                 .filter(|s| s.until > tick)
@@ -121,7 +120,7 @@ impl Actor {
                 .filter(|h| tick < h.until)
                 .and_then(|h| h.wave_start.map(|start| (start, h.until))),
             sunlight_until: self.sunlight.filter(|s| s.1 > tick).map(|s| s.1),
-            burning_aura: state.lifecycle.burning_aura && !self.has(Control::Stasis),
+            burning_aura: state.lifecycle.burning_aura && self.effects_enabled(),
             pool_shield: pool_shield_start.is_some(),
             pool_shield_start,
             lightning_shield_start: self.shields.lightning_start(),
@@ -134,13 +133,9 @@ impl Actor {
             } else {
                 Vec::new()
             },
-            aura_start: state.status.heal_cycle.filter(|&start| {
-                !self.has(Control::Stasis)
-                    && tick >= start
-                    && self.def.rules.is_some_and(|s| {
-                        tick < start + u64::from(ceil_ticks(stat(s, "heal_aura_duration", 0.)))
-                    })
-            }),
+            aura_start: self
+                .healing_aura_start(tick)
+                .filter(|_| self.effects_enabled()),
             move_slow: movement < 1000,
             walked: self
                 .activity

@@ -283,6 +283,27 @@ try {
     await apply("stasis");
     await step();
     check(!hasFx("status/move_haste"), "stasis retained wind");
+    // A field already attached to its owner has its own clock. It survives
+    // the interrupted cast pose, and stasis hides only its current samples.
+    await send({ action: "scene", scene: "dummy", card: "hecarim", skill: "hecarim.spirit-of-dread", team: 0 });
+    await until(() => unit("hecarim")?.readyTick < window.frame.tick);
+    await send({ action: "cast" });
+    const fieldStart = unit("hecarim").castStart;
+    const field = () => window.paint.effects.find(f => f.system === "hecarim/aoe" && f.cutoff == null);
+    const layer = () => window.frame.soundLayers?.find(s => s.kind === "hecarim" && s.phase === "active_buff:sustain");
+    const liveField = () => hasFx("hecarim/aoe") && field()?.start === fieldStart && layer()?.key === fieldStart;
+    await until(liveField, 15);
+    await apply("freeze");
+    await step();
+    check(liveField(), "freeze cancelled the field");
+    await apply("stasis");
+    await step();
+    check(!hasFx("hecarim/aoe") && !layer(), "stasis retained the field or its sound");
+    await until(liveField, 28);
+    await until(() => window.frame.tick === fieldStart + 79);
+    check(liveField(), "field lost its original clock");
+    await step();
+    check(!field() && !layer(), "expired field restarted");
     // Pause with a live missile, then put its original target in stasis
     // without advancing the simulation. Observe both host and WebGL state.
     const projectileSamples = [];

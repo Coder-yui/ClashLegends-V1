@@ -555,7 +555,7 @@ fn jayce_consumes_his_three_fast_attacks_and_sett_shield_decays() {
 }
 
 #[test]
-fn jayce_external_shields_and_interrupted_field_keep_separate_presentation() {
+fn jayce_external_shields_and_frozen_field_keep_separate_presentation() {
     let mut field = practice_field();
     let p = Point::new(300., 300.);
     let mut jayce = units::unit("jayce");
@@ -593,9 +593,9 @@ fn jayce_external_shields_and_interrupted_field_keep_separate_presentation() {
     field.control(id, Control::Freeze, 30).unwrap();
     field.step(&[]);
     let actor = &field.actors[&id];
-    assert!(actor.visual_state(field.tick).field_until.is_none());
+    assert_eq!(actor.visual_state(field.tick).field_until, Some(82));
     assert!(actor
         .audio_states(field.tick)
         .iter()
-        .all(|s| s.name != "persistent_area"));
+        .any(|s| s.name == "persistent_area" && s.serial == 2));
 }

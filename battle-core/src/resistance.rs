@@ -57,7 +57,7 @@ impl Actor {
     // Forced trajectories take over movement. Autonomous dashes opt into
     // suspension independently of hard control immunity.
     pub(crate) fn accepts_attraction(&self) -> bool {
-        !self.has(Control::Stasis)
+        self.effects_enabled()
             && self
                 .flight
                 .is_none_or(|f| f.kind == MotionKind::Dash && !f.policy.suppress_attraction)

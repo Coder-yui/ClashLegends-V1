@@ -1,7 +1,7 @@
 //! Active modifiers and their expiration. A channel releases control first,
 //! then individual buffs expire before the next aura pass.
 use super::units::stat;
-use crate::{time::ceil_ticks, timeline::Origin, Actor, Battle, Control, Role};
+use crate::{time::ceil_ticks, timeline::Origin, Actor, Battle, Role};
 
 impl Actor {
     pub(crate) fn slow_field_radius(&self, tick: u64) -> Option<f64> {
@@ -18,16 +18,27 @@ impl Actor {
         self.card_state
             .attacks
             .burst
-            .filter(|&(end, charges, _)| end > tick && charges > 0 && !self.has(Control::Stasis))
+            .filter(|&(end, charges, _)| end > tick && charges > 0)
             .map(|(end, _, _)| end)
     }
 
-    pub(super) fn skill_buff_start(&self, tick: u64) -> Option<u64> {
+    pub(crate) fn active_field(&self, tick: u64) -> Option<(u64, u64)> {
+        self.card_state.status.field.filter(|&(_, end)| tick < end)
+    }
+
+    pub(crate) fn skill_buff_start(&self, tick: u64) -> Option<u64> {
         let state = &self.card_state;
+        if let Some((start, _)) = self.active_field(tick) {
+            return Some(start);
+        }
         if state.status.buff_spec.is_some() && tick < state.status.aura_until {
             return Some(state.status.buff_start);
         }
-        let (end, _, spec) = state.status.reduction?;
+        let (end, spec) = state
+            .status
+            .reduction
+            .map(|(end, _, spec)| (end, spec))
+            .or_else(|| state.status.counter.map(|(end, _, spec)| (end, spec)))?;
         (tick < end).then(|| end.saturating_sub(u64::from(ceil_ticks(stat(spec, "duration", 0.)))))
     }
 
@@ -64,6 +75,14 @@ impl Battle {
         let mut bursts = vec![];
         let mut counters = vec![];
         for a in self.actors.values_mut() {
+            // The final pulse may still be due on the deadline itself.
+            if a.card_state
+                .status
+                .field
+                .is_some_and(|(_, end)| end < self.tick)
+            {
+                a.card_state.status.field = None;
+            }
             if a.card_state
                 .attacks
                 .burst
@@ -98,7 +117,7 @@ impl Battle {
             if let Some((until, dodges, s)) = a.card_state.status.counter {
                 if until <= self.tick {
                     a.card_state.status.counter = None;
-                    if !a.has(Control::Stasis) {
+                    if a.can_trigger_expiry() {
                         counters.push((
                             Origin {
                                 caster: a.id,
@@ -176,7 +195,7 @@ impl Battle {
             let Some(s) = a.def.rules else {
                 continue;
             };
-            if a.ready_tick > self.tick || a.has(Control::Stasis) {
+            if a.ready_tick > self.tick || !a.effects_enabled() {
                 continue;
             }
             if s.get("haste_aura_radius").is_some() || s.get("debuff_aura_radius").is_some() {

@@ -208,18 +208,24 @@ impl Battle {
                 self.nova(ctx, s, changes);
             }
             SkillKind::ContinuousArea => {
-                if s["persistent_area"] == true {
-                    a.card_state.presentation.persistent_audio_until = tick + duration;
+                let owner = ability.cast.pulse_owner.expect("validated pulse owner");
+                let until = tick + duration;
+                if owner == crate::rule_schema::PulseOwner::Status {
+                    a.card_state.status.field = Some((tick, until));
+                    if let Some(rate) = s["heal_ratio"].as_f64() {
+                        a.card_state.status.lifesteal = Some((until, rate, 1.));
+                    }
                 }
-                if let Some(rate) = s["heal_ratio"].as_f64() {
-                    a.card_state.status.lifesteal = Some((tick + duration, rate, 1.));
-                }
-                let period = ceil_ticks(stat(s, "tick_interval", 1.));
+                let period = u64::from(ceil_ticks(stat(s, "tick_interval", 1.)));
                 self.classic.casts.push(super::cast_queue::Pending {
                     ctx,
                     spec: s,
-                    due: tick + u64::from(period),
-                    stage: super::cast_queue::Stage::Pulse(duration as u32 / period),
+                    due: tick + period,
+                    stage: super::cast_queue::Stage::Pulse {
+                        owner,
+                        until,
+                        period,
+                    },
                 });
             }
             SkillKind::DualForm | SkillKind::Frontal => self.frontal(ctx, s, changes),

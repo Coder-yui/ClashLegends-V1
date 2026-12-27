@@ -102,6 +102,8 @@ pub(crate) struct MobilityState {
 
 #[derive(Default, Debug, Clone)]
 pub(crate) struct StatusState {
+    /// Start and original deadline, retained while muted and across form changes.
+    pub(crate) field: Option<(u64, u64)>,
     pub(crate) lifesteal_start: Option<u64>,
     pub(crate) rage_until: u64,
     pub(crate) free_execute: bool,
@@ -119,6 +121,7 @@ pub(crate) struct StatusState {
     pub(crate) undying: u64,
     pub(crate) counter: Option<(u64, u8, &'static Value)>,
     pub(crate) heal_cycle: Option<u64>,
+    pub(super) heal_trigger: crate::control_rules::DeferredTrigger,
     pub(crate) heal_pulse_start: Option<u64>,
     pub(crate) buff_spec: Option<&'static Value>,
 }
@@ -154,7 +157,6 @@ pub(crate) struct LifecycleState {
 #[derive(Default, Debug, Clone)]
 pub(crate) struct PresentationState {
     pub(crate) last_resistance: Option<(crate::Resistance, u64)>,
-    pub(crate) persistent_audio_until: u64,
     pub(crate) tower_disable_audio_until: u64,
     pub(crate) visual_action: Option<(&'static str, u64, u64)>,
 }
@@ -178,6 +180,8 @@ impl CardState {
         let rule = def.rules;
         let mut state = Self::default();
         state.special.forge = DeferredTrigger::new(rule, "forge", Blockers::MOVEMENT_AND_HARD);
+        state.status.heal_trigger =
+            DeferredTrigger::new(rule, "heal_aura", Blockers::MOVEMENT_AND_HARD);
         state.forms.timed_form =
             DeferredTrigger::new(rule, "timed_form", Blockers::MOVEMENT_AND_HARD);
         state.forms.hit_form = DeferredTrigger::new(rule, "hit_form", Blockers::POSE);

@@ -49,7 +49,12 @@ impl Battle {
         let mut bursts = vec![];
         let mut shield_heals = vec![];
         for a in self.actors.values_mut() {
-            if let Some(s) = a.shields.expiry_burst(self.tick) {
+            // Deadlines are exclusive. Clear every expired control source
+            // before testing eligibility for this tick's expiry results.
+            a.controls.expire(self.tick);
+            a.finish_control_presentation(self.tick);
+            let enabled = a.can_trigger_expiry();
+            if let Some(s) = a.shields.expiry_burst(self.tick).filter(|_| enabled) {
                 a.card_state.presentation.visual_action =
                     Some(("shield:explode", self.tick, self.tick + 12));
                 bursts.push((
@@ -63,7 +68,9 @@ impl Battle {
                     s,
                 ));
             }
-            if a.shields.expire(self.tick) && !a.grievous_wounds {
+            // Maintenance is unconditional, even when its result is lost.
+            let restore = a.shields.expire(self.tick);
+            if restore && enabled && !a.grievous_wounds {
                 let gain = a.def.hp - a.hp;
                 if gain > 0 {
                     shield_heals.push((a.id, gain));
@@ -84,8 +91,6 @@ impl Battle {
             if a.empowerment.is_some_and(|e| e.until <= self.tick) {
                 a.empowerment = None;
             }
-            a.controls.expire(self.tick);
-            a.finish_control_presentation(self.tick);
             if a.hidden_until <= self.tick {
                 a.hidden_until = 0
             }

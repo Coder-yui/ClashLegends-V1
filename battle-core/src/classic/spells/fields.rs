@@ -107,7 +107,7 @@ impl SpellCast {
                 self.bear = None;
                 return;
             };
-            if a.has(Control::Stasis)
+            if !a.effects_enabled()
                 || !elapsed.is_multiple_of(nearest_ticks(number(sk, "tick_interval", 0.5)))
             {
                 return;

@@ -619,3 +619,124 @@ fn blind_miss_keeps_the_attacker_and_expires_without_incrementing_the_cursor() {
     assert_eq!(stream.impact_tails().count(), 0);
     assert_eq!(stream.history().cursor, history.cursor);
 }
+
+#[test]
+fn attached_sounds_keep_their_origin_and_spend_an_expiry_in_stasis() {
+    use clash_battle_core::classic::workbench::Workbench;
+    for (key, skill, family, start, lifetime, overlap) in [
+        (
+            "hecarim",
+            "hecarim.spirit-of-dread",
+            "active_buff",
+            30,
+            80,
+            5,
+        ),
+        (
+            "hecarim",
+            "hecarim.spirit-of-dread",
+            "active_buff",
+            30,
+            80,
+            21,
+        ),
+        (
+            "jayce",
+            "jayce.hyper-charge-lightning-field",
+            "persistent_area",
+            224,
+            80,
+            5,
+        ),
+        ("sion", "sion.soul-furnace", "explosive_shield", 70, 60, 5),
+    ] {
+        let mut world = Workbench::new();
+        let id = world
+            .deploy(key, Some(skill), Team::Blue, Point::new(380., 920.))
+            .unwrap()
+            .unwrap();
+        for _ in 0..start {
+            world.step();
+        }
+        world.cast(id).unwrap_or_else(|e| panic!("{key} {e:?}"));
+        let mut layers = layers::Layers::default();
+        let last = scene::Scene::default();
+        let sustain = format!("{family}:sustain");
+        let end = format!("{family}:end");
+        for age in 0..=lifetime + 20 {
+            if age > 0 {
+                world.step();
+            }
+            if age == 2 {
+                world.control(id, Control::Freeze).unwrap();
+            }
+            if age == 8 || age == lifetime - overlap {
+                world.control(id, Control::Stasis).unwrap();
+            }
+            let field = world.game().view(Team::Blue).field;
+            let sounds = layers.advance(&field, &last, &[]);
+            let selected = |l: &layers::Layers| {
+                l.snapshot()
+                    .into_iter()
+                    .filter(|s| s["phase"] == sustain && s["owner"] == id)
+                    .collect::<Vec<_>>()
+            };
+            let active = selected(&layers);
+            let audible = age < 8 || (29..lifetime - overlap).contains(&age);
+            assert_eq!(active.len(), usize::from(audible), "{key} age {age}");
+            if audible {
+                assert_eq!(active[0]["key"], start, "{key} age {age}");
+            }
+            if age == 35 {
+                let mut restored = layers::Layers::default();
+                restored.advance(&field, &last, &[]);
+                assert_eq!(selected(&restored), active, "{key}");
+            }
+            assert_eq!(
+                sounds.iter().filter(|s| s["phase"] == end).count(),
+                usize::from(overlap == 21 && age == lifetime),
+                "{key} age {age}"
+            );
+        }
+    }
+}
+
+#[test]
+fn live_buff_start_can_arrive_with_the_next_frame_without_replaying_on_restore() {
+    use clash_battle_core::classic::workbench::Workbench;
+    let mut world = Workbench::new();
+    let id = world
+        .deploy(
+            "masteryi",
+            Some("masteryi.highlander"),
+            Team::Blue,
+            Point::new(380., 920.),
+        )
+        .unwrap()
+        .unwrap();
+    for _ in 0..40 {
+        world.step();
+    }
+    world.facts();
+    world.cast(id).unwrap();
+    world.step();
+    let field = world.game().view(Team::Blue).field;
+    let last = scene::Scene::default();
+    let mut live = layers::Layers::default();
+    let sounds = live.advance(&field, &last, &world.facts());
+    let openings = |v: &[Value]| {
+        v.iter()
+            .filter(|s| s["phase"] == "active_buff:start" && s["owner"] == id)
+            .count()
+    };
+    assert_eq!(openings(&sounds), 1);
+    assert_eq!(openings(&live.advance(&field, &last, &[])), 0);
+    let mut restored = layers::Layers::default();
+    assert_eq!(openings(&restored.advance(&field, &last, &[])), 0);
+    for stream in [&live, &restored] {
+        assert!(stream
+            .snapshot()
+            .iter()
+            .any(|s| s["phase"] == "active_buff:sustain" && s["owner"] == id && s["key"] == 40));
+    }
+}

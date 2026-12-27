@@ -72,6 +72,7 @@ impl Actor {
             return;
         };
         if amount <= 0.
+            || !self.effects_enabled()
             || (s["skill_resource_block_during_cast"] == true && self.card_state.cast.end > tick)
         {
             return;
@@ -110,7 +111,7 @@ impl Actor {
 impl Battle {
     pub(crate) fn landed_resource(&mut self, source: Id, target: Id, attack: Attack) {
         let s = attack.rules.unwrap_or(&Value::Null);
-        let Some(a) = self.actors.get_mut(&source) else {
+        let Some(a) = self.actors.get_mut(&source).filter(|a| a.effects_enabled()) else {
             return;
         };
         a.gain_resource(attack.resource.hit_gain(s, attack.close), self.tick);

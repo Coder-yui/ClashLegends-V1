@@ -54,7 +54,8 @@ pub(crate) struct Change {
     target: Id,
     amount: i32,
     steal: u16,
-    check_shield: bool,
+    /// False once the producer has admitted the recipient and handled defense.
+    pending_contact: bool,
     overflow: Option<(crate::ActionOrigin, f64, u64)>,
     execute: Option<f64>,
     sound: Option<(crate::ActionOrigin, &'static str)>,
@@ -70,7 +71,7 @@ impl Change {
             target,
             amount,
             steal: 0,
-            check_shield: true,
+            pending_contact: true,
             overflow: None,
             execute: None,
             contact: None,
@@ -143,12 +144,12 @@ impl Change {
     ) -> Self {
         Self {
             overflow: Some((cast, ratio, expiry)),
-            ..Self::new(source, target, amount)
+            ..Self::delivered(source, target, amount)
         }
     }
     pub fn delivered(source: Id, target: Id, amount: i32) -> Self {
         Self {
-            check_shield: false,
+            pending_contact: false,
             ..Self::new(source, target, amount)
         }
     }
@@ -170,7 +171,7 @@ impl Change {
         Self {
             steal,
             strike: Some(Strike::Connection(first_remainder)),
-            check_shield: first_remainder.is_some(),
+            pending_contact: first_remainder.is_some(),
             ..Self::new(source, target, -damage)
         }
     }
@@ -293,13 +294,24 @@ impl Battle {
         batch: &mut Batch,
         projectile: Option<crate::projectiles::Contact>,
     ) {
+        // A later stasis in this batch cannot roll back an admitted contact.
+        // New contacts (including rewards returning to the attacker) still
+        // need an eligible recipient, irrespective of the original source.
+        if input.pending_contact
+            && self
+                .actors
+                .get(&input.target)
+                .is_some_and(|a| !a.effects_enabled())
+        {
+            return;
+        }
         let Change {
             credited_spell,
             source,
             target,
             mut amount,
             steal: _,
-            check_shield,
+            pending_contact,
             overflow,
             execute,
             sound,
@@ -315,7 +327,7 @@ impl Battle {
             source,
             target,
             strike,
-            check_shield && amount < 0,
+            pending_contact && amount < 0,
             projectile.as_ref(),
             batch,
         ) {

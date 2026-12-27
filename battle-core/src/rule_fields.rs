@@ -110,7 +110,7 @@ fn mechanism(kind: &str) -> Option<Fields> {
     Some(match kind {
         "aftershock" => ("damage duration radius", "damage_reduction ground_only"),
         "area_shield" => ("radius shield shield_duration", "slow_duration slow_multiplier"),
-        "attack_burst" => ("attack_count duration", "attack_speed_multiplier alternate_kind damage radius tick_interval persistent_area"),
+        "attack_burst" => ("attack_count duration", "attack_speed_multiplier alternate_kind damage radius tick_interval pulse_owner"),
         "attack_lifesteal" => ("", "heal_ratio max_health_ratio"),
         "bleeding_execute" => ("damage strike_type", "execute_damage_per_stack"),
         "blink_nova" => ("cast_duration impact_delay length radius", "damage cost_by_use damage_by_use ground_only landing_extension unlimited_uses"),
@@ -120,7 +120,7 @@ fn mechanism(kind: &str) -> Option<Fields> {
     projectile_explosion_radius projectile_speed_multiplier range_bonus shield shield_duration
     speed_multiplier untargetable"),
         "channeled_attack" => ("duration radius strike_type", "zone_damage zone_duration zone_tick_interval"),
-        "continuous_area" => ("cast_duration damage duration impact_delay radius tick_interval", "cast_move_forward ground_only heal_ratio requires_full_resource unlimited_uses
+        "continuous_area" => ("cast_duration damage duration impact_delay radius tick_interval pulse_owner", "cast_move_forward ground_only heal_ratio requires_full_resource unlimited_uses
     uses_skill_resource"),
         "counter_strike" => ("damage duration radius", "damage_per_dodge dodge ground_only max_dodges stun_duration"),
         "dash" => ("cast_duration impact_delay length", "ammo_restore dash_backward landing_extension"),
@@ -195,7 +195,7 @@ const FLAGS: &str =
     execute_buildings form_lifetime_after_transition from_center ground_only
     cast_while_controlled dodge slow_immunity independent_on_creation is_air
     is_continuous_attack lifespan_hp_decay pause_lifespan permanent
-    permanent_unit_phasing persistent_area piercing_attacks projectile_piercing
+    permanent_unit_phasing piercing_attacks projectile_piercing
     projectile_spawn_at_edge projectile_stop_on_hit radius_from_attack_range
     requires_full_resource resource_consume_only_full river_traversal sacrifice_source selectable
     shield_decay shield_on_cast_start skill_resource_block_during_cast
@@ -205,7 +205,7 @@ const FLAGS: &str =
 const NAMES: &str = " alternate_kind assist_conversion_building_id assist_conversion_unit_id
     death_replacement_id death_spawn_id death_spawn_side deploy_zone
     deployment_formation deployment_upgrade_id growth_melee_id growth_ranged_id
-    id kind name rush_spawn_id shape
+    id kind name pulse_owner rush_spawn_id shape
     spawn_id spawn_side spell_kind timed_revival_id type";
 
 const ARRAYS: &str = "active_skills attack_damage_multipliers attack_extra_hit_damage_multipliers
@@ -821,6 +821,25 @@ fn skill_context(v: &Value, s: &Value) -> Result<(), String> {
             }
         }
     }
+    if s["kind"] == "continuous_area" || s["alternate_kind"] == "continuous_area" {
+        require_positive(s, &["duration", "tick_interval"])?;
+        let cast = crate::rule_schema::CastDefinition::parse(s).map_err(|e| e.to_string())?;
+        let owner = cast
+            .pulse_owner
+            .ok_or("continuous_area requires pulse_owner")?;
+        let duration = crate::time::ceil_ticks(s["duration"].as_f64().unwrap());
+        if duration < crate::time::ceil_ticks(s["tick_interval"].as_f64().unwrap()) {
+            return Err("continuous_area must have at least one pulse".into());
+        }
+        if owner == crate::rule_schema::PulseOwner::Cast
+            && cast
+                .windows
+                .iter()
+                .any(|w| w.duration.saturating_sub(w.impact) < duration)
+        {
+            return Err("cast must cover its continuous_area pulses".into());
+        }
+    }
     if s["kind"] == "attack_burst" {
         if let Some(kind) = s.get("alternate_kind") {
             if !v["transformed_stats"].is_object() || kind != "continuous_area" {
@@ -829,7 +848,7 @@ fn skill_context(v: &Value, s: &Value) -> Result<(), String> {
                 );
             }
             require_positive(s, &["tick_interval", "radius", "damage"])?;
-        } else if ["tick_interval", "radius", "damage", "persistent_area"]
+        } else if ["tick_interval", "radius", "damage", "pulse_owner"]
             .iter()
             .any(|k| s.get(k).is_some())
         {
@@ -1007,6 +1026,32 @@ pub(crate) fn validate_references(rules: &Value, rule: &Value) -> Result<(), Str
 mod tests {
     use super::*;
     use serde_json::json;
+
+    #[test]
+    fn every_continuous_area_must_declare_a_valid_owner_and_clock() {
+        let rules: Value =
+            serde_json::from_str(include_str!("../../content/battle_rules.json")).unwrap();
+        for (key, i) in [("hecarim", 0), ("jayce", 0), ("garen", 1), ("samira", 0)] {
+            let mut unit = rules[key].clone();
+            validate(&unit).unwrap();
+            unit["active_skills"][i]
+                .as_object_mut()
+                .unwrap()
+                .remove("pulse_owner");
+            assert!(validate(&unit).is_err(), "{key}");
+            for owner in ["unknown", "cast", "status"] {
+                unit["active_skills"][i]["pulse_owner"] = json!(owner);
+                let short_cast = matches!(key, "jayce" | "hecarim");
+                assert_eq!(
+                    validate(&unit).is_ok(),
+                    owner == "status" || (owner == "cast" && !short_cast),
+                    "{key} {owner}"
+                );
+            }
+            unit["active_skills"][i]["tick_interval"] = json!(100.);
+            assert!(validate(&unit).is_err(), "{key}");
+        }
+    }
 
     #[test]
     fn revival_edges_and_formation_member_bindings_are_checked_in_both_directions() {
