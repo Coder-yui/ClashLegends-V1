@@ -1,5 +1,6 @@
 import { slowLifetime, slowSystem } from "../../battle/status-effects";
 import { HitOcclusion } from "./hit-occlusion";
+import { tombstoneBirth } from "../../bindings/tombstone";
 import { trenchDistance } from "../../bindings/pantheon-arrival";
 import { sourceSize } from "../size/spell-references";
 import type { EmissionSampler } from "../../generated/ltk-particles";
@@ -200,7 +201,7 @@ export class ParticleLibrary {
     // A transparent border keeps it from painting the arc ahead of the shield.
     const shieldEdge = system === "pantheon/anim_ba_2_swipe" &&
       (l.name === "Temp_Mesh" || l.name === "Temp_Mesh1");
-    const pulseColor = !warps && (system === "convergent_pulse/pulse" || system === "convergent_pulse/ball");
+    const pulseColor = !warps && (system === "convergent_pulse/pulse" || system === "convergent_pulse/ball" || system === "tombstone/death");
     const bias = l.depthBias.some(Boolean)
       ? l.depthBias
       : l.projection || l.quadType === 11
@@ -211,6 +212,9 @@ export class ParticleLibrary {
         ...(testsHitTerrain(system, l) ? { HIT_TEST_TERRAIN: 1 } : {}),
         ...(warps ? { WARP: 1 } : {}),
         ...(pulseColor && { PULSE_COLOR: 1 }),
+        // Only these two emitters explicitly author a zero-alpha additive ramp.
+        ...(tombstoneBirth.includes(system) && (l.name === "GroundGlow" || l.name === "GroundGlow_Red") &&
+          { WALL_GROUND_GLOW: 1 }),
         ...(continuousTrailU ? { CONTINUOUS_TRAIL_U: 1 } : {}),
         ...(rim ? { SPHERE_RIM: 1 } : {}),
         ...(l.attachedFresnel ? { ATTACHED_FRESNEL: 1 } : {}),

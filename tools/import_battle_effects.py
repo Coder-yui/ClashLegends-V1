@@ -93,6 +93,33 @@ def entry_hash(name):
     return h
 
 
+def bind_skin_transitions(header, names, wad_index):
+    """Resolve reviewed material-only emitters against the source skin WAD."""
+    def field(node, key):
+        hashed = f"0x{entry_hash(key):08x}"
+        return next((row["value"] for row in node["fields"] if row["hash"] == hashed), {})
+
+    paths = {h: path for path, h in wad_index.items()}
+    root = header["definition"]["root"]
+    emitters = [item for key in ("complexEmitterDefinitionData", "simpleEmitterDefinitionData")
+                for item in field(root, key).get("items", [])]
+    for name in names:
+        layer, = (l for l in header["layers"] if l["name"] == name)
+        emitter, = (e for e in emitters if field(e, "emitterName").get("value") == name)
+        override, = field(emitter, "materialOverrideDefinitions")["items"]
+        if layer.get("texturePath") or not layer.get("colorPath"):
+            raise ValueError(f"Unexpected skin transition inputs for {name}")
+        layer.update(
+            quadType=11, billboard=False, attachedMaterial=True,
+            texturePath=paths[field(override, "baseTexture")["path"]],
+            multPath=paths[field(override, "transitionTexture")["path"]],
+            skinTransition=dict(
+                sample=field(override, "transitionSample")["value"],
+                seconds=field(field(emitter, "particleLifetime"), "constantValue")["value"],
+            ),
+        )
+
+
 def remapped_paths(root, paths, wad_index):
     def field(node, key):
         hashed = f"0x{entry_hash(key):08x}"
@@ -481,6 +508,8 @@ def build(options, tmp):
                             layer["meshDraw"] = True
                 if not header["layers"]:
                     raise ValueError(f"{key} contains no drawable native emitters")
+                if recipe.get("skinTransitions"):
+                    bind_skin_transitions(header, recipe["skinTransitions"], native.index(wad))
                 paths = {
                     v
                     for layer in header["layers"]

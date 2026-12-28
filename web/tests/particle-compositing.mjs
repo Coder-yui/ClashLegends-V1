@@ -254,13 +254,14 @@ function installFixture(T, ParticleLibrary, ParticleActor, ParticleBackdrop, Gro
 
   // A lane should not slice off the lower half of the burst. Compare the
   // same particle vertices with and without an invisible depth-only floor.
-  window.burstDepth = async (name, scale, layers, age = .1) => {
+  window.burstDepth = async (name, scale, layers, age = .1, preview = false) => {
     const track = await library.load(name);
     const fx = new ParticleActor(name, track, "structure/7/64/" + name);
     fx.root.scale.setScalar(scale);
     const room = new T.Scene();
-    const floor = new T.Mesh(new T.PlaneGeometry(2000, 2000).rotateX(-Math.PI / 2),
-      new T.MeshBasicMaterial({ colorWrite: false }));
+    const floor = preview ? window.previewFloor() :
+      new T.Mesh(new T.PlaneGeometry(2000, 2000).rotateX(-Math.PI / 2),
+        new T.MeshBasicMaterial({ colorWrite: false }));
     room.add(floor, fx.root);
     room.background = ground;
     const gl = renderer.getContext();
@@ -1363,6 +1364,8 @@ const bundle = await build({
       window.tapRange = tapRange;
       import {ruleEffectScale} from "./src/effects/size/calibration";
       import {GroundMarks} from "./src/models/unit-ground-marks";
+      import {previewFloor} from "./src/terrain/terrain";
+      window.previewFloor = previewFloor;
       import {HasteWind} from "./src/effects/special/movement";
       window.locketScale = ruleEffectScale.locket;
       import {fadedSurface} from "./src/models/surfaces";
@@ -1451,6 +1454,11 @@ async function run(browser) {
     [null, null, [110,ally,.15625], [110,ally,.5],
       ...[110,110,124.0625,155,185.9375,200,200,200,185.9375,155,124.0625,110,155,110].map(radius => [radius,ally,1])]));
   for (const args of [
+    // Flat geometry at y=0 loses coverage in horizontal bands on an unbiased preview floor.
+    ["imp/ghoul_activate", .75, ["groundFlash"], .1, true],
+    // Both native W glows use premultiplied RGB with zero resulting alpha.
+    ["tombstone/birth", .2, ["GroundGlow"], .75, true],
+    ["tombstone/birth_enemy", .2, ["GroundGlow_Red"], .75, true],
     ["powder_keg/explosion", .5, ["sparks", "pop_spikes"]],
     ["corki/blast", 55 / 200, ["CenterFlare", "CenterFlare1"]],
     ["corki/big_blast", 55 / 300, ["CenterFlare", "CenterFlare1"]],

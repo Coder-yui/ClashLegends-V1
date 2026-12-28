@@ -265,7 +265,11 @@ void main(){
  #ifdef FIXED_ALPHA_UV
    alphaUV = unscrolledMeshUV(skinUV);
  #endif
- at=sampleUV(skinUV,uvInfo,p5.y,p5.zw,p6.xy);
+ #ifdef SKIN_TRANSITION
+   at=skinUV;
+ #else
+   at=sampleUV(skinUV,uvInfo,p5.y,p5.zw,p6.xy);
+ #endif
  at2=sampleUV(skinUV,uv2Info,p7.x,p7.yz,vec2(p7.w,p8.x));
  tint=vec4(p1.w,p2.xyz);lookup=vec2(p8.w,p9.x);erosion=p9.y;
 }`;
@@ -280,6 +284,9 @@ export const fragment = /* glsl */ `
  uniform bool enemyPulse;
 #endif
 uniform sampler2D image,map2,ramp,mask,normalMap,backdrop;
+#ifdef SKIN_TRANSITION
+ uniform vec2 transition;
+#endif
 #ifdef BARD_WARP_RADIUS
 varying vec2 bardWarpScale;
 #endif
@@ -412,11 +419,20 @@ void main(){
  #ifdef ATTACHED_FRESNEL
  float attachedTextureAlpha=v.a;
  #endif
- v*=c;
  vec4 lifetimeColor=vec4(1.);
+#ifdef SKIN_TRANSITION
+ // These host overlays carry the timing curve in RGB. The blue override
+ // has zero texture alpha, so derive coverage from the transition mask.
+ float level=texture2D(ramp,vec2(transition.x,.5)).r;
+ float noise=texture2D(map2,uv).r;
+ float width=transition.y;
+ v.a=smoothstep(noise-width,noise+width,mix(-width,1.+width,level));
+#else
+ v*=c;
  if(has.y>.5)lifetimeColor=texture2D(ramp,clamp(has.x>.5?frameUV.zw+at2*cells2:lookup,0.,1.));
  v*=lifetimeColor;
  if(has.x>.5)v*=sampleCell(map2,at2,cells2,frameUV.zw,address.y,beam);
+#endif
  #ifdef ATTACHED_FRESNEL
  // SkinnedMesh/Particle adds the cube and the rim with texture alpha,
  // independent of tint alpha. Preserve negative direct terms until saturation.
@@ -456,7 +472,7 @@ void main(){
    v.rgb=mix(v.rgb,vec3(v.b,.06*v.g+.05*v.r,.19*v.b+.08*v.r),cool);
  }
 #endif
- #ifndef QUAD_DISTORTION
+ #if !defined(QUAD_DISTORTION) && !defined(WALL_GROUND_GLOW)
  if(v.a<=alphaRef)discard;
  #endif
  if(blendMode==3.)v.a=1.;

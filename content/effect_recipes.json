@@ -675,6 +675,16 @@
     "seconds": 2,
     "wad": "Champions/Darius.wad.client"
   },
+  "demacian_standard/buf_green": {
+    "entry": "Characters/JarvanIV/Skins/Skin0/Particles/JarvanIV_Base_E_buf_green",
+    "seconds": 8,
+    "wad": "Champions/JarvanIV.wad.client"
+  },
+  "demacian_standard/buf_red": {
+    "entry": "Characters/JarvanIV/Skins/Skin0/Particles/JarvanIV_Base_E_buf_red",
+    "seconds": 8,
+    "wad": "Champions/JarvanIV.wad.client"
+  },
   "demacian_standard/fall": {
     "entry": "Characters/JarvanIV/Skins/Skin0/Particles/JarvanIV_Base_E_tar_green",
     "seconds": 1.05,
@@ -1309,6 +1319,31 @@
     "seconds": 2,
     "wad": "Champions/Heimerdinger.wad.client",
     "liveHz": 30
+  },
+  "imp/ghoul_activate": {
+    "entry": "Characters/Yorick/Skins/Skin0/Particles/Yorick_Base_P_GhoulActivate",
+    "seconds": 3,
+    "wad": "Champions/Yorick.wad.client"
+  },
+  "imp/grave": {
+    "entry": "Characters/Yorick/Skins/Skin0/Particles/Yorick_Base_P_marker",
+    "seconds": 5,
+    "wad": "Champions/Yorick.wad.client"
+  },
+  "imp/grave_enemy": {
+    "entry": "Characters/Yorick/Skins/Skin0/Particles/Yorick_Base_P_marker_Enemy",
+    "seconds": 5,
+    "wad": "Champions/Yorick.wad.client"
+  },
+  "imp/grave_stop": {
+    "entry": "Characters/Yorick/Skins/Skin0/Particles/Yorick_Base_P_marker_stop",
+    "seconds": 2,
+    "wad": "Champions/Yorick.wad.client"
+  },
+  "imp/grave_stop_enemy": {
+    "entry": "Characters/Yorick/Skins/Skin0/Particles/Yorick_Base_P_marker_stop_Enemy",
+    "seconds": 2,
+    "wad": "Champions/Yorick.wad.client"
   },
   "inhibitor/activation": {
     "entry": "data/particles/sruap_chaos_inhibitor_activation_flash.troybin",
@@ -2944,6 +2979,37 @@
     "seconds": 3.425,
     "wad": "Champions/Nami.wad.client",
     "meshFresnel": false
+  },
+  "tombstone/birth": {
+    "entry": "Characters/Yorick/Skins/Skin0/Particles/Yorick_Base_W_Warning2",
+    "seconds": 6,
+    "wad": "Champions/Yorick.wad.client"
+  },
+  "tombstone/birth_enemy": {
+    "entry": "Characters/Yorick/Skins/Skin0/Particles/Yorick_Base_W_Warning2_Enemy",
+    "seconds": 6,
+    "wad": "Champions/Yorick.wad.client"
+  },
+  "tombstone/damage": {
+    "entry": "Characters/Yorick/Skins/Skin0/Particles/Yorick_Base_W_Damage",
+    "seconds": 1,
+    "wad": "Champions/Yorick.wad.client",
+    "skinTransitions": [
+      "Turn_To_Stone"
+    ]
+  },
+  "tombstone/death": {
+    "entry": "Characters/Yorick/Skins/Skin0/Particles/Yorick_Base_W_Wall_Death",
+    "seconds": 2,
+    "wad": "Champions/Yorick.wad.client",
+    "skinTransitions": [
+      "Reappear"
+    ]
+  },
+  "tombstone/pass": {
+    "entry": "Characters/Yorick/Skins/Skin0/Particles/Yorick_Base_W_WallThrough",
+    "seconds": 4,
+    "wad": "Champions/Yorick.wad.client"
   },
   "tristana/anim_ba_cas": {
     "entry": "Characters/Tristana/Skins/Skin0/Particles/Tristana_Base_BA_cas",

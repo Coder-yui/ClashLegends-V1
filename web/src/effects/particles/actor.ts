@@ -1,3 +1,4 @@
+import { tombstoneBirth, wallGlow, wallGlowScroll, wallGround } from "../../bindings/tombstone";
 import { sweep as arrivalSweep } from "../../bindings/pantheon-arrival";
 import { HitOcclusion, sharedUniformMaterial } from "./hit-occlusion";
 import { slowSystem, type WalkPath } from "../../battle/status-effects";
@@ -424,7 +425,7 @@ export class ParticleActor {
       material.uniformsNeedUpdate = true;
     };
   }
-  private overlay(layer: number, particle: number, row: number) {
+  private overlay(layer: number, particle: number, row: number, progress?: number) {
     const sources = this.sources;
     if (!sources?.length) return;
     const key = layer + "/" + particle;
@@ -440,6 +441,12 @@ export class ParticleActor {
         material = sharedUniformMaterial(original);
       material.vertexColors = false;
       material.vertexShader = skinVertex;
+      const transition = this.track.layers[layer].skinTransition;
+      if (transition) {
+        material.defines.SKIN_TRANSITION = 1;
+        material.uniforms.transition = { value: new T.Vector2(0, transition.sample) };
+      }
+      if (material.uniforms.enemyPulse) material.uniforms.enemyPulse = { value: false };
       if (this.tentacleSkin?.fade) {
         // All three avatar layers use source alpha and the host's posed skin.
         material.defines.BODY_FADE = 1;
@@ -506,7 +513,9 @@ export class ParticleActor {
       group = { material, meshes, sources, hosts };
       this.overlays.set(key, group);
     }
-    for (let j = 0; j < 10; j++)
+    if (group.material.uniforms.enemyPulse) group.material.uniforms.enemyPulse.value = this.enemyTint;
+    if (progress !== undefined) group.material.uniforms.transition.value.x = progress;
+    else for (let j = 0; j < 10; j++)
       group.material.uniforms["p" + j].value.fromArray(
         this.rows,
         row + j * 4,
@@ -629,6 +638,12 @@ export class ParticleActor {
     this.impactY = center ? center.y * (center.offsetLayer === undefined
       ? 1 : 1 + (this.offsetDeltas[center.offsetLayer] ?? 0)) : 0;
     if (tapRange[this.name]) age = tapAge(age);
+    // Hold the faction light's shape and opacity, but keep its UVs moving.
+    const wallPan = this.onlyLayers === wallGlow ? Math.max(0, age - .75) : 0;
+    if (wallPan) age = .75;
+    // Ground_Child is emitted on the first simulation step after Ground_Mesh expires.
+    if (tombstoneBirth.includes(this.name) && age >= wallGround.exit)
+      age = Math.max(age, wallGround.exit + 1 / t.liveHz);
     // Glacial Storm uses the full-size 3–6 s interval in both views. The
     // retained wind and rim emitters still have their original birth delays.
     // Voidling birth already includes the flash's initial wait. Both parts
@@ -748,9 +763,14 @@ export class ParticleActor {
         (quality === "low" && !!layer.distortion);
       const old = this.batches.get(i);
       if (old) old.mesh.visible = false;
+      if (hide || (this.onlyLayers && !this.onlyLayers.has(layer.name))) continue;
+      if (layer.skinTransition) {
+        // The override has its own lifetime and can have zero sprite births.
+        if (age >= 0 && age < layer.skinTransition.seconds && age <= cutoff)
+          this.overlay(i, 0, 0, age / layer.skinTransition.seconds);
+        continue;
+      }
       if (
-        hide ||
-        (this.onlyLayers && !this.onlyLayers.has(layer.name)) ||
         end === start ||
         (Number.isFinite(cutoff) && !this.lingerAtRest && layer.bind >= 1 && !trail && !this.name.startsWith("jayce/stance_"))
       )
@@ -936,6 +956,11 @@ export class ParticleActor {
           // Only touch the submitted instance. Opposing spells share materials
           // and textures, and the simulation's RGBA must survive a replay seek.
           const draw = batch.data.array;
+          if (wallPan) {
+            const [u, v] = wallGlowScroll[layer.name];
+            draw[offset + 31] += wallPan * u;
+            draw[offset + 32] += wallPan * v;
+          }
           if (this.name === "fiddlesticks/eye_flash") {
             // FlashOn is used without its five surrounding glow layers.
             // Keep a brief red glint readable against the straw hood.

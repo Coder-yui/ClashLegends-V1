@@ -60,6 +60,7 @@ export interface Layer {
   meshFace?: "front" | "back";
   meshPivot?: [number, number, number];
   attachedMaterial?: boolean;
+  skinTransition?: { seconds: number; sample: number };
   hostMeshes?: number[];
   alwaysMeshes?: number[];
   attachedFresnel?: [number, number, number, number];

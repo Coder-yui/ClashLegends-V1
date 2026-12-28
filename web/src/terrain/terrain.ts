@@ -17,7 +17,9 @@ export function previewFloor(radius = 0, size = 16000) {
   const floor = new T.Mesh(
     geometry.rotateX(-Math.PI / 2),
     // Orbiting below the stage must not put the invisible floor in front of the model.
-    new T.MeshBasicMaterial({ colorWrite: false, side: T.FrontSide }),
+    // A few depth units keep coplanar particle quads in front at oblique angles.
+    // Do not move the floor or the particle origins away from the ground plane.
+    new T.MeshBasicMaterial({ colorWrite: false, side: T.FrontSide, polygonOffset: true, polygonOffsetFactor: .01, polygonOffsetUnits: 32 }),
   );
   floor.renderOrder = terrainOrder;
   return floor;
