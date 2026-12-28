@@ -10,7 +10,7 @@ const { outputFiles } = await build({
       export { sizePolicy } from "./effects/size/policy";
       export { sharedBody, castPack } from "./motion/index";
       export { effectMounts, mountLabel } from "./workbench/effect-mount";
-      export { workbenchEffectGroups } from "./workbench/effect-groups";
+      export { workbenchEffectGroups, workbenchSystemNames } from "./workbench/effect-groups";
       export { previewEmissionEnd, workbenchEffectRange } from "./workbench/effect-range";`,
     resolveDir: fileURLToPath(new URL("../src/", import.meta.url)),
   },
@@ -31,6 +31,7 @@ export const {
   previewEmissionEnd,
   workbenchEffectRange,
   workbenchEffectGroups,
+  workbenchSystemNames,
 } = await import("data:text/javascript;base64," + Buffer.from(outputFiles[0].contents).toString("base64"));
 const json = (path) => JSON.parse(readFileSync(new URL(path, import.meta.url), "utf8"));
 const { cards } = json("../../content/catalog.json");
@@ -46,10 +47,7 @@ for (const kind of ["princess_tower", "nexus"]) objects.set(kind, []);
 
 export function previewSystems(kind) {
   const skills = objects.get(kind).map((s) => s.id || s.name);
-  return new Set([
-    ...associatedSystems(kind, skills, members[kind] ?? []),
-    ...Object.keys(systems).filter((name) => name === kind || name.startsWith(kind + "/")),
-  ]);
+  return workbenchSystemNames(kind, skills, members[kind] ?? [], Object.keys(systems));
 }
 
 // Select a registered host for every published system. Shared control overlays

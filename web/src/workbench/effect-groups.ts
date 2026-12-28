@@ -1,3 +1,5 @@
+import { tombstoneBirth, tombstoneReserves } from "../bindings/tombstone";
+import { walkerPreviews } from "./walker-previews";
 import { standardAuraSystem } from "../bindings/demacian-standard";
 import rules from "../../../content/battle_rules.json" with { type: "json" };
 import {
@@ -11,9 +13,18 @@ import {
   impacts,
   receiverHitSystems,
   reservedHitSystems,
+  spawnEffects,
 } from "../effects/bindings/units";
 import { skillRangePhases } from "./skill-range";
 import type { Skill } from "../platform/api";
+
+export const wallLabels: Readonly<Record<string, string>> = {
+  [tombstoneBirth[0]]: "墓碑破土与阵营光 · 己方",
+  [tombstoneBirth[1]]: "墓碑破土与阵营光 · 敌方",
+  "tombstone/death": "墓碑崩解",
+  "tombstone/pass": "穿墙雾气",
+  "tombstone/damage": "墙体受击",
+};
 
 export const customEffectLabels: Readonly<Record<string, string>> = {
   [standardAuraSystem]: "自制 · 攻速光环",
@@ -24,6 +35,16 @@ export const customEffectLabels: Readonly<Record<string, string>> = {
 };
 
 export type EffectGroup = { name: string; systems: string[] };
+
+export function workbenchSystemNames(kind: string, skills: string[], members: string[], published: string[]) {
+  return new Set([
+    ...associatedSystems(kind, skills, members),
+    ...(kind === "imp" ? Object.keys(walkerPreviews) : []),
+    ...(kind === "yorick" ? [spawnEffects.imp] : []),
+    // The reserved hit uses a yorick/ asset key but belongs only to the walker.
+    ...published.filter(n => !walkerPreviews[n] && (n === kind || n.startsWith(kind + "/"))),
+  ]);
+}
 
 // These stages are also exposed by the base rig, a related form or a public
 // combat event, so selecting just this skill does not add them to the catalog.
@@ -50,7 +71,7 @@ const cardGroups: Record<string, Record<string, RegExp>> = {
   azir: { "普攻": /\/beam$/, "召唤物 · 黄沙士兵": /^(sand_soldier\/|azir\/shield)/ },
   belveth: { "召唤物 · 虚空鱼": /^voidfish/ },
   blitzcrank: { "机械飞爪": /\/q/ },
-  demacian_standard: { "部署": /\/(fall|landing)/, "常驻": /\/(flag|haste_aura)$/ },
+  demacian_standard: { "部署": /\/(fall|landing)/, "常驻": /\/(flag|haste_aura|buf_green|buf_red)$/ },
   ekko: { "被动": /\/anim_p_/ },
   enraged_reksai: { "普攻": /\/buff$/ },
   fiddlesticks: { "部署": /\/respawn_soul$/, "移动": /\/hand_sparks$/, "普攻": /\/(channel|tether|tendrils|healing_sparks)$/,
@@ -81,18 +102,19 @@ const cardGroups: Record<string, Record<string, RegExp>> = {
   soul_tentacle: { "常驻": /\/(base_active|avatar|enemy)$/, "普攻": /\/(indicator_|slam)/ },
   stasis: { "凝滞": /\/body$/ },
   tibbers: { "常驻": /\/(aura|body|arm|hand|leg|foot)$/, "技能 · 焚怒降临": /^tibbers\/hit$/ },
-  tombstone: { "召唤物 · 雾行者": /^yorick\// },
   twitch: { "被动 · 隐身": /\/stealth_/ },
   void_gate: { "召唤物 · 虚空兽": /^void_spawn\//, "召唤": /\/spit$/ },
   void_scuttle_crab: { "死亡": /\/void_/ },
   void_spawn: { "单只虚空兽 · 部署": /\/(spawn|trail)$/, "自爆": /\/(energy|glow|burst)$/ },
   void_spawn_single: { "部署": /\/(spawn|trail)$/, "自爆": /\/(energy|glow|burst)$/ },
   void_summoning: { "召唤物 · 虚空鱼": /^voidfish/ },
-  yorick: { "召唤物 · 雾行者": /\/ghoul_hit$/ },
 };
 
 function baseGroup(kind: string, system: string) {
-  if (reservedHitSystems.has(system)) return "预留素材";
+  if (tombstoneBirth.includes(system)) return "部署 · 常驻";
+  if (tombstoneReserves.includes(system)) return "预留素材";
+  if (system === spawnEffects.imp) return kind === "imp" ? "部署" : "召唤物 · 雾行者";
+  if (reservedHitSystems.has(system) || walkerPreviews[system]) return "预留素材";
   if (kind === "pantheon" && stagedSystems.pantheon.includes(system)) return "部署";
   for (const [name, match] of Object.entries(cardGroups[kind] ?? {}))
     if (match.test(system)) return name;
@@ -109,6 +131,7 @@ function baseGroup(kind: string, system: string) {
 
 // Keep the source order within a phase (attack variants, allied/enemy pairs).
 function phase(system: string) {
+  if (walkerPreviews[system]) return 0;
   if (system === "ziggs/missile") return -1;
   if (/[\/_](?:warning|tell|indicator|fall|travel|spawn|passive_ready)/.test(system)) return -2;
   if (/(?:^|[\/_-])(?:cast|cas|chargeup|qcas)(?:\d|_|$)|\/anim_.*(?:trail|swipe)|^locket$/i.test(system)) return -1;

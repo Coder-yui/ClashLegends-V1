@@ -1,11 +1,15 @@
 // Validate the effect picker's declared hosts against the published rigs and action packs.
 import assert from "node:assert/strict";
 import { readFileSync } from "node:fs";
+import { gunzipSync } from "node:zlib";
+import review from "../src/model-review.json" with { type: "json" };
 import { cardSources } from "../src/bindings/card-sources.ts";
 import {
   associatedSystems, equippedSystems, receiverHitSystems, sizePolicy, sharedBody, castPack, effectMounts,
   mountLabel, workbenchEffectRange, workbenchEffectGroups, rules, members, systems, objects, previewSystems,
 } from "./effect-hosts.mjs";
+
+for (const id of ["imp/q2_ready", "imp/e_speed", "imp/r_ghoul_spawn"]) assert(!systems[id], id);
 
 const assets = new Map();
 function rig(name) {
@@ -44,6 +48,60 @@ for (const [kind, skills] of objects) {
   const published = [...names].filter(n => systems[n]);
   const groups = workbenchEffectGroups(kind, skills, group, published);
   const byName = Object.fromEntries(groups.map(g => [g.name, g.systems]));
+  if (kind === "tombstone") {
+    assert(!published.some(n => n.startsWith("tombstone/health")));
+    assert.deepEqual(byName["预留素材"], ["tombstone/pass"]);
+    assert(!systems["tombstone/ground_end"]);
+    for (const [key, groupName, count, teams] of [
+      ["birth", "部署 · 常驻", 12, [0]], ["birth_enemy", "部署 · 常驻", 12, [1]],
+      ["death", "死亡", 6, [0, 1]], ["damage", "技能 · 亡者集结", 1, [0, 1]],
+      ["pass", "预留素材", 4, [0, 1]],
+    ]) {
+      const name = "tombstone/" + key;
+      assert.equal(systems[name].layers, count);
+      assert(byName[groupName]?.includes(name), name);
+      const live = groupName !== "预留素材";
+      assert.equal(equippedSystems(kind).includes(name), live && key !== "damage", name);
+      assert.equal(equippedSystems(kind, "tombstone.gather-the-fallen").includes(name), live, name);
+      const choices = effectMounts(kind, group, name);
+      assert.deepEqual(choices.map(m => m.team), teams, name);
+      for (const m of choices) {
+        assert.equal(m.profile.asset, kind);
+        assert.equal(m.scale, .2);
+        assert.deepEqual(m.sockets, [{ground: true}]);
+      }
+    }
+  }
+  if (["imp", "tombstone", "yorick"].includes(kind)) {
+    const stages = {
+      "imp/grave": 8, "imp/grave_enemy": 8, "imp/grave_stop": 6, "imp/grave_stop_enemy": 6,
+      "imp/ghoul_activate": 7, "yorick/ghoul_hit": 4,
+    };
+    for (const [name, count] of Object.entries(stages)) {
+      const spawn = name === "imp/ghoul_activate";
+      const label = spawn ? (kind === "imp" ? "部署" : "召唤物 · 雾行者") : "预留素材";
+      if (!spawn && kind !== "imp") assert(!names.has(name), kind + " " + name);
+      else assert(byName[label]?.includes(name), kind + " " + name);
+      assert.equal(systems[name].layers, count);
+      for (const ids of [[], ...skills.map(s => [s.id])]) {
+        assert.equal(equippedSystems(kind, ids[0]).includes(name), spawn && kind === "imp", name);
+        assert.equal(associatedSystems(kind, ids, group).includes(name), spawn && kind !== "yorick", name);
+        const loaded = cardSources(kind, ids[0]).some(s => equippedSystems(s.kind, s.skill).includes(name));
+        assert.equal(loaded, spawn && kind !== "yorick", name);
+      }
+      if (!spawn && kind !== "imp") continue;
+      const hit = name === "yorick/ghoul_hit";
+      assert.equal(receiverHitSystems.has(name), hit);
+      const mounts = effectMounts(kind, group, name);
+      assert.deepEqual(mounts.map(m => m.team), spawn ? [0, 0, 1, 1] : [0, 1]);
+      if (spawn) assert.deepEqual(mounts.map(m => m.clip), ["Spawn1", "Spawn2", "Spawn1", "Spawn2"]);
+      for (const m of mounts) {
+        assert.equal(m.kind, hit ? "super_minion" : "imp");
+        assert.equal(m.scale, .4);
+        assert.deepEqual(m.sockets, [hit ? {anchor: "center"} : {ground: true}]);
+      }
+    }
+  }
   if (spellReserves[kind]) {
     const variants = [[], ...skills.map(s => [s.id])];
     for (const [suffix, layers] of Object.entries(spellReserves[kind])) {
@@ -390,7 +448,7 @@ for (const [kind, skills] of objects) {
   }
   if (kind === "demacian_standard") {
     const aura = "demacian_standard/haste_aura";
-    assert.deepEqual(byName["常驻"], [aura, "demacian_standard/flag"]);
+    assert.deepEqual(byName["常驻"], [aura, "demacian_standard/flag", "demacian_standard/buf_green", "demacian_standard/buf_red"]);
     assert(!systems[aura] && !equippedSystems(kind).includes(aura));
     published.push(aura);
     assert.equal(workbenchEffectRange(kind, aura, false).radius, rules.demacian_standard.haste_aura_radius);
@@ -631,7 +689,7 @@ for (const [kind, skills] of objects) {
       assert.deepEqual(choices.map(c => c.profile.asset), ["super-order", "super-chaos"], key);
     }
     assert.equal(new Set(choices.map(mountLabel)).size, choices.length, key);
-    for (const { profile, scale, sockets, clip, start, skill, kind: host, radius, alternateForm } of choices) {
+    for (const { profile, scale, sockets, clip, start, skill, kind: host, radius, alternateForm, review: reviewClip } of choices) {
       if (alternateForm && rules[host]?.transformed_stats?.radius)
         assert.equal(radius, rules[host].transformed_stats.radius, key);
       if (name.startsWith("airdrop_bear/swipe")) {
@@ -644,7 +702,13 @@ for (const [kind, skills] of objects) {
       for (const { bone, targetBone } of sockets)
         for (const joint of [bone, targetBone])
           if (joint) assert.ok(body.bones.has(joint.toLowerCase()), key + " " + joint);
-      if (clip && !body.clips.has(clip)) {
+      if (reviewClip) {
+        assert(!body.clips.has(clip), key);
+        assert(review[profile.asset].review.some(hash => {
+          const bytes = gunzipSync(readFileSync(new URL("../public/review-animations/" + hash + ".glb.gz", import.meta.url)));
+          return JSON.parse(bytes.subarray(20, 20 + bytes.readUInt32LE(12))).animations.some(a => a.name === clip);
+        }), key + " " + clip);
+      } else if (clip && !body.clips.has(clip)) {
         const pack = castPack(profile, skill);
         assert.ok(pack && rig(pack).clips.has(clip), key + " " + clip);
       }

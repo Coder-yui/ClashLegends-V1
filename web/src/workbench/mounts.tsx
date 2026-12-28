@@ -37,16 +37,17 @@ const aliases: Record<string, string> = {
   xin_dash: "赵信", lightning_spells: "雷电法术", aurelionsol_q: "奥瑞利安·索尔",
 };
 const names: Record<string, {name?: string}> = rules;
-const hits = Array.from(receiverHitSystems)
+const hitOptions = Array.from(receiverHitSystems)
   .filter(id => systems[id] && id !== "sivir/shield_impact")
   .map(id => {
     const family = id.split("/")[0];
     const socket = receiverSocket(family, id);
     const where = socket.ground ? "地面" : socket.anchor === "head" ? "头部" : "静态主体中心";
-    const name = aliases[family] ?? names[family]?.name ?? family;
+    const name = id === "yorick/ghoul_hit" ? names.imp.name : aliases[family] ?? names[family]?.name ?? family;
     const reserved = reservedHitSystems.has(id);
     return { id, name: name + " · " + id, sectionLabel: reserved ? "预留素材" : where };
   }).sort((a, b) => a.sectionLabel.localeCompare(b.sectionLabel, "zh") || a.name.localeCompare(b.name, "zh"));
+const sharedHits = hitOptions.filter(h => h.id !== "yorick/ghoul_hit");
 
 type Props = Pick<MountOptions, "kind" | "team" | "alternateForm"> & {
   skills: Skill[]; selectedSkill?: string;
@@ -87,7 +88,9 @@ export default function MountPreview({profile, kind, team, alternateForm, skills
       return kind !== "princess_tower" && kind !== "nexus";
     return name !== "demacian_standard/shield" || !mountIsStructure(kind, alternateForm);
   };
-  const selectedEffects = (hit ? [...enabled, hit] : enabled).filter(eligible);
+  const hits = kind === "imp" ? hitOptions : sharedHits;
+  const selected = hits.find(h => h.id === hit);
+  const selectedEffects = (selected ? [...enabled, hit] : enabled).filter(eligible);
   const stasis = enabled.includes(controlEffects.Stasis);
   const active = enabled.includes("moveSlow") ? [...selectedEffects, slowSystem] : selectedEffects;
   const preset = shieldFits[profile.asset];
@@ -137,7 +140,6 @@ export default function MountPreview({profile, kind, team, alternateForm, skills
     return () => scene?.dispose();
   }, [profile]);
 
-  const selected = hits.find(h => h.id === hit);
   const matches = hits.filter(h => h.name.toLowerCase().includes(filter.trim().toLowerCase()));
   const index = matches.findIndex(h => h.id === hit);
   function step(dir: number) {
@@ -180,7 +182,7 @@ export default function MountPreview({profile, kind, team, alternateForm, skills
           <button aria-label="上一个受击特效" disabled={!matches.length} onClick={() => step(-1)}>‹</button>
           <button aria-label="下一个受击特效" disabled={!matches.length} onClick={() => step(1)}>›</button>
         </div>
-        <Choice compact label="受击特效" value={hit} items={[{id:"",name:"不播放受击特效"}, ...matches]}
+        <Choice compact label="受击特效" value={selected?.id ?? ""} items={[{id:"",name:"不播放受击特效"}, ...matches]}
           onChange={id => {setHit(id); start();}} />
         {selected && <small>{selected.sectionLabel} · {systems[hit].layers} 层</small>}
       </section>

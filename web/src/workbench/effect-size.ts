@@ -1,4 +1,6 @@
+import { walkerPreviews } from "./walker-previews";
 import { tapRange } from "../effects/bindings/pantheon";
+import { standardFlagScale, standardTeamGlow } from "../bindings/demacian-standard";
 import { baronMeleeHits } from "../effects/bindings/attack-impact";
 import { jinxParticleScale } from "../effects/bindings/jinx-effects";
 import artScales from "../model-art-scales.json" with { type: "json" };
@@ -54,6 +56,8 @@ export function fishBirthAsset(kind: string) {
 
 // Stage-specific bases used by BattleEffects outside the cast/projectile registries.
 export function stageScale(name: string, kind: string) {
+  const walkerHost = walkerPreviews[name]?.host;
+  if (walkerHost) return artScales[walkerHost] * 40;
   if (name === "gold_ward/death") return artScales.gold_ward * 40;
   if (name.startsWith("sun_disc/") && sizePolicy(name) === "structure") return artScales.sun_disc * 40;
   if (name === "voidfish_ranged/spawn") return artScales[fishBirthAsset(kind)] * 40;
@@ -124,6 +128,18 @@ export function layerSizeNote(system: string, emitter: string, rule?: LayerSizeR
 
 export function workbenchSizeNotes(kind: string, members: string[], name: string, normal?: EffectRange, enhanced?: EffectRange) {
   const policy = sizePolicy(name);
+  if (name.startsWith("tombstone/")) {
+    const note = name === "tombstone/pass" ? "预留 · 穿墙时的雾气，仅供预览。" :
+      name === "tombstone/damage" ? "亡者集结 · 施放时在墓碑本体播放一次，持续 0.5 秒。普通受击和自动出兵不触发。" :
+      name === "tombstone/death" ? "死亡 · 两方共用崩解素材，敌方冷色光转为红色。" :
+      "部署与常驻 · 单播看原版时序，挂载看实战的持续地裂与阵营光。墓碑拆除时地裂消散。";
+    return [note + "预览倍率 " + formatScale(stageScale(name, kind)) + "。"];
+  }
+  const walker = walkerPreviews[name];
+  if (walker) {
+    const usage = name === "imp/ghoul_activate" ? "雾行者部署" : "预留";
+    return [`${usage} · ${walker.note}预览倍率 ${formatScale(stageScale(name, kind))}。`];
+  }
   if (name === "heimerdinger/charged")
     return [`弹体倍率 ${formatScale(apexBeamScale)}，四层保留原始比例。弹头向炮口方向后移 ${formatScale(-apexBeamHeadOffset * apexBeamScale)} 个战场单位，使箭尖贴合判定前缘。`];
   if (name === "apex_turret/beam_hit")
@@ -218,6 +234,8 @@ export function workbenchSizeNotes(kind: string, members: string[], name: string
     return ["仅夺目光辉触发。七层受击跟随目标主体中心，基础倍率 0.4，不随光束长宽或目标体型变化。"];
   if (name === "sun_disc/hit")
     return [`普攻受击基础倍率 ${formatScale(worldPerParticleUnit)}，跟随受击者主体中心。三层仅出生尺寸随目标身高调整，偏移不变。`];
+  if (standardTeamGlow.includes(name))
+    return [`${name === standardTeamGlow[0] ? "友方" : "敌方"}军旗落地后在旗脚持续发光。沿用军旗倍率 ${formatScale(standardFlagScale)}，与攻速光环范围无关。关闭装饰特效时保留。`];
   if (name === "demacian_standard/shield")
     return ["自身盾挂军旗模型原点，保留原生高度和模型倍率。", "友军盾挂动态主体中心，按主体半径 ÷ 165 缩放并抵消主环上移的 80 个源单位。可在模型挂载展台的外加护盾中查看。"];
   if (policy === "bodyShield")

@@ -390,6 +390,18 @@ try {
   await click("隐身");
   await compare(.2, true);
   assert.deepEqual(await compare(.8), [0,0], "stealth must stay uniform");
+  await page.goto(preview + "imp");
+  await model("imp");
+  await choose("受击特效", "yorick/ghoul_hit");
+  await system("yorick/ghoul_hit");
+  for (const host of ["tombstone", "yorick"]) {
+    await pick(host);
+    await model(host);
+    await list.click();
+    assert.equal(await page.locator('[role=option][data-value="yorick/ghoul_hit"]').count(), 0);
+    await page.keyboard.press("Escape");
+    assert(!(await canvas.getAttribute("data-systems")).split(",").includes("yorick/ghoul_hit"));
+  }
   assert.deepEqual(errors,[]);
   console.log("Mounted effects verified", ids.length);
 } finally {await browser.close();}

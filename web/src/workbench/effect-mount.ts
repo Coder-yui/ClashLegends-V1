@@ -1,5 +1,7 @@
+import { tombstoneBirth } from "../bindings/tombstone";
+import { walkerPreviews } from "./walker-previews";
 import { burrowEmergence, clawBones, frenzyClaws, nestGlowMount, nestTeamGlow } from "../bindings/reksai";
-import { standardAuraSystem } from "../bindings/demacian-standard";
+import { standardAuraSystem, standardTeamGlow } from "../bindings/demacian-standard";
 import { voidBirth, voidImpact } from "../bindings/void-spawn";
 import { voidlingBirth } from "../effects/bindings/voidling";
 import { wardDeath } from "../effects/special/gold-ward";
@@ -36,6 +38,7 @@ type Socket = Partial<TargetAttachment> & {
 };
 type PreviewMount = {
   kind: string; team: number; profile: ModelProfile; radius: number; growth: number;
+  review?: boolean;
   flight?: { distance: number; seconds: number; volleyOffset?: number };
   motion?: Motion; label?: string; alternateForm?: boolean; duration?: number;
   continuation?: { clip: string; at: number };
@@ -68,6 +71,9 @@ const freeMotion = new Set([...stagedSystems.pantheon, "azir/beam", "fiddlestick
 
 // Summons and transformations may be listed under their parent card.
 export function stageHost(kind: string, name: string) {
+  if (name.startsWith("tombstone/")) return "tombstone";
+  const walkerHost = walkerPreviews[name]?.host;
+  if (walkerHost) return walkerHost;
   if (name.startsWith("queen_nest/")) return "queen_nest";
   if (kind === "queen_nest" && name.startsWith("reksai/"))
     return name.includes("/anim_") ? "nest_reksai" : "enraged_reksai";
@@ -173,6 +179,7 @@ export function effectMounts(kind: string, members: string[], name: string) {
   const hosts = [...new Set(candidates.filter((k): k is string => !!k && !!profileFor({kind: k, team: 0})))];
   for (const host of hosts) for (const team of [0, 1]) {
     if (name === tentacleEnemy && team === 0) continue;
+    if (standardTeamGlow.includes(name) && name !== standardTeamGlow[team]) continue;
     const alternateForm = jinxMinigunSystems.includes(name) || name.startsWith("jayce/swipe_") ||
       name === "jayce/stance_m" || name === "jayce/ready_m" || name === "jayce/swap_m" ||
       name === "gnar/grow" || name === "gnar/transform" ||
@@ -184,6 +191,25 @@ export function effectMounts(kind: string, members: string[], name: string) {
     const growth = name.startsWith("baron/")
       ? rule?.active_skills?.find(s => s.id?.endsWith(".hand-of-baron"))?.body_scale_multiplier ?? 1 : 1;
     const base = { kind: host, profile, team, alternateForm, radius, growth, scale };
+    if (name.startsWith("tombstone/")) {
+      const sockets = [{ ground: true }];
+      if (tombstoneBirth.includes(name)) {
+        if (name === tombstoneBirth[team] && profile.deploy)
+          choices.push({ ...base, sockets, clip: profile.deploy,
+            // The placement frame and first simulation step both show Spawn at zero.
+            motion: { key: "deploy", clip: profile.deploy, start: 1, end: ticksAt(1) } });
+      } else if (name === "tombstone/death") {
+        const { clip, ticks } = profile.death;
+        choices.push({ ...base, sockets, clip, motion: { key: "death", clip, start: 0, end: ticks } });
+      } else choices.push({ ...base, sockets });
+      continue;
+    }
+    if (name === "imp/ghoul_activate") {
+      // Spawn is a 50/50 selector in Skin0. Neither clip belongs to the combat body.
+      for (const clip of ["Spawn1", "Spawn2"])
+        choices.push({ ...base, clip, review: true, label: "雾行者 · " + clip, sockets: [{ ground: true }] });
+      continue;
+    }
     if (nestTeamGlow.includes(name)) {
       if (name === nestTeamGlow[team]) choices.push({...base, sockets: [nestGlowMount]});
       continue;

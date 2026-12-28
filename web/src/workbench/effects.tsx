@@ -1,3 +1,5 @@
+import { tombstoneBirth, wallGlow, wallGroundAge } from "../bindings/tombstone";
+import { walkerPreviews } from "./walker-previews";
 import { standardAuraSystem, standardFlagScale, standardLandingSeconds } from "../bindings/demacian-standard";
 import { QueenNestSigns, nestSignLayers, nestSignSeconds } from "../effects/special/queen-nest";
 import { BurrowRocks } from "../effects/special/reksai-rocks";
@@ -68,7 +70,7 @@ import {
 import { Choice } from "../controls";
 import type { Skill } from "../platform/api";
 import { ApexArtillery, apexBeamFlight, apexDeathPath, beamTravelTime, beamWarmup, blastHeight } from "../effects/special/apex-artillery";
-import { customEffectLabels, workbenchEffectGroups, type EffectGroup } from "./effect-groups";
+import { customEffectLabels, wallLabels, workbenchEffectGroups, workbenchSystemNames, type EffectGroup } from "./effect-groups";
 import { wardDeath, wardDeathPath } from "../effects/special/gold-ward";
 import { VoidRegeneration } from "../effects/special/void-regeneration";
 import { tidalLayerDistance, tidalTravelSeconds } from "../bindings/tidal-wave";
@@ -86,7 +88,7 @@ import { ActorModel, discBodyClip, ModelResources } from "../models/index";
 import { attackClipMarker, castPack, clipTime, profileFor } from "../motion/index";
 import recipes from "../../../content/effect_recipes.json" with { type: "json" };
 import maps from "../../../content/maps.json" with { type: "json" };
-import { associatedSystems, receiverHitSystems, siegeCharge, wallopSwing } from "../effects/bindings/units";
+import { receiverHitSystems, siegeCharge, wallopSwing } from "../effects/bindings/units";
 
 const { sun_disc, demacian_standard, tidal_wave } = battleRules;
 
@@ -112,10 +114,7 @@ export default function EffectPreview({
   members: string[];
 }) {
   const groups = useMemo(() => {
-    const related = new Set([
-      ...associatedSystems(kind, skills.map(s => s.id || s.name), members),
-      ...Object.keys(systems).filter(n => n === kind || n.startsWith(kind + "/")),
-    ]);
+    const related = workbenchSystemNames(kind, skills.map(s => s.id || s.name), members, Object.keys(systems));
     return workbenchEffectGroups(kind, skills, members, [...related].filter(n => systems[n]));
   }, [kind, skills, members]);
   if (kind === "mirror") return <MirrorPreview team={rangeToggle.team ?? 0} />;
@@ -179,7 +178,8 @@ const EffectPicker = memo(function EffectPicker({ groups, value, select }: {
   const [filter, setFilter] = useState("");
   const current = groups.find(g => g.name === filter && g.systems.includes(value));
   const items = (current ? [current] : groups).flatMap(g =>
-    g.systems.map(id => ({ id, name: customEffectLabels[id] ?? id, sectionLabel: !current && groups.length > 1 ? g.name : undefined })));
+    g.systems.map(id => ({ id, name: wallLabels[id] ?? walkerPreviews[id]?.label ?? customEffectLabels[id] ?? id,
+      sectionLabel: !current && (groups.length > 1 || g.name === "预留素材") ? g.name : undefined })));
   const index = items.findIndex(item => item.id === value);
   function chooseGroup(group?: EffectGroup) {
     setFilter(group?.name ?? "");
@@ -350,12 +350,15 @@ export function EffectInspector({
     const elevation = 54 * Math.PI / 180;
     let halfHeight = Math.max(440, maxRadius * 1.12, (maxZ - minZ) * 0.60);
     let halfWidth = Math.max(maxRadius, Math.abs(arcX), (normalRange?.width ?? 0) / 2, ...points.map(p => Math.abs(p[0]))) * 1.12;
+    const walkerSize = walkerPreviews[name]?.halfSize;
+    if (walkerSize) halfWidth = halfHeight = walkerSize;
     if (custom) {
       halfHeight = nest ? 60 : standardAura ? maxRadius * 1.18 :
         shell ? battleRules.apex_turret.range * .61 : battleRules.apex_turret.splash_radius * 2;
       halfWidth = halfHeight;
     }
     let focusHeight = nest ? 48 : shell ? blastHeight : 0;
+    if (walkerSize) focusHeight = Math.min(60, walkerSize * .25);
     if (name === electrocute || name === stormsurge) {
       // Fit the strike top and the nearest edge of the radius guide in the same view.
       const highestPoint = name === stormsurge ? 1700 * stormsurgeRayScale : electrocuteHeight;
@@ -594,7 +597,8 @@ export function EffectInspector({
       };
       if (!alive) return;
       if (mount) {
-        const asset = mount.profile.asset === "aatrox-alt" ? await models.worldEnder() : await models.body(mount.profile);
+        const asset = mount.profile.asset === "aatrox-alt" ? await models.worldEnder() :
+          await models.body(mount.profile, mount.review ? "review" : "body");
         const pack = mount.clip && !asset.animations.some(c => c.name === mount.clip)
           ? castPack(mount.profile, mount.skill) : undefined;
         const extraClips = pack ? await models.pack(pack) : [];
@@ -612,7 +616,9 @@ export function EffectInspector({
         const clip = clips.find(c => c.name === mount.clip) ?? clips.find(c => c.name === mount.profile.idle);
         const timed = mount.motion?.playback && mount.motion;
         const action = clip && !timed ? model.mixer.clipAction(clip).play() : undefined;
-        const follow = mount.continuation;
+        const wallReady = tombstoneBirth.includes(name) ? mount.motion?.end : undefined;
+        const follow = wallReady !== undefined
+          ? { clip: mount.profile.idle, at: secondsAt(wallReady) } : mount.continuation;
         const second = follow && model.mixer.clipAction(clips.find(c => c.name === follow.clip)!).play();
         const gateSpit = name === "void_gate/spit";
         const leap = name === "void_spawn/energy" || name === "void_spawn/glow";
@@ -649,7 +655,11 @@ export function EffectInspector({
         const channelDistance = mount.sockets[0].beamDistance;
         const distance = mount.flight?.distance ?? channelDistance ?? (custom ? mount.sockets[0].z ?? 0 : 0);
         halfHeight = Math.max(28, extent.length() * .61, laser ? 0 : reach * 1.14, distance * .8);
+        if (walkerSize) halfHeight = Math.max(halfHeight, walkerSize * mount.scale);
         const focus = asset.bounds.getCenter(new Vector3()).multiplyScalar(body.scale.y).add(body.position);
+        // Both Spawn clips start below ground and rise well above the idle bounds.
+        // The higher crest is at y = 105.4 on Spawn1, frame 12.
+        if (name === "imp/ghoul_activate") focus.y = 44;
         if (name === wardDeath.system) {
           // Death tosses the gem above the idle bounds before it shatters.
           focus.y += extent.y * .35;
@@ -687,14 +697,27 @@ export function EffectInspector({
         const receivers = receiverHitSystems.has(name) && !burst ? new Map([[1, body]]) : undefined;
         const chargeMarker = mount.kind === "siege_minion" && clip && name === siegeCharge.cast
           ? attackClipMarker(mount.profile, clip.name) : undefined;
-        const mountedLayers = mount.onlyLayers;
         const build = name === "sun_disc/spawn";
         const destruction = name === "sun_disc/death";
         const dying = mount.motion?.key === "death";
-        const deaths = dying && clip
+        // The wall's W effects use world seconds. Only Death itself is retimed.
+        const wall = mount.kind === "tombstone";
+        const deaths = dying && !wall && clip
           ? deathTracks(mount.profile.asset, clip, model.root, bone => model.socket(bone))
           : undefined;
         const deathRate = deaths && clip ? clip.duration / secondsAt(mount.profile.death.ticks) : 0;
+        // Isolated playback shows the original six seconds. Mounting shows
+        // the extended light and ground from the battle, with the same toggles.
+        const glow = wallReady !== undefined ? new ParticleActor(name, track) : undefined;
+        const mountedLayers = glow
+          ? new Set(track.layers.map(layer => layer.name).filter(name => !wallGlow.has(name) && (!mount.onlyLayers || mount.onlyLayers.has(name))))
+          : mount.onlyLayers;
+        if (glow) {
+          glow.onlyLayers = wallGlow;
+          glow.root.scale.setScalar(dimensions.scale);
+          effects.add(glow.root);
+          mountedActors.push(glow);
+        }
         const bindings = mount.sockets.map(binding => {
           const node = binding.bone ? model.socket(binding.bone) : undefined;
           if (binding.bone && !node) throw new Error("模型缺少挂骨 " + binding.bone);
@@ -705,6 +728,7 @@ export function EffectInspector({
           native.root.scale.setScalar(dimensions.scale);
           native.boundHeight = dimensions.boundHeight;
           native.sources = model.skinMeshes();
+          if (name === "tombstone/death") native.enemyTint = mount.team === 1;
           native.onlyLayers = mountedLayers;
           if (receivers) {
             native.hitReceiver = 1;
@@ -758,7 +782,7 @@ export function EffectInspector({
         surface.dataset.model = mount.profile.asset;
         surface.dataset.scale = String(dimensions.scale);
         surface.dataset.boundSize = String(dimensions.boundHeight);
-        const duration = mount.duration ?? (laser ? beamTravelTime + 1 : collapse ? .95 :
+        const duration = mount.duration ?? (wall ? track.duration : laser ? beamTravelTime + 1 : collapse ? .95 :
           deaths && deathRate ? Math.max(secondsAt(mount.profile.death.ticks),
             ...bindings.map(b => (b.death?.last ?? 0) / deathRate)) :
           name === "sun_disc/shield" ? discShieldSeconds : destruction ? track.duration / discDeathRate :
@@ -781,16 +805,18 @@ export function EffectInspector({
               : time.current + (mount.start ?? 0);
             // Seeking to the last frame must not loop a one-shot back to its first pose.
             if (gateSpit && action && clip) action.enabled = clipAge < clip.duration;
-            const hold = build || dying || laser || tentacleAttack || tapRange[name] || name === "gnar/wallop_cracks" ||
+            const hold = build || dying || laser || tentacleAttack || tapRange[name] || name === "imp/ghoul_activate" || name === "gnar/wallop_cracks" ||
               ordinaryDeath || splat || entrance || name === "void_gate/spawn" || name === "void_gate/death";
             if (action && follow && second) {
               // A single swipe spans the lead-in and contact. Sample the two
               // clips from the same marker, including on a backward scrub.
-              second.enabled = clipAge >= follow.at;
+              const clock = wallReady === undefined ? clipAge : time.current;
+              second.enabled = clock >= follow.at;
               action.enabled = !second.enabled;
               const live = second.enabled ? second : action;
-              const age = second.enabled ? clipAge - follow.at : clipAge;
-              model.mixer.setTime(Math.min(age, live.getClip().duration - 1e-6));
+              const age = second.enabled ? clock - follow.at : clipAge;
+              model.mixer.setTime(second.enabled && wallReady !== undefined
+                ? age : Math.min(age, live.getClip().duration - 1e-6));
               model.applyClipVisibility(live.getClip().name, live.time);
             } else {
               model.mixer.setTime(hold && clip ? Math.min(clipAge, clip.duration - 1e-6) : clipAge);
@@ -866,7 +892,15 @@ export function EffectInspector({
             }
             if (tuning) root.position.add(offset.fromArray(tuning).multiplyScalar(dimensions.scale).applyQuaternion(root.quaternion));
             camera.getWorldDirection(native.viewDirection);
-            native.sample(particleTime, opt.quality, opt.muted, name !== "demacian_standard/flag",
+            if (glow) {
+              glow.viewDirection.copy(native.viewDirection);
+              glow.sample(particleTime, opt.quality === "off" ? "low" : opt.quality, opt.muted, false);
+              inputs |= glow.inputs;
+              drawn += glow.drawn;
+              particleTime = wallGroundAge(particleTime);
+            }
+            native.sample(particleTime, opt.quality, opt.muted,
+              !glow && name !== "demacian_standard/flag",
               name === "void_spawn/trail" ? voidBirth.duration :
               name === "void_gate/spawn" ? battleRules.void_gate.deploy_time :
               ray && particleTime >= ray.seconds ? ray.seconds : Infinity);
