@@ -13,6 +13,7 @@ async function check(
   openingRadius,
   StructureOpenings,
   previewFloor,
+  models,
 ) {
   const renderer = new T.WebGLRenderer({ antialias: false });
   renderer.localClippingEnabled = true;
@@ -47,6 +48,20 @@ async function check(
   const model = await loadModel(disc);
   markBelowGround(model.scene, "RuinBase");
   const openings = new StructureOpenings();
+  const foundations = new Set(["princess_tower", "inhibitor", "nexus", "sun_disc"]);
+  for (const team of [0, 1]) for (const seat of [0, 1]) {
+    for (const kind of Object.keys(models)) {
+      const unit = { kind, team, x: 200, y: 200 };
+      const profile = profileFor(unit, 0, seat);
+      openings.update({map: {width: 400, height: 400}, units: [unit]}, seat);
+      if ((openingRadius(profile) > 0) !== foundations.has(kind) ||
+          openings.uniforms.wellCount.value !== Number(foundations.has(kind)))
+        throw Error("unexpected foundation for " + [kind, team, seat]);
+    }
+  }
+  const wall = profileFor({ kind: "tombstone", team: 0 });
+  if (openingRadius({ ...wall, surfaceMode: "tower" }) || openingRadius({ ...wall, surfaceMode: "crystal" }))
+    throw Error("surface material alone must never cut the terrain");
   for (const team of [0, 1]) {
     const tower = profileFor({ kind: "princess_tower", team });
     if (Math.abs((openingRadius(disc) / disc.scale) * 0.6 - 37.44) > 0.001)
@@ -225,9 +240,10 @@ const bundle = await build({
 import * as T from "three";
 import { loadModel, ActorModel } from "./src/models/index";
 import { profileFor, motionFor } from "./src/motion/index";
+import { models } from "./src/motion/registry";
 import { openingRadius, StructureOpenings } from "./src/terrain/structure-openings";
 import { previewFloor } from "./src/terrain/terrain";
-window.check=()=> (${check.toString()})(T,loadModel,ActorModel,profileFor,motionFor,openingRadius,StructureOpenings,previewFloor);
+window.check=()=> (${check.toString()})(T,loadModel,ActorModel,profileFor,motionFor,openingRadius,StructureOpenings,previewFloor,models);
 `,
   },
   bundle: true,

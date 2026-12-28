@@ -193,10 +193,7 @@ export async function loadModel(
   modelSurfaces(asset.scene, profile)?.(idle.name, 0);
   asset.scene.updateMatrixWorld(true);
   const bounds = new Box3();
-  const clipAtGround =
-    profile.surfaceMode === "tower" ||
-    profile.surfaceMode === "crystal" ||
-    profile.asset === "sun_disc";
+  const clipAtGround = openingRadius(profile) > 0;
   if (clipAtGround) {
     const planes = [new Plane(new Vector3(0, 1, 0), 0)];
     asset.scene.traverse((o) => {
@@ -348,15 +345,16 @@ export class ModelResources {
     return equipped;
   }
 
-  body(profile: ModelProfile) {
+  body(profile: ModelProfile, mode: "body" | "review" = "body") {
     const { body, rig } = modelBinding(profile);
-    let task = this.bodies.get(body.asset);
+    const key = mode === "review" ? "review/" + profile.asset : body.asset;
+    let task = this.bodies.get(key);
     if (!task) {
-      task = loadModel(body, "body", this.version).catch((error) => {
-        this.bodies.delete(body.asset);
+      task = loadModel(body, mode, this.version).catch((error) => {
+        this.bodies.delete(key);
         throw error;
       });
-      this.bodies.set(body.asset, task);
+      this.bodies.set(key, task);
     }
     if (rig.alternate && profile.body)
       return task.then(asset => ({ ...asset, ...asset.alternate }));
