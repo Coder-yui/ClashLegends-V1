@@ -476,12 +476,12 @@ fn active_queen_keeps_the_empty_nest_decay_and_never_summons_twice() {
 }
 
 #[test]
-fn blocked_forward_exit_prefers_the_map_outside_for_both_teams() {
+fn blocked_forward_exit_uses_the_nearest_bridge_for_both_teams() {
     let spec = &roster::rules()["queen_nest"]["active_skills"][0];
     for team in [Team::Blue, Team::Red] {
-        for sign in [-1., 1.] {
-            let mut b = practice_field();
-            let at = Point::new(500. + sign * 200., 500.);
+        for (x, sign) in [(90., 1.), (220., -1.), (500., 1.), (630., -1.)] {
+            let mut b = Battle::new(crate::Arena::classic()).unwrap();
+            let at = Point::new(x, if team == Team::Blue { 880. } else { 400. });
             let nest = b.spawn(team, at, units::unit("queen_nest")).unwrap();
             let mut def = target_dummy(1000);
             def.role = Role::Building;

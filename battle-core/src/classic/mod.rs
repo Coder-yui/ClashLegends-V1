@@ -396,6 +396,7 @@ impl ClassicMatch {
             for (i, points) in map.sides[team.index()].routes.iter().enumerate() {
                 let target = map.sides[enemy].towers[i];
                 let mut lane = crate::model::MarchLane {
+                    index: i,
                     tower: towers[enemy][i],
                     nexus: nexus[enemy],
                     tower_step: 0,

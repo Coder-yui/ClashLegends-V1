@@ -209,7 +209,7 @@ fn simultaneous_buildings_claim_distinct_sites_in_command_order() {
             .pos
     };
     assert_eq!(site("target_dummy"), Point::new(360., 880.));
-    assert_eq!(site("gold_ward"), Point::new(360., 800.));
+    assert_eq!(site("gold_ward"), Point::new(280., 880.));
     assert_eq!(g.players[0].gold, after.gold - after.costs[other]);
 }
 
@@ -348,7 +348,7 @@ fn admission_cannot_reveal_a_pending_entrance_or_reorder_a_seats_draws() {
         .battle
         .actors
         .values()
-        .any(|a| a.def.key == "target_dummy" && a.pos == Point::new(360., 840.)));
+        .any(|a| a.def.key == "target_dummy" && a.pos == Point::new(320., 880.)));
 }
 
 #[test]
@@ -408,12 +408,12 @@ fn mirror_waits_twice_without_blocking_following_cards() {
 
 #[test]
 fn mirror_rechecks_the_site_without_recharging_or_refunding() {
-    for (when, blocker, stasis, y) in [
-        (1, "target_dummy", false, 800.),
-        (11, "target_dummy", false, 800.),
-        (11, "melee_minion", false, 880.),
-        (1, "melee_minion", true, 840.),
-        (11, "melee_minion", true, 840.),
+    for (when, blocker, stasis, x) in [
+        (1, "target_dummy", false, 280.),
+        (11, "target_dummy", false, 280.),
+        (11, "melee_minion", false, 360.),
+        (1, "melee_minion", true, 320.),
+        (11, "melee_minion", true, 320.),
     ] {
         let mut g = game("target_dummy", 0);
         g.players[0].deck[1] = *battle_cards().iter().find(|c| c.key == "mirror").unwrap();
@@ -422,7 +422,7 @@ fn mirror_rechecks_the_site_without_recharging_or_refunding() {
         let order = command(&hand, slot, false);
         g.schedule(g.tick(), order).unwrap();
         let original = Point::new(360., 880.);
-        let site = Point::new(360., y);
+        let site = Point::new(x, 880.);
         let mut mark_id = 0;
         let mut block = 0;
         for step in 1..=20 {

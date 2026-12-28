@@ -5,6 +5,7 @@ mod attack_context;
 mod attack_nodes;
 mod audio_layers;
 mod battle_audio;
+mod bridges;
 pub mod classic;
 mod combat;
 mod contact;
@@ -75,6 +76,7 @@ pub struct Battle {
     classic: classic::state::WorldState,
     classic_attack_nodes: bool,
     march_lanes: [Vec<model::MarchLane>; 2],
+    crossings: bridges::Crossings,
     map: Arena,
     actors: BTreeMap<Id, Actor>,
     shots: Vec<Projectile>,
@@ -120,6 +122,7 @@ impl Battle {
             classic: Default::default(),
             classic_attack_nodes: false,
             march_lanes: Default::default(),
+            crossings: bridges::Crossings::new(&map),
             map,
             actors: BTreeMap::new(),
             shots: vec![],

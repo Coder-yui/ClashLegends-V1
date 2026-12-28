@@ -244,6 +244,11 @@ impl Perception {
         }
         a.target = id;
         let (body, march) = selected?;
+        if march {
+            a.march_x.get_or_insert(a.pos.x);
+        } else {
+            a.march_x = None;
+        }
         let in_range = body.in_attack_range(a);
         let approach = if !in_range && a.can_pursue(tick, movement_rate) {
             Some(if march {
@@ -343,13 +348,16 @@ impl Perception {
                 .find_map(|id| self.bodies.get(&id).copied().filter(|b| eligible(*b)))
                 .map(|b| (b, true));
         }
+        // Exactly between the two lanes, match the bridge tie break.
+        let x = a.march_x.unwrap_or(a.pos.x);
+        let left = x < mid || (x == mid && a.team == Team::Blue);
         self.towers
             .iter()
             .copied()
             .filter(|b| eligible(*b))
             .min_by(|l, r| {
                 let priority = |b: Body| {
-                    if b.role == Role::LaneTower && (b.pos.x < mid) == (a.pos.x < mid) {
+                    if b.role == Role::LaneTower && (b.pos.x < mid) == left {
                         0
                     } else if b.role == Role::Nexus {
                         1

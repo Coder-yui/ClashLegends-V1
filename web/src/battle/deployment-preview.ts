@@ -261,8 +261,52 @@ function formation(rule: Rule, form: string, me: number) {
   return offsets.map((p) => ({ kind: p.kind, x: p.x - midX, y: p.y - midY }));
 }
 
+// Same physical river openings and fixed desired lane as bridges.rs and space::Landing.
+function laneCenter(map: Frame["map"], desired: Point, forward: number) {
+  const mid = map.height / 2;
+  const water = map.obstacles.filter(([, t, , b]) => t <= mid && b >= mid).sort((a, b) => a[0] - b[0]);
+  let line: number | undefined;
+  let edge = 0;
+  if (water[0]?.[0] === 0) {
+    for (const [left, , right] of water) {
+      if (left > edge) {
+        const x = (left + edge) / 2;
+        const d = Math.abs(x - desired.x);
+        if (line === undefined || d < Math.abs(line - desired.x) ||
+          (d === Math.abs(line - desired.x) && (x - line) * forward > 0)) line = x;
+      }
+      edge = Math.max(edge, right);
+    }
+    if (edge < map.width) line = undefined;
+  }
+  return line;
+}
+
+function landing(map: Frame["map"], desired: Point, me: number) {
+  const forward = me ? 1 : -1;
+  const line = laneCenter(map, desired, forward);
+  let best: Point | undefined;
+  let distance = Infinity;
+  const lateral = (x: number) => line === undefined ? 0 : Math.abs(x - line);
+  function consider(x: number, y: number, legal: (x: number, y: number) => boolean) {
+    const d = Math.hypot(x - desired.x, y - desired.y);
+    if (best) {
+      if (d > distance + 1e-8) return;
+      if (Math.abs(d - distance) <= 1e-8) {
+        const tie = lateral(x) - lateral(best.x) || forward * (best.y - y) || forward * (best.x - x);
+        if (tie >= 0) return;
+      }
+    }
+    if (legal(x, y)) {
+      best = { x, y };
+      distance = d;
+    }
+  }
+  return { line, consider, point: () => best, distance: () => distance };
+}
+
 // Only visible structures and stasis bodies participate in the preview.
-function bodyCenter(frame: Frame, kind: string, desired: Point, me: number) {
+function bodyQuery(frame: Frame, kind: string) {
   const rule = rules[kind];
   const radius = rule?.radius ?? 14;
   const { width, height } = frame.map;
@@ -275,6 +319,8 @@ function bodyCenter(frame: Frame, kind: string, desired: Point, me: number) {
       (u.structure || u.controls.includes("Stasis")) &&
       !!(u.air ?? rules[u.kind]?.is_air) === !!rule?.is_air,
   );
+  const blocked = (x: number, y: number) =>
+    blocks.some((u) => Math.hypot(x - u.x, y - u.y) < u.radius + radius + (u.structure ? 1.5 : 0));
   const legal = (x: number, y: number) =>
     x >= radius &&
     x <= width - radius &&
@@ -287,16 +333,16 @@ function bodyCenter(frame: Frame, kind: string, desired: Point, me: number) {
         y >= t - radius &&
         y <= b + radius,
     ) &&
-    !blocks.some(
-      (u) =>
-        Math.hypot(x - u.x, y - u.y) <
-        u.radius + radius + (u.structure ? 1.5 : 0),
-    );
-  if (legal(desired.x, desired.y)) return desired;
-  // Only troops may adjust their formation offsets. An occupied building
-  // site stays invalid until the player chooses another grid position.
-  if (rule?.type === "building") return;
+    !blocked(x, y);
+  return { radius, blocks, obstacles, legal, blocked };
+}
 
+function bodyCenter(frame: Frame, kind: string, desired: Point, me: number) {
+  const { radius, blocks, obstacles, legal } = bodyQuery(frame, kind);
+  if (legal(desired.x, desired.y)) return desired;
+  // Buildings use whole grid sites. Only formation members adjust continuously.
+  if (rules[kind]?.type === "building") return;
+  const { width, height } = frame.map;
   const gap = 0.00001;
   const xs = [radius, width - radius],
     ys = [radius, height - radius];
@@ -304,27 +350,13 @@ function bodyCenter(frame: Frame, kind: string, desired: Point, me: number) {
     xs.push(l - radius - gap, r + radius + gap);
     ys.push(t - radius - gap, b + radius + gap);
   }
-  let best: Point | undefined,
-    distance = Infinity;
-  const forward = me ? 1 : -1;
-  function consider(x: number, y: number) {
-    const d = Math.hypot(x - desired.x, y - desired.y);
-    if (d > distance + 1e-8 || !legal(x, y)) return;
-    if (
-      !best ||
-      d < distance - 1e-8 ||
-      forward * (y - best.y) > 0 ||
-      (y === best.y && forward * (x - best.x) > 0)
-    ) {
-      best = { x, y };
-      distance = d;
-    }
-  }
+  const rank = landing(frame.map, desired, me);
+  const consider = (x: number, y: number) => rank.consider(x, y, legal);
   const columns = [...new Set(xs)], rows = [...new Set(ys)];
   for (const x of columns) consider(x, desired.y);
   for (const y of rows) consider(desired.x, y);
   for (const x of columns) {
-    if (Math.abs(x - desired.x) > distance + 1e-8) continue;
+    if (Math.abs(x - desired.x) > rank.distance() + 1e-8) continue;
     for (const y of rows) consider(x, y);
   }
   const circles = blocks.map((u) => ({
@@ -336,10 +368,14 @@ function bodyCenter(frame: Frame, kind: string, desired: Point, me: number) {
     const dx = desired.x - c.x,
       dy = desired.y - c.y,
       length = Math.hypot(dx, dy);
-    consider(
-      c.x + (length ? dx / length : 0) * c.r,
-      c.y + (length ? dy / length : forward) * c.r,
-    );
+    if (length > 1e-9) {
+      consider(c.x + dx / length * c.r, c.y + dy / length * c.r);
+    } else {
+      const offset = clamp((rank.line ?? c.x) - c.x, -c.r, c.r);
+      const h = Math.sqrt(Math.max(0, c.r ** 2 - offset ** 2));
+      consider(c.x + offset, c.y + h);
+      consider(c.x + offset, c.y - h);
+    }
     for (const x of columns) {
       const h = Math.sqrt(c.r ** 2 - (x - c.x) ** 2);
       if (Number.isFinite(h)) {
@@ -369,7 +405,7 @@ function bodyCenter(frame: Frame, kind: string, desired: Point, me: number) {
         );
     }
   }
-  return best;
+  return rank.point();
 }
 
 export function playCost(frame: Frame, slot: number, skill?: string) {
@@ -383,6 +419,7 @@ export function placementAt(
   pointer: Point,
   me: number,
   skill?: string,
+  phase: "admission" | "release" = "admission",
 ) {
   const { width, height, tile } = frame.map;
   if (
@@ -412,8 +449,8 @@ export function placementAt(
   const ruined = ruins.find(p =>
     pointer.x >= p.x - towerHalf && pointer.x < p.x + towerHalf &&
     pointer.y >= p.y - towerHalf && pointer.y < p.y + towerHalf);
-  const x = ruined ? ruined.x : gridX;
-  const y = ruined ? ruined.y : gridY;
+  let x = ruined ? ruined.x : gridX;
+  let y = ruined ? ruined.y : gridY;
   const regions = frame.deployment[slot];
   function inZone(cx: number, cy: number) {
     const left = Math.round((cx - ox - half) / tile);
@@ -425,12 +462,30 @@ export function placementAt(
     return true;
   }
 
-  let valid = !!ruined || (inZone(x, y) && !overlapsRuin(ruins, x, y, towerHalf + half));
+  const inArea = (cx: number, cy: number) => inZone(cx, cy) &&
+    !overlapsRuin(ruins, cx, cy, towerHalf + half) && (!dock || spell || !overlapsDockTerrain(frame.map, cx, cy, half));
+  let valid = !!ruined || inArea(x, y);
   let members: { kind: string; x: number; y: number }[] = [];
   if (!spell) {
-    if (!ruined && dock && overlapsDockTerrain(frame.map, x, y, half)) valid = false;
-    if (frame.units.some(u => u.structure && overlapsStructure(frame.map, u, x, y, half)))
-      valid = false;
+    const occupied = (cx: number, cy: number) =>
+      frame.units.some(u => u.structure && overlapsStructure(frame.map, u, cx, cy, half));
+    // A held card cannot move off an illegal tile. A previously accepted
+    // building can move if its site became occupied during the delay.
+    if (phase === "admission") {
+      if (occupied(x, y)) valid = false;
+    } else if (valid && rule.type === "building") {
+      const query = bodyQuery(frame, form);
+      if (occupied(x, y) || query.blocked(x, y)) {
+        const rank = landing(frame.map, { x, y }, me);
+        const legal = (cx: number, cy: number) => inArea(cx, cy) && !occupied(cx, cy) && query.legal(cx, cy);
+        for (let cy = oy + half; cy <= height - oy - half; cy += tile)
+          for (let cx = ox + half; cx <= width - ox - half; cx += tile)
+            rank.consider(cx, cy, legal);
+        const site = rank.point();
+        if (site) ({ x, y } = site);
+        else valid = false;
+      }
+    }
     members = formation(rule, form, me).map((p) => {
       const r = rules[p.kind]?.radius ?? 14;
       const px = x + p.x,
@@ -465,7 +520,7 @@ export function placementAt(
     members,
     cost,
     spell,
-    ruin: !!ruined,
+    ruin: !!ruined && x === ruined.x && y === ruined.y,
     radius: spell ? radii.outer : 0,
     inner: spell ? radii.inner : 0,
     executePreview: key === "stellar_convergence" && !!active,

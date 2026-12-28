@@ -90,6 +90,7 @@ mod buildings;
 mod configuration;
 mod control_rules;
 mod coverage;
+mod crossings;
 mod effect_lifetime;
 mod gnar;
 mod jack_in_the_box;

@@ -134,6 +134,9 @@ impl Battle {
     fn decide_actions(&mut self) {
         let view = targeting::Perception::new(&self.actors);
         for a in self.actors.values_mut() {
+            if a.march_x.is_none() && a.lane.is_some() && a.flight.is_none() {
+                a.assign_lane(&self.march_lanes[a.team.index()]);
+            }
             if let Some(src) = a.controls.source(Control::Taunt) {
                 if view
                     .bodies
@@ -224,7 +227,13 @@ impl Battle {
     fn move_and_resolve_hits(&mut self) {
         let mut facts = vec![];
         self.clip_rushes();
-        movement::advance(&self.map, &mut self.actors, self.tick, &mut facts);
+        movement::advance(
+            &self.map,
+            &self.crossings,
+            &mut self.actors,
+            self.tick,
+            &mut facts,
+        );
         for f in facts {
             self.emit(f)
         }

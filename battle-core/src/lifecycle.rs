@@ -79,11 +79,7 @@ impl Battle {
     pub(crate) fn summon(&mut self, g: Generation) {
         let def = (g.batch.unit)();
         let separation = 3.;
-        let side = if g.pos.x < self.map.width * 0.5 {
-            -1.
-        } else {
-            1.
-        };
+        let side = self.crossings.spawn_side(g.pos.x, g.team);
         for i in 0..g.batch.count {
             let offset = (f64::from(i) - (f64::from(g.batch.count) - 1.) / 2.)
                 * (2. * def.radius + separation);
@@ -109,7 +105,7 @@ impl Battle {
         }
         let blocks = crate::movement::blockers(&self.actors);
         let q = self.placement_query(def, &blocks);
-        q.nearest(pos, if team == Team::Blue { -1. } else { 1. })
+        q.nearest(pos, crate::movement::forward(team))
             .ok_or(crate::Error::InvalidPoint)
     }
     // Resolve deadlines before spells can select targets on the boundary tick.

@@ -641,15 +641,18 @@ fn deployments_match_the_preview_fixtures() {
         }
         // The same board seen only after admission may require a new site.
         if let Some(expected) = case.get("release") {
-            let plan = g
-                .formation_placements(
-                    card,
-                    card.key,
-                    team,
-                    point(&case["point"]),
-                    PlacementPhase::Release,
-                )
-                .unwrap();
+            let result = g.formation_placements(
+                card,
+                card.key,
+                team,
+                point(&case["point"]),
+                PlacementPhase::Release,
+            );
+            if expected.is_null() {
+                assert!(result.is_err(), "{case}");
+                continue;
+            }
+            let plan = result.unwrap();
             assert_eq!(plan.center, point(expected), "{case}");
             if key == "sun_disc" {
                 assert_eq!(plan.members[0].1.lifecycle.decay_ticks, 800, "{case}");

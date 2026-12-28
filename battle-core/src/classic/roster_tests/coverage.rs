@@ -218,7 +218,8 @@ fn every_public_deck_choice_resolves_and_mixed_rosters_reach_a_result() {
             // Rek'Sai rounds route corners and waits 20 steps after emerging.
             vec![(1000, 15537, 181), (3399, 11805, 774)],
             vec![(1000, 15896, 103), (3700, 10516, 511)],
-            vec![(1000, 16059, 173), (3700, 10372, 735)],
+            // T720: the tombstone on the right bridge axis now produces on its left.
+            vec![(1000, 16059, 173), (3560, 10052, 730)],
             // At T2646 and T2661 the ground minion is hit, but neither
             // Yorick's splash nor Last Rites reaches Aurelion Sol above it.
             vec![(1000, 14758, 121), (3700, 10489, 520)],

@@ -1,5 +1,8 @@
 use std::ops::{Add, Mul, Sub};
 
+/// Step just outside a closed obstacle when projecting centers or finding paths.
+pub(crate) const CLEARANCE: f64 = 0.00001;
+
 #[derive(Clone, Copy, Debug, Default, PartialEq, serde::Serialize)]
 pub struct Point {
     pub x: f64,
@@ -146,7 +149,7 @@ impl Query<'_> {
     pub(crate) fn needs_bridge(&self) -> bool {
         self.layer == Layer::Ground && self.terrain == TerrainPassage::Ordinary
     }
-    fn obstacles(&self) -> impl Iterator<Item = Rect> + '_ {
+    pub(crate) fn obstacles(&self) -> impl Iterator<Item = Rect> + '_ {
         self.map
             .ground_obstacles
             .iter()
@@ -159,7 +162,7 @@ impl Query<'_> {
             )
             .map(|r| r.expand(self.radius))
     }
-    fn circles(&self) -> impl Iterator<Item = &Block> {
+    pub(crate) fn circles(&self) -> impl Iterator<Item = &Block> {
         self.blocks.iter().filter(|b| {
             b.id != self.id && b.layer == self.layer && (!self.pass_structures || b.stasis)
         })
@@ -332,7 +335,7 @@ impl Query<'_> {
         }
         edges
             .into_iter()
-            .flat_map(|t| [t, t + 0.00001, t - 0.00001])
+            .flat_map(|t| [t, t + CLEARANCE, t - CLEARANCE])
             .filter(|t| t.is_finite() && *t >= 0. && *t <= max && self.legal(start + dir * *t))
             .min_by(|a, b| {
                 (*a < distance)
@@ -340,6 +343,48 @@ impl Query<'_> {
                     .then_with(|| (a - distance).abs().total_cmp(&(b - distance).abs()))
             })
             .map(|t| start + dir * t)
+    }
+}
+
+/// Continuous placement and building grid relocation share the same ranking.
+/// Fix the lane at the requested center, even if a candidate crosses midfield.
+pub(crate) struct Landing {
+    desired: Point,
+    line: Option<f64>,
+    forward: f64,
+    best: Option<(f64, Point)>,
+}
+impl Landing {
+    pub fn new(desired: Point, forward: f64, crossings: &crate::bridges::Crossings) -> Self {
+        let line = crossings.nearest(desired.x, forward).map(|b| b.center.x);
+        Self {
+            desired,
+            line,
+            forward,
+            best: None,
+        }
+    }
+    pub fn consider(&mut self, p: Point, legal: impl FnOnce() -> bool) {
+        const EPS: f64 = 1e-8;
+        let d = (p - self.desired).length();
+        if let Some((dist, prev)) = self.best {
+            let rank = |c: Point| {
+                (
+                    self.line.map_or(0., |x| (c.x - x).abs()),
+                    -c.y * self.forward,
+                    -c.x * self.forward,
+                )
+            };
+            if d > dist + EPS || ((d - dist).abs() <= EPS && rank(p) >= rank(prev)) {
+                return;
+            }
+        }
+        if legal() {
+            self.best = Some((d, p));
+        }
+    }
+    pub fn point(&self) -> Option<Point> {
+        self.best.map(|(_, p)| p)
     }
 }
 
@@ -366,7 +411,7 @@ impl Query<'_> {
         let mut xs = vec![field.min.x, field.max.x];
         let mut ys = vec![field.min.y, field.max.y];
         for r in self.obstacles() {
-            let r = r.expand(0.00001);
+            let r = r.expand(CLEARANCE);
             xs.extend([r.min.x, r.max.x]);
             ys.extend([r.min.y, r.max.y]);
         }
@@ -389,23 +434,11 @@ impl Query<'_> {
         }
         let circles: Vec<_> = self
             .circles()
-            .map(|b| (b.center, self.radius + b.radius + 0.00001))
+            .map(|b| (b.center, self.radius + b.radius + CLEARANCE))
             .collect();
-        let mut best: Option<(f64, Point)> = None;
-        let mut consider = |p: Point| {
-            let d = (p - desired).length();
-            if best.is_some_and(|(dist, _)| d > dist + 1e-8) || !accept(p) || !self.legal(p) {
-                return;
-            }
-            let better = best.is_none_or(|(dist, prev)| {
-                d < dist - 1e-8
-                    || ((d - dist).abs() <= 1e-8
-                        && (p.y * forward, p.x * forward) > (prev.y * forward, prev.x * forward))
-            });
-            if better {
-                best = Some((d, p))
-            }
-        };
+        let mut best = Landing::new(desired, forward, &crate::bridges::Crossings::new(self.map));
+        let line = best.line;
+        let mut consider = |p: Point| best.consider(p, || accept(p) && self.legal(p));
         for &x in &xs {
             consider(Point::new(x, desired.y));
             for &y in &ys {
@@ -416,8 +449,15 @@ impl Query<'_> {
             consider(Point::new(desired.x, y));
         }
         for (i, &(c, r)) in circles.iter().enumerate() {
-            let dir = (desired - c).unit().unwrap_or(Point::new(0., forward));
-            consider(c + dir * r);
+            if let Some(dir) = (desired - c).unit() {
+                consider(c + dir * r);
+            } else {
+                // At a coincident center the entire circumference is equally near.
+                let dx = (line.unwrap_or(c.x) - c.x).clamp(-r, r);
+                let dy = (r * r - dx * dx).max(0.).sqrt();
+                consider(c + Point::new(dx, dy));
+                consider(c + Point::new(dx, -dy));
+            }
             for &x in &xs {
                 let h = r * r - (x - c.x).powi(2);
                 if h >= 0. {
@@ -446,6 +486,6 @@ impl Query<'_> {
                 consider(foot - side);
             }
         }
-        best.map(|(_, p)| p)
+        best.point()
     }
 }

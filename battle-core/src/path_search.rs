@@ -62,12 +62,24 @@ impl Open {
         Some(id)
     }
 }
+/// Octile cost in tenths of a cell on uniform grids. Non-uniform grids
+/// supply physical edge lengths instead.
+pub(crate) fn step_cost(a: Cell, b: Cell) -> i64 {
+    if a.0 != b.0 && a.1 != b.1 {
+        14
+    } else {
+        10
+    }
+}
+
 pub(crate) fn search(
     size: Cell,
     start: Cell,
     goal: impl Fn(Cell) -> bool,
     estimate: impl Fn(Cell) -> i64,
-    cost: impl Fn(Cell, Cell) -> Option<u32>,
+    cost: impl Fn(Cell, Cell) -> Option<i64>,
+    // Only ordinary walking may finish on the closest reachable node.
+    partial: Option<&dyn Fn(Cell) -> f64>,
 ) -> Vec<Cell> {
     let (w, h) = size;
     let Some(n) = w.checked_mul(h) else {
@@ -87,21 +99,21 @@ pub(crate) fn search(
     let mut f = vec![0; n];
     g[source] = 0;
     open.update(source, &f);
+    let mut finish = None;
+    let mut best = f64::INFINITY;
     while let Some(id) = open.pop(&f) {
         let c = (id % w, id / w);
         closed[id] = true;
         if goal(c) {
-            let mut path = vec![];
-            let mut i = id;
-            loop {
-                path.push((i % w, i / w));
-                i = parents[i];
-                if i == usize::MAX {
-                    break;
-                }
+            finish = Some(id);
+            break;
+        }
+        if let Some(distance) = partial {
+            let d = distance(c);
+            if d < best {
+                best = d;
+                finish = Some(id);
             }
-            path.reverse();
-            return path;
         }
         for (dx, dy) in DIRECTIONS {
             let (Some(x), Some(y)) = (c.0.checked_add_signed(dx), c.1.checked_add_signed(dy))
@@ -118,7 +130,7 @@ pub(crate) fn search(
             let Some(weight) = cost(c, (x, y)) else {
                 continue;
             };
-            let score = g[id] + i64::from(weight) * if dx != 0 && dy != 0 { 14 } else { 10 };
+            let score = g[id] + weight;
             if score < g[next] {
                 g[next] = score;
                 parents[next] = id;
@@ -127,7 +139,15 @@ pub(crate) fn search(
             }
         }
     }
-    vec![]
+    let mut path = vec![];
+    if let Some(mut i) = finish {
+        while i != usize::MAX {
+            path.push((i % w, i / w));
+            i = parents[i];
+        }
+        path.reverse();
+    }
+    path
 }
 pub fn weighted_path(
     size: Cell,
@@ -152,6 +172,10 @@ pub fn weighted_path(
             let dy = y.abs_diff(goal.1) as i64;
             i64::from(minimum) * (10 * (dx + dy) - 6 * dx.min(dy))
         },
-        |_, (x, y)| costs[y * size.0 + x].try_into().ok(),
+        |a, b| {
+            let cost = costs[b.1 * size.0 + b.0];
+            (cost >= 0).then(|| i64::from(cost) * step_cost(a, b))
+        },
+        None,
     )
 }

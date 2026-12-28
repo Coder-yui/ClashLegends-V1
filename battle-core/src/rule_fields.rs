@@ -63,7 +63,7 @@ const TRAITS: &str = "interval active_skills assist_conversion_building_id
     spawn_id spawn_initial_delay spawn_interval spawn_sequence_interval spawn_side spawn_waves
     splash_on_release splash_radius stealth_delay structure_assist_window structure_attack_multiplier
     structure_execute_ratio structure_haste_attack_speed structure_haste_duration
-    structure_haste_speed_bonus structure_mend_per_second summon_prefer_outward
+    structure_haste_speed_bonus structure_mend_per_second
     team_attack_boost_flight_delay team_attack_boost_flight_speed team_attack_boost_flight_max_duration
     team_attack_boost_first_delay team_attack_boost_forge_duration team_attack_boost_interval
     team_attack_boost_multiplier team_attack_boost_release_time terrain_entry_heal
@@ -199,7 +199,7 @@ const FLAGS: &str =
     projectile_spawn_at_edge projectile_stop_on_hit radius_from_attack_range
     requires_full_resource resource_consume_only_full river_traversal sacrifice_source selectable
     shield_decay shield_on_cast_start skill_resource_block_during_cast
-    skill_resource_passive splash_on_release summon_prefer_outward terrain_traversal tower_ruin_foundation
+    skill_resource_passive splash_on_release terrain_traversal tower_ruin_foundation
     timed_revival_unstoppable transform_source unlimited_uses untargetable uses_skill_resource";
 
 const NAMES: &str = " alternate_kind assist_conversion_building_id assist_conversion_unit_id

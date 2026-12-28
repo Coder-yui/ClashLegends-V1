@@ -3,7 +3,7 @@ use super::units::{stat, unit};
 use crate::time::ceil_ticks;
 use crate::{
     classic::Attack, targeting::Body, timeline::Origin, vitals::Change, Battle, Control, Fact,
-    Motion, Point, Projectile, Role, Shape, Trajectory,
+    Motion, Projectile, Role, Shape, Trajectory,
 };
 use serde_json::Value;
 
@@ -150,60 +150,14 @@ impl Battle {
     }
     pub(super) fn summon_member(&mut self, ctx: Origin, s: &'static Value, i: u8) {
         let def = unit(s["spawn_id"].as_str().unwrap());
-        let count = stat(s, "spawn_count", 1.);
-        let radius = self.actors.get(&ctx.caster).map_or(0., |a| a.def.radius) + def.radius + 3.;
-        let angle = std::f64::consts::TAU * f64::from(i) / count;
-        let offset = if let Some(forward) = s["spawn_forward_distance"].as_f64() {
-            ctx.direction * forward
-        } else if s["spawn_side"] == "map_side" {
-            Point::new(
-                if ctx.origin.x < self.map.width / 2. {
-                    -radius
-                } else {
-                    radius
-                },
-                (f64::from(i) - (count - 1.) / 2.) * (2. * def.radius + 3.),
-            )
-        } else if s["spawn_side"] == "below" {
-            Point::new(
-                0.,
-                if ctx.team == crate::Team::Blue {
-                    radius
-                } else {
-                    -radius
-                },
-            )
-        } else {
-            Point::new(angle.cos(), angle.sin()) * radius
-        };
+        let offset = self.summon_offset(ctx, s, i, def.radius);
         let delay = stat(
             s,
             "spawn_deploy_time",
             stat(def.rules.unwrap(), "deploy_time", 1.),
         );
         let desired = ctx.origin + offset;
-        let outward = ctx.origin.x - self.map.width / 2.;
-        let spawn = if def
-            .rules
-            .is_some_and(|r| r["summon_prefer_outward"] == true)
-            && outward.abs() > crate::skills::RANGE_EPS
-        {
-            // Preserve a legal exit. If blocked, prefer the outside of this
-            // nest, independent of the side the player sees on screen.
-            let blocks = crate::movement::blockers(&self.actors);
-            let query = self.placement_query(&def, &blocks);
-            let forward = crate::movement::forward(ctx.team);
-            query
-                .nearest_if(desired, forward, |p| {
-                    p == desired || (p.x - ctx.origin.x) * outward >= 0.
-                })
-                .or_else(|| query.nearest(desired, forward))
-                .ok_or(crate::Error::InvalidPoint)
-                .and_then(|p| self.spawn(ctx.team, p, def))
-        } else {
-            self.spawn_near(ctx.team, desired, def)
-        };
-        if let Ok(child) = spawn {
+        if let Ok(child) = self.spawn_near(ctx.team, desired, def) {
             self.actors.get_mut(&child).unwrap().ready_tick =
                 self.tick + u64::from(ceil_ticks(delay));
             self.summoned(ctx.caster, child);

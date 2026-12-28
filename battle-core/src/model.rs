@@ -209,6 +209,7 @@ pub struct AttackTiming {
 
 #[derive(Clone, Debug)]
 pub(crate) struct MarchLane {
+    pub index: usize,
     pub tower: Id,
     pub nexus: Id,
     pub tower_step: usize,
@@ -268,6 +269,9 @@ pub(crate) struct Actor {
     pub deploy_start: u64,
     pub route: VecDeque<Point>,
     pub route_goal: Option<Point>,
+    pub route_bridge: Option<crate::bridges::Bridge>,
+    /// Keep a marching detour on its lane until pursuit or external displacement.
+    pub march_x: Option<f64>,
     pub lane: Option<MarchLane>,
     pub lane_step: usize,
     pub replan: u64,
@@ -348,6 +352,8 @@ impl Actor {
             deploy_start: 0,
             route: VecDeque::new(),
             route_goal: None,
+            route_bridge: None,
+            march_x: Some(pos.x),
             lane: None,
             lane_step: 0,
             replan: 0,

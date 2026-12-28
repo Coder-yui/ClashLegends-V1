@@ -422,29 +422,21 @@ impl ClassicMatch {
         }
 
         // Grid centers include even footprints and the surveyed map's origin.
-        // Mirror the tie break for red, just like Query::nearest.
         let origin = self.map.tile_origin;
         let columns = ((self.map.arena.width - 2. * origin.x) / tile).round() as i32;
         let rows = ((self.map.arena.height - 2. * origin.y) / tile).round() as i32;
-        let forward = crate::movement::forward(team);
-        let mut best = None;
+        let mut best =
+            crate::space::Landing::new(pos, crate::movement::forward(team), &self.battle.crossings);
         for row in 0..=rows - i32::from(size) {
             for col in 0..=columns - i32::from(size) {
                 let candidate =
                     origin + Point::new(half + f64::from(col) * tile, half + f64::from(row) * tile);
-                let delta = candidate - pos;
-                let rank = (delta.dot(delta), -forward * delta.y, -forward * delta.x);
-                if best.is_some_and(|(prev, _)| prev <= rank)
-                    || !in_zone(candidate)
-                    || occupied(candidate)
-                    || !query.legal(candidate)
-                {
-                    continue;
-                }
-                best = Some((rank, candidate));
+                best.consider(candidate, || {
+                    in_zone(candidate) && !occupied(candidate) && query.legal(candidate)
+                });
             }
         }
-        best.map(|(_, p)| p).ok_or(MatchError::Placement)
+        best.point().ok_or(MatchError::Placement)
     }
     pub(super) fn wave(&mut self) {
         let t = self.battle.tick;

@@ -25,7 +25,7 @@ const { deploymentCard, placementAt, playCost, rules } = await import("../src/ba
   assert.equal(playCost(spell, 0, skill), 3);
 }
 const cases = JSON.parse(readFileSync(new URL("../../battle-core/tests/deployment-cases.json", import.meta.url)));
-for (const { card, side, point, ruin, members, occupant } of cases) {
+for (const { card, side, point, ruin, members, occupant, release } of cases) {
   const zone = rules[card].deploy_zone === "global"
     ? [{x:0, y:0, width:map.width / map.tile, height:map.height / map.tile}]
     : map.home.map(([x,y,width,height]) => ({
@@ -49,6 +49,11 @@ for (const { card, side, point, ruin, members, occupant } of cases) {
       const empty = placementAt({ ...frame, units: [] }, 0, {x:point[0], y:point[1]}, side);
       assert.equal(empty.state, "legal", label);
       assert.deepEqual([preview.x, preview.y], [empty.x, empty.y], label);
+    }
+    if (release !== undefined) {
+      const settled = placementAt(frame, 0, { x: point[0], y: point[1] }, side, undefined, "release");
+      if (release) assert.deepEqual([settled.state, settled.x, settled.y], ["legal", ...release], label);
+      else assert.equal(settled.state, "invalid", label);
     }
     if (members) assert.deepEqual(preview.members.map(p => [p.x,p.y]), members, label);
   }

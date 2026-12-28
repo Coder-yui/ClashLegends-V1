@@ -703,7 +703,6 @@
 		"speed": 60.0,
 		"splash_on_release": true,
 		"splash_radius": 80.0,
-		"summon_prefer_outward": true,
 		"type": "unit"
 	},
 	"event_horizon": {

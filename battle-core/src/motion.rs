@@ -173,6 +173,7 @@ impl Battle {
         });
         a.cancel_attack();
         a.route_goal = None;
+        a.march_x = None;
         a.activity = Activity::Displaced;
         self.emit(Fact::Displaced(id, end));
         Ok(end)
@@ -254,6 +255,7 @@ impl Battle {
         a.contact.rejoin = true;
         a.flight = None;
         a.route_goal = None;
+        a.march_x = None;
         a.cancel_attack();
         self.emit(Fact::Blinked(id, end));
         Ok(end)
@@ -391,6 +393,7 @@ impl Battle {
                 a.last_combat_tick = Some(self.tick);
                 a.pos = pos;
                 a.route_goal = None;
+                a.march_x = None;
                 a.activity = Activity::Displaced;
                 let stage = a.current_action_stage(self.tick);
                 if let Some(sweep) = &mut a.card_state.mobility.sweep {

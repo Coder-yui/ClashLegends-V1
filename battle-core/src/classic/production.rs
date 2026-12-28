@@ -75,13 +75,13 @@ fn offset(
     count: usize,
     side: Side,
     distance: f64,
-    width: f64,
+    crossings: &crate::bridges::Crossings,
 ) -> Point {
     let gap = a.radius + child_radius + 3.;
-    let lateral = if a.pos.x < width / 2. { -1. } else { 1. };
+
     match side {
         Side::MapSide => Point::new(
-            lateral * gap,
+            crossings.spawn_side(a.pos.x, a.team) * gap,
             (i as f64 - (count - 1) as f64 / 2.) * (child_radius * 2. + 3.),
         ),
         Side::Bilateral => Point::new(if i % 2 == 0 { -distance } else { distance }, 0.),
@@ -94,6 +94,30 @@ fn offset(
     }
 }
 impl Battle {
+    pub(super) fn summon_offset(
+        &self,
+        ctx: crate::timeline::Origin,
+        spec: &serde_json::Value,
+        index: u8,
+        radius: f64,
+    ) -> Point {
+        if let Some(forward) = spec["spawn_forward_distance"].as_f64() {
+            return ctx.direction * forward;
+        }
+        offset(
+            Site {
+                pos: ctx.origin,
+                team: ctx.team,
+                radius: self.actors.get(&ctx.caster).map_or(0., |a| a.def.radius),
+            },
+            radius,
+            index as usize,
+            stat(spec, "spawn_count", 1.) as usize,
+            Side::from_rule(spec["spawn_side"].as_str().unwrap_or("ring")),
+            stat(spec, "spawn_distance", 0.),
+            &self.crossings,
+        )
+    }
     fn born(&mut self, owner: Id, team: Team, pos: Point, b: Birth) {
         if let Ok(id) = self.spawn_near(team, pos + b.offset, unit(b.key)) {
             self.actors.get_mut(&id).unwrap().ready_tick = self.tick + u64::from(b.delay);
@@ -160,7 +184,7 @@ impl Battle {
                             wave.len(),
                             s.side,
                             s.distance,
-                            self.map.width,
+                            &self.crossings,
                         ),
                         due: self.tick + i as u64 * s.stagger,
                     });
@@ -260,7 +284,7 @@ impl Battle {
                     count,
                     Side::from_rule(s["death_spawn_side"].as_str().unwrap_or("ring")),
                     0.,
-                    self.map.width,
+                    &self.crossings,
                 );
                 if let Some(spread) = s["death_spawn_spread"].as_f64() {
                     let angle = std::f64::consts::TAU * i as f64 / count as f64;

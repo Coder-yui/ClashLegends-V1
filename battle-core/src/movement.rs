@@ -101,7 +101,26 @@ fn steer(
     (e * cos + right * sin) * speed
 }
 
-fn intent(q: &Query, a: &mut Actor, target: Body, tick: u64, step: f64) -> Option<Intent> {
+fn intent(
+    q: &Query,
+    crossings: &crate::bridges::Crossings,
+    a: &mut Actor,
+    target: Body,
+    tick: u64,
+    step: f64,
+) -> Option<Intent> {
+    let bridge = if !q.needs_bridge() {
+        None
+    } else if a.activity == Activity::March {
+        crossings.march(
+            a.march_x.unwrap_or(a.pos.x),
+            a.lane.as_ref().map(|l| l.index),
+            forward(a.team),
+        )
+    } else {
+        crossings.chase(a.pos, target.pos)
+    };
+    let nav = crate::navigation::Walk { q, bridge };
     let mut goal = target.pos;
     let mut reach = a.attack_range() + a.def.radius + target.radius;
     // The assigned tower remains the strategic target for every troop. A unit
@@ -136,20 +155,21 @@ fn intent(q: &Query, a: &mut Actor, target: Body, tick: u64, step: f64) -> Optio
         let len = diff.length();
         let dir = diff.unit()?;
         let endpoint = a.pos + dir * (len - reach).max(0.);
-        q.clear(a.pos, endpoint).then_some(endpoint)
+        nav.clear(a.pos, endpoint).then_some(endpoint)
     };
     if let Some(edge) = direct() {
         a.route.clear();
         a.route.push_back(edge);
         a.route_goal = Some(goal);
-    } else if a.route_goal.is_none_or(|p| (p - goal).length() > 8.)
+    } else if a.route_bridge != bridge
+        || a.route_goal.is_none_or(|p| (p - goal).length() > 8.)
         || (a.route.is_empty() && tick >= a.replan)
-        || a.route.front().is_some_and(|p| !q.clear(a.pos, *p))
+        || a.route.front().is_some_and(|p| !nav.clear(a.pos, *p))
         || a.route
             .back()
             .is_some_and(|p| (*p - goal).length() > reach + 1e-6 && tick >= a.replan)
     {
-        a.route = crate::navigation::route(q, a.pos, goal, reach);
+        a.route = nav.path(a.pos, goal, reach, goal == target.pos);
         if a.route.is_empty() && goal != target.pos {
             a.lane_step += 1;
             a.route_goal = None;
@@ -158,16 +178,23 @@ fn intent(q: &Query, a: &mut Actor, target: Body, tick: u64, step: f64) -> Optio
         a.route_goal = Some(goal);
         a.replan = tick + 10;
     }
-    while a.route.len() > 1 && q.clear(a.pos, a.route[1]) {
+    a.route_bridge = bridge;
+    while a.route.len() > 1 && nav.clear(a.pos, a.route[1]) {
         a.route.pop_front();
     }
-    let next = *a.route.front()?;
+    let Some(&next) = a.route.front() else {
+        // A blocked walk keeps its target and animation but earns no distance.
+        if let Some(dir) = (nav.approach(a.pos, goal) - a.pos).unit() {
+            a.facing = dir;
+        }
+        return None;
+    };
     let delta = next - a.pos;
     let len = delta.length();
     let waypoint = len <= step && a.route.len() > 1;
     if len <= step {
         a.route.pop_front();
-        if a.route.is_empty() {
+        if a.route.is_empty() && (next - goal).length() <= reach + 1e-6 {
             a.route_goal = None
         }
     }
@@ -249,6 +276,7 @@ pub(crate) fn forward(team: Team) -> f64 {
 }
 pub(crate) fn advance(
     map: &Arena,
+    crossings: &crate::bridges::Crossings,
     actors: &mut BTreeMap<Id, Actor>,
     tick: u64,
     facts: &mut Vec<Fact>,
@@ -292,7 +320,8 @@ pub(crate) fn advance(
         }
         if a.activity.walking() && a.can_pursue(tick, movement_rate) {
             if let Some(target) = a.target.and_then(|id| view.bodies.get(&id)) {
-                if let Some(i) = intent(&query(map, &blocks, a), a, *target, tick, step) {
+                if let Some(i) = intent(&query(map, &blocks, a), crossings, a, *target, tick, step)
+                {
                     intents.insert(a.id, i);
                     max_step = max_step.max(step);
                 }
@@ -361,6 +390,9 @@ pub(crate) fn advance(
             }
             let next = q.slide(a.pos, *shift * portion);
             *applied = *applied + (next - a.pos);
+            if next != a.pos {
+                a.march_x = None;
+            }
             a.pos = next;
             if a.contact.sweep_end.is_some() {
                 a.contact.sweep_end = Some(next);

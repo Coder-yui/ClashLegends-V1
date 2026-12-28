@@ -210,7 +210,7 @@ fn contested_deployments_replay_the_same_body_positions_for_both_seats() {
         assert_eq!(done.len(), 4);
         assert!(done.iter().all(|entry| entry.2.is_ok()));
         let replay = record.replay([deck; 2], "contested").unwrap();
-        for (team, site, forward) in sites {
+        for (team, site, toward_bridge) in sites {
             let view = g.view(team);
             assert_eq!(view, replay.view(team));
             assert_eq!(view.own.gold, 1);
@@ -225,7 +225,7 @@ fn contested_deployments_replay_the_same_body_positions_for_both_seats() {
             let troop = body("melee_minion");
             assert_eq!(tower.position, site);
             let clearance = tower.radius + troop.radius + 1.5;
-            let expected = site + Point::new(0., forward * clearance);
+            let expected = site + Point::new(toward_bridge * clearance, 0.);
             assert!((troop.position - expected).length() < 0.001);
         }
     }
@@ -264,7 +264,7 @@ fn full_match_records_rejections_and_replays_both_private_seats() {
         }
         g.drain_events().for_each(drop);
     }
-    // Seed 2026, classic-44. At tick 1070 a minion must chase its new
+    // Seed 2026, classic-55. At tick 1070 a minion must chase its new
     // target instead of continuing the old target's swing out of range.
     assert_eq!(
         checkpoints,
@@ -272,8 +272,9 @@ fn full_match_records_rejections_and_replays_both_private_seats() {
             (100, 14, 18033, 5, 1),
             (1000, 14, 16676, 44, 1),
             (2000, 17, 17166, 87, 1),
-            (2761, 17, 18243, 121, 0),
-            (4281, 18, 13197, 187, 3),
+            // T2192: the tombstone at x=660 produces toward the right bridge.
+            (2761, 19, 18462, 121, 0),
+            (4122, 21, 14528, 180, 2),
         ]
     );
     assert!(record.commands.len() > 30);
