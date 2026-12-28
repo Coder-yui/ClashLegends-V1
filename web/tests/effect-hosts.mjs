@@ -10,7 +10,7 @@ const { outputFiles } = await build({
       export { sizePolicy } from "./effects/size/policy";
       export { sharedBody, castPack } from "./motion/index";
       export { effectMounts, mountLabel } from "./workbench/effect-mount";
-      export { workbenchEffectGroups, workbenchSystemNames } from "./workbench/effect-groups";
+      export { customEffectLabels, workbenchEffectGroups, workbenchSystemNames } from "./workbench/effect-groups";
       export { previewEmissionEnd, workbenchEffectRange } from "./workbench/effect-range";`,
     resolveDir: fileURLToPath(new URL("../src/", import.meta.url)),
   },
@@ -30,6 +30,7 @@ export const {
   mountLabel,
   previewEmissionEnd,
   workbenchEffectRange,
+  customEffectLabels,
   workbenchEffectGroups,
   workbenchSystemNames,
 } = await import("data:text/javascript;base64," + Buffer.from(outputFiles[0].contents).toString("base64"));
