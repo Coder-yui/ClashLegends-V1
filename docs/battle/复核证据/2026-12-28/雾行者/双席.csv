@@ -1,0 +1,7 @@
+classic-54 场景,席位,顺播帧数,姿势跳转数,场景动作,姿势差异数,唤醒出生数,特效跳转数,特效可见跳转数,可见差异数,其他预留系统实例数
+grave,0,249,202,Spawn / Idle1 / Run1 / Attack1 / Attack2 / Attack3 / Death,0,10,131,84,0,0
+grave,1,249,202,Spawn / Idle1 / Run1 / Attack1 / Attack2 / Attack3 / Death,0,10,131,84,0,0
+grave_end,0,480,128,Spawn / Idle1 / Run1 / Death,0,10,173,105,0,0
+grave_end,1,480,128,Spawn / Idle1 / Run1 / Death,0,10,173,105,0,0
+walker,0,205,147,Idle1 / Run1 / Attack1 / Attack2 / Attack3 / Death,0,1,88,21,0,0
+walker,1,205,147,Idle1 / Run1 / Attack1 / Attack2 / Attack3 / Death,0,1,88,21,0,0

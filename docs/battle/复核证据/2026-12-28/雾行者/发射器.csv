@@ -1,0 +1,40 @@
+系统,导入构建,原版条目,条目哈希,BIN块,层序,发射器,bindWeight,缩放字段,展台秒,镜头俯角约度,关层差异像素
+imp/ghoul_activate,16.24.8451217+branch.releases-16-24.content.release,Characters/Yorick/Skins/Skin0/Particles/Yorick_Base_P_GhoulActivate,900e5022,3498a14deb8c6b4a,0,Dark_Mist,0.05,{},0.1,54,732
+imp/ghoul_activate,16.24.8451217+branch.releases-16-24.content.release,Characters/Yorick/Skins/Skin0/Particles/Yorick_Base_P_GhoulActivate,900e5022,3498a14deb8c6b4a,1,DarkChunks,0,{},0.1,54,1220
+imp/ghoul_activate,16.24.8451217+branch.releases-16-24.content.release,Characters/Yorick/Skins/Skin0/Particles/Yorick_Base_P_GhoulActivate,900e5022,3498a14deb8c6b4a,2,groundFlash,1,{},0.1,54,26860
+imp/ghoul_activate,16.24.8451217+branch.releases-16-24.content.release,Characters/Yorick/Skins/Skin0/Particles/Yorick_Base_P_GhoulActivate,900e5022,3498a14deb8c6b4a,3,FlashMeshRing,0,{},0.15,10,733
+imp/ghoul_activate,16.24.8451217+branch.releases-16-24.content.release,Characters/Yorick/Skins/Skin0/Particles/Yorick_Base_P_GhoulActivate,900e5022,3498a14deb8c6b4a,4,FlashMeshTALL,0,{},0.1,54,2847
+imp/ghoul_activate,16.24.8451217+branch.releases-16-24.content.release,Characters/Yorick/Skins/Skin0/Particles/Yorick_Base_P_GhoulActivate,900e5022,3498a14deb8c6b4a,5,SoftBeamsBurst_Vertical1,1,{},0.034,54,72
+imp/ghoul_activate,16.24.8451217+branch.releases-16-24.content.release,Characters/Yorick/Skins/Skin0/Particles/Yorick_Base_P_GhoulActivate,900e5022,3498a14deb8c6b4a,6,Dark_Mist_Idle,0.05,{},0.034,54,1683
+imp/grave,16.24.8451217+branch.releases-16-24.content.release,Characters/Yorick/Skins/Skin0/Particles/Yorick_Base_P_marker,f063b1f8,3498a14deb8c6b4a,0,Temp_Mesh1,0,{},0.034,54,610
+imp/grave,16.24.8451217+branch.releases-16-24.content.release,Characters/Yorick/Skins/Skin0/Particles/Yorick_Base_P_marker,f063b1f8,3498a14deb8c6b4a,1,Temp_Mesh,0,{},0.034,54,617
+imp/grave,16.24.8451217+branch.releases-16-24.content.release,Characters/Yorick/Skins/Skin0/Particles/Yorick_Base_P_marker,f063b1f8,3498a14deb8c6b4a,2,Temp_GroundGlow_Green,1,{},0.066,54,2036
+imp/grave,16.24.8451217+branch.releases-16-24.content.release,Characters/Yorick/Skins/Skin0/Particles/Yorick_Base_P_marker,f063b1f8,3498a14deb8c6b4a,3,Whisp_Burst1,0.6,{},0.3,54,663
+imp/grave,16.24.8451217+branch.releases-16-24.content.release,Characters/Yorick/Skins/Skin0/Particles/Yorick_Base_P_marker,f063b1f8,3498a14deb8c6b4a,4,darkUpFlames,0.5,{},0.034,54,95
+imp/grave,16.24.8451217+branch.releases-16-24.content.release,Characters/Yorick/Skins/Skin0/Particles/Yorick_Base_P_marker,f063b1f8,3498a14deb8c6b4a,5,Dark_Mist_Idle,0.05,{},1.6,54,3924
+imp/grave,16.24.8451217+branch.releases-16-24.content.release,Characters/Yorick/Skins/Skin0/Particles/Yorick_Base_P_marker,f063b1f8,3498a14deb8c6b4a,6,MistRay,1,{},1.6,54,6997
+imp/grave,16.24.8451217+branch.releases-16-24.content.release,Characters/Yorick/Skins/Skin0/Particles/Yorick_Base_P_marker,f063b1f8,3498a14deb8c6b4a,7,Temp_GroundGlow,1,{},0.034,54,10487
+imp/grave_enemy,16.24.8451217+branch.releases-16-24.content.release,Characters/Yorick/Skins/Skin0/Particles/Yorick_Base_P_marker_Enemy,b6bfa74b,635f4401b32cc013,0,Temp_Mesh2_Red,0,{},0.034,54,526
+imp/grave_enemy,16.24.8451217+branch.releases-16-24.content.release,Characters/Yorick/Skins/Skin0/Particles/Yorick_Base_P_marker_Enemy,b6bfa74b,635f4401b32cc013,1,Temp_Mesh3_Red,0,{},0.034,54,533
+imp/grave_enemy,16.24.8451217+branch.releases-16-24.content.release,Characters/Yorick/Skins/Skin0/Particles/Yorick_Base_P_marker_Enemy,b6bfa74b,635f4401b32cc013,2,Temp_GroundGlow_Red,1,{},0.066,54,1813
+imp/grave_enemy,16.24.8451217+branch.releases-16-24.content.release,Characters/Yorick/Skins/Skin0/Particles/Yorick_Base_P_marker_Enemy,b6bfa74b,635f4401b32cc013,3,Whisp_Burst1_Red,0.6,{},0.3,54,1902
+imp/grave_enemy,16.24.8451217+branch.releases-16-24.content.release,Characters/Yorick/Skins/Skin0/Particles/Yorick_Base_P_marker_Enemy,b6bfa74b,635f4401b32cc013,4,darkUpFlames_Red,0.5,{},0.066,54,409
+imp/grave_enemy,16.24.8451217+branch.releases-16-24.content.release,Characters/Yorick/Skins/Skin0/Particles/Yorick_Base_P_marker_Enemy,b6bfa74b,635f4401b32cc013,5,Dark_Mist_Idle,0.05,{},1,54,103
+imp/grave_enemy,16.24.8451217+branch.releases-16-24.content.release,Characters/Yorick/Skins/Skin0/Particles/Yorick_Base_P_marker_Enemy,b6bfa74b,635f4401b32cc013,6,MistRay,1,{},1.6,54,5796
+imp/grave_enemy,16.24.8451217+branch.releases-16-24.content.release,Characters/Yorick/Skins/Skin0/Particles/Yorick_Base_P_marker_Enemy,b6bfa74b,635f4401b32cc013,7,Temp_GroundGlow_RED1,1,{},0.034,54,10675
+imp/grave_stop,16.24.8451217+branch.releases-16-24.content.release,Characters/Yorick/Skins/Skin0/Particles/Yorick_Base_P_marker_stop,4a884305,3498a14deb8c6b4a,0,Temp_GroundGlow,1,{},0.034,54,25380
+imp/grave_stop,16.24.8451217+branch.releases-16-24.content.release,Characters/Yorick/Skins/Skin0/Particles/Yorick_Base_P_marker_stop,4a884305,3498a14deb8c6b4a,1,FlashMeshTALL,0,{},0.034,54,1049
+imp/grave_stop,16.24.8451217+branch.releases-16-24.content.release,Characters/Yorick/Skins/Skin0/Particles/Yorick_Base_P_marker_stop,4a884305,3498a14deb8c6b4a,2,FlashMeshRing,0,{},0.15,10,1051
+imp/grave_stop,16.24.8451217+branch.releases-16-24.content.release,Characters/Yorick/Skins/Skin0/Particles/Yorick_Base_P_marker_stop,4a884305,3498a14deb8c6b4a,3,IdleHand_Static,1,{},0.034,54,16872
+imp/grave_stop,16.24.8451217+branch.releases-16-24.content.release,Characters/Yorick/Skins/Skin0/Particles/Yorick_Base_P_marker_stop,4a884305,3498a14deb8c6b4a,4,IdleHand_Scoll,1,{},0.034,54,7878
+imp/grave_stop,16.24.8451217+branch.releases-16-24.content.release,Characters/Yorick/Skins/Skin0/Particles/Yorick_Base_P_marker_stop,4a884305,3498a14deb8c6b4a,5,SoftBeamsBurst_Vertical1,1,{},0.1,54,29062
+imp/grave_stop_enemy,16.24.8451217+branch.releases-16-24.content.release,Characters/Yorick/Skins/Skin0/Particles/Yorick_Base_P_marker_stop_Enemy,853f8be2,635f4401b32cc013,0,Temp_GroundGlow_RED,1,{},0.034,54,18791
+imp/grave_stop_enemy,16.24.8451217+branch.releases-16-24.content.release,Characters/Yorick/Skins/Skin0/Particles/Yorick_Base_P_marker_stop_Enemy,853f8be2,635f4401b32cc013,1,FlashMeshTALL_RED,0,{},0.034,54,1037
+imp/grave_stop_enemy,16.24.8451217+branch.releases-16-24.content.release,Characters/Yorick/Skins/Skin0/Particles/Yorick_Base_P_marker_stop_Enemy,853f8be2,635f4401b32cc013,2,FlashMeshRing_RED,0,{},0.15,10,1073
+imp/grave_stop_enemy,16.24.8451217+branch.releases-16-24.content.release,Characters/Yorick/Skins/Skin0/Particles/Yorick_Base_P_marker_stop_Enemy,853f8be2,635f4401b32cc013,3,IdleHand_Static_RED,1,{},0.034,54,12459
+imp/grave_stop_enemy,16.24.8451217+branch.releases-16-24.content.release,Characters/Yorick/Skins/Skin0/Particles/Yorick_Base_P_marker_stop_Enemy,853f8be2,635f4401b32cc013,4,IdleHand_Scoll_RED,1,{},0.034,54,4978
+imp/grave_stop_enemy,16.24.8451217+branch.releases-16-24.content.release,Characters/Yorick/Skins/Skin0/Particles/Yorick_Base_P_marker_stop_Enemy,853f8be2,635f4401b32cc013,5,SoftBeamsBurst_Vertical_RED,1,{},0.1,54,29098
+yorick/ghoul_hit,16.19.8217343+branch.releases-16-19.content.release,Characters/Yorick/Skins/Skin0/Particles/Yorick_Base_P_Ghoul_tar_01,c44c21ab,d7d90caa09a4624e,0,fluid,0,"{""offset"": 0.004999999888241291}",0.034,54,1321
+yorick/ghoul_hit,16.19.8217343+branch.releases-16-19.content.release,Characters/Yorick/Skins/Skin0/Particles/Yorick_Base_P_Ghoul_tar_01,c44c21ab,d7d90caa09a4624e,1,flash,0,{},0.034,54,21565
+yorick/ghoul_hit,16.19.8217343+branch.releases-16-19.content.release,Characters/Yorick/Skins/Skin0/Particles/Yorick_Base_P_Ghoul_tar_01,c44c21ab,d7d90caa09a4624e,2,blood_drops,0,"{""offset"": 0.004999999888241291}",0.034,54,118
+yorick/ghoul_hit,16.19.8217343+branch.releases-16-19.content.release,Characters/Yorick/Skins/Skin0/Particles/Yorick_Base_P_Ghoul_tar_01,c44c21ab,d7d90caa09a4624e,3,soft,0,"{""offset"": 0.004999999888241291}",0.034,54,562

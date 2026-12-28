@@ -1,0 +1,36 @@
+系统,原版 W 键,层序,原包层键,名称,项目绘制,绑定权重,倍率,尺寸字段,混合,网格,主纹理,副纹理,时序色带,调色板,覆盖时长与阈值,独立预览秒,关闭同名层差异像素,挂载模型
+tombstone/birth,Yorick_Base_W_Warning2,0,0,Ground_Mesh,网格,1,0.2,,1,yorick_base_w_groundcrater.scb,yorcik_base_w_groundbreak_mesh.tex,,,,,1.1,170799,tombstone
+tombstone/birth,Yorick_Base_W_Warning2,1,1,DirtMeshLinger,网格,0,0.2,,1,yorick_base_w_impactflash.scb,yorick_base_w_impactdirt.tex,yorick_base_w_wavemult.tex,,,,0.9,11157,tombstone
+tombstone/birth,Yorick_Base_W_Warning2,2,2,DirtMesh,网格,0,0.2,,1,yorick_base_w_impactflash.scb,yorick_base_w_impactdirt.tex,,,,,1.1,14618,tombstone
+tombstone/birth,Yorick_Base_W_Warning2,3,3,DarkChunks,面片,0,0.2,,1,,yorick_base_w_dirt_rock.tex,,,,,1.1,2800,tombstone
+tombstone/birth,Yorick_Base_W_Warning2,4,4,Whisp_Burst1,面片,0,0.2,,1,,yorick_flip_3_1024.tex,,,,,0.9,15657,tombstone
+tombstone/birth,Yorick_Base_W_Warning2,5,5,Dust_Burst,面片,0,0.2,,1,,common_sru_dustcloud.tex,,,,,0.9,29675,tombstone
+tombstone/birth,Yorick_Base_W_Warning2,6,6,Vertical_Sparks,面片,0,0.2,,0,,common_morgana_skin05_ba_tar_sparks.tex,,,,,0.5,11759,tombstone
+tombstone/birth,Yorick_Base_W_Warning2,7,7,Vertical_Glow_2,网格,0,0.2,,5,yorick_base_w_warningrays.scb,yorick_base_w_ground_aoe_verticalglow_mask.tex,yorick_base_w_ground_aoe_verticalglow_mask.tex,,,,0.5,38904,tombstone
+tombstone/birth,Yorick_Base_W_Warning2,8,8,Vertical_Glow_1,网格,0,0.2,,5,yorick_base_w_warningrays.scb,yorick_base_w_ground_aoe_verticalglow_mask.tex,yorick_base_w_ground_aoe_verticalglow_mask.tex,,,,0.5,50657,tombstone
+tombstone/birth,Yorick_Base_W_Warning2,9,9,GroundGlow,面片,1,0.2,,5,,yorick_base_w_ground_aoe_glow.tex,yorick_base_q1_weapon_panner.tex,,yorick_base_wraith_gradient.tex,,0.5,61076,tombstone
+tombstone/birth,Yorick_Base_W_Warning2,10,10,Temp_GroundGlow_TEST,面片,1,0.2,,1,,yorick_base_w_ground_aoe.tex,,,,,0.034,26902,tombstone
+tombstone/birth,Yorick_Base_W_Warning2,11,0.0:0,Ground_Mesh,网格,1,0.2,,1,yorick_base_w_groundcrater.scb,yorcik_base_w_groundbreak_mesh.tex,,,,,1.1,170799,tombstone
+tombstone/birth_enemy,Yorick_Base_W_Warning2_Enemy,0,0,Ground_Mesh,网格,1,0.2,,1,yorick_base_w_groundcrater.scb,yorcik_base_w_groundbreak_mesh.tex,,,,,1.1,170773,tombstone
+tombstone/birth_enemy,Yorick_Base_W_Warning2_Enemy,1,1,DirtMeshLinger,网格,0,0.2,,1,yorick_base_w_impactflash.scb,yorick_base_w_impactdirt.tex,yorick_base_w_wavemult.tex,,,,0.9,10955,tombstone
+tombstone/birth_enemy,Yorick_Base_W_Warning2_Enemy,2,2,DirtMesh,网格,0,0.2,,1,yorick_base_w_impactflash.scb,yorick_base_w_impactdirt.tex,,,,,1.1,14367,tombstone
+tombstone/birth_enemy,Yorick_Base_W_Warning2_Enemy,3,3,DarkChunks,面片,0,0.2,,1,,yorick_base_w_dirt_rock.tex,,,,,1.1,2800,tombstone
+tombstone/birth_enemy,Yorick_Base_W_Warning2_Enemy,4,4,Whisp_Burst1,面片,0,0.2,,1,,yorick_flip_3_1024.tex,,,,,0.9,15581,tombstone
+tombstone/birth_enemy,Yorick_Base_W_Warning2_Enemy,5,5,Dust_Burst,面片,0,0.2,,1,,common_sru_dustcloud.tex,,,,,0.9,29473,tombstone
+tombstone/birth_enemy,Yorick_Base_W_Warning2_Enemy,6,6,Vertical_Sparks_Red,面片,0,0.2,,0,,yorick_base_sparks.tex,,,yorick_base_gradient_red.tex,,0.5,9705,tombstone
+tombstone/birth_enemy,Yorick_Base_W_Warning2_Enemy,7,7,Vertical_Glow_2_Red,网格,0,0.2,,5,yorick_base_w_warningrays.scb,yorick_base_w_ground_aoe_verticalglow_mask_red.tex,yorick_base_w_ground_aoe_verticalglow_mask_red.tex,,,,0.5,13267,tombstone
+tombstone/birth_enemy,Yorick_Base_W_Warning2_Enemy,8,8,Vertical_Glow_1_Red,网格,0,0.2,,5,yorick_base_w_warningrays.scb,yorick_base_w_ground_aoe_verticalglow_mask_red.tex,yorick_base_w_ground_aoe_verticalglow_mask_red.tex,,,,0.5,24356,tombstone
+tombstone/birth_enemy,Yorick_Base_W_Warning2_Enemy,9,9,GroundGlow_Red,面片,1,0.2,,5,,yorick_base_w_ground_aoe_glow.tex,yorick_base_q1_weapon_panner_red.tex,,yorick_base_gradient_red.tex,,0.5,67395,tombstone
+tombstone/birth_enemy,Yorick_Base_W_Warning2_Enemy,10,10,Temp_GroundGlow_TEST,面片,1,0.2,,1,,yorick_base_w_ground_aoe.tex,,,,,0.034,26902,tombstone
+tombstone/birth_enemy,Yorick_Base_W_Warning2_Enemy,11,0.0:0,Ground_Mesh,网格,1,0.2,,1,yorick_base_w_groundcrater.scb,yorcik_base_w_groundbreak_mesh.tex,,,,,1.1,170773,tombstone
+tombstone/damage,Yorick_Base_W_Damage,0,0,Turn_To_Stone,材质过渡,0,0.2,,1,,yorick_w_wall_damage_override.tex,common_transition_test.tex,yorick_w_wall_damage_override_transition_time.tex,,"{'sample': 0.25, 'seconds': 0.5}",0.034,34889,tombstone
+tombstone/death,Yorick_Base_W_Wall_Death,0,0,Temp_BurstUp,面片,0,0.2,,1,,yorick_base_wraith_death_embers.tex,,,,,0.29,1113,tombstone
+tombstone/death,Yorick_Base_W_Wall_Death,1,1,Whisp_Burst1,面片,0,0.2,,5,,yorick_flip_3_1024.tex,,,,,0.29,180,tombstone
+tombstone/death,Yorick_Base_W_Wall_Death,2,2,Whisp_Burst2,面片,0,0.2,,5,,yorick_flip_1_1024.tex,,,,,0.29,5761,tombstone
+tombstone/death,Yorick_Base_W_Wall_Death,3,3,Puff_Ring,面片,0,0.2,,1,,common_sru_dustcloud.tex,,,,,0.034,1558,tombstone
+tombstone/death,Yorick_Base_W_Wall_Death,4,4,Avatar,蒙皮,0,0.2,,5,,yorick_base_r_wraithdeath.tex,yorick_base_r_wraithdeath.tex,,,,0.034,21500,tombstone
+tombstone/death,Yorick_Base_W_Wall_Death,5,5,Reappear,材质过渡,0,0.2,,4,,common_global_ss_teleport_matoverride.tex,common_global_ss_teleport_transition_test.tex,yorick_base_r_wraith_death_timingramp.tex,,"{'sample': 0.25, 'seconds': 0.5}",0.066,330,tombstone
+tombstone/pass,Yorick_Base_W_WallThrough,0,0,light_smoke,面片,0.3,0.2,{'size': 0.004999999888241291},1,,yorick_base_q_flames05.tex,,,,,0.034,730,tombstone
+tombstone/pass,Yorick_Base_W_WallThrough,1,1,Wisps3,面片,0.3,0.2,{'size': 0.004999999888241291},1,,yorick_flip_3_1024.tex,,,,,0.034,398,tombstone
+tombstone/pass,Yorick_Base_W_WallThrough,2,2,Whisp_Burst1,面片,0.3,0.2,{'size': 0.004999999888241291},5,,yorick_flip_3_1024.tex,,,,,0.034,408,tombstone
+tombstone/pass,Yorick_Base_W_WallThrough,3,3,shovelBurstGlow,面片,0,0.2,"{'size': 0.004999999888241291, 'offset': 0.004999999888241291}",4,,common_bigglow02.tex,,,,,0.034,13119,tombstone
