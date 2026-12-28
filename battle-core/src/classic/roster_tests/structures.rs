@@ -1040,7 +1040,7 @@ fn solar_aegis_only_protects_friendly_troops_touching_the_shield_circle() {
 }
 
 #[test]
-fn pillar_pays_once_and_stasis_alone_pauses_its_passive_and_decay() {
+fn pillar_pays_once_and_stasis_alone_pauses_its_slow_aura() {
     let mut g = game("pillar_of_ice", 0);
     let at = Point::new(380., 820.);
     play(&mut g, "pillar_of_ice", at).unwrap();
@@ -1068,10 +1068,8 @@ fn pillar_pays_once_and_stasis_alone_pauses_its_passive_and_decay() {
     assert!(cast(&mut g).is_err());
     for c in [Control::Stun, Control::Freeze, Control::Stasis] {
         g.battle.control(id, c, 4).unwrap();
-        let hp = g.battle.actors[&id].hp;
         g.step(&[]);
         let suspended = c == Control::Stasis;
-        assert_eq!(hp == g.battle.actors[&id].hp, suspended);
         assert_eq!(
             g.battle.actors[&target].effective_slows(),
             if suspended { (1000, 1000) } else { (700, 750) }

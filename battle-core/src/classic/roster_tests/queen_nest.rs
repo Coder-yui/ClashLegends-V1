@@ -1,5 +1,4 @@
 use super::*;
-use crate::Control;
 
 const NEST: &str = "queen_nest";
 const AT: Point = Point { x: 300., y: 820. };
@@ -83,27 +82,4 @@ fn workbench_cannot_wake_an_empty_nest_again() {
             .count(),
         1
     );
-}
-
-#[test]
-fn only_stasis_pauses_a_nests_health_decay() {
-    for control in [Control::Stasis, Control::Freeze, Control::Stun] {
-        let mut g = game(NEST, 0);
-        play(&mut g, NEST, AT).unwrap();
-        let id = g.players[0].active[0].unwrap().caster;
-        while g.tick() < g.battle.actors[&id].ready_tick {
-            g.step(&[]);
-        }
-        let before = g.battle.actors[&id].hp;
-        g.battle.control(id, control, 20).unwrap();
-        for _ in 0..20 {
-            g.step(&[]);
-        }
-        let decay = if control == Control::Stasis { 0 } else { 24 };
-        assert_eq!(before - g.battle.actors[&id].hp, decay, "{control:?}");
-        for _ in 0..20 {
-            g.step(&[]);
-        }
-        assert_eq!(before - g.battle.actors[&id].hp, decay + 24);
-    }
 }

@@ -2,6 +2,8 @@
 use super::*;
 use crate::{vitals::Change, Control, Layer, Role};
 
+mod production;
+
 const CENTER: Point = Point { x: 300., y: 820. };
 
 fn ready(key: &'static str) -> (ClassicMatch, Id) {
@@ -257,132 +259,6 @@ fn aftershock_obeys_the_configured_radius_duration_damage_and_layer() {
     assert_eq!(b.actors[&edge].hp, 2409);
     assert_eq!(b.actors[&air].hp, 2500);
     assert_eq!(b.actors[&out].hp, 2500);
-}
-
-fn births(g: &mut ClassicMatch, id: Id) -> Vec<(u64, Id)> {
-    g.drain_events()
-        .filter_map(|e| match e.fact {
-            Fact::Summoned { source, child } if source == id => Some((e.tick, child)),
-            _ => None,
-        })
-        .collect()
-}
-
-#[test]
-fn producers_use_ready_as_first_wave_and_do_not_pay_a_periodic_wave_on_death() {
-    for (key, child, first, period, count, delay, cycles, death) in [
-        ("tombstone", "imp", 20, 100, 2, 0, 4, 2),
-        ("void_gate", "void_spawn_single", 34, 120, 1, 20, 10, 0),
-    ] {
-        let (mut g, id) = ready(key);
-        g.laboratory = true;
-        let start = g.tick();
-        let owner = &g.battle.actors[&id];
-        let origin = owner.pos;
-        assert_eq!(owner.def.lifecycle.footprint, 3);
-        assert_eq!(start - owner.deploy_start, first);
-        for cycle in 0..cycles {
-            let due = start + cycle * period;
-            wait(&mut g, due);
-            let group = births(&mut g, id);
-            assert_eq!(group.len(), count, "{key} cycle {cycle}");
-            for (when, kid) in group {
-                let a = &g.battle.actors[&kid];
-                assert_eq!(
-                    (a.def.key, a.team, when, a.ready_tick),
-                    (child, Team::Blue, due, due + delay)
-                );
-                assert!(a.def.skill.is_none() && a.card_state.equipped_skill.is_none());
-                assert!(a.pos.x < CENTER.x);
-                assert_eq!(
-                    a.card_state.lifecycle.void_gate_origin,
-                    (key == "void_gate").then_some(origin)
-                );
-                assert_eq!(g.battle.owners[&kid], g.battle.owners[&id]);
-            }
-        }
-        let expiry = start + cycles * period - 1;
-        wait(&mut g, expiry - 1);
-        assert_eq!(g.battle.actors[&id].hp, 1);
-        g.step(&[]);
-        assert!(!g.battle.actors.contains_key(&id));
-        wait(&mut g, expiry + 2);
-        let last = births(&mut g, id);
-        assert_eq!(last.len(), death);
-        assert!(last
-            .iter()
-            .all(|(t, kid)| *t == expiry && g.battle.actors[kid].def.key == child));
-    }
-}
-
-#[test]
-fn an_overdue_producer_releases_one_wave_then_starts_a_full_interval() {
-    for (key, period, count) in [("tombstone", 100, 2), ("void_gate", 120, 1)] {
-        for c in [Control::Freeze, Control::Stun, Control::Stasis] {
-            let (mut g, id) = ready(key);
-            g.laboratory = true;
-            assert_eq!(births(&mut g, id).len(), count);
-            let start = g.tick();
-            let health = g.battle.actors[&id].hp;
-            g.battle.control(id, c, 300).unwrap();
-            wait(&mut g, start + period * 2 + 1);
-            assert!(births(&mut g, id).is_empty());
-            assert_eq!(g.battle.actors[&id].hp == health, c == Control::Stasis);
-            g.battle.remove_control(id, c, 0).unwrap();
-            g.step(&[]);
-            assert_eq!(births(&mut g, id).len(), count);
-            let due = g.tick() + period;
-            wait(&mut g, due - 1);
-            assert!(births(&mut g, id).is_empty());
-            g.step(&[]);
-            assert_eq!(births(&mut g, id).len(), count);
-        }
-    }
-}
-
-#[test]
-fn gather_adds_four_and_void_burst_replaces_the_gate_with_two_unskilled_beasts() {
-    for (key, ready_count, extra, fee, child, delay) in [
-        ("tombstone", 2, 4, 3, "imp", 0),
-        ("void_gate", 1, 2, 6, "void_spawn_single", 20),
-    ] {
-        let (mut g, id) = ready(key);
-        assert_eq!(g.players[0].gold, 10 - fee);
-        assert_eq!(births(&mut g, id).len(), ready_count);
-        let origin = g.battle.actors[&id].pos;
-        let before = g.players[0].gold;
-        cast(&mut g).unwrap();
-        let at = g.tick();
-        assert_eq!(g.players[0].gold, before - 1);
-        let wave = births(&mut g, id);
-        assert_eq!(wave.len(), extra);
-        for (when, kid) in wave {
-            let a = &g.battle.actors[&kid];
-            assert_eq!((when, a.def.key, a.ready_tick), (at, child, at + delay));
-            assert_eq!(
-                a.card_state.lifecycle.void_gate_origin,
-                (key == "void_gate").then_some(origin)
-            );
-            assert!(a.card_state.equipped_skill.is_none() && a.def.skill.is_none());
-            assert_eq!(g.battle.owners[&kid], 0);
-        }
-        assert_eq!(g.battle.actors.contains_key(&id), key == "tombstone");
-        assert!(cast(&mut g).is_err());
-        if key == "tombstone" {
-            let due = g.battle.actors[&id].ready_tick + 100;
-            wait(&mut g, due);
-            assert_eq!(births(&mut g, id).len(), 2);
-            g.battle.control(id, Control::Freeze, 120).unwrap();
-            wait(&mut g, due + 101);
-            assert!(births(&mut g, id).is_empty());
-            g.battle.commit(vec![Change::new(0, id, -9999)]);
-            g.step(&[]);
-            assert_eq!(births(&mut g, id).len(), 2);
-        }
-        let end = g.tick() + 125;
-        wait(&mut g, end);
-        assert!(births(&mut g, id).is_empty());
-    }
 }
 
 #[test]
