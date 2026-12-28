@@ -167,9 +167,18 @@ async function checkHall(width, height, mobile) {
   await activate(link("管理卡组"));
   assert.equal(await page.getByLabel("卡组名称").inputValue(), "卡组 4");
   assert.equal(await page.getByRole("button", { name: /空位$/ }).count(), 8);
+  // Hold the entry pose so fast machines cannot miss a transient scrollbar.
+  const pause = await page.addStyleTag({ content: ".hall-slot { animation-play-state: paused; }" });
   await activate(link("返回大厅"));
   await hall.waitFor();
   await checkSlot(4);
+  const overflow = await page.locator(".hall").evaluate((el) => {
+    const root = document.documentElement;
+    const bottom = el.getBoundingClientRect().bottom + window.scrollY;
+    return root.scrollHeight - Math.max(root.clientHeight, Math.ceil(bottom));
+  });
+  assert.ok(overflow <= 0, `Hall entry adds ${overflow}px of scroll at ${width} × ${height}`);
+  await pause.evaluate((style) => style.remove());
   await activate(slot(1));
   await checkSlot(1);
 

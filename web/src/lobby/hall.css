@@ -21,6 +21,8 @@ main:has(> .hall) > :is(.error, .notice) {
   isolation: isolate;
   grid-template-rows: 1fr auto;
   min-height: calc(100dvh - var(--bar-height));
+  /* Keep entering cards inside the hall without limiting its height on short screens. */
+  overflow-y: clip;
   color: var(--parchment);
   background: #09151e;
 }
