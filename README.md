@@ -134,6 +134,8 @@ node web/tests/recording-overlay.mjs
 node web/tests/battle-stats.mjs
 ```
 
+日常游戏回归 `npm --prefix web run test:game` 包含规则、模型与动作、音效和特效。改动范围明确时，可单跑 `test:rules`、`test:motion` 或 `test:effects`。其中 `test:rules` 和内核读取同一份[部署样例](battle-core/tests/deployment-cases.json)，覆盖普通牌与镜像牌。浏览器的 `deployment-preview.mjs` 负责键鼠、触控和实际界面反馈。
+
 浏览器用例要求本地已安装 Chrome 且大厅正在运行，默认访问 4317 端口，可用 `LOBBY_URL` 覆盖。用例建立独立游客并写入开发库，覆盖移动视口 AI 备战、卡组及技能保存、好友邀请、满房、不同席位卡组、重复与同时准备、重连、QWER/DF、两种模式的实际终局和重新组局。整局浏览器用例按正常比赛时钟运行。
 
 在启用了工作台的本机测试宿主上运行 `node web/tests/battle-audio.mjs`，可复验持续声、前摇取消、模型离手、实际命中、双席位声像和重连。设置 `AUDIO_SCENARIOS=layers` 可单跑持续声，`AUDIO_FINISH=1` 会继续到终局并核对水晶爆炸与播报间隔，`AUDIO_CAPTURE=/tmp/clash-audio` 会保存带声录像。在仓库根目录运行 `node web/tests/audio-roster.mjs` 可核对逐卡命名事件和普攻分段。整局用例支持用 `AUDIO_EVIDENCE` 输出浏览器播放记录；审计读取同一路径时也会检查播报及全部音源池。
