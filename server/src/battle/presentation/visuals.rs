@@ -127,10 +127,17 @@ impl Visuals {
         // the cursor. Lifetimes are upper bounds in 20 Hz steps.
         let mut baseline_only = false;
         let lifetime = match event.fact {
-            Fact::Spawned(id) if unit(id).is_some_and(|p| p.kind == "voidling") => {
-                item["effectSource"] = effect_source(id, unit(id).unwrap());
+            Fact::Spawned(id) if unit(id).is_some_and(|p| matches!(p.kind, "imp" | "voidling")) => {
+                let birth = unit(id).unwrap();
+                item["effectSource"] = effect_source(id, birth);
                 baseline_only = true;
-                30 // Malzahar W spawn stays at the birth site for up to 1.5 s.
+                // Detached ground bursts stay at each child's first visible pose.
+                // GhoulActivate has a 3 s track, Malzahar W lasts 1.5 s.
+                if birth.kind == "imp" {
+                    60
+                } else {
+                    30
+                }
             }
             Fact::Summoned { child, .. } if unit(child).is_some_and(|p| p.kind == "voidling") => {
                 baseline_only = true;

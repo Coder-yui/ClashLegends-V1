@@ -1,4 +1,6 @@
+import { tombstoneGather, tombstoneSystems } from "../../bindings/tombstone";
 import { arrivalSystems } from "../../bindings/pantheon-arrival";
+import { standardTeamGlow } from "../../bindings/demacian-standard";
 import { nestGlowMount, nestTeamGlow } from "../../bindings/reksai";
 import { tapHits } from "./pantheon";
 import { tentacleAreaSystems, tentacleAmbient } from "./tentacle";
@@ -290,6 +292,7 @@ export const buffEffects: Record<string, string> = {
   soul_tentacle: "soul_tentacle/activation",
 };
 export const spawnEffects: Record<string, string> = {
+  imp: "imp/ghoul_activate",
   voidling: voidlingBirth.flash,
   sand_soldier: "azir/spawn",
   shurima_guard: "azir/spawn",
@@ -397,7 +400,7 @@ export function contactAnchor(name: string) {
 
 // Reserved contacts are selectable on a target in the inspector only.
 export const reservedHitSystems = new Set([
-  "convergent_pulse/hit", "tidal_wave/hit", "voidfish/melee_hit",
+  "convergent_pulse/hit", "tidal_wave/hit", "voidfish/melee_hit", "yorick/ghoul_hit",
   "heal/hit", "medium_lightning/hit", "medium_lightning/hit_right",
   "corrosion/hit", "solar_flare/hit",
 ]);
@@ -428,6 +431,7 @@ export const channelSockets: Record<string, { bone: string; localOffset?: [numbe
 };
 const sacrificeEffects = ["energy", "glow", "burst"].map(part => "void_spawn/" + part);
 export const stagedSystems: Record<string, string[]> = {
+  tombstone: tombstoneSystems,
   stellar_convergence: ["stellar_convergence/suction"],
   void_gate: ["void_gate/spit"],
   gold_ward: ["stasis/native/body"],
@@ -459,6 +463,7 @@ export const stagedSystems: Record<string, string[]> = {
     "demacian_standard/fall_red",
     "demacian_standard/landing",
     "demacian_standard/flag",
+    ...standardTeamGlow,
     "demacian_standard/shield",
   ],
   event_horizon: ["event_horizon/meteor_red", "event_horizon/impact_red"],
@@ -510,6 +515,7 @@ export const stagedSystems: Record<string, string[]> = {
 // Effects chosen by a combat phase, area, target state or model socket in BattleEffects.
 const rangedFishRegeneration = ["voidfish_ranged/regeneration"];
 export const skillEffects: Record<string, readonly string[]> = {
+  [tombstoneGather.skill]: [tombstoneGather.system],
   "powder_keg.volatile-powder": ["powder_keg/hit"],
   "explosive_cask.volatile-powder": ["explosive_cask/hit"],
   "final_spark.dazzling-radiance": ["final_spark/hit"],
@@ -581,6 +587,7 @@ const passiveStages: Record<string, readonly string[]> = {
   reksai: ["reksai/travel", "reksai/knockup", "reksai/emerge_cast", phaseEffects.reksai["deploy:hit"]],
   scuttle_crab: stagedSystems.scuttle_crab,
   soul_tentacle: stagedSystems.soul_tentacle,
+  tombstone: stagedSystems.tombstone,
   twitch: ["twitch/stealth_enter", "twitch/stealth_exit"],
   void_gate: stagedSystems.void_gate,
   void_scuttle_crab: stagedSystems.void_scuttle_crab,

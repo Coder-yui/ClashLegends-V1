@@ -6,7 +6,6 @@ import { rigFor } from "../motion/rig.ts";
 import { passiveSwordMaterial, applyWorldEnderBlade, worldEnderMaterial } from "./aatrox-materials";
 import { enrageWings } from "./kayle-materials";
 import { frostFlakes } from "./control-frost";
-import { tombstoneFog } from "./tombstone-fog";
 import { voidHornLight } from "./void-empowerment";
 import { bodyGrowth, effectBody, type EffectBody } from "../effects/size/dimensions";
 import { AnimationAction, Box3, Color, Material, Mesh, Object3D, SkinnedMesh, Vector3 } from "three";
@@ -60,7 +59,6 @@ export class ActorModel {
   private surface: "normal" | "hit" | "freeze" | "stasis" | "empowered" = "normal";
   private voidTime = { value: -1 };
   private hornLight?: ReturnType<typeof voidHornLight>;
-  private tombFog?: ReturnType<typeof tombstoneFog>;
   private controlSurface = { value: 0 };
   private hitColor = { value: alliedHit };
   private hitStrength = { value: 0 };
@@ -118,15 +116,6 @@ export class ActorModel {
     else if (previewHitStart !== undefined) this.shakeCancelled = false;
     const flash = this.updateHit(tick - (previewHitStart ?? this.hitStart), stasis ? undefined : unit, viewer);
     this.applyHitRoll(tick, stasis ? undefined : unit, previewHitStart);
-    if (this.profile.asset === "tombstone" && this.lastUnit) {
-      if (showEffects && !this.tombFog) {
-        this.tombFog = tombstoneFog();
-        this.root.add(this.tombFog.root);
-      }
-      this.tombFog?.update((tick - (this.lastUnit.deployStart ?? 0)) / ticksPerSecond,
-        this.death === undefined ? 0 : (tick - this.death) / this.profile.death.ticks,
-        showEffects && !stasis);
-    }
     const voidStart = unit?.visual?.voidEmpowerStart;
     this.voidTime.value = voidStart !== undefined && showEffects ? (tick - voidStart) / ticksPerSecond : -1;
     if (this.voidTime.value >= 0 && !this.hornLight) {
@@ -218,7 +207,7 @@ export class ActorModel {
       };
       const debris = new Set([...this.debris.values()].map(layer => layer.mesh));
       this.root.traverse(o => {
-        if (!(o instanceof Mesh) || o.parent === this.tombFog?.root) return;
+        if (!(o instanceof Mesh)) return;
         this.surfaceMeshes!.push({
           mesh: o,
           normal: o.material,
@@ -258,7 +247,7 @@ export class ActorModel {
     if (!this.effectMeshes) {
       this.effectMeshes = [];
       this.root.traverse((o) => {
-        if (o instanceof Mesh && o.parent !== this.tombFog?.root && ![...this.debris.values()].some(layer => layer.mesh === o) && o.geometry.getAttribute("uv"))
+        if (o instanceof Mesh && ![...this.debris.values()].some(layer => layer.mesh === o) && o.geometry.getAttribute("uv"))
           this.effectMeshes!.push(o);
       });
     }
@@ -546,7 +535,6 @@ export class ActorModel {
     this.nexusTrails?.dispose();
     this.flakes?.material.dispose();
     this.hornLight?.material.dispose();
-    this.tombFog?.dispose();
     this.flakes?.geometry.dispose();
     this.passiveSword?.dispose();
     this.kayleWings?.dispose();

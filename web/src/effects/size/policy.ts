@@ -1,4 +1,6 @@
 import { arrivalSystems } from "../../bindings/pantheon-arrival";
+import { standardTeamGlow } from "../../bindings/demacian-standard";
+import { tombstoneAssets } from "../../bindings/tombstone";
 import { nestTeamGlow } from "../../bindings/reksai";
 import { tentacleAreaSystems, tentacleEnemy } from "../bindings/tentacle";
 import { baronMeleeHits } from "../bindings/attack-impact";
@@ -25,6 +27,8 @@ export const sizeGroups = {
     "evolution_turret/cast",
     "evolution_turret/missile",
     "evolution_turret/spawn",
+    "imp/ghoul_activate",
+    ...tombstoneAssets,
     "ivern/spawn",
     "jack_in_the_box/spawn",
     "malzahar/spawn",
@@ -277,11 +281,13 @@ export const sizeGroups = {
     "corki/bullet", "corki/rocket", "corki/big_rocket",
     "darius/execute",
     "demacian_standard/fall", "demacian_standard/fall_red",
+    ...standardTeamGlow,
     "ekko/r-RewindIndicator", "ekko/r-RewindIndicator_Red",
     "fiddlesticks/tether",
     "graves/missile",
     "gwen_tristana/missile",
     "heimerdinger/charged",
+    "imp/grave", "imp/grave_enemy", "imp/grave_stop", "imp/grave_stop_enemy",
     "ivern/basic", "ivern/slam",
     "jack_in_the_box/missile",
     "jayce/bullet",

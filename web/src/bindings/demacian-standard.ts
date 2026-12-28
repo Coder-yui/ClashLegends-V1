@@ -9,4 +9,6 @@ export const standardLanding = (u: Pick<Unit, "deployStart">) =>
 
 export const standardFlagScale = artScales.demacian_standard * 40;
 
+// Ally and enemy, relative to the viewing seat.
+export const standardTeamGlow = ["demacian_standard/buf_green", "demacian_standard/buf_red"];
 export const standardAuraSystem = "demacian_standard/haste_aura";

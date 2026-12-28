@@ -803,10 +803,17 @@ fn export_effect_stages() {
                 // Keep the baseline needed to check a seek past takeoff and
                 // past landing. Live one-shots still arrive only in cues.
                 v["presentation"].as_object_mut().unwrap().remove("events");
-            } else if roster_mode.as_deref() == Some("factions")
+            } else if name == "tombstone" {
+                // Restore both the wall's death clip and the walkers' detached births.
+                v["presentation"]
+                    .as_object_mut()
+                    .unwrap()
+                    .retain(|k, _| matches!(k.as_str(), "cursor" | "motion" | "contactTails"));
+            } else if name == "imp"
+                || roster_mode.as_deref() == Some("factions")
                 || (summons && name.starts_with("voidfish_ranged"))
             {
-                // Seek into minion and fish hits with only the host's contact history.
+                // Recover detached births and impacts with only the host's contact history.
                 v["presentation"]
                     .as_object_mut()
                     .unwrap()

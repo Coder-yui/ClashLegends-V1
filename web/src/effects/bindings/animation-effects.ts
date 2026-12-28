@@ -29,6 +29,10 @@ for (const [rig, definitions] of Object.entries(byRig)) {
   }
 }
 
+// Project cue on entry to the wall's Death clip. Skin0 has no ANM event
+// for the W spell. Keep this separate from the imported clip declarations.
+nodes.tombstone = { Death: { fps: 30, events: [{ system: "tombstone/death", finish: true }] } };
+
 export function animationClipEffects(rig: string, clip: string) {
   return nodes[sharedRigs[rig] ?? rig]?.[clip];
 }

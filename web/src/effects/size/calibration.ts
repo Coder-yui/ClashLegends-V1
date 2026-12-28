@@ -3,7 +3,9 @@ import { slowLifetime, slowSystem } from "../../battle/status-effects";
 import { secondsAt, ticksAt } from "../../battle/time";
 import { sourceSize } from "./spell-references";
 import { tentacleEnemy } from "../bindings/tentacle";
+import { tombstoneAssets } from "../../bindings/tombstone";
 import { nestTeamGlow } from "../../bindings/reksai";
+import { standardTeamGlow } from "../../bindings/demacian-standard";
 import rules from "../../../../content/battle_rules.json" with { type: "json" };
 
 export const electrocute = "lightning_spells/electrocute";
@@ -38,6 +40,8 @@ export const particleOwners = {
   "evolution_turret/cast": "evolution_turret",
   "evolution_turret/missile": "evolution_turret",
   "evolution_turret/spawn": "evolution_turret",
+  "imp/ghoul_activate": "imp",
+  ...Object.fromEntries(tombstoneAssets.map(name => [name, "tombstone" as const])),
   "ivern/spawn": "daisy", "ivern/slam": "daisy", "malzahar/spawn": "voidling",
   "jack_in_the_box/spawn": "jack_in_the_box",
   "void_gate/death": "void_gate", "void_gate/idle": "void_gate",
@@ -52,6 +56,7 @@ export const particleOwners = {
   "aurelionsol_q": "aurelionsol", "malzahar/grasp": "malzahar", "fiddlesticks/tether": "scarecrow",
   "demacian_standard/landing": "demacian_standard", "demacian_standard/fall": "demacian_standard",
   "demacian_standard/fall_red": "demacian_standard",
+  [standardTeamGlow[0]]: "demacian_standard", [standardTeamGlow[1]]: "demacian_standard",
   "ekko/r-TrailEnd": "ekko", "ekko/r-TrailEnd_Red": "ekko",
   "ekko/r-RewindIndicator": "ekko", "ekko/r-RewindIndicator_Red": "ekko",
   "missfortune/bullet": "missfortune", "sona/cast": "sona", "darius/execute": "darius",
@@ -207,7 +212,7 @@ export function continuousEmission(name: string) {
     name === "nocturne/idle_trail" || name === "nocturne/idle_trail_head_01" ||
     name === "nocturne/idle_trail_eye_01" || name === "aurelionsol_q/end" ||
     name === "soul_tentacle/base_active" || name === tentacleEnemy || nestTeamGlow.includes(name) ||
-    name === "powder_keg/warning_ally" || name === "powder_keg/warning_enemy" ||
+    standardTeamGlow.includes(name) || name === "powder_keg/warning_ally" || name === "powder_keg/warning_enemy" ||
     name === "pillar_of_ice/pillar" || name === "pantheon/enraged" || name === "jayce/stance_m" || name === "jayce/stance_r" || name === "jayce/stance_hammer" ||
     name === "voidfish/idle_teeth" || name === "voidfish_ranged/idle_teeth" ||
     name === "baron/body" || name === "baron/siege_glow" ||

@@ -209,10 +209,12 @@ const effigy = building(
 // Explicit design choices for shared models. A team-coloured effect alone
 // does not exempt a unit from the standard disk.
 export const teamDiskExemptions: ReadonlySet<string> = new Set([
+  "demacian_standard",
   "pillar_of_ice",
   "powder_keg",
   "queen_nest",
   "soul_tentacle",
+  "tombstone",
 ]);
 
 export const models: Record<string, ModelProfile | [ModelProfile, ModelProfile]> = {

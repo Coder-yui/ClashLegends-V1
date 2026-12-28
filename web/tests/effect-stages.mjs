@@ -245,6 +245,7 @@ for (const id of structures ? [
   "blitzcrank/etar", "kayle/native/sword", "kayle/native/wave", "kayle/wave_hit", "kayn/sweep", "reksai/swipe_second",
   "samira/bullet", "sett/cast_body", "sett/full_body", "sett/min", "sett/max",
 ] : encounters ? [
+  "imp/ghoul_activate", +seat ? "tombstone/birth" : "tombstone/birth_enemy", "tombstone/death", "tombstone/damage",
   "queen_nest/sleep", "queen_nest/anger", +seat ? "queen_nest/team_green" : "queen_nest/team_red",
   "fiddlesticks/respawn_soul", "fiddlesticks/hand_sparks", "fiddlesticks/tendrils", "fiddlesticks/healing_sparks",
   "fiddlesticks/channel", "fiddlesticks/tether", "thorn_spitter/missile", "thorn_spitter/hit", "thorn_spitter/buff",
@@ -266,8 +267,9 @@ for (const id of structures ? [
   Number(seat) === 0 ? "turret/red_bolt" : "turret/blue_bolt",
   Number(seat) === 0 ? "turret/red_hit" : "turret/blue_hit", "voidfish_ranged/spawn",
 ] : derivatives ? [
+  "imp/ghoul_activate",
   "kayn/dash", "kayn/sweep", "kayn/assassin_dash", "kayn/assassin_sweep",
-  "reksai/swipe", "reksai/swipe_second", "yorick/ghoul_hit", "voidfish_ranged/spawn", "voidmite/hit", "airdrop_bear/swipe1",
+  "reksai/swipe", "reksai/swipe_second", "voidfish_ranged/spawn", "voidmite/hit", "airdrop_bear/swipe1",
 ] : roster ? [
   "airdrop_bear/swipe1", "airdrop_bear/swipe2", "airdrop_bear/impact", "heal/restoration",
   Number(seat) === 0 ? "heal/warning" : "heal/warning_red",
@@ -299,6 +301,15 @@ for (const id of structures ? [
     const seen = Object.values(results).flatMap(r => r.swingMeshes?.[id] ?? []);
     assert.deepEqual(seen.sort(), layers, id + " drawn mesh layers");
   }
+}
+if (encounters) {
+  assert.deepEqual(results["tombstone--Red--0"].walkerBirths.map(b => b.start),
+    [20, 20, 55, 55, 55, 55, 120, 120, 151, 151], "initial, active, periodic and destruction waves");
+}
+if (derivatives) {
+  assert.equal(results["imp--Blue--0"].walkerBirths.length, 1);
+  assert.deepEqual(results["imp--Blue--0"].walkerContacts.slice(0, 3),
+    [[9, 55, "Attack1"], [23, 55, "Attack2"], [37, 55, "Attack3"]]);
 }
 if (attacks) {
   // The attack fixture delays the cast. The same third swing pays at

@@ -43,9 +43,9 @@ export class BattleEffects extends EffectScene {
         areas: [],
         effectPaths: [],
         soundLayers: [],
-        units: frame.units.filter((u) => u.kind === "queen_nest" || u.kind === "powder_keg" ||
-          u.visual?.attackSlow || moveStatus(u) ||
-          u.controls.some((c) => controlEffects[c])),
+        units: frame.units.filter((u) =>
+          u.kind === "demacian_standard" || u.kind === "queen_nest" || u.kind === "powder_keg" || u.kind === "tombstone" ||
+          u.visual?.attackSlow || moveStatus(u) || u.controls.some((c) => controlEffects[c])),
       };
     }
     const units = new Map(frame.units.map((u) => [u.id, u]));

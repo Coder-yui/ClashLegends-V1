@@ -1,7 +1,8 @@
 import { clawBones, frenzyClaws, nestTeamGlow } from "../bindings/reksai";
+import { tombstoneBirth, tombstoneGather, wallGlow, wallGroundAge } from "../bindings/tombstone";
 import { pillarFieldRadius } from "../bindings/pillar-of-ice";
 import { StandardAura } from "./special/standard-aura";
-import { standardFlagScale, standardLanding } from "../bindings/demacian-standard";
+import { standardFlagScale, standardLanding, standardTeamGlow } from "../bindings/demacian-standard";
 import { placeTap } from "./bindings/pantheon";
 import { fitTentacleArea, tentacleAmbient, tentacleEnemy } from "./bindings/tentacle";
 import { viewTeam } from "../battle/projection";
@@ -283,6 +284,7 @@ export function updateUnits(scene: EffectScene, input: EffectFrame) {
       visibleSkill(existed) !== visibleSkill(u)
     ) {
       if (!controlsOnly) scene.warmUnit(u.kind, visibleSkill(u));
+      else if (u.kind === "demacian_standard") scene.warm(standardTeamGlow[side]);
     }
     const attach = (
       name: string,
@@ -358,10 +360,38 @@ export function updateUnits(scene: EffectScene, input: EffectFrame) {
         radius / nativeAreaRadius.gwenMist, center, scene.facing(u.team), frame, 0, true);
     }
     if (stasis) continue;
-    // The tunnel glow and blast radius identify the team even with decorations off.
+    // Keep the unit's own team marker when decorative particles are off.
     const deployedAt = u.deployStart ?? 0;
     if (u.hp > 0 && tick >= deployedAt) {
-      if (u.kind === "queen_nest") {
+      if (u.kind === "demacian_standard") {
+        const land = standardLanding(u);
+        const name = standardTeamGlow[side];
+        if (tick >= land) scene.place("unit/" + u.id + "/" + name, name, land, standardFlagScale, u, u.facing, frame, 0, true);
+      } else if (u.kind === "tombstone") {
+        const name = tombstoneBirth[side];
+        const age = (tick - deployedAt) / ticksPerSecond;
+        const glow = scene.place("wall-glow/" + u.id, name, deployedAt,
+          worldPerParticleUnit, u, u.facing, frame, 0, true);
+        if (glow) {
+          glow.owner = u.id;
+          glow.onlyLayers = wallGlow;
+          glow.sampleAge = age;
+        }
+        if (!controlsOnly) {
+          const ground = scene.place("wall/" + u.id, name, deployedAt,
+            worldPerParticleUnit, u, u.facing, frame, 0, true);
+          if (ground) {
+            ground.owner = u.id;
+            ground.mutedLayers = wallGlow;
+            // Keep the settled crater until collapse, past the original W lifetime.
+            ground.sampleAge = wallGroundAge(age);
+          }
+          // The wall's only active resolves instantly. castStart survives both
+          // the cleared skill field and a replay seek into the material flash.
+          if (u.castStart > 0 && tick >= u.castStart && tick < u.castStart + tombstoneGather.seconds * ticksPerSecond)
+            attach(tombstoneGather.system, u.castStart);
+        }
+      } else if (u.kind === "queen_nest") {
         const glow = attach(nestTeamGlow[side], deployedAt);
         if (glow) model?.(u.id)?.getWorldQuaternion(glow.rotation);
       } else if (u.kind === "powder_keg") {

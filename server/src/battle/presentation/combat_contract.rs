@@ -23,6 +23,65 @@ fn a_baseline_with_an_arrow_in_flight_preserves_its_hit_after_the_archer_dies() 
 }
 
 #[test]
+fn mist_walkers_leave_one_silent_birth_site_each_even_after_death() {
+    use clash_battle_core::classic::workbench::Workbench;
+    let mut world = Workbench::new();
+    world
+        .deploy("tombstone", None, Team::Blue, Point::new(300., 820.))
+        .unwrap();
+    let mut streams = [Stream::for_team(0), Stream::for_team(1)];
+    let mut births = Vec::new();
+    for _ in 0..90 {
+        world.step();
+        let facts = world.facts();
+        for (team, stream) in [Team::Blue, Team::Red].into_iter().zip(&mut streams) {
+            let field = world.game().view(team).field;
+            stream.advance(&field, &facts, &[]);
+            if births.is_empty() {
+                births.extend(
+                    field
+                        .units
+                        .iter()
+                        .filter(|u| u.kind == "imp")
+                        .map(|u| (u.id, field.tick, u.position)),
+                );
+            }
+            let Some(&(_, start, _)) = births.first() else {
+                continue;
+            };
+            assert_eq!(births.len(), 2);
+            let baseline = json!(stream.history().since(None));
+            let tails: Vec<_> = baseline["contactTails"]
+                .as_array()
+                .into_iter()
+                .flatten()
+                .filter(|e| e["effectSource"]["kind"] == "imp")
+                .collect();
+            if field.tick - start >= 60 {
+                assert!(tails.is_empty());
+                continue;
+            }
+            assert_eq!(tails.len(), 2);
+            for &(id, _, point) in &births {
+                let cue = tails.iter().find(|e| e["fact"]["data"] == id).unwrap();
+                assert_eq!(cue["tick"], start);
+                assert_eq!(cue["effectSource"]["x"], point.x);
+                assert_eq!(cue["effectSource"]["y"], point.y);
+                assert!(cue.get("sounds").is_none());
+            }
+        }
+        if let Some(&(id, start, _)) = births.first() {
+            match world.game().view(Team::Blue).field.tick - start {
+                3 => world.kill(id).unwrap(),
+                60 => return,
+                _ => (),
+            }
+        }
+    }
+    panic!("missing walker births or expiry");
+}
+
+#[test]
 fn summoned_voidlings_restore_the_birth_site_and_body_on_separate_clocks() {
     use clash_battle_core::classic::workbench::{fixtures::damage_structure, Workbench};
     let mut world = Workbench::new();

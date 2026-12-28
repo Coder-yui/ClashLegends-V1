@@ -10,7 +10,6 @@ const attacks: Record<string, Variants> = {
   darius: ["darius/hit", "darius/hit_2"],
   ekko: ["ekko/hit_1", "ekko/hit_2", "ekko/hit_3"],
   garen: "garen/hit",
-  imp: "yorick/ghoul_hit",
   jax: "jax/hit",
   kassadin: "kassadin/hit",
   kayle: ["kayle/hit", "kayle/hit_2"],

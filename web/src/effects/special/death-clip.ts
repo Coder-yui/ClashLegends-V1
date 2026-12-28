@@ -1,4 +1,6 @@
 import type { Object3D, AnimationClip } from "three";
+import { tombstoneBirth, wallGround } from "../../bindings/tombstone";
+import { ticksPerSecond } from "../../battle/time.ts";
 import type { Unit } from "../../battle/frame";
 import { animationClipEffects } from "../bindings/animation-effects";
 import type { EffectFrame } from "../frame";
@@ -39,7 +41,7 @@ export function deathBinding(unit: Unit, asset: string, start: number, ticks: nu
   clip: AnimationClip, root: Object3D, body: EffectBody, socket: (name: string) => Object3D | undefined) {
   const tracks = deathTracks(asset, clip, root, socket);
   if (!tracks) return;
-  const secondsPerTick = clip.duration / ticks;
+  const secondsPerTick = asset === "tombstone" ? 1 / ticksPerSecond : clip.duration / ticks;
   let until = start + ticks;
   const events = tracks.map(track => {
     until = Math.max(until, start + track.last / secondsPerTick);
@@ -54,15 +56,30 @@ export function drawDeaths(scene: EffectScene, input: EffectFrame) {
   if (!input.deaths || input.controlsOnly) return;
   for (const { unit, start, ticks, secondsPerTick, events, body } of input.deaths.values()) {
     const time = (input.tick - start) * secondsPerTick;
+    if (unit.kind === "tombstone" && time >= 0 && time < wallGround.fade &&
+        start - (unit.deployStart ?? 0) >= wallGround.start * ticksPerSecond) {
+      const name = tombstoneBirth[Number(unit.team !== scene.seat)];
+      const ground = scene.place("wall/" + unit.id, name, unit.deployStart ?? 0,
+        worldPerParticleUnit, unit, unit.facing, input.frame, 0, true);
+      if (ground) {
+        ground.owner = unit.id;
+        ground.sampleAge = wallGround.exit + time;
+      }
+    }
     for (const { key, mark, first, last, flight } of events) {
       if (time < first || time >= last) continue;
       const entry = scene.place(key, mark.system, start, worldPerParticleUnit,
         unit, unit.facing, input.frame, 0, true, true);
       if (!entry) continue;
       entry.sampleAge = time - first;
-      entry.flight = flight;
       entry.sizeBody = body;
       entry.owner = unit.id;
+      if (unit.kind === "tombstone") {
+        // World-anchored smoke and sparks, with two layers on the posed skin.
+        entry.enemyTint = unit.team !== scene.seat;
+        continue;
+      }
+      entry.flight = flight;
       // Placed geometry uses the final sampled bone. Earlier particle births
       // follow the same clip trajectory, also on the first paint after a seek.
       const live = input.tick < start + ticks && mark.bone && input.socket?.(unit.id, mark.bone);
