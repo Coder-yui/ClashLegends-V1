@@ -288,9 +288,11 @@ def build_asset(asset, packs, args, wads, tmp, dest):
         prepared = args.assets / (SOURCES[asset] + ".glb")
     if asset not in {m[0] for m in MODELS} | {"pillar_of_ice"}:
         model = Model(prepared)
-        publish(
-            model, {a["name"] for a in model.doc["animations"]} - available, "prepared"
-        )
+        prepared_clips = {a["name"] for a in model.doc["animations"]} - available
+        # All three Kayn scenes share the retired one-second deployment bakes.
+        if asset in ("kayn", "kayn_assassin", "kayn_slayer"):
+            prepared_clips -= {"Deploy_Base", "Deploy_Assassin", "Deploy_Slayer"}
+        publish(model, prepared_clips, "prepared")
     if asset != "pillar_of_ice":
         package, character, *skins = ORIGINS.get(asset, (asset, asset))
         wad = wads[package.lower()]

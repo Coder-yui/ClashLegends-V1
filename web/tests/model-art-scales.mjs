@@ -106,7 +106,7 @@ for (const [id, names] of Object.entries({
   "ziggs.bouncing-bomb": ["ziggs/missile", "ziggs/missile2", "ziggs/missile3", "ziggs/hit"],
   "malzahar.nether-grasp": ["malzahar/grasp", "malzahar/grasp_zone"],
   "xin.audacious-charge": ["xin_dash/buff", "xin_dash/hit"],
-  "xin.crescent-guard": ["xinzhao/guard", "xinzhao/crescent"],
+  "xin.crescent-guard": ["xinzhao/guard"],
   "sett.haymaker": ["sett/cast_body", "sett/max", "sett/min"],
   "gwen.hallowed-mist": ["gwen_tristana/mist"],
   "teemo.blinding-dart": ["teemo/blind"], "twitch.spray-and-pray": ["twitch/pierce"],
@@ -115,6 +115,7 @@ for (const [id, names] of Object.entries({
   const kind = id.split(".")[0];
   for (const skill of [undefined, ...rules[kind].active_skills.map(s => s.id)]) {
     const warm = equippedSystems(kind, skill);
+    if (kind === "xin") assert(warm.includes("xinzhao/crescent"), "The deployment sweep is shared by both loadouts");
     for (const name of names) assert.equal(warm.includes(name), skill === id, name + " / " + skill);
   }
 }

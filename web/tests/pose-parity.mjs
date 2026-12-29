@@ -11,6 +11,9 @@ const res = await build({
   stdin: {
     contents: `
       export * from "./src/motion/index.ts";
+      export { placementLift } from "./src/motion/deployment.ts";
+      export { clipEmissions } from "./src/effects/bindings/animation-effects.ts";
+      export { sampleInstances } from "./src/effects/sampling.ts";
       export * from "./src/models/player.ts";
       export { modelSurfaces } from "./src/models/surfaces.ts";
       export * from "./src/motion/history.ts";
@@ -28,6 +31,9 @@ const {
   AnimationPlayer,
   modelSurfaces,
   profileFor,
+  placementLift,
+  clipEmissions,
+  sampleInstances,
   motionFor,
   restoreMotion,
   sharedBody,
@@ -91,7 +97,8 @@ async function rig(u, withSkills = false) {
     scene.updateMatrixWorld(true);
     const out = new Map();
     scene.traverse((o) => {
-      if (o.isBone) out.set(o.name, o.matrixWorld.clone());
+      // The ice pillar preview animates meshes directly without a skeleton.
+      if (o.isBone || (u.kind === "pillar_of_ice" && o.isMesh)) out.set(o.name, o.matrixWorld.clone());
     });
     return out;
   };
@@ -202,30 +209,262 @@ function compare(label, a, b) {
   compareBones(label, a.bones(), b.bones());
 }
 
-// Rek'Sai stays locked for one second, but the emergence clip runs at 1x.
-// Seeking into the idle fill must also restore the final blend from W.
-{
-  const start = 21, readyTick = start + rules.reksai.deploy_time * 20;
-  assert.equal(readyTick, start + 20);
-  const base = { ...unit("reksai"), activity: "Deploying", since: 5, deployStart: start, readyTick };
+// The server can change since on the step after placement. Neither the
+// original pose nor the source clock used by the SFX bank should move with it.
+const fitted = content("deployment_frames");
+for (const kind of [...Object.keys(fitted.endFrame), ...Object.keys(fitted.approved), ...Object.keys(fitted.cuts),
+  "void_spawn_single", "voidmite", "apex_turret",
+  "jax", "powder_keg", "vine_lasher", "sion", "sivir",
+  "ornn", "tristana", "sun_disc"]) {
+  const start = 5, ticks = (rules[kind].deploy_time ?? 1) * 20;
+  const base = { ...unit(kind), activity: "Deploying", since: start, deployStart: start, readyTick: start + ticks };
+  const later = { ...base, since: start + 1 };
   const live = await rig(base);
-  for (const offset of [0, 5, 10, 17, 17.25, 17.5, 18, 19, 19.75]) {
-    const tick = start + offset;
-    live.advance(base, tick);
-    const pose = live.player.playing(true);
-    const age = offset / 20, clipEnd = 26 / 30;
-    assert.equal(pose.clip, age < clipEnd ? "Spell2_Knockup" : "Idle1_Base");
-    assert.ok(Math.abs(pose.time - (age < clipEnd ? age : age - clipEnd)) < 1e-5);
-    if (offset === 19.75) assert.equal(pose.weight, 1);
-    if (offset === 10 || offset === 18 || offset === 19) {
-      const seek = await rig(base);
-      restoreMotion({ keys: [[start, base]] }, base, tick, seek.p, seek.seq, seek.sample);
-      seek.advance(base, tick);
-      compare("emergence / seek " + offset, live, seek);
+  live.advance(base, start);
+  const { clip, clipDuration: length, time } = live.player.playing();
+  const cut = fitted.cuts[kind];
+  const from = cut ? cut.startFrame / fitted.fps : 0;
+  const to = cut ? cut.endFrame / fitted.fps : length;
+  if (cut) {
+    assert.equal(clip, cut.clip, kind);
+    assert.ok(0 <= from && from < to && to <= length + 1e-5, kind);
+    if (kind === "samira") assert.ok(Math.abs(to - length) < 1e-5, "Samira ends on the last frame");
+    if (kind === "kayn_assassin") assert.ok(!live.player.actions.has("Deploy_Assassin"));
+  }
+  assert.equal(time, from, kind);
+  const approval = fitted.approved[kind];
+  const frames = approval?.endFrame ?? fitted.endFrame[live.p.asset === "void_spawn" ? "void_spawn" : kind];
+  if (approval) {
+    assert.equal(ticks, approval.seconds * 20, kind);
+    assert(length >= 2 * approval.seconds, kind);
+    assert.equal(clip, kind === "scarecrow" ? "fiddlesticks_respawn" :
+      kind === "soul_tentacle" ? "illaoiminion_spawn" : "Respawn", kind);
+  }
+  if (frames) assert.ok(Math.abs(length - frames / fitted.fps) < 1e-5, kind);
+  const landing = kind === "daisy" ? [18.84, 18.86] : [];
+  for (const dt of [.5, 1, 1.25, ticks / 2, ...landing, ticks - .25]) {
+    const u = dt < 1 ? base : later, tick = start + dt;
+    live.advance(u, tick);
+    const pose = live.player.playing();
+    assert.equal(pose.clip, clip, kind);
+    assert.ok(Math.abs(pose.time - (from + (to - from) * dt / ticks)) < 1e-5, kind + " / deployment " + dt);
+    if (clip === "Crab_Spawn") {
+      const [dust] = clipEmissions(u, pose, tick);
+      assert.ok(dust.mark.scaleTime && Math.abs(dust.sampleRate - length * 20 / ticks) < 1e-5);
+      assert.equal(dust.elapsed, pose.time);
+    }
+    if (kind === "daisy" || kind === "voidmite") {
+      const marks = clipEmissions(u, pose, tick);
+      const expected = kind === "voidmite" ? ["voidmite/hatch"] : dt < 18.85
+        ? ["daisy/spawn"] : ["daisy/spawn", "daisy/ready_flash", "ivern/spawn"];
+      assert.deepEqual(marks.map(e => e.mark.system), expected);
+      for (const event of marks) {
+        const offset = (event.mark.frame ?? 0) * ticks / 40;
+        assert(event.mark.scaleTime);
+        assert.ok(Math.abs(event.born - start - offset) < 1e-5);
+        assert.ok(Math.abs(event.elapsed - (dt - offset) * 40 / ticks / 30) < 1e-5);
+        if (event.mark.finish) assert.ok(Math.abs(event.sampleRate - 40 / 30 * 20 / ticks) < 1e-5);
+      }
+    }
+    if (kind === "scarecrow") {
+      const [soul] = clipEmissions(u, pose, tick);
+      assert.equal(soul.mark.system, "fiddlesticks/respawn_soul");
+      assert.equal(soul.born, start);
+      assert(soul.mark.scaleTime && Math.abs(soul.elapsed - dt / 20 * 2.15) < 1e-5);
     }
   }
-  live.advance({ ...base, activity: "March", since: readyTick }, readyTick);
-  assert.equal(live.view()[0], "Run1");
+  const seek = await rig(base), tick = start + ticks - .25;
+  restoreMotion({ keys: [[start, base], [start + 1, later]] }, later, tick, seek.p, seek.seq, seek.sample);
+  seek.advance(later, tick);
+  compare(kind + " / fitted deployment", live, seek);
+  if (cut) {
+    // The outgoing pose must stop at the cut, even if the render skips readiness.
+    const ready = start + ticks, idle = { ...later, activity: "Idle", since: ready };
+    live.advance(idle, ready + .25);
+    assert.equal(live.player.playing().clip, live.p.idle, kind);
+    const outgoing = live.player.actions.get(clip);
+    if (outgoing.getEffectiveWeight() > 0) assert.ok(Math.abs(outgoing.time - to) < 1e-5, kind);
+    const replay = await rig(base);
+    restoreMotion({ keys: [[start, base], [start + 1, later], [ready, idle]] },
+      idle, ready + .25, replay.p, replay.seq, replay.sample);
+    replay.advance(idle, ready + .25);
+    compare(kind + " / deployment exit", live, replay);
+  }
+}
+
+// Readiness releases gameplay, not the pose. Compare a first-step exit
+// against an idle opening that can reach late, frame-bound effects.
+for (const [kind, clip] of Object.entries(fitted.interruptible)) {
+  const start = 5, ready = start + (rules[kind].deploy_time ?? 1) * 20;
+  const base = { ...unit(kind), activity: "Deploying", deployStart: start, since: start, readyTick: ready };
+  const waiting = { ...base, activity: "Idle", since: ready, hidden: kind === "twitch" };
+  const live = await rig(base);
+  const length = live.player.actions.get(clip).getClip().duration;
+  assert(length > (ready - start) / 20, kind);
+  if (kind.startsWith("kayn")) assert(![...live.player.actions.keys()].some(name => name.startsWith("Deploy_")));
+  const end = start + length * 20;
+  for (const tick of [start, start + 1, ready - .25, ready, ready + .5, end - .25]) {
+    live.advance(tick < ready ? base : waiting, tick);
+    const pose = live.player.playing();
+    assert.equal(pose.clip, clip, kind);
+    assert(Math.abs(pose.time - (tick - start) / 20) < 1e-5, kind + " / unscaled " + tick);
+  }
+  const seek = await rig(base);
+  restoreMotion({ keys: [[start, base], [ready, waiting]] }, waiting, end - .25, seek.p, seek.seq, seek.sample);
+  seek.advance(waiting, end - .25);
+  compare(kind + " / still waiting", live, seek);
+  live.advance(waiting, end + .5);
+  assert.deepEqual(live.view(), [waiting.hidden ? "Idle_Stealth" : live.p.idle, .025], kind);
+  const moving = { ...base, activity: "March", since: ready };
+  const run = await rig(base);
+  run.advance(base, ready - .25);
+  run.advance(moving, ready);
+  assert.notEqual(run.player.playing().clip, clip, kind + " / walk immediately");
+  run.advance({ ...waiting, since: ready + 3 }, ready + 3);
+  assert.notEqual(run.player.playing().clip, clip, kind + " / never resume");
+  if (kind === "kayn") {
+    const combat = await rig(base, true);
+    combat.advance(base, ready - .5);
+    const attack = { role: "attack", cycle: 1, segment: 0, start: ready, release: ready + 5, end: ready + 20 };
+    combat.advance({ ...waiting, activity: "Windup", attack }, ready);
+    assert.equal(combat.player.playing().clip, "Attack1");
+    const castStart = ready + 2;
+    combat.advance({ ...waiting, skill: "kayn.reaping-slash", activity: "Channeling",
+      since: castStart, castStart, castEnd: castStart + 20 }, castStart);
+    assert.equal(combat.player.playing().clip, "Spell1_Dash");
+  }
+  if (kind === "aurelionsol" || kind === "sett") {
+    const check = await rig(base);
+    for (const [dt, n] of kind === "sett" ? [[33, 0], [34, 1]] : [[31, 0], [32, 1], [40, 2]]) {
+      check.advance(waiting, start + dt);
+      const marks = clipEmissions(waiting, check.player.playing(), start + dt);
+      assert.equal(marks.length, n, kind + " / particle marker " + dt);
+      assert(marks.every(e => e.mark.finish && e.mark.fullEmission));
+    }
+  }
+}
+
+// A finite cutoff makes a bound quad disappear, even when set in the future.
+// Interrupt before the first visible flash. Its own two-second lifetime wins.
+{
+  const flash = { name: "sett/gleam", start: 34, sampleAge: .05, persistent: true, seen: false,
+    animation: { lastTick: 35, finish: "natural" }, scale: .4, dimensions: {}, calibratedScale: .4 };
+  const scene = { instances: new Map([["flash", flash]]), tracks: new Map() };
+  const sample = tick => sampleInstances(scene, { tick, frame: {}, units: new Map() });
+  sample(37);
+  assert.equal(flash.cutoff, undefined);
+  assert(Math.abs(flash.sampleAge - .15) < 1e-5 && scene.instances.has("flash"));
+  sample(75);
+  assert(!scene.instances.has("flash"));
+}
+
+// The hand-placed cards count backwards from readiness on the regular idle.
+// Two short loops wrap during the first step. Height is independent of clip time.
+for (const kind of [
+  "anivia", "ashe", "darius", "olaf", "pix", "sona", "tryndamere", "blitzcrank",
+  "corki", "graves", "hecarim", "jayce", "lulu", "malphite", "malzahar", "nocturne", "ziggs",
+  "olaf_single", "pix_single", "anivia_egg",
+]) {
+  const start = 5, readyTick = start + 20;
+  const base = { ...unit(kind), activity: "Deploying", deployStart: start, since: start, readyTick };
+  const later = { ...base, since: start + 1 };
+  const live = await rig(base);
+  const idle = live.p.idle, length = live.player.actions.get(idle).getClip().duration;
+  assert.equal(live.p.deploy, idle, kind);
+  assert.deepEqual([0, 3, 6, 19].map(t => placementLift(base, start + t)), [80, 40, 0, 0]);
+  let height = Infinity;
+  for (const dt of [0, .5, 1, 2.75, 5.75, 6, 7, 15, 19.75]) {
+    const tick = start + dt, u = dt < 1 ? base : later;
+    live.advance(u, tick);
+    const pose = live.player.playing();
+    const expected = length ? (length * Math.ceil(1 / length) - 1 + dt / 20) % length : 0;
+    assert.equal(pose.clip, idle, kind);
+    assert.ok(Math.abs(pose.time - expected) < 1e-5, kind + " / idle tail " + dt);
+    const lift = placementLift(u, tick);
+    assert.ok(dt < 6 ? lift > 0 && lift < height : lift === 0, kind);
+    height = lift;
+    if (dt === 2.75 || dt === 15) {
+      const seek = await rig(base);
+      restoreMotion({ keys: [[start, base], [start + 1, later]] }, u, tick, seek.p, seek.seq, seek.sample);
+      seek.advance(u, tick);
+      compare(kind + " / placement seek " + dt, live, seek);
+    }
+  }
+  live.advance({ ...base, activity: "Idle", since: readyTick }, readyTick);
+  assert.deepEqual(live.view(), [idle, 0], kind);
+}
+// In-place rebirth and arriving companions must never gain a second drop.
+for (const [kind, delay] of [["anivia", 0], ["anivia_egg", 1], ["pix", 0], ["pix_single", 0]]) {
+  const u = { ...unit(kind), deployStart: 5, readyTick: 5 + delay };
+  assert.equal(placementLift(u, 5), 0, kind);
+  assert.ok(!motionFor(u, profileFor(u), 5).tail, kind);
+}
+for (const kind of ["voidfish", "voidfish_ranged_single", "demacian_standard", "jack_in_the_box",
+  "melee_minion", "ranged_minion", "siege_minion", "super_minion", "voidfish_ranged",
+  "voidfish_ranged_army", "gold_ward", "ekko"]) {
+  const u = { ...unit(kind), activity: "Deploying", readyTick: 20 };
+  assert.equal(placementLift(u, 0), 0, kind);
+  assert.ok(!motionFor(u, profileFor(u), 0).tail, kind);
+}
+
+// The host lock contains a complete 1x deployment followed by ordinary idle.
+// Up and Spawn leave less than one simulation step for the blend before ready.
+for (const [kind, clip, frames] of [
+  ["gold_ward", "sightward_base_idlein", 12], ["queen_nest", "reksaitunnel_spawn", 15],
+  ["ekko", "Idle_In", 25], ["garen", "Respawn_Base", 28], ["thorn_spitter", "Up", 29],
+  ["void_gate", "Spawn", 50], ["reksai", "Spell2_Knockup", 26], ["pillar_of_ice", "Rise", 11],
+]) {
+  const start = 21, readyTick = start + (rules[kind].deploy_time ?? 1) * 20;
+  assert.equal(readyTick, start + (kind === "void_gate" ? 34 : 20));
+  const base = { ...unit(kind), activity: "Deploying", deployStart: start, since: start, readyTick };
+  const later = { ...base, since: kind === "reksai" ? 5 : start + 1 };
+  const live = await rig(base);
+  const cut = start + frames / 30 * 20;
+  const keys = [[start, base], [start + 1, later]];
+  async function compareSeek(tick, u) {
+    const seek = await rig(base);
+    restoreMotion({ keys }, u, tick, seek.p, seek.seq, seek.sample);
+    seek.advance(u, tick);
+    compare(kind + " / deploy seek " + tick, live, seek);
+  }
+  const boundary = Number.isInteger(cut) ? [cut] : [];
+  for (const tick of [start, start + 1, start + 5, cut - .1, ...boundary, cut + .25, readyTick - .25]) {
+    live.advance(tick === start ? base : later, tick);
+    const pose = live.player.playing(true);
+    const idle = tick >= cut;
+    assert.equal(pose.clip, idle ? live.p.idle : clip, kind);
+    const seconds = pose.clipDuration ? (tick - (idle ? cut : start)) / 20 % pose.clipDuration : 0;
+    assert.ok(Math.abs(pose.time - seconds) < 1e-5, kind + " / " + tick);
+    if (tick === cut + .25) {
+      if (kind === "ekko") {
+        assert.deepEqual([pose.blendSource, pose.blendTicks, pose.weight], ["native", 0, 1]);
+      } else {
+        assert.ok(pose.weight > 0 && pose.weight < 1 && pose.outgoing.some(o => o.clip === clip), kind);
+      }
+      await compareSeek(tick, later);
+    }
+    if (tick === start + 5) await compareSeek(tick, later);
+    if (kind === "reksai" && tick === readyTick - .25) assert.equal(pose.weight, 1);
+  }
+  const march = ["garen", "ekko", "reksai"].includes(kind);
+  const ready = { ...base, activity: march ? "March" : "Idle", since: readyTick,
+    bodyAction: kind === "void_gate" ? ["summon", readyTick, 1] : undefined };
+  keys.push([readyTick, ready]);
+  live.advance(ready, readyTick);
+  if (kind === "reksai") assert.equal(live.view()[0], "Run1");
+  if (kind === "void_gate") assert.deepEqual(live.view(), ["Spit", 0]);
+  if (!march) {
+    const body = live.player.current;
+    assert.equal(body.getClip().name, live.p.idle);
+    if (body.getClip().duration) assert.ok(Math.abs(body.time - (readyTick - cut) / 20) < 1e-5, kind);
+  }
+  await compareSeek(readyTick, ready);
+  live.advance(ready, readyTick + .5);
+  await compareSeek(readyTick + .5, ready);
+  const sparse = await rig(base);
+  sparse.advance(later, start + 5);
+  sparse.advance(ready, readyTick + .5);
+  compare(kind + " / skipped idle", live, sparse);
 }
 
 // The host owns all three phases. Only the attack after a full wake

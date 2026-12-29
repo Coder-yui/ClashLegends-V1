@@ -1,7 +1,6 @@
 import type { EffectPath } from "../battle/frame";
 import { ticksPerSecond } from "../battle/time.ts";
 import type { FlightPath } from "../effects/particles/index";
-import type { Motion } from "../motion/timing.ts";
 
 export const clawBones = ["L_Buffbone_Glb_Hand_Loc", "R_Buffbone_Glb_Hand_Loc"];
 // Skin0 calls the cyan ally variant "green". The tunnel mesh is shared.
@@ -11,13 +10,6 @@ export const nestTeamGlow = ["queen_nest/team_green", "queen_nest/team_red"];
 export const nestGlowMount = { bone: "Root", useModelRotation: true };
 // Both forms use only the sustained hand emitters of Skin0 Q_cas_frenzy.
 export const frenzyClaws = new Set(["Bright_glow", "Dark_Spark", "Dark_Swirl"]);
-
-// Keep the native W clock independent of the deployment lock. The loaded
-// clip's actual end starts the idle pose, including on a replay seek.
-export function burrowEmergence(clip: string, start: number, end: number): Motion {
-  return { clip, key: "deploy:0", start, end,
-    playback: { tick: start, seconds: 0, secondsPerTick: 1 / ticksPerSecond } };
-}
 
 // Use the host's sampled curve for the moving source and all earlier
 // particle births. A late first frame must not pile the trail up at the tip.

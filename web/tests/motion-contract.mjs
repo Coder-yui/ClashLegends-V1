@@ -4,7 +4,9 @@ import { readFileSync, writeFileSync } from "node:fs";
 import { modelProfiles, profileFor, sharedBody, castPack, clipTime, motionFor, MotionSequence } from "../src/motion/index.ts";
 import { phaseMotion } from "../src/motion/timing.ts";
 import { restoreMotion } from "../src/motion/history.ts";
+import { ticksAt, ticksPerSecond } from "../src/battle/time.ts";
 import catalog from "../../content/catalog.json" with { type: "json" };
+import deployments from "../../content/deployment_frames.json" with { type: "json" };
 import rules from "../../content/battle_rules.json" with { type: "json" };
 import nodes from "../../content/attack_nodes.json" with { type: "json" };
 import timings from "../../content/attack_timing.json" with { type: "json" };
@@ -19,8 +21,65 @@ function lengths(file) {
   }
   return files.get(file);
 }
+// Only a dedicated birth effect can replace the ordinary idle placement.
+// Formations inherit the entrance of each member, not the card's name.
+const birthEffects = new Set([
+  "demacian_standard", "jack_in_the_box", "melee_minion", "ranged_minion",
+  "siege_minion", "super_minion", "voidfish_ranged", "voidfish_ranged_army",
+  "voidfish", "voidfish_ranged_single",
+]);
+function checkDeployment(kind, team) {
+  const seconds = rules[kind].deploy_time ?? 1, start = 5;
+  const u = { kind, team, activity: "Deploying", controls: [], since: start + 1,
+    deployStart: start, readyTick: start + ticksAt(seconds) };
+  const p = profileFor(u);
+  assert.ok(p, kind);
+  const m = motionFor(u, p, start + 1);
+  const length = lengths(sharedBody(p.asset)).get(m.clip);
+  const label = kind + "/" + team + "/" + m.clip;
+  if (kind === "anivia_egg") assert.equal(length, 0, label);
+  else assert.ok(length > 0, label);
+  if (birthEffects.has(kind)) {
+    assert.equal(m.clip, p.idle, label);
+    assert.ok(!m.tail, label);
+    return;
+  }
+  assert.equal(m.start, start, label + " restarted at the activity change");
+  if (m.clip === p.idle) {
+    assert.ok(m.tail, label + " needs idle placement or a verified birth effect");
+    assert.equal(m.end, u.readyTick, label);
+    return;
+  }
+  if (p.roles?.deploy?.length > 1) {
+    assert.equal(kind, "pantheon", label + " review each deployment stage");
+    assert.deepEqual(p.roles.deploy, ["Spell4_Hit", "Spell4_Hit_ToIdle"]);
+    assert.deepEqual(p.timing.deploy_durations, [.3, 1.2]);
+    assert.equal(seconds, 1.5);
+    return;
+  }
+  const cut = deployments.cuts[kind], native = deployments.interruptible[kind];
+  assert.equal(m.end, u.readyTick, label);
+  if (cut) {
+    assert.deepEqual([m.clip, m.clipStart, m.clipEnd],
+      [cut.clip, cut.startFrame / deployments.fps, cut.endFrame / deployments.fps], label);
+    return;
+  }
+  assert.ok(m.clipStart === undefined && m.clipEnd === undefined, label + " unreviewed cut");
+  // Allow float32 key rounding at equality, including the exact 2x boundary.
+  if (native || length < seconds - 1e-5) {
+    if (native) assert.equal(m.clip, native, label);
+    assert.equal(m.playback?.secondsPerTick, 1 / ticksPerSecond, label + " must play at 1x");
+    const sequence = new MotionSequence(p, clip => lengths(sharedBody(p.asset)).get(clip));
+    const last = sequence.resolve(m, u.readyTick - 1e-4);
+    assert.equal(last.clip, native ?? p.idle, label + " wrong handoff before readiness");
+    return;
+  }
+  if (length >= 2 * seconds - 1e-5)
+    assert.ok(deployments.approved[kind], label + " requires a deployment decision at or above 2x");
+  assert.ok(Math.abs(clipTime(m, start + 1, length) - length / ticksAt(seconds)) < 1e-5, label);
+}
 const skills = new Map();
-const counts = { cards: 0, skills: 0, formations: 0, spells: 0, profiles: 0,
+const counts = { cards: 0, deployments: 0, skills: 0, formations: 0, spells: 0, profiles: 0,
   attackRoles: 0, actionSequences: 0, castBindings: 0, markedCasts: 0 };
 for (const card of catalog.cards) {
   counts.cards++;
@@ -32,9 +91,34 @@ for (const card of catalog.cards) {
     skills.set(spec.id, { card, spec, bindings: [] });
   }
   if (card.type === "spell") { counts.spells++; continue; }
+  counts.deployments++;
   if (rule.spawn_plan) counts.formations++;
-  for (const kind of rule.spawn_plan?.members ?? [card.id]) {
-    for (const team of [0, 1]) assert.ok(profileFor({ kind, team }), card.id + "/" + kind);
+  const bodies = new Set(rule.spawn_plan?.members ?? [card.id]);
+  for (const form of [rule.growth_melee_id, rule.growth_ranged_id, rule.deployment_upgrade_id])
+    if (form) bodies.add(form);
+  for (const kind of bodies) for (const team of [0, 1]) checkDeployment(kind, team);
+}
+// Direct placement uses the unit's own delay. A spell, death, or form
+// transition may supply a different one and is tested at that entry point.
+const cardIds = new Set(catalog.cards.map(c => c.id));
+const immediate = new Set(["imp", "nest_reksai", "enraged_reksai", "tibbers", "voidling", "fiddlesticks"]);
+for (const [kind, rule] of Object.entries(rules)) {
+  if (cardIds.has(kind) || rule.type !== "unit") continue;
+  assert.equal(rule.deploy_time === 0, immediate.has(kind), kind + " review the birth window");
+  for (const team of [0, 1]) {
+    if (!immediate.has(kind)) {
+      checkDeployment(kind, team);
+      continue;
+    }
+    // A shared rig must not leak a deployment pose, even from an old
+    // snapshot that labels an instant spawn as Deploying.
+    for (const activity of ["Idle", "Deploying"]) {
+      const u = { kind, team, activity, controls: [], since: 5, deployStart: 5, readyTick: 5 };
+      const p = profileFor(u);
+      const m = motionFor(u, p, 5);
+      assert.equal(m.key, "idle", kind);
+      assert.equal(m.clip, p.idle, kind);
+    }
   }
 }
 assert.deepEqual(Object.keys(timings).sort(), Object.keys(nodes.units).sort());
@@ -137,6 +221,27 @@ for (const p of modelProfiles) {
     }
     const duration = lengths(sharedBody(p.asset)).get(cast.clip) ?? lengths(castPack(p, skill)).get(cast.clip);
     assert.ok(duration > 0, skill);
+    if (skill === "anivia.glacial-storm") {
+      const spec = skills.get(skill).spec;
+      const start = 24, end = start + ticksAt(spec.cast_duration);
+      assert.equal(spec.cast_duration, 1);
+      assert.equal(spec.impact_delay, 0);
+      // One linear pass over the entire Spell4 clip. The source castFrame
+      // must not split this instant area spell into windup and recovery.
+      assert.equal(cast.marker, undefined);
+      const u = { kind: "anivia", team: 0, controls: [], since: start, skill, castStart: start, castEnd: end,
+        impactTick: start, activity: "Casting", visual: { castAction: cast.action } };
+      const seq = new MotionSequence(p, clip => clip === cast.clip ? duration : lengths(p.asset).get(clip));
+      for (const dt of [0, 1, 5, 10, 23.78 / 30 / duration * ticksPerSecond, 16, 19, 19.75]) {
+        const tick = start + dt;
+        const m = seq.resolve(motionFor(u, p, tick), tick);
+        assert.equal(m.clip, "Spell4");
+        assert.ok(Math.abs(clipTime(m, tick, duration) - duration * dt / (end - start)) < 1e-6, "Spell4 speed " + dt);
+        assert.equal(clipTime(m, end, duration), duration);
+      }
+      const next = motionFor({ ...u, activity: "Idle", since: end }, p, end);
+      assert.equal(seq.resolve(next, end).clip, p.idle);
+    }
     if (cast.marker === undefined) continue;
     counts.markedCasts++;
     assert.ok(cast.marker >= 0 && cast.marker <= duration + .001, skill);

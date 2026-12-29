@@ -8,16 +8,17 @@ from pathlib import Path
 import subprocess
 import tempfile
 
-from source_glb import Model, pack_tracks
+from source_glb import Model, copy_tracks, pack_tracks
 
 ROOT = Path(__file__).resolve().parents[1]
 DEST = ROOT / "web/public/media/models"
+DEPLOYMENT = json.loads((ROOT / "content/deployment_frames.json").read_text())
+IDLE_PLACEMENTS = set(json.loads((ROOT / "web/src/motion/idle-placements.json").read_text()))
 GNAR_GRAPH = ROOT / "web/src/gnar-animation-graph.json"
 PACK = ROOT / "web/node_modules/.bin/gltfpack"
 # Both Wallop clips reach the ground at 0.6 s at native speed (18/30).
 CAST_MARKERS = {
     "gnar.rage-burst": 0.6, "pantheon.comet-spear": 0.25,
-    # Spell4 follows the parent spell's castFrame, not its missile's movement clock.
     "corki.missile-barrage": 5.17 / 30, "sona.crescendo": 8.5 / 30,
 }
 
@@ -172,6 +173,17 @@ def skill_owner(key, skills, role, action=False):
 
 def profile(key, form, options):
     anim = form["visual_animations"]
+    if clip := DEPLOYMENT["interruptible"].get(key):
+        anim = dict(anim, deploy=clip)
+    elif form["asset"] == key and (cut := DEPLOYMENT["cuts"].get(key)):
+        # Sample the original take. Discard the prepared scene's legacy cut.
+        fps = DEPLOYMENT["fps"]
+        anim = dict(anim, deploy=cut["clip"], deploy_clip_ranges=[
+            [cut["startFrame"] / fps, cut["endFrame"] / fps]
+        ])
+    elif key in IDLE_PLACEMENTS and (form["asset"] == key or key == "olaf_single"):
+        # Use the regular idle in battle. Former deploy-only cuts stay in review.
+        anim = dict(anim, deploy=anim["idle"])
     if key == "pantheon":
         anim = pantheon_animations(anim)
     skills = [
@@ -372,7 +384,7 @@ def profile(key, form, options):
         "attack_hit_duration",
         "attack_stance_duration",
         "deploy_durations",
-        "deploy_clip_ratio",
+        "deploy_clip_ranges",
     ):
         if field in anim:
             result.setdefault("timing", {})[field] = anim[field]
@@ -417,6 +429,22 @@ def split_gnar_rock(model):
         **primitive, "material": model.add("materials", material), "indices": index_accessor(rock_faces),
     })
 
+def restore_kayn_entrance(model, tmp):
+    # The prepared base rig only includes the one-second bake. Use the same
+    # full Skin0 take and skeleton conversion as the animation browser.
+    from import_review_animations import native_sources, convert_missing, bind_native
+    from lol_client import WAD_ROOT
+    clip = DEPLOYMENT["interruptible"]["kayn"]
+    if any(a["name"] == clip for a in model.doc["animations"]):
+        return
+    wad = WAD_ROOT / "Champions/Kayn.wad.client"
+    files, skeleton = native_sources(wad, "kayn", 0, tmp)
+    path, = [path for path, slots in files.items() if clip in slots]
+    native = convert_missing(wad, tmp, skeleton, {path: clip})
+    bind_native(native, model)
+    copy_tracks(native, {clip}, model)
+
+
 def build(folder):
     forms = json.loads((folder / "profiles.json").read_text())
     rules = json.loads((ROOT / "content/battle_rules.json").read_text())
@@ -453,6 +481,8 @@ def build(folder):
             # tracks and the complete skeleton. Package locomotion on one rig.
             source = "aatrox-alt" if asset == "aatrox" else asset
             model = Model(folder / (source + ".glb"))
+            if asset == "kayn":
+                restore_kayn_entrance(model, tmp)
             if asset in ("gnar", "gnar-alt"):
                 # The Godot view raises the entire rig above the native floor.
                 rig = next(node for node in model.doc["nodes"] if node.get("name") == "Model")

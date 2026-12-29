@@ -254,6 +254,7 @@ console.log(mobile, "mobile profiles stop directly, including interrupted starts
 // The original entrance clips stay available for inspection without shipping
 // them to either team's battle. Role-specific deploy and sheathe clips remain.
 for (const [asset, ...names] of [
+  ["hecarim", "Hecarim_Idle3_anm"], ["tryndamere", "DeployIdle"],
   ["belveth", "Idle_Ult_In_anm"], ["gnar", "Idle1_In2"], ["gnar-alt", "Idle1_In"],
   ["gwen", "Attack1_To_Idle", "Attack2_To_Idle", "Attack3_To_Idle"],
   ["jax", "Idle_In", "Attack1_To_Idle", "Attack2_To_Idle"], ["kayle", "Idle_In"], ["kayle_ranged", "Kayle_IdleInPassive_anm"],

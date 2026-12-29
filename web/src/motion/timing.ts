@@ -8,12 +8,12 @@ export interface Motion {
   segment?: number;
   released?: boolean;
   playback?: { tick: number; seconds: number; secondsPerTick: number };
+  idleAfter?: string;
   tail?: boolean;
   empowered?: boolean;
   recovery?: NonNullable<Unit["attack"]>["recovery"];
   phaseTick?: number;
   progress?: number;
-  clipRatio?: number;
   // The hit and follow-through each occupy part of one released swing.
   recoveryClip?: { release: number; end: number; from: number; to: number };
   clip: string;
@@ -91,10 +91,7 @@ export function recoveryProgress(motion: Pick<Motion, "recovery" | "release" | "
 }
 
 export function clipTime(motion: Motion, tick: number, duration: number) {
-  duration = Math.min(
-    duration * (motion.clipRatio ?? 1),
-    motion.clipEnd ?? duration,
-  );
+  duration = Math.min(duration, motion.clipEnd ?? duration);
   if (duration <= 0) return 0;
   if (motion.recoveryClip) {
     const { from, to, release, end } = motion.recoveryClip;
@@ -121,9 +118,14 @@ export function clipTime(motion: Motion, tick: number, duration: number) {
     const tail = recoveryProgress(motion, tick);
     return marker + tail * (duration - marker);
   }
-  const from = motion.tail
-    ? Math.max(0, duration - (motion.end - motion.start) / ticksPerSecond)
-    : Math.min(motion.clipStart ?? 0, duration);
+  if (motion.tail) {
+    // Count back from readiness at 1x. A short idle borrows the end of
+    // the preceding cycle instead of stretching to fill the deployment.
+    const left = (motion.end - Math.max(tick, motion.start)) / ticksPerSecond;
+    if (left <= 0) return duration;
+    return (duration - left % duration) % duration;
+  }
+  const from = Math.min(motion.clipStart ?? 0, duration);
   return (
     from +
     (duration - from) *

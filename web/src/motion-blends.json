@@ -1049,7 +1049,6 @@
         "Death",
         [
           "Death",
-          "Hecarim_Idle3_anm",
           "Hecarim_Spell1_anm",
           "Hecarim_Spell2_anm",
           "Hecarim_idle1_anm",
@@ -1873,7 +1872,7 @@
           "Attack2",
           "Attack3",
           "Death",
-          "Deploy_Assassin",
+          "Idle1_In_Assassin",
           "Kayn_Idle1_Assassin_anm",
           "Run_Assassin"
         ]
@@ -1908,7 +1907,7 @@
       ],
       [
         0.1,
-        "Deploy_Assassin",
+        "Idle1_In_Assassin",
         [
           "Spell1_Exit_To_Run"
         ]
@@ -1976,7 +1975,7 @@
           "Attack2",
           "Attack3",
           "Death",
-          "Deploy_Slayer",
+          "Idle1_In_Slayer",
           "Idle1_Slayer",
           "Run_Slayer",
           "Spell2_Slayer_Run"
@@ -2012,7 +2011,7 @@
       ],
       [
         0.1,
-        "Deploy_Slayer",
+        "Idle1_In_Slayer",
         [
           "Spell1_Exit_To_Run"
         ]
@@ -2362,7 +2361,6 @@
           "Attack3",
           "Death",
           "Idle1",
-          "Idle4",
           "Run"
         ]
       ]
@@ -4605,7 +4603,6 @@
         "Death",
         [
           "Death",
-          "DeployIdle",
           "HeldAttack1",
           "HeldAttack2",
           "HeldCrit",

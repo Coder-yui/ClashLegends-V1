@@ -5,6 +5,7 @@ import { gateExit, voidBirthGrowth, voidImpact } from "../bindings/void-spawn";
 import { reusesRig, rigFor } from "../motion/rig.ts";
 import { restoreMotion, type MotionHistory } from "../motion/history";
 import { walking } from "../motion/locomotion";
+import { idlePlacements, placementLift } from "../motion/deployment";
 import { visibleSkill } from "../bindings/loadout";
 import type { EffectModels, TrailPose } from "../effects/frame";
 import { animationClipEffects, clipEmissions, type ClipEmission } from "../effects/bindings/animation-effects";
@@ -283,9 +284,10 @@ export class BattleModels {
       ? gateExit(gate, u.visual?.voidBirthOrigin ?? u, first, actor.root.scale.x,
         (tick - u.deployStart) / (u.readyTick - u.deployStart)) : undefined;
     const facing = exit?.facing ?? u.facing;
+    const lift = placementLift(u, tick);
     actor.root.position.set(
       sign * ((exit ?? u).x - width / 2),
-      actor.elevation,
+      actor.elevation + lift,
       sign * ((exit ?? u).y - height / 2),
     );
     actor.root.rotation.y =
@@ -295,6 +297,7 @@ export class BattleModels {
           : 0
         : Math.atan2(sign * facing.x, sign * facing.y)) +
       (actor.profile.yaw ?? 0);
+    return lift;
   }
 
   bodyCenter(id: number, map: Frame["map"]) {
@@ -473,7 +476,9 @@ export class BattleModels {
         }, (input, motion, at) => {
           // Inspect the scalar clip clock only. Never replay commands, sounds
           // or a second full skeleton for the outgoing emitter's last step.
-          if (at < frame.tick - 2 * ticksPerSecond || input.controls.includes("Stasis")) return;
+          // A star born during Respawn can still be drawn four seconds later.
+          const historySeconds = profile.asset === "aurelionsol" ? 4 : 2;
+          if (at < frame.tick - historySeconds * ticksPerSecond || input.controls.includes("Stasis")) return;
           const clip = actor.actions.get(motion.clip)?.getClip();
           if (!clip) return;
           const pose = { profileAsset: profile.asset, clip: clip.name, motionKey: motion.key,
@@ -648,6 +653,7 @@ export class BattleModels {
   private placeBodies(frame: Frame, deployed: Unit[], tick: number, deathTick: number) {
     const { width, height, projection } = frame.map;
     const visible = new Set<number>();
+    const vertical = Math.sqrt(1 - projection ** 2) / projection;
     this.restoreBodies(frame, tick);
     for (const live of deployed) {
       const pose = live.frozenPose;
@@ -658,7 +664,7 @@ export class BattleModels {
       if (this.pendingMotion[u.id]) continue;
       const actor = this.actorFor(u.id, profile, u.skill ?? visibleSkill(live));
       if (!actor) continue;
-      this.place(actor, u, frame, poseTick);
+      const lift = this.place(actor, u, frame, poseTick);
       if (u.kind === "sun_disc")
         actor.placeRuin(
           !!frame.ruinedTowers?.some((r) => r.x === u.x && r.y === u.y),
@@ -672,7 +678,7 @@ export class BattleModels {
       }
       actor.lastUnit = u;
       visible.add(u.id);
-      this.bars.set(u.id, actor.head(u, projection));
+      this.bars.set(u.id, actor.head(u, projection) + lift * vertical);
     }
 
     const falling = new Set<number>();
@@ -881,6 +887,9 @@ export class BattleModels {
         actor.death !== undefined &&
         (deathTick < actor.death + death.ticks || !!actor.profile.intro)
       ) {
+        // A unit killed during placement must not hang at the last live height.
+        if (actor.lastUnit && idlePlacements.has(actor.lastUnit.kind))
+          actor.root.position.y = actor.elevation + placementLift(actor.lastUnit, deathTick);
         actor.sample(
           {
             key: "death",

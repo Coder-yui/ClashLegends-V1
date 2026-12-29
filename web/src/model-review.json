@@ -272,7 +272,8 @@
       "hecarim-spirit-of-dread"
     ],
     "review": [
-      "7cbc08e748988897be5893ff"
+      "7cbc08e748988897be5893ff",
+      "f1b65b28095fabc39b6793d5"
     ],
     "aliases": {}
   },
@@ -420,8 +421,8 @@
       "kayn-reaping-slash"
     ],
     "review": [
-      "2345979a406ba82f2f8cb836",
-      "86b311ddd605747854789632"
+      "3e84d3f4f04f3491e598defe",
+      "7a04dcd97818258a250a55a1"
     ],
     "aliases": {
       "Spell3": "Attack2",
@@ -434,7 +435,7 @@
       "kayn-reaping-slash"
     ],
     "review": [
-      "73120ec7c1d214454e598555",
+      "9a630729b91aa9f30f41c165",
       "86b311ddd605747854789632"
     ],
     "aliases": {
@@ -448,7 +449,7 @@
       "kayn_slayer-reaping-slash"
     ],
     "review": [
-      "13dcf8b07a3019e3a872bbb7",
+      "dd4a77ceffe658277836c23d",
       "86b311ddd605747854789632"
     ],
     "aliases": {
@@ -585,7 +586,7 @@
       "olaf-ragnarok"
     ],
     "review": [
-      "b7af05d3400f2f3ea72d29f1"
+      "65e23c6f975a1b6a32edc2de"
     ],
     "aliases": {}
   },
@@ -965,7 +966,8 @@
   "tryndamere": {
     "packs": [],
     "review": [
-      "1cb861438d6120329b324789"
+      "1cb861438d6120329b324789",
+      "6ba855d70c2bb7fae0a9f6b6"
     ],
     "aliases": {}
   },

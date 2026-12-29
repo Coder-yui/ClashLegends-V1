@@ -1,4 +1,4 @@
-import { ticksPerSecond } from "../battle/time.ts";
+import { deploymentContinues, deploymentMotion, interruptibleDeployments, nativeDeployment } from "./deployment.ts";
 import type { Unit } from "../battle/frame.ts";
 import { type ModelProfile, attackClipMarker, nativeAttacks } from "./profiles.ts";
 import { type Motion } from "./timing.ts";
@@ -12,7 +12,10 @@ export function motionFor(
   tick: number,
   endedAt?: number,
 ): Motion {
-  const goal = selectMotion(u, profile, tick, endedAt);
+  let goal = selectMotion(u, profile, tick, endedAt);
+  if ((goal.key === "idle" || goal.key === "stealth_idle") && endedAt === undefined && profile.deploy &&
+      interruptibleDeployments.has(u.kind) && deploymentContinues(u, tick))
+    goal = { ...nativeDeployment(profile.deploy, u.deployStart!), idleAfter: goal.clip };
   if (u.rateSince !== undefined && goal.rate !== undefined) goal.rateSince = u.rateSince;
   if (u.bodyAction) goal.bodyAction = u.bodyAction;
   return goal;
@@ -49,22 +52,10 @@ function selectMotion(u: Unit, profile: ModelProfile, tick: number, endedAt?: nu
   }
   if (profile.channel && u.activity === "Channeling")
     return { clip: profile.channel, key: "channel:" + u.since, start: u.since };
-  if (
-    profile.deploy &&
-    (u.deployStart ?? u.since) > (u.visual?.poseStop ?? -1) &&
-    (u.activity === "Deploying" || tick < (u.readyTick ?? 0))
-  )
-    return {
-      clip: profile.deploy,
-      key: "deploy",
-      start: u.kind === "sun_disc" ? u.deployStart ?? u.since : u.since,
-      end: profile.deploy === profile.idle && !profile.deployTail ? undefined : u.readyTick,
-      tail: profile.deployTail,
-      // The preview GLB samples the native particle's rise in real seconds.
-      playback: u.kind === "pillar_of_ice"
-        ? { tick: u.deployStart ?? u.since, seconds: 0, secondsPerTick: 1 / ticksPerSecond }
-        : undefined,
-    };
+  if (!profile.roles) {
+    const deploy = deploymentMotion(u, profile, tick);
+    if (deploy) return deploy;
+  }
   if (profile.sleep && (u.activity === "Folding" || u.activity === "Dormant" || u.activity === "Waking")) {
     const { clip, ticks } = profile.sleep[u.activity];
     return { clip, key: u.activity + ":" + u.since, start: u.since,

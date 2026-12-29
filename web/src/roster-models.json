@@ -377,9 +377,6 @@
         "Spell1_2Idle>AurelionSol_Spell1_newtst_anm": 0.0,
         "Spell4>AurelionSol_Spell1_newtst_anm": 0.0
       },
-      "timing": {
-        "deploy_clip_ratio": 0.5
-      },
       "packs": {
         "aurelionsol.falling-star-the-skies-descend": [
           "AurelionSol_Spell4_base_anm",
@@ -477,7 +474,12 @@
           ]
         ],
         "attack_hit_duration": 1.35,
-        "deploy_clip_ratio": 0.5714285714285714
+        "deploy_clip_ranges": [
+          [
+            0.0,
+            6.0
+          ]
+        ]
       },
       "packs": {
         "azir.arise": [
@@ -612,6 +614,9 @@
         ],
         "move": [
           "Run"
+        ],
+        "deploy": [
+          "Idle1"
         ]
       },
       "actions": {
@@ -627,6 +632,7 @@
       },
       "casts": {},
       "air": false,
+      "deploy": "Idle1",
       "packs": {
         "blitzcrank.power-fist": [
           "Spell3"
@@ -1251,6 +1257,9 @@
         ],
         "reload_move": [
           "ReloadMove"
+        ],
+        "deploy": [
+          "Idle1"
         ]
       },
       "actions": {
@@ -1270,6 +1279,7 @@
         }
       },
       "air": false,
+      "deploy": "Idle1",
       "hands": [
         "buffbone_cstm_weapona"
       ],
@@ -1511,6 +1521,14 @@
       "packFiles": {
         "gwen.snip-snip": "gwen-snip-snip",
         "gwen.hallowed-mist": "gwen-hallowed-mist"
+      },
+      "timing": {
+        "deploy_clip_ranges": [
+          [
+            3.3,
+            4.3
+          ]
+        ]
       }
     }
   ],
@@ -1540,7 +1558,7 @@
           "Death"
         ],
         "deploy": [
-          "Hecarim_Idle3_anm"
+          "Hecarim_idle1_anm"
         ],
         "idle": [
           "Hecarim_idle1_anm"
@@ -1595,15 +1613,7 @@
         }
       },
       "air": false,
-      "deploy": "Hecarim_Idle3_anm",
-      "clipBlends": {
-        "Hecarim_Idle3_anm>Hecarim_Spell1_anm": 2.4,
-        "Hecarim_Idle3_anm>Hecarim_idle1_anm": 2.4,
-        "Hecarim_Idle3_anm>Run": 2.4
-      },
-      "timing": {
-        "deploy_clip_ratio": 0.40000026702898683
-      },
+      "deploy": "Hecarim_idle1_anm",
       "packs": {
         "hecarim.spirit-of-dread": [
           "Hecarim_Spell2_anm"
@@ -1855,11 +1865,15 @@
         ],
         "move": [
           "Ranged_Run"
+        ],
+        "deploy": [
+          "jayce_ranged_idle1_anm"
         ]
       },
       "actions": {},
       "casts": {},
       "air": false,
+      "deploy": "jayce_ranged_idle1_anm",
       "hands": [
         "BUFFBONE_CSTM_WEAPON_1"
       ],
@@ -2331,7 +2345,7 @@
           "Death"
         ],
         "deploy": [
-          "Deploy_Base"
+          "Idle1_In2"
         ],
         "idle": [
           "Idle1_Base"
@@ -2365,7 +2379,7 @@
         }
       },
       "air": false,
-      "deploy": "Deploy_Base",
+      "deploy": "Idle1_In2",
       "transitions": {
         "Spell1_Circle>run": {
           "clip": "Spell1_Exit_To_Run"
@@ -2418,7 +2432,7 @@
           "Death"
         ],
         "deploy": [
-          "Deploy_Assassin"
+          "Idle1_In_Assassin"
         ],
         "idle": [
           "Kayn_Idle1_Assassin_anm"
@@ -2452,7 +2466,7 @@
         }
       },
       "air": false,
-      "deploy": "Deploy_Assassin",
+      "deploy": "Idle1_In_Assassin",
       "transitions": {
         "Spell1_Circle>run": {
           "clip": "Spell1_Exit_To_Run"
@@ -2471,6 +2485,14 @@
       },
       "packFiles": {
         "kayn.reaping-slash": "kayn-reaping-slash"
+      },
+      "timing": {
+        "deploy_clip_ranges": [
+          [
+            1.0,
+            2.0
+          ]
+        ]
       }
     }
   ],
@@ -2505,7 +2527,7 @@
           "Death"
         ],
         "deploy": [
-          "Deploy_Slayer"
+          "Idle1_In_Slayer"
         ],
         "idle": [
           "Idle1_Slayer"
@@ -2539,7 +2561,7 @@
         }
       },
       "air": false,
-      "deploy": "Deploy_Slayer",
+      "deploy": "Idle1_In_Slayer",
       "transitions": {
         "Spell1_Circle>run": {
           "clip": "Spell2_Slayer_Run"
@@ -2658,6 +2680,9 @@
         ],
         "move": [
           "Run"
+        ],
+        "deploy": [
+          "Idle1"
         ]
       },
       "actions": {
@@ -2674,6 +2699,7 @@
         }
       },
       "air": false,
+      "deploy": "Idle1",
       "packs": {
         "malphite.ground-slam": [
           "Spell3"
@@ -3052,7 +3078,7 @@
           "Death"
         ],
         "deploy": [
-          "Idle4"
+          "Idle1"
         ],
         "idle": [
           "Idle1"
@@ -3064,7 +3090,7 @@
       "actions": {},
       "casts": {},
       "air": false,
-      "deploy": "Idle4",
+      "deploy": "Idle1",
       "packs": {
         "olaf.ragnarok": [
           "Attack3"
@@ -3106,7 +3132,7 @@
           "Death"
         ],
         "deploy": [
-          "Idle4"
+          "Idle1"
         ],
         "idle": [
           "Idle1"
@@ -3118,7 +3144,7 @@
       "actions": {},
       "casts": {},
       "air": false,
-      "deploy": "Idle4",
+      "deploy": "Idle1",
       "packs": {
         "诸神黄昏": [
           "Attack3"
@@ -3800,7 +3826,13 @@
         }
       },
       "timing": {
-        "attack_stance_duration": 4.0
+        "attack_stance_duration": 4.0,
+        "deploy_clip_ranges": [
+          [
+            1.1333333333333333,
+            3.1333333333333333
+          ]
+        ]
       },
       "packs": {
         "samira.inferno-trigger": [
@@ -4057,9 +4089,6 @@
         "Respawn>Attack2_Start": 2.0,
         "Sett_Attack1_Passive_anm>Attack1_Passive_Into_Idle": 0.0,
         "Sett_Attack2_Passive_anm>Attack2_Passive_Into_Idle": 0.0
-      },
-      "timing": {
-        "deploy_clip_ratio": 0.16216216128560992
       },
       "packs": {
         "sett.haymaker": [
@@ -4588,7 +4617,7 @@
           "Death"
         ],
         "deploy": [
-          "DeployIdle"
+          "Idle1"
         ],
         "idle": [
           "Idle1"
@@ -4600,7 +4629,7 @@
       "actions": {},
       "casts": {},
       "air": false,
-      "deploy": "DeployIdle",
+      "deploy": "Idle1",
       "packs": {},
       "packFiles": {}
     }
@@ -4757,9 +4786,6 @@
         "Run_Stealth>Death": 0.0,
         "Run_Stealth>Run_Stealth": 0.0,
         "Spell4>Death": 0.0
-      },
-      "timing": {
-        "deploy_clip_ratio": 0.30303046066250344
       },
       "packs": {
         "twitch.spray-and-pray": [

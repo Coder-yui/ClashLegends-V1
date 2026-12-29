@@ -34,7 +34,7 @@ export interface ModelProfile {
     attack_clip_ranges?: [number, number][];
     attack_hit_clip_ranges?: [number, number][];
     attack_stance_duration?: number;
-    deploy_clip_ratio?: number;
+    deploy_clip_ranges?: [number, number][];
     deploy_durations?: number[];
   };
   followup?: {
@@ -50,7 +50,6 @@ export interface ModelProfile {
   yaw?: number;
   fixedFacing?: boolean;
   deploy?: string;
-  deployTail?: boolean;
   channel?: string;
   channelEnter?: string;
   sleep?: Record<"Folding" | "Dormant" | "Waking", ActionClip>;
@@ -95,7 +94,6 @@ export function modelScaleAtA(asset: string, owner = sharedArt[asset] ?? rigFor(
 const ashe: ModelProfile = {
   asset: "ashe",
   deploy: "Idle1",
-  deployTail: true,
   blends: { attack: 1.2, idle: 2 },
   scale: modelScaleAtA("ashe"),
   idle: "Idle1",

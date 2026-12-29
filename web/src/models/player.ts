@@ -134,6 +134,18 @@ export class AnimationPlayer {
   }
 
   sample(motion: Motion, tick: number, freeze: boolean, pose: PoseContext) {
+    // A short idle can fall entirely between two renders (or replay keys).
+    // Start its blend at the clip boundary before sampling the ready action.
+    const previous = this.previousMotion;
+    if (!freeze && !this.poseHeld && previous?.key === "deploy" && previous.playback &&
+        previous.end !== undefined && previous.end < (motion.entered ?? motion.start) &&
+        (this.previousTick ?? tick) < previous.end && previous.end <= tick) {
+      this.samplePose({ clip: pose.profile.idle, key: "idle", start: previous.end }, previous.end, false, pose);
+    }
+    this.samplePose(motion, tick, freeze, pose);
+  }
+
+  private samplePose(motion: Motion, tick: number, freeze: boolean, pose: PoseContext) {
     const resumed = this.poseHeld && !freeze;
     this.poseHeld = freeze;
     if (freeze && this.active && this.previousTick === tick) return;

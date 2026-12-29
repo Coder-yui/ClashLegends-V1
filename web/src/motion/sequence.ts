@@ -61,12 +61,15 @@ export class MotionSequence {
     };
   }
 
-  // An uninterrupted strike or emergence can finish before its lock expires.
+  // An uninterrupted strike or deployment can finish before its lock expires.
   private playUntilIdle(motion: Motion, tick: number): Motion {
     const clock = motion.playback!;
-    const end = clock.tick + (this.duration(motion.clip) - clock.seconds) / clock.secondsPerTick;
+    const exact = clock.tick + (this.duration(motion.clip) - clock.seconds) / clock.secondsPerTick;
+    // Float32 clip keys can put an integral boundary just past its tick.
+    const end = motion.key === "deploy" && Math.abs(exact - Math.round(exact)) < 1e-5
+      ? Math.round(exact) : exact;
     if (tick < end) return { ...motion, end };
-    return { clip: this.profile.idle, key: "idle", start: end };
+    return { clip: motion.idleAfter ?? this.profile.idle, key: "idle", start: end };
   }
 
   resolve(goal: Motion, tick: number, frozen = false): Motion {
