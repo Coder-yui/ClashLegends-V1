@@ -218,7 +218,12 @@ impl ClassicMatch {
                     });
                 }
             }
-            a.begin_deployment(card.deploy_ticks);
+            if card.deploy_ticks > 0 || pre > 0. {
+                a.begin_deployment(card.deploy_ticks);
+            } else {
+                // An immediate workbench spawn is already idle on its first snapshot.
+                a.ready_tick = a.deploy_start;
+            }
             if rule.get("deploy_sweep_radius").is_some() {
                 // A delayed blast can precede the body and its independent moving sweep.
                 a.card_state.mobility.landing_due =

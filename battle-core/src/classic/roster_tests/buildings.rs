@@ -85,6 +85,32 @@ fn effigy_becomes_a_mobile_drain_once_without_redeploying_or_refilling() {
 }
 
 #[test]
+fn standalone_fiddlesticks_can_drain_on_the_first_step() {
+    let mut w = workbench::Workbench::new();
+    w.deploy(
+        "training_unit_dummy",
+        None,
+        Team::Red,
+        CENTER + Point::new(100., 0.),
+    )
+    .unwrap();
+    w.step();
+    let id = w
+        .deploy("fiddlesticks", None, Team::Blue, CENTER)
+        .unwrap()
+        .unwrap();
+    let a = &w.game().battle.actors[&id];
+    assert_eq!(a.ready_tick, w.game().tick());
+    assert_eq!(a.deploy_start, a.ready_tick);
+    assert_eq!(a.activity, crate::Activity::Idle);
+    w.step();
+    assert_eq!(
+        w.game().battle.actors[&id].activity,
+        crate::Activity::Channeling
+    );
+}
+
+#[test]
 fn workbench_cannot_turn_a_fiddlesticks_back_into_a_building() {
     let mut w = workbench::Workbench::new();
     let id = w

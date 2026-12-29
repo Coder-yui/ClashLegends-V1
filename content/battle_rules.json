@@ -798,6 +798,7 @@
 		"can_attack_air": true,
 		"cost": 0,
 		"damage": 60,
+		"deploy_time": 0.0,
 		"drain_duration": 2.0,
 		"drain_pause": 0.75,
 		"hp": 1200,
