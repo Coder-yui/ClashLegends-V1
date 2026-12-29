@@ -7,7 +7,7 @@
   },
   "aurelionsol": {
     "Idle1_Base": {"fps": 30, "events": [{"system": "aurelionsol/stars", "frame": 1, "bone": "Star2"}, {"system": "aurelionsol/stars", "frame": 1, "bone": "Star1"}], "also": ["RunIn", "Run1A", "Run1B", "Run1C", "Run1D", "Spell1_2Idle", "Spell1_2Run", "AurelionSol_Spell1_newtst_anm", "AurelionSol_Spell1_loop_anm"]},
-    "Respawn": {"fps": 30, "events": [{"system": "aurelionsol/stars", "frame": 60, "bone": "Star2"}, {"system": "aurelionsol/stars", "frame": 48, "bone": "Star1"}]},
+    "Respawn": {"fps": 30, "events": [{"system": "aurelionsol/stars", "frame": 60, "bone": "Star2", "finish": true, "fullEmission": true}, {"system": "aurelionsol/stars", "frame": 48, "bone": "Star1", "finish": true, "fullEmission": true}]},
     "Spell4": {"fps": 30, "events": [{"system": "aurelionsol/anim_r_cas", "frame": 1, "bone": "Star2"}, {"system": "aurelionsol/stars", "frame": 1, "bone": "Star2"}, {"system": "aurelionsol/stars", "frame": 1, "bone": "Star1"}], "skill": "aurelionsol.falling-star-the-skies-descend"},
     "AurelionSol_Spell4_base_anm": {"fps": 30, "events": [{"system": "aurelionsol/calamity", "frame": 1, "bone": "Star1", "finish": true}, {"system": "aurelionsol/calamity", "frame": 1, "bone": "Star2", "finish": true}], "skill": "aurelionsol.falling-star-the-skies-descend"},
     "Death": {"fps": 30, "events": [{"system": "aurelionsol/death", "scaleTime": true, "finish": true}, {"system": "aurelionsol/death_star", "frame": 1, "bone": "Star2", "endFrame": 22, "scaleTime": true}, {"system": "aurelionsol/death_star", "frame": 1, "bone": "Star1", "endFrame": 42, "scaleTime": true}, {"system": "aurelionsol/death_star", "frame": 1, "bone": "Star3", "endFrame": 56, "scaleTime": true}, {"system": "aurelionsol/death_star", "frame": 1, "bone": "Star4", "endFrame": 59, "scaleTime": true}, {"system": "aurelionsol/crumble", "frame": 1, "bone": "Star2", "endFrame": 50, "scaleTime": true}, {"system": "aurelionsol/crumble", "frame": 1, "bone": "Star1", "endFrame": 50, "scaleTime": true}]}
@@ -26,7 +26,11 @@
     "Death": {"fps": 30, "events": [{"system": "corki/death", "bone": "root", "scaleTime": true, "finish": true}]}
   },
   "daisy": {
-    "IvernMinion_spawn_anm": {"fps": 30, "events": [{"system": "ivern/spawn", "frame": 29, "bone": "Root", "finish": true}]},
+    "IvernMinion_spawn_anm": {"fps": 30, "events": [
+      {"system": "daisy/spawn", "bone": "Buffbone_Glb_Ground_Loc", "finish": true, "scaleTime": true},
+      {"system": "daisy/ready_flash", "frame": 29, "finish": true, "scaleTime": true, "fullEmission": true},
+      {"system": "ivern/spawn", "frame": 29, "bone": "Root", "finish": true, "scaleTime": true, "fullEmission": true}
+    ]},
     "Attack1": {"fps": 30.0, "events": [{"system": "daisy/anim_ba", "frame": 16, "bone": "BuffBone_Cstm_Attack", "finish": true}]},
     "Attack2": {"fps": 30.0, "events": [{"system": "daisy/anim_ba", "frame": 16, "bone": "BuffBone_Cstm_Attack", "finish": true}]}
   },
@@ -121,10 +125,11 @@
     "fiddlesticks_spell2_channel": {"fps": 30, "events": [{"system": "fiddlesticks/tendrils", "bone": "C_Buffbone_Glb_Chest_Loc", "scaleTime": true}, {"system": "fiddlesticks/healing_sparks", "bone": "C_Buffbone_Glb_Center_Loc", "scaleTime": true}]}
   },
   "scuttle_crab": {
-    "Crab_Spawn": {"fps": 30, "events": [{"system": "scuttle_crab/spawn", "bone": "C_Buffbone_Glb_Center_Loc", "finish": true}]},
+    "Crab_Spawn": {"fps": 30, "events": [{"system": "scuttle_crab/spawn", "bone": "C_Buffbone_Glb_Center_Loc", "scaleTime": true, "finish": true}]},
     "Run": {"fps": 50, "events": [{"system": "scuttle_crab/foot", "bone": "Buffbone_Cstm_R_Foot", "finish": true, "loop": true}, {"system": "scuttle_crab/foot", "bone": "Buffbone_Cstm_L_Foot", "finish": true, "loop": true}]}
   },
   "sett": {
+    "Respawn": {"fps": 30, "events": [{"system": "sett/gleam", "frame": 51, "bone": "R_Buffbone_Glb_Hand_Loc", "finish": true, "fullEmission": true}]},
     "Attack2_Hit": {"fps": 30, "events": [{"system": "sett/anim_ba_swipe_01", "endFrame": 60.0, "bone": "Buffbone_Cstm_HealthBar", "scaleTime": true, "finish": true}]},
     "Attack1_Hit": {"fps": 30, "events": [{"system": "sett/anim_ba_swipe_01", "endFrame": 60.0, "bone": "Buffbone_Cstm_HealthBar", "scaleTime": true, "finish": true}]},
     "Spell2_Strong": {"fps": 30, "events": [{"system": "sett/anim_w_max_swipe", "endFrame": 243.0, "bone": "R_Buffbone_Glb_Hand_Loc", "scaleTime": true}], "skill": "sett.haymaker"}
@@ -152,11 +157,11 @@
     "Spell4": {"fps": 30, "events": [{"system": "twitch/anim_r_cas", "frame": 8, "bone": "Arrow", "finish": true}], "skill": "twitch.spray-and-pray"}
   },
   "void_scuttle_crab": {
-    "Crab_Spawn": {"fps": 30, "events": [{"system": "void_scuttle_crab/spawn", "bone": "C_Buffbone_Glb_Center_Loc", "finish": true}]},
+    "Crab_Spawn": {"fps": 30, "events": [{"system": "void_scuttle_crab/spawn", "bone": "C_Buffbone_Glb_Center_Loc", "scaleTime": true, "finish": true}]},
     "Run": {"fps": 50, "events": [{"system": "void_scuttle_crab/foot", "bone": "Buffbone_Cstm_R_Foot", "finish": true, "loop": true}, {"system": "void_scuttle_crab/foot", "bone": "Buffbone_Cstm_L_Foot", "finish": true, "loop": true}]}
   },
   "voidmite": {
-    "SRU_Horde_Mini_Hatch_anm": {"fps": 30, "events": [{"system": "voidmite/hatch", "bone": "HEAD"}]},
+    "SRU_Horde_Mini_Hatch_anm": {"fps": 30, "events": [{"system": "voidmite/hatch", "bone": "HEAD", "scaleTime": true}]},
     "SRU_Horde_Mini_Death2_anm": {"fps": 30, "events": [{"system": "voidmite/death", "bone": "HEAD", "frame": 11, "detach": {"clipDuration": 1.33333337, "position": [0.52241379, 0.92259227, -1.61886697], "rotation": [-0.13247624, -0.59891510, 0.77971176, -0.12569983]}}]}
   },
   "yorick": {

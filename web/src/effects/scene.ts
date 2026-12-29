@@ -87,8 +87,9 @@ export interface Instance {
   beamFrom?: number;
   beamTo?: number;
   sampleAge?: number;
+  sampleRate?: number;
   walk?: WalkPath["points"];
-  animation?: { lastTick: number; finish: boolean; bone?: string; swing?: number };
+  animation?: { lastTick: number; finish: boolean | "natural"; bone?: string; swing?: number };
   innerFraction?: number;
   lingerAtRest?: boolean;
   fieldRadius?: number;

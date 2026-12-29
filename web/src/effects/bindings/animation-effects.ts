@@ -10,6 +10,7 @@ type ParticleEvent = {
   bone?: string;
   scaleTime?: boolean;
   finish?: boolean;
+  fullEmission?: boolean;
   loop?: boolean;
   detach?: { clipDuration: number; position: number[]; rotation: number[] };
 };
@@ -45,6 +46,7 @@ export type ClipPose = {
 
 export type ClipEmission = {
   mark: ParticleEvent; generation: string; elapsed: number; born: number; at: number;
+  sampleRate?: number;
 };
 
 // A clip's local time can slow down across release or ramp up under haste.
@@ -55,6 +57,7 @@ export function clipEmissions(u: Unit, pose: ClipPose | undefined, tick: number)
   if (!clip) return;
   const swing = pose.motionKey?.startsWith("swing:") ? (u.frozenPose ?? u).attack : undefined;
   const motion = swing ? pose.motionKey?.replace(/:hit$/, "") : pose.motionKey;
+  const deploying = motion === "deploy" || pose.motion?.sequence === "deploy";
   const time = pose.time + (clip.continuation?.clip === pose.clip ? clip.continuation.frame / clip.fps : 0);
   const sequence = clip.continuation?.clip ?? pose.clip;
   const entries: ClipEmission[] = [];
@@ -70,9 +73,14 @@ export function clipEmissions(u: Unit, pose: ClipPose | undefined, tick: number)
     const cycle = mark.loop ? "/" + (pose.cycle ?? 0) : entered !== undefined ? "/" + entered : "";
     const generation = "/" + (motion ?? u.attack?.start ?? u.castStart) + "/" + sequence + cycle + "/" + index;
     const clipStart = !mark.frame && !mark.loop
-      ? motion === "deploy" ? u.deployStart ?? pose.motionStart : motion === "run" ? pose.motionStart : undefined
+      ? deploying ? pose.motionStart ?? u.deployStart : motion === "run" ? pose.motionStart : undefined
       : undefined;
-    let crossed = tick - elapsed * ticksPerSecond / (star ? pose.motion?.rate || 1 : 1);
+    // A fitted entrance can first be observed after its event frame. Map
+    // the local offset back to battle time for both the birth and the tail.
+    const sampleRate = deploying && mark.finish && mark.scaleTime && pose.clipDuration &&
+      pose.motion?.end !== undefined && pose.motion.end > pose.motion.start
+      ? pose.clipDuration * ticksPerSecond / (pose.motion.end - pose.motion.start) : undefined;
+    let crossed = tick - elapsed * ticksPerSecond / (sampleRate ?? (star ? pose.motion?.rate || 1 : 1));
     if (mark.frame && !mark.scaleTime && pose.motion?.end !== undefined && pose.clipDuration) {
       // The local ANM clock can advance several frames per game tick.
       // Interpolate the crossing inside that step, then keep wall time.
@@ -81,7 +89,7 @@ export function clipEmissions(u: Unit, pose: ClipPose | undefined, tick: number)
       if (delta > 0 && elapsed <= delta) crossed = tick - (tick - previous) * elapsed / delta;
     }
     const born = clipStart ?? (swing && (!mark.frame || mark.scaleTime) && !mark.loop ? swing.start : crossed);
-    entries.push({ mark, generation, elapsed, born, at: tick });
+    entries.push({ mark, generation, elapsed, born, at: tick, sampleRate });
   }
   return entries;
 }
@@ -99,6 +107,7 @@ export function animationEffectSystems(
 ) {
   return [...new Set(Object.entries(byRig[sharedRigs[kind] ?? kind] ?? {})
     .filter(([name, clip]) => {
+      if (kind === "fiddlesticks" && name === "fiddlesticks_respawn") return false;
       if (kind === "scarecrow" && name === "fiddlesticks_run") return skills.includes("scarecrow.dread-effigy");
       return !clip.skill || skills.includes(clip.skill);
     })

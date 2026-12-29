@@ -42,6 +42,9 @@ export function tombstoneChecks({ m, seat, check, capture, world, almost, approa
     const dirt = fx.instances.get("wall/" + u.id);
     check("wall uses the viewing side without a disk or health arc", !usesTeamDisk(u) &&
       glow?.name === name && dirt?.name === name && ![...fx.instances.values()].some(i => i.name.startsWith("tombstone/health")));
+    const age = (tick - u.deployStart) / 20;
+    check("wall debris follows Spawn while team light stays at native speed",
+      approach(glow?.sampleAge, age, 1e-5) && approach(dirt?.sampleAge, Math.min(age * 50 / 30, 4), 1e-5));
     if (tick >= u.deployStart + 10) {
       check("team light survives the original wall lifetime", glow?.actor?.drawn === 3 &&
         approach(glow.actor.root.scale.x, .2, .00001) && almost(glow.position.toArray(), world(u, f, 0)));

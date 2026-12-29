@@ -253,6 +253,7 @@ for (const id of structures ? [
   "blitzcrank/etar", "kayle/native/sword", "kayle/native/wave", "kayle/wave_hit", "kayn/sweep", "reksai/swipe_second",
   "samira/bullet", "sett/cast_body", "sett/full_body", "sett/min", "sett/max",
 ] : encounters ? [
+  "daisy/spawn", "daisy/ready_flash", "ivern/spawn",
   "imp/ghoul_activate", +seat ? "tombstone/birth" : "tombstone/birth_enemy", "tombstone/death", "tombstone/damage",
   "queen_nest/sleep", "queen_nest/anger", +seat ? "queen_nest/team_green" : "queen_nest/team_red",
   "fiddlesticks/respawn_soul", "fiddlesticks/hand_sparks", "fiddlesticks/tendrils", "fiddlesticks/healing_sparks",

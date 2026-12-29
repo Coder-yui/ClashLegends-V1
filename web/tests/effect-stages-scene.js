@@ -685,17 +685,38 @@ window.replay = async (url) => {
     if (id === "ivern" || id === "daisy") {
       for (const unit of f.units.filter(u => u.kind === "daisy")) {
         const actor = m.actors.get(unit.id), pose = actor?.playing();
-        const dust = [...fx.instances.values()].filter(v => v.name === "ivern/spawn" && v.owner === unit.id);
         if (pose?.clip === "IvernMinion_spawn_anm") {
+          const pieces = [...fx.instances.values()].filter(v => v.owner === unit.id);
+          const dust = pieces.filter(v => v.name === "ivern/spawn");
+          const flash = pieces.filter(v => v.name === "daisy/ready_flash");
+          const spawn = pieces.find(v => v.name === "daisy/spawn");
+          if (pose.time < .8) check("Daisy entrance follows Spawn from the ground joint", spawn &&
+            approach(spawn.sampleAge, pose.time, 1e-6) &&
+            actor.socket("Buffbone_Glb_Ground_Loc").getWorldPosition(new Vector3()).distanceTo(spawn.position) < .01);
           const landed = pose.time >= 29 / 30;
           check("Daisy emits one landing at frame 29 of Spawn", dust.length === Number(landed));
+          check("Daisy flashes once at frame 29 of Spawn", flash.length === Number(landed));
+          if (landed) for (const part of [dust[0], flash[0]]) {
+            check("Daisy flash and landing share the fitted birth and local clock", part &&
+              approach(part.start, unit.deployStart + 26 * 29 / 40, 1e-5) &&
+              approach(part.sampleAge, pose.time - 29 / 30, 1e-5));
+          }
           if (landed) check("Daisy lands at the posed Root", dust[0] &&
             actor.socket("Root").getWorldPosition(new Vector3()).distanceTo(dust[0].position) < .01);
         }
       }
       for (const effect of fx.instances.values()) {
-        if (["ivern/spawn", "ivern/slam"].includes(effect.name) && effect.actor)
+        if (["daisy/spawn", "daisy/ready_flash", "ivern/spawn", "ivern/slam"].includes(effect.name) && effect.actor)
           check("Daisy landing and slam use her A", approach(effect.actor.root.scale.x, art.daisy * 40, .0001));
+      }
+    }
+    if (id === "voidmite" || id === "rift_herald") {
+      for (const u of f.units.filter(u => u.kind === "voidmite")) {
+        const actor = m.actors.get(u.id), pose = actor?.playing();
+        if (pose?.clip !== "SRU_Horde_Mini_Hatch_anm") continue;
+        const hatch = [...fx.instances.values()].find(v => v.name === "voidmite/hatch" && v.owner === u.id);
+        check("Hatch follows the fitted head pose", hatch && approach(hatch.sampleAge, pose.time, 1e-6) &&
+          actor.socket("HEAD").getWorldPosition(new Vector3()).distanceTo(hatch.position) < .01);
       }
     }
     if (["malzahar", "aurelionsol", "xin"].includes(id)) {
@@ -1298,6 +1319,11 @@ window.replay = async (url) => {
       for (const u of f.units) {
         const actor = m.actors.get(u.id);
         if (u.kind === "tombstone" && actor) tombstone.wall(u, f, tick);
+        if (["scuttle_crab", "void_scuttle_crab"].includes(u.kind) && [1, 10, 22].includes(tick - u.deployStart)) {
+          const dust = [...fx.instances.values()].find(i => i.owner === u.id && i.name === u.kind + "/spawn");
+          check("crab Spawn and its tail use the same clock",
+            approach(dust?.sampleAge, (tick - u.deployStart) / 20 * 49 / 30, 1e-5));
+        }
         if (id === "void_gate" && u.kind === "void_spawn_single" && tick === u.deployStart) {
           const chest = actor?.socket("Thorax")?.getWorldPosition(new Vector3());
           check("the chest emerges below the gate centre", u.visual?.voidGateOrigin && chest?.y < 0 &&
@@ -1313,6 +1339,8 @@ window.replay = async (url) => {
           const splat = fx.instances.get("spawn-splat/" + u.id);
           const marker = u.deployStart + 18 / 34 * (u.readyTick - u.deployStart);
           check("spawn dust starts at authored frame 18", splat && approach(splat.start, marker));
+          check("chest dust and detached splat share the jump clock",
+            approach(trail?.sampleAge, 11 / 20 * 34 / 30, 1e-5) && approach(splat?.sampleRate, 34 / 30, 1e-5));
           if (u.kind === "void_spawn") {
             const pair = f.units.filter(other => other.kind === u.kind && other.deployStart === u.deployStart);
             const other = pair.find(other => other.id !== u.id);
@@ -1361,11 +1389,17 @@ window.replay = async (url) => {
         }
       }
       if (id === "tombstone") tombstone.collapse(tick);
-      if (id === "shurima_guard" && tick === 1) {
-        const soldiers = f.units.filter(u => u.kind === id);
+      if (id === "shurima_guard" && (tick === 1 || tick === 21)) {
+        const first = frames.find(v => v.tick === 1);
+        const soldiers = first.units.filter(u => u.kind === id);
         const births = [...fx.instances.values()].filter(v => v.name === "azir/spawn");
         check("six soldiers own six fixed ground entrances", soldiers.length === 6 && births.length === 6 &&
-          soldiers.every(u => births.some(v => v.actionOwner === u.id && almost(v.position.toArray(), world(u,f,2.4)))));
+          soldiers.every(u => {
+            const cue = first.cues.find(e => e.fact.kind === "spawned" && e.fact.data === u.id);
+            const dust = fx.instances.get("event/" + cue?.seq);
+            return dust?.name === "azir/spawn" && dust.actionOwner === undefined &&
+              dust.start === cue.tick && almost(dust.position.toArray(), world(u,first,2.4));
+          }));
       }
       for (const e of f.cues ?? []) {
         if (e.fact.kind === "spellPlayed" && e.fact.data.key === "airdrop_bear") castIds.add(e.fact.data.id);

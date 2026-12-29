@@ -1,6 +1,7 @@
 import type { Point } from "../battle/presentation";
 import type { Unit } from "../battle/frame";
 import rules from "../../../content/battle_rules.json" with { type: "json" };
+import deployment from "../../../content/deployment_frames.json" with { type: "json" };
 import type { Quaternion, Vector3 } from "three";
 import type { FlightPath } from "../effects/particles/index";
 
@@ -19,7 +20,8 @@ export function voidBirthGrowth(u: Unit) {
 // already subtract 130 particle units from this origin.
 export const voidBirth = {
   clip: "VoidSpawn_Spawn_anm", socket: "C_Buffbone_Glb_Overhead_Loc",
-  ground: "Buffbone_Glb_Ground_Loc", seconds: 18 / 30, duration: 34 / 30,
+  ground: "Buffbone_Glb_Ground_Loc", seconds: 18 / deployment.fps,
+  duration: deployment.endFrame.void_spawn / deployment.fps,
 };
 
 // The authored splash has two ground rings with the same displacement, even

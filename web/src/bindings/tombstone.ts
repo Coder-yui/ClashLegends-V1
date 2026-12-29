@@ -1,7 +1,10 @@
+import deployment from "../../../content/deployment_frames.json" with { type: "json" };
+
 // Ground_Mesh starts after 0.9 s and hands off to Ground_Child four seconds later.
 export const wallGround = { start: .9, exit: 4.9, fade: .6 } as const;
 // Hold the settled mesh after the debris clears until the building dies.
-export const wallGroundAge = (age: number) => Math.min(age, 4);
+export const wallGroundAge = (age: number, deploySeconds: number) =>
+  Math.min(age * deployment.endFrame.tombstone / deployment.fps / deploySeconds, 4);
 export const tombstoneBirth = ["tombstone/birth", "tombstone/birth_enemy"];
 export const tombstoneSystems = [...tombstoneBirth, "tombstone/death"];
 export const tombstoneReserves = ["tombstone/pass"];

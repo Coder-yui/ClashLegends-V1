@@ -1,6 +1,6 @@
 import type { Object3D, AnimationClip } from "three";
-import { tombstoneBirth, wallGround } from "../../bindings/tombstone";
-import { ticksPerSecond } from "../../battle/time.ts";
+import { tombstoneBirth, wallGround, wallGroundAge } from "../../bindings/tombstone";
+import { secondsAt, ticksPerSecond } from "../../battle/time.ts";
 import type { Unit } from "../../battle/frame";
 import { animationClipEffects } from "../bindings/animation-effects";
 import type { EffectFrame } from "../frame";
@@ -56,8 +56,9 @@ export function drawDeaths(scene: EffectScene, input: EffectFrame) {
   if (!input.deaths || input.controlsOnly) return;
   for (const { unit, start, ticks, secondsPerTick, events, body } of input.deaths.values()) {
     const time = (input.tick - start) * secondsPerTick;
+    const born = unit.deployStart ?? 0;
     if (unit.kind === "tombstone" && time >= 0 && time < wallGround.fade &&
-        start - (unit.deployStart ?? 0) >= wallGround.start * ticksPerSecond) {
+        wallGroundAge(secondsAt(start - born), secondsAt((unit.readyTick ?? born) - born) || 1) >= wallGround.start) {
       const name = tombstoneBirth[Number(unit.team !== scene.seat)];
       const ground = scene.place("wall/" + unit.id, name, unit.deployStart ?? 0,
         worldPerParticleUnit, unit, unit.facing, input.frame, 0, true);

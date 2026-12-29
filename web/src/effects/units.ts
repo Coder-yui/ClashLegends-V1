@@ -322,7 +322,10 @@ export function updateUnits(scene: EffectScene, input: EffectFrame) {
             entry.rotation.setFromAxisAngle(up, scene.seat ? Math.PI : 0);
           else {
             node.getWorldQuaternion(entry.rotation);
-            if (name === "fiddlesticks/eye_flash") entry.rotation.normalize();
+            // Scaled joints can leave a non-unit quaternion. Match the
+            // normalized entrance path and the mounted effect preview.
+            if (name === "fiddlesticks/eye_flash" || name === "fiddlesticks/respawn_soul")
+              entry.rotation.normalize();
           }
         }
       }
@@ -389,7 +392,8 @@ export function updateUnits(scene: EffectScene, input: EffectFrame) {
             ground.owner = u.id;
             ground.mutedLayers = wallGlow;
             // Keep the settled crater until collapse, past the original W lifetime.
-            ground.sampleAge = wallGroundAge(age);
+            const seconds = ((u.readyTick ?? deployedAt) - deployedAt) / ticksPerSecond;
+            ground.sampleAge = wallGroundAge(age, seconds || 1);
           }
           // The wall's only active resolves instantly. castStart survives both
           // the cleared skill field and a replay seek into the material flash.
@@ -499,18 +503,20 @@ export function updateUnits(scene: EffectScene, input: EffectFrame) {
     // Direct deployments and gate children share VoidSpawn_Spawn (34 frames at 30 fps).
     // Chest dust follows the jump. The splat samples the overhead socket once at frame 18.
     if ((u.kind === "void_spawn" || u.kind === "void_spawn_single") &&
-        u.deployStart !== undefined && u.readyTick !== undefined) {
+        u.deployStart !== undefined && u.readyTick !== undefined && u.readyTick > u.deployStart) {
       const born = u.deployStart, ready = u.readyTick;
       const { duration } = voidBirth;
+      const rate = duration * ticksPerSecond / (ready - born);
       const age = pose?.clip === voidBirth.clip && pose.time !== undefined
-        ? pose.time : duration + (tick - ready) / ticksPerSecond;
+        ? pose.time : (tick - born) * rate / ticksPerSecond;
       if (age >= 0 && age < duration + 0.4 && (u.visual?.poseStop ?? -1) < born) {
         const trail = attach("void_spawn/trail", born, artScales.void_spawn * 40, true, 0, "Thorax");
         if (trail) {
           trail.flight ??= input.entrancePath?.(u, "Thorax");
           trail.cutoff = duration;
+          trail.sampleRate = rate;
           trail.actionOwner = u.id;
-          trail.stop = ready + .4 * ticksPerSecond;
+          trail.stop = ready + .4 * ticksPerSecond / rate;
           trail.sampleAge = age;
         }
       }
@@ -528,7 +534,8 @@ export function updateUnits(scene: EffectScene, input: EffectFrame) {
           overhead.pose(voidBirth.seconds, splat.position, splat.rotation);
           splat.layerOffsets = voidSplatOffsets(ground, splat.position, splat.rotation, splat.scale, voidBirthGrowth(u));
           splat.sizeOwner = u.id;
-          splat.stop = ready + (2.8 - duration) * ticksPerSecond;
+          splat.sampleRate = rate;
+          splat.stop = ready + (2.8 - duration) * ticksPerSecond / rate;
           splat.actionOwner = u.id;
         }
       }
@@ -541,6 +548,7 @@ export function updateUnits(scene: EffectScene, input: EffectFrame) {
       const entry = attach(mark.system, born, worldPerParticleUnit, true, 0, mark.bone, generation);
       if (!entry) continue;
       entry.seen = true;
+      entry.sampleRate = emission.sampleRate;
       entry.sampleAge = mark.scaleTime ? elapsed : (tick - born) / ticksPerSecond;
       if (!entry.actor && mark.system === "aurelionsol/stars" && mark.bone) {
         const start = (born - (u.deployStart ?? 0)) / ticksPerSecond;
@@ -553,7 +561,7 @@ export function updateUnits(scene: EffectScene, input: EffectFrame) {
         entry.flight ??= input.entrancePath?.(u, mark.bone);
       // The last sword overlay particle stays skinned while its life curve finishes.
       if (mark.system === "aatrox/passive_sheathe") entry.lingerAtRest = true;
-      entry.animation = { lastTick: tick, finish: !!mark.finish, bone: mark.bone,
+      entry.animation = { lastTick: tick, finish: mark.fullEmission ? "natural" : !!mark.finish, bone: mark.bone,
         swing: mark.frame && pose?.motionKey?.startsWith("swing:") ? (u.frozenPose ?? u).attack?.start : undefined };
     }
     // Dread Effigy consumes the skill. The successful cast stamp survives
@@ -1013,16 +1021,18 @@ export function updateUnits(scene: EffectScene, input: EffectFrame) {
   if (!controlsOnly && input.clipHistory) for (const [id, prior] of input.clipHistory) {
     const u = units.get(id) ?? frame.presentation.motion?.[id]?.death?.[1];
     if (!u) continue;
-    for (const { mark, generation, born, at, elapsed } of prior.values()) {
-      if (!mark.finish || tick - born >= systems[mark.system].duration * ticksPerSecond) continue;
+    for (const { mark, generation, born, at, elapsed, sampleRate } of prior.values()) {
+      if (!mark.finish || (tick - born) * (sampleRate ?? 1) >= systems[mark.system].duration * ticksPerSecond) continue;
       const key = "unit/" + id + "/" + mark.system + (mark.bone ? "/" + mark.bone : "") + generation;
       if (scene.instances.has(key)) continue;
       const entry = scene.place(key, mark.system, born, worldPerParticleUnit, u, u.facing, frame, 0, true, true);
       if (!entry) continue;
       entry.owner = entry.sizeOwner = id;
       entry.seen = false;
-      entry.cutoff = entry.sampleAge = mark.scaleTime ? elapsed : Math.max(0, (at - born) / ticksPerSecond);
-      entry.animation = { lastTick: at, finish: true, bone: mark.bone };
+      entry.sampleRate = sampleRate;
+      entry.sampleAge = mark.scaleTime ? elapsed : Math.max(0, (at - born) / ticksPerSecond);
+      if (!mark.fullEmission) entry.cutoff = entry.sampleAge;
+      entry.animation = { lastTick: at, finish: mark.fullEmission ? "natural" : true, bone: mark.bone };
     }
   }
   for (const [id, aura] of scene.standardAuras) {

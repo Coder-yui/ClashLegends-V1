@@ -379,10 +379,10 @@ export function applyCue(scene: EffectScene, event: BattleEvent, input: EffectFr
         if (!input.unitBodies.has(unit.id)) spawned.sizeBody = input.leapImpact?.(unit)?.body;
       }
       if (spawned && system === "azir/spawn") {
-        // Both spawned soldier rigs play 1.8 seconds of dust at the entrance.
+        // Both soldier entrances leave their dust on the ground even when
+        // another action takes the body. The original 1.8s cap still applies.
         spawned.position.y = 2.4;
         spawned.stop = event.tick + 36;
-        spawned.actionOwner = unit.id;
       }
     }
   } else if (kind === "cast") {

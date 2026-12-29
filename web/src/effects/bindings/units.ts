@@ -296,6 +296,7 @@ export const spawnEffects: Record<string, string> = {
   voidling: voidlingBirth.flash,
   sand_soldier: "azir/spawn",
   shurima_guard: "azir/spawn",
+  xin: "xinzhao/crescent",
 };
 // These births follow the unit's deployment clock and can be restored from a snapshot.
 export const deploymentEffects: Record<string, string> = {

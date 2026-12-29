@@ -18,7 +18,8 @@ export function sampleInstances(scene: EffectScene, input: EffectFrame) {
   for (const [key, item] of scene.instances) {
     const info = systems[item.name],
       duration = info.duration;
-    let age = Math.max(0, (tick - item.start) / ticksPerSecond);
+    const rate = item.sampleRate ?? 1;
+    let age = Math.max(0, (tick - item.start) * rate / ticksPerSecond);
     if (item.animation && item.sampleAge !== undefined) {
       // A parallel cue can temporarily replace the recovery pose. Preserve
       // the original swing stamp so returning to it cannot replay a swipe.
@@ -31,8 +32,11 @@ export function sampleInstances(scene: EffectScene, input: EffectFrame) {
         continue;
       }
       if (!item.seen && item.animation.finish) {
-        item.cutoff ??= item.sampleAge;
-        item.sampleAge += Math.max(0, tick - item.animation.lastTick) / ticksPerSecond;
+        // Even a future cutoff hides bound quads. Let complete one-shots
+        // expire by age without sending a stop to the particle renderer.
+        if (item.animation.finish === "natural") item.persistent = false;
+        else item.cutoff ??= item.sampleAge;
+        item.sampleAge += Math.max(0, tick - item.animation.lastTick) * rate / ticksPerSecond;
         item.animation.lastTick = tick;
         // The next motion can begin while particles bound to the previous
         // motion are still alive. Keep their emitter on the posed socket.
