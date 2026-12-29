@@ -64,6 +64,7 @@ import {
   electrocuteHeight,
   phaseScales,
   stormsurge,
+  isStorm,
   stormsurgeBoltHeight,
   stormsurgeRayScale,
 } from "../effects/size/calibration";
@@ -350,7 +351,11 @@ export function EffectInspector({
       ...points.map(p => p[1]));
     const center = (minZ + maxZ) / 2;
     const elevation = 54 * Math.PI / 180;
-    let halfHeight = Math.max(440, maxRadius * 1.12, (maxZ - minZ) * 0.60);
+    // Eggtimer1/2 start at Y=1000. The helix reaches 19.246 × 60 above
+    // the floor. Leave space below the egg for the expanding terminal glow.
+    const eggTimer = name === "anivia/egg_timer";
+    const sourceHalfHeight = eggTimer ? 475 : 440;
+    let halfHeight = Math.max(sourceHalfHeight, maxRadius * 1.12, (maxZ - minZ) * 0.60);
     let halfWidth = Math.max(maxRadius, Math.abs(arcX), (normalRange?.width ?? 0) / 2, ...points.map(p => Math.abs(p[0]))) * 1.12;
     const walkerSize = walkerPreviews[name]?.halfSize;
     if (walkerSize) halfWidth = halfHeight = walkerSize;
@@ -359,7 +364,7 @@ export function EffectInspector({
         shell ? battleRules.apex_turret.range * .61 : battleRules.apex_turret.splash_radius * 2;
       halfWidth = halfHeight;
     }
-    let focusHeight = nest ? 48 : shell ? blastHeight : 0;
+    let focusHeight = eggTimer ? 455 : nest ? 48 : shell ? blastHeight : 0;
     if (walkerSize) focusHeight = Math.min(60, walkerSize * .25);
     if (name === electrocute || name === stormsurge) {
       // Fit the strike top and the nearest edge of the radius guide in the same view.
@@ -594,7 +599,10 @@ export function EffectInspector({
         rocks.root.visible = opt.quality !== "off" && !opt.muted.has(BurrowRocks.layer);
         return rocks.root.visible ? rocks.preview(age, track, mount?.scale ?? 1) : 0;
       };
+      const timer = eggTimer ? battleRules.anivia_egg.timed_revival_delay : undefined;
+      const previewStop = previewEmissionEnd(name, normalRange);
       const sampleTime = () => {
+        if (timer && track) return time.current * track.duration / timer;
         if (!perfectTiming || !track) return time.current;
         return time.current >= stasisSeconds ? track.duration : effectPhase(name, time.current, track.duration);
       };
@@ -619,9 +627,11 @@ export function EffectInspector({
         const clip = clips.find(c => c.name === mount.clip) ?? clips.find(c => c.name === mount.profile.idle);
         const timed = mount.motion?.playback && mount.motion;
         const action = clip && !timed ? model.mixer.clipAction(clip).play() : undefined;
-        const wallReady = tombstoneBirth.includes(name) ? mount.motion?.end : undefined;
-        const follow = wallReady !== undefined
-          ? { clip: mount.profile.idle, at: secondsAt(wallReady) } : mount.continuation;
+        const wallBirth = tombstoneBirth.includes(name);
+        const spawnEnd = mount.motion?.key === "deploy" && (wallBirth || mount.sockets[0].scaleTime)
+          ? mount.motion.end : undefined;
+        const follow = spawnEnd !== undefined
+          ? { clip: mount.profile.idle, at: secondsAt(spawnEnd) } : mount.continuation;
         const second = follow && model.mixer.clipAction(clips.find(c => c.name === follow.clip)!).play();
         const gateSpit = name === "void_gate/spit";
         const leap = name === "void_spawn/energy" || name === "void_spawn/glow";
@@ -631,7 +641,10 @@ export function EffectInspector({
         const splat = name === "void_spawn/spawn";
         const deploySeconds = mount.kind === "void_spawn"
           ? battleRules.void_spawn.deploy_time : battleRules.void_spawn_single.deploy_time;
-        const spawnRate = voidBirth.duration / deploySeconds;
+        const spawnRate = trail || splat ? voidBirth.duration / deploySeconds :
+          spawnEnd && clip ? clip.duration / secondsAt(spawnEnd) : 1;
+        // Preview time zero is the selected emitter's first frame (Daisy lands at f29).
+        const spawnOffset = spawnEnd ? (mount.start ?? 0) / spawnRate : 0;
         const ordinaryDeath = name === "void_spawn/death";
         if (gateSpit) model.mixer.clipAction(clips.find(c => c.name === mount.profile.idle)!).play();
         if (clip && mount.profile.asset === "sun_disc" && mount.profile.attacks.some(a => a.clip === clip.name)) {
@@ -655,6 +668,8 @@ export function EffectInspector({
         scene.add(body, effects, new HemisphereLight(0xffffff, 0xaec6db, 1.6));
         if (standardAura) return showStandardAura(model);
         const extent = asset.bounds.getSize(new Vector3()).multiplyScalar(body.scale.y);
+        const mountedPolicy = name === "demacian_standard/shield" && mount.kind === "demacian_standard" ? "rig" : sizePolicy(name);
+        const dimensions = particleDimensions(mountedPolicy, name, mount.scale, model.effectBody);
         // Frame both warnings and the slam identically despite their different decal pivots.
         const reach = tentacleAttack ? battleRules.soul_tentacle.fixed_attack_length :
           Math.max(...[normalRange, enhancedRange].map(r => r ?
@@ -664,6 +679,14 @@ export function EffectInspector({
         halfHeight = Math.max(28, extent.length() * .61, laser ? 0 : reach * 1.14, distance * .8);
         if (walkerSize) halfHeight = Math.max(halfHeight, walkerSize * mount.scale);
         const focus = asset.bounds.getCenter(new Vector3()).multiplyScalar(body.scale.y).add(body.position);
+        if (eggTimer) {
+          focus.set(0, focusHeight * dimensions.scale, 0);
+          halfHeight = Math.max(halfHeight, sourceHalfHeight * dimensions.scale);
+        } else if (name === "anivia/rebirth") {
+          // The nova and snow stay at the egg while the restored bird flies above them.
+          focus.set(0, focus.y / 2, 0);
+          halfHeight = Math.max(halfHeight, focus.y + 85);
+        }
         // Both Spawn clips start below ground and rise well above the idle bounds.
         // The higher crest is at y = 105.4 on Spawn1, frame 12.
         if (name === "imp/ghoul_activate") focus.y = 44;
@@ -682,9 +705,9 @@ export function EffectInspector({
         halfWidth = halfHeight;
         if (mount.flight || channelDistance || custom) focus.z = distance / 2;
         orbit.target.copy(focus);
-        if (nest || nestTeamGlow.includes(name)) {
-          // Match the battlefield view of the entrance, including its direction on each side.
-          body.rotation.y = mount.team * Math.PI;
+        const nestView = nest || nestTeamGlow.includes(name);
+        if (nestView || eggTimer) {
+          if (nestView) body.rotation.y = mount.team * Math.PI;
           camera.position.copy(focus).add(new Vector3(0, 4000 * Math.sin(elevation), 4000 * Math.cos(elevation)));
         } else camera.position.copy(focus).add(new Vector3(1800, 1400, 2700));
         orbit.update();
@@ -718,15 +741,13 @@ export function EffectInspector({
         // PlagueBlock contains the model. Muting ice_pillar should leave just the field.
         if (name === "pillar_of_ice/pillar") model.root.visible = false;
         if (name === "demacian_standard/flag" && model.previewBanner) model.previewBanner.visible = false;
-        const mountedPolicy = name === "demacian_standard/shield" && mount.kind === "demacian_standard" ? "rig" : sizePolicy(name);
-        const dimensions = particleDimensions(mountedPolicy, name, mount.scale, model.effectBody);
         const receivers = receiverHitSystems.has(name) && !burst ? new Map([[1, body]]) : undefined;
         const chargeMarker = mount.kind === "siege_minion" && clip && name === siegeCharge.cast
           ? attackClipMarker(mount.profile, clip.name) : undefined;
         const build = name === "sun_disc/spawn";
         const destruction = name === "sun_disc/death";
         const dying = mount.motion?.key === "death";
-        // The wall's W effects use world seconds. Only Death itself is retimed.
+        // Wall debris follows Spawn. The team glow and collapse use world seconds.
         const wall = mount.kind === "tombstone";
         const deaths = dying && !wall && clip
           ? deathTracks(mount.profile.asset, clip, model.root, bone => model.socket(bone))
@@ -734,7 +755,7 @@ export function EffectInspector({
         const deathRate = deaths && clip ? clip.duration / secondsAt(mount.profile.death.ticks) : 0;
         // Isolated playback shows the original six seconds. Mounting shows
         // the extended light and ground from the battle, with the same toggles.
-        const glow = wallReady !== undefined ? new ParticleActor(name, track) : undefined;
+        const glow = wallBirth && spawnEnd !== undefined ? new ParticleActor(name, track) : undefined;
         const mountedLayers = glow
           ? new Set(track.layers.map(layer => layer.name).filter(name => !wallGlow.has(name) && (!mount.onlyLayers || mount.onlyLayers.has(name))))
           : mount.onlyLayers;
@@ -813,7 +834,8 @@ export function EffectInspector({
         surface.dataset.model = mount.profile.asset;
         surface.dataset.scale = String(dimensions.scale);
         surface.dataset.boundSize = String(dimensions.boundHeight);
-        const duration = mount.duration ?? (wall ? track.duration : laser ? beamTravelTime + 1 : collapse ? .95 :
+        const duration = timer ?? mount.duration ?? (wall || name === "void_gate/spawn" ? track.duration :
+          trail || splat || spawnEnd ? track.duration / spawnRate : laser ? beamTravelTime + 1 : collapse ? .95 :
           deaths && deathRate ? Math.max(secondsAt(mount.profile.death.ticks),
             ...bindings.map(b => (b.death?.last ?? 0) / deathRate)) :
           name === "sun_disc/shield" ? discShieldSeconds : destruction ? track.duration / discDeathRate :
@@ -832,21 +854,21 @@ export function EffectInspector({
             lastTick = tick;
           } else {
             const clipAge = leap ? time.current / duration * voidImpact.seconds : mount.motion && clip
-              ? clipTime(mount.motion, tick, clip.duration)
+              ? clipTime(mount.motion, tick + ticksAt(spawnOffset), clip.duration)
               : time.current * (trail || splat ? spawnRate : 1) + (mount.start ?? 0);
             // Seeking to the last frame must not loop a one-shot back to its first pose.
             if (gateSpit && action && clip) action.enabled = clipAge < clip.duration;
             const hold = build || dying || laser || tentacleAttack || tapRange[name] || name === "imp/ghoul_activate" || name === "gnar/wallop_cracks" ||
-              ordinaryDeath || splat || entrance || name === "void_gate/spawn" || name === "void_gate/death";
+              ordinaryDeath || splat || entrance || name === "void_gate/death";
             if (action && follow && second) {
               // A single swipe spans the lead-in and contact. Sample the two
               // clips from the same marker, including on a backward scrub.
-              const clock = wallReady === undefined ? clipAge : time.current;
+              const clock = spawnEnd === undefined ? clipAge : time.current + spawnOffset;
               second.enabled = clock >= follow.at;
               action.enabled = !second.enabled;
               const live = second.enabled ? second : action;
               const age = second.enabled ? clock - follow.at : clipAge;
-              model.mixer.setTime(second.enabled && wallReady !== undefined
+              model.mixer.setTime(second.enabled && spawnEnd !== undefined
                 ? age : Math.min(age, live.getClip().duration - 1e-6));
               model.applyClipVisibility(live.getClip().name, live.time);
             } else {
@@ -872,9 +894,7 @@ export function EffectInspector({
             const root = native.root;
             let particleTime = leap ? poseTime : build ? time.current * discSpawnSeconds / duration :
               name === "sun_disc/shield" ? time.current * discShieldRate : destruction ? time.current * discDeathRate : sampleTime();
-            // Chest trail follows clip time until deployment ends, then ages in real seconds.
-            if (trail) particleTime = time.current < deploySeconds
-              ? time.current * spawnRate : voidBirth.duration + time.current - deploySeconds;
+            if (!wallBirth && (trail || splat || spawnEnd)) particleTime = time.current * spawnRate;
             if (name === avatarName) {
               native.tentacleSkin = { age: time.current };
               particleTime = effectPhase(name, time.current, track.duration);
@@ -926,18 +946,19 @@ export function EffectInspector({
             }
             if (tuning) root.position.add(offset.fromArray(tuning).multiplyScalar(dimensions.scale).applyQuaternion(root.quaternion));
             camera.getWorldDirection(native.viewDirection);
-            if (glow) {
+            if (glow && spawnEnd !== undefined) {
               glow.viewDirection.copy(native.viewDirection);
               glow.sample(particleTime, opt.quality === "off" ? "low" : opt.quality, opt.muted, false);
               inputs |= glow.inputs;
               drawn += glow.drawn;
-              particleTime = wallGroundAge(particleTime);
+              particleTime = wallGroundAge(particleTime, secondsAt(spawnEnd));
             }
             native.sample(particleTime, opt.quality, opt.muted,
               !glow && name !== "demacian_standard/flag",
               trail ? voidBirth.duration :
               name === "void_gate/spawn" ? battleRules.void_gate.deploy_time :
-              ray && particleTime >= ray.seconds ? ray.seconds : Infinity);
+              ray && particleTime >= ray.seconds ? ray.seconds :
+              isStorm(name) && previewStop !== undefined && particleTime >= previewStop ? previewStop : Infinity);
             if (name === avatarName) model.useTentacleAvatar(native.drawn > 0);
             if (name === "aurelionsol/death" && !native.drawn) model.showDragonBody(true);
             inputs |= native.inputs;
@@ -1013,7 +1034,7 @@ export function EffectInspector({
         },
       } : arc && spellFlightPath(arc.kind, arcX, arcZ, -arcX, -arcZ, arc.seconds,
         (arc.kind === "stasis" ? Math.tan(elevation) : 1) / arc.scale));
-      const stopAt = laser ? beamTravelTime : arrival?.seconds ?? previewEmissionEnd(name, normalRange);
+      const stopAt = laser ? beamTravelTime : arrival?.seconds ?? previewStop;
       if (flight) actor.setFlightPath(flight);
       if (handoff) arrivalHandoff(name, actor.root.position, actor.root.quaternion, -1, baseScale);
       if (indicator) actor.root.position.z = sweep.range;
@@ -1035,7 +1056,7 @@ export function EffectInspector({
       const replaced = name === "freeze/iceborn" ? freezeRimLayers : undefined;
       list(layerNames.filter(n => !replaced?.has(n)));
 
-      animate(laser ? beamTravelTime + 1 : collapse ? .95 : indicator ? indicatorSeconds : perfectTiming ? stasisSeconds : track.duration, () => {
+      animate(laser ? beamTravelTime + 1 : collapse ? .95 : indicator ? indicatorSeconds : perfectTiming ? stasisSeconds : timer ?? track.duration, () => {
         mixer?.setTime(time.current);
         const opt = options.current;
         camera.getWorldDirection(native.viewDirection);

@@ -61,7 +61,12 @@ export function buildings(test) {
     assert.equal(sizePolicy(hit), "targetLayers");
   });
 
-  test(["scarecrow", "fiddlesticks"], ({ kind, byName, mountsFor }) => {
+  test(["scarecrow", "fiddlesticks"], ({ kind, names, byName, mountsFor }) => {
+    const entrance = "fiddlesticks/respawn_soul";
+    assert.equal(equippedSystems(kind).includes(entrance), kind === "scarecrow");
+    assert.equal(names.has(entrance), kind === "scarecrow");
+    if (kind === "scarecrow") assert(byName["部署"].includes(entrance));
+    else assert(!byName["部署"]);
     const sparks = "fiddlesticks/hand_sparks";
     assert.equal(equippedSystems(kind).includes(sparks), kind === "fiddlesticks");
     assert(equippedSystems(kind, "scarecrow.dread-effigy").includes(sparks));
@@ -86,9 +91,12 @@ export function buildings(test) {
       ["tendrils", "fiddlesticks_spell2_channel", "C_Buffbone_Glb_Chest_Loc"],
       ["healing_sparks", "fiddlesticks_spell2_channel", "C_Buffbone_Glb_Center_Loc"],
     ]) {
+      if (stage === "respawn_soul" && kind === "fiddlesticks") continue;
       const mounts = mountsFor("fiddlesticks/" + stage);
       assert.equal(mounts.length, 2);
       assert(mounts.every(m => m.clip === clip && m.sockets[0].bone === joint));
+      if (stage === "respawn_soul" && kind === "scarecrow")
+        assert(mounts.every(m => m.sockets[0].scaleTime && m.motion.start === 0 && m.motion.end === 40));
     }
   });
 
@@ -112,6 +120,8 @@ export function buildings(test) {
       const choices = mountsFor("void_gate/" + stage);
       assert.equal(choices.length, 2);
       assert(choices.every(m => m.clip === clip && m.sockets[0].bone === "Buffbone_Ground"));
+      if (stage === "spawn") assert(choices.every(m => m.motion.end === 34 &&
+        m.motion.playback.tick === 0 && m.motion.playback.secondsPerTick === 1 / 20));
     }
     for (const [stage, joint, start] of [
       ["trail", "Thorax", 0], ["spawn", "C_Buffbone_Glb_Overhead_Loc", 18 / 30],

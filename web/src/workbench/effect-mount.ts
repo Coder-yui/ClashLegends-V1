@@ -1,6 +1,7 @@
 import { tombstoneBirth } from "../bindings/tombstone";
 import { walkerPreviews } from "./walker-previews";
-import { burrowEmergence, clawBones, frenzyClaws, nestGlowMount, nestTeamGlow } from "../bindings/reksai";
+import { nativeDeployment } from "../motion/deployment";
+import { clawBones, frenzyClaws, nestGlowMount, nestTeamGlow } from "../bindings/reksai";
 import { standardAuraSystem, standardTeamGlow } from "../bindings/demacian-standard";
 import { voidBirth, voidEmpowerment, voidImpact } from "../bindings/void-spawn";
 import { voidlingBirth } from "../effects/bindings/voidling";
@@ -33,7 +34,7 @@ import { workbenchEffectRange } from "./effect-range";
 import { stageScale } from "./effect-size";
 
 type Socket = Partial<TargetAttachment> & {
-  ground?: boolean; x?: number; z?: number; bone?: string; targetBone?: string; yaw?: number;
+  ground?: boolean; x?: number; z?: number; bone?: string; targetBone?: string; yaw?: number; scaleTime?: boolean;
   beamDistance?: number; localOffset?: [number, number, number]; useModelRotation?: boolean;
 };
 type PreviewMount = {
@@ -44,7 +45,7 @@ type PreviewMount = {
   continuation?: { clip: string; at: number };
   onlyLayers?: ReadonlySet<string>; scale: number; sockets: Socket[]; clip?: string; skill?: string; start?: number;
 };
-const unitRules: Record<string, { type?: string; radius?: number; transformed_stats?: { radius?: number }; range?: number; projectile_speed?: number; name?: string; active_skills?: {id?: string; kind?: string; body_scale_multiplier?: number}[] }> = rules;
+const unitRules: Record<string, { type?: string; deploy_time?: number; radius?: number; transformed_stats?: { radius?: number }; range?: number; projectile_speed?: number; name?: string; active_skills?: {id?: string; kind?: string; body_scale_multiplier?: number}[] }> = rules;
 export const mountLabel = (m: PreviewMount) => (m.team ? "红方" : "蓝方") + " · " + (m.label ?? unitRules[m.kind]?.name ?? m.kind);
 
 const socketStages: Record<string, string[]> = {
@@ -71,6 +72,8 @@ const freeMotion = new Set([...stagedSystems.pantheon, "azir/beam", "fiddlestick
 
 // Summons and transformations may be listed under their parent card.
 export function stageHost(kind: string, name: string) {
+  if (name === "anivia/egg_timer") return "anivia_egg";
+  if (name === "anivia/rebirth") return "anivia";
   if (name.startsWith("tombstone/")) return "tombstone";
   const walkerHost = walkerPreviews[name]?.host;
   if (walkerHost) return walkerHost;
@@ -177,6 +180,7 @@ export function effectMounts(kind: string, members: string[], name: string) {
   if (!candidates.some(host => profileFor({ kind: host, team: 0 }))) candidates.push(family);
   const hosts = [...new Set(candidates.filter((k): k is string => !!k && !!profileFor({kind: k, team: 0})))];
   for (const host of hosts) for (const team of [0, 1]) {
+    if (name === (team ? "anivia/storm" : "anivia/storm_red")) continue;
     if (name === tentacleEnemy && team === 0) continue;
     if (standardTeamGlow.includes(name) && name !== standardTeamGlow[team]) continue;
     const alternateForm = jinxMinigunSystems.includes(name) || name.startsWith("jayce/swipe_") ||
@@ -195,8 +199,7 @@ export function effectMounts(kind: string, members: string[], name: string) {
       if (tombstoneBirth.includes(name)) {
         if (name === tombstoneBirth[team] && profile.deploy)
           choices.push({ ...base, sockets, clip: profile.deploy,
-            // The placement frame and first simulation step both show Spawn at zero.
-            motion: { key: "deploy", clip: profile.deploy, start: 1, end: ticksAt(1) } });
+            motion: { key: "deploy", clip: profile.deploy, start: 0, end: ticksAt(rule?.deploy_time ?? 1) } });
       } else if (name === "tombstone/death") {
         const { clip, ticks } = profile.death;
         choices.push({ ...base, sockets, clip, motion: { key: "death", clip, start: 0, end: ticks } });
@@ -244,7 +247,9 @@ export function effectMounts(kind: string, members: string[], name: string) {
     if (host === "void_gate" && name.startsWith("void_gate/")) {
       const clip = name.endsWith("/death") ? profile.death.clip : name.endsWith("/spit") ?
         profile.additive : name.endsWith("/spawn") ? profile.deploy : profile.idle;
-      choices.push({ ...base, clip, sockets: [{ bone: "Buffbone_Ground" }] });
+      const motion = clip && name === "void_gate/spawn"
+        ? nativeDeployment(clip, 0, ticksAt(rules.void_gate.deploy_time)) : undefined;
+      choices.push({ ...base, clip, motion, sockets: [{ bone: "Buffbone_Ground" }] });
       continue;
     }
     if (profile.asset === "void_spawn" && name.startsWith("void_spawn/")) {
@@ -290,7 +295,7 @@ export function effectMounts(kind: string, members: string[], name: string) {
     if (profile.deploy && (name === "reksai/emerge_cast" || name === "reksai/knockup")) {
       const seconds = rules.reksai.deploy_time;
       choices.push({ ...base, clip: profile.deploy, sockets: [{ ground: true }],
-        motion: burrowEmergence(profile.deploy, 0, ticksAt(seconds)) });
+        motion: nativeDeployment(profile.deploy, 0, ticksAt(seconds)) });
       continue;
     }
     if (name === standardAuraSystem || name === "queen_nest/sleep" || name === "queen_nest/anger") {
@@ -447,7 +452,9 @@ export function effectMounts(kind: string, members: string[], name: string) {
         continue;
       }
       const skill = Object.keys(profile.packs ?? profile.casts ?? {}).find(id => effectSkill(host, id) === action.skill);
+      const onSpawn = action.sockets[0].scaleTime && action.clip === (profile.roles?.deploy?.[0] ?? profile.deploy);
       choices.push({...base, scale: worldPerParticleUnit, sockets: action.sockets, clip: action.clip,
+        motion: onSpawn ? { key: "deploy", clip: action.clip, start: 0, end: ticksAt(rule?.deploy_time ?? 1) } : undefined,
         skill: skill ?? action.skill, start: action.start, continuation: action.continuation});
     // Personal shields without a bone start at the wearer’s model origin.
     } else if (["sion_w/Shield", "nocturne/shield", "olaf/shield", "malphite/shield", "demacian_standard/shield"].includes(name)) {

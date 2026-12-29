@@ -11,7 +11,7 @@ import { rules, spellRadii } from "../battle/deployment-preview";
 import { spellLayers, type Spell } from "../effects/bindings/spells";
 import {
   electrocute, fixedEffectScale, ruleEffectScale, ruleEffectDimensions,
-  nativeAreaRadius,
+  nativeAreaRadius, isStorm, glacialStorm,
   nativeShockwaveRadius,
   nativeLuxBeamWidth,
   phaseScales,
@@ -41,6 +41,7 @@ export type EffectRange = {
 
 // Emission ends at impact. The wave finishes travelling just before its host window closes.
 export function previewEmissionEnd(system: string, range?: EffectRange) {
+  if (isStorm(system)) return glacialStorm.zone_duration;
   if (system === "pantheon/spear_flight") return spearSeconds;
   return system === "tidal_wave/wave" ? data.tidal_wave.duration : range?.arc?.seconds;
 }
@@ -172,8 +173,9 @@ export function workbenchEffectRange(
   if (r) {
     if (system === "hecarim/aoe")
       return circle(r, r / ruleEffectScale[system]);
-    if (system === "anivia/storm" || system === "anivia/storm_red")
-      return circle(r, nativeAreaRadius.aniviaStorm);
+    if (isStorm(system))
+      return { ...circle(r, nativeAreaRadius.aniviaStorm), label: `半径 ${r / 2} → ${r}` };
+    if (system === "anivia/storm_full") return circle(r, nativeAreaRadius.aniviaStorm);
     if (system.startsWith("malzahar/grasp_zone"))
       return circle(r, nativeAreaRadius.malzaharZone);
     if (system === "aftershock/native/AOE" || system === "ekko/r-Tar")

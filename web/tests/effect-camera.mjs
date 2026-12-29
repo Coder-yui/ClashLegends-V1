@@ -130,6 +130,29 @@ try {
       await page.locator('canvas[data-system="baron/siege_glow"]:not([data-model])').waitFor();
       await guideVisible(false);
       assert.ok(Math.abs(await gridStep() - 1 / artScales.siege_minion) < .01);
+      // The timer starts above the egg. The hatch is at ground level even
+      // when the mounted bird is already flying above the burst.
+      for (const effect of ["anivia/egg_timer", "anivia/rebirth"]) {
+        await pick("anivia", effect, false);
+        for (const mounted of [false, true]) {
+          if (mounted) await mount.click();
+          const host = mounted ? "[data-model]" : ":not([data-model])";
+          await page.locator(`canvas[data-system="${effect}"]${host}`).waitFor();
+          await time.fill("0.25");
+          const samples = await page.evaluate(name => {
+            const root = window.fxScene.getObjectByName(name);
+            const points = name === "anivia/egg_timer"
+              ? [[0, 0, 0], [0, 1000, 0], [0, 19.246 * 60, 0]]
+              : [[0, 0, 0], [-110, 14, 0], [110, 70, 0], [0, 350, 0]];
+            return points.map(p => root.localToWorld(root.position.clone().fromArray(p))
+              .project(window.fxCamera).toArray());
+          }, effect);
+          assert(samples.every(([x, y]) => Math.abs(x) < .95 && Math.abs(y) < .95),
+            effect + " clipped at default zoom " + JSON.stringify(samples));
+        }
+        await mount.click();
+        await page.locator(`canvas[data-system="${effect}"]:not([data-model])`).waitFor();
+      }
       await pick("jayce", "jayce/field");
       assert.match(await basis.innerText(), /95 ÷ 250 = 0.38.*亮环实测/);
       await pick("aatrox", "aatrox/aa_trail_01", false);

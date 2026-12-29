@@ -28,6 +28,8 @@ export function tombstone(test) {
       assert.deepEqual(choices.map(m => m.team), teams, name);
       for (const m of choices) {
         assert.equal(m.profile.asset, kind);
+        if (key.startsWith("birth"))
+          assert.deepEqual(m.motion, { key: "deploy", clip: "Spawn", start: 0, end: 20 });
         assert.equal(m.scale, .2);
         assert.deepEqual(m.sockets, [{ground: true}]);
       }

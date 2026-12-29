@@ -133,6 +133,10 @@ try {
       ["void_spawn/energy", "void_spawn", .22], ["void_spawn/glow", "void_spawn", .52],
       ["void_spawn/burst", "void_spawn", .12],
     ]],
+    ["ivern", [
+      ["daisy/spawn", "daisy", .25], ["daisy/ready_flash", "daisy", .08], ["ivern/spawn", "daisy", .12],
+    ]],
+    ["rift_herald", [["voidmite/hatch", "voidmite", .35]]],
     ["scarecrow", [
       ["fiddlesticks/respawn_soul", "scarecrow", .25], ["fiddlesticks/hand_sparks", "scarecrow", .45],
       ["fiddlesticks/tendrils", "scarecrow", .6], ["fiddlesticks/healing_sparks", "scarecrow", .6],

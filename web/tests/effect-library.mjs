@@ -8,7 +8,7 @@ import { fileURLToPath } from "node:url";
 import { prepareLive } from "../src/generated/ltk-particles.js";
 import { voidlingBirth } from "../src/effects/bindings/voidling.ts";
 import { chromium } from "playwright-core";
-import { inspectorGroups, members, previewEmissionEnd, systems, workbenchEffectRange } from "./effect-hosts.mjs";
+import { inspectorGroups, members, rules, previewEmissionEnd, systems, workbenchEffectRange } from "./effect-hosts.mjs";
 
 const browser = await chromium.launch({ channel: "chrome" });
 try {
@@ -82,7 +82,8 @@ try {
       // peaks after the door has already closed and its native linger has ended.
       const advance = frame => {
         const time = frame / h.liveHz;
-        const age = id === "anivia/storm" || id === "anivia/storm_red" ? time + 3 :
+        const age = ["anivia/storm","anivia/storm_red","anivia/egg_timer","anivia/rebirth","anivia/storm_hit"].includes(id)
+          ? time + 1 / h.liveHz :
           id === voidlingBirth.flash ? Math.max(time, 1 / h.liveHz) + voidlingBirth.flashDelay : time;
         live.advanceTo(age, id === "malzahar/portal_start" ? voidlingBirth.portalSeconds : undefined);
       };
@@ -124,7 +125,8 @@ try {
         const inspector = await page.locator("body").innerText();
         throw new Error([id, ...errors.slice(-5), inspector.slice(-500)].join("\n"), { cause });
       }
-      await slider.fill(String(Math.min(h.duration, (t + 0.5) / h.liveHz)));
+      const speed = id === "anivia/egg_timer" ? h.duration / rules.anivia_egg.timed_revival_delay : 1;
+      await slider.fill(String(Math.min(h.duration, (t + 0.5) / h.liveHz) / speed));
       if (max) {
         try {
           await page.waitForFunction(

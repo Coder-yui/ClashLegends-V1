@@ -44,7 +44,9 @@ export function workbenchSystemNames(kind: string, skills: string[], members: st
     ...(kind === "imp" ? Object.keys(walkerPreviews) : []),
     ...(kind === "yorick" ? [spawnEffects.imp] : []),
     // The reserved hit uses a yorick/ asset key but belongs only to the walker.
-    ...published.filter(n => !walkerPreviews[n] && (n === kind || n.startsWith(kind + "/"))),
+    // The effigy's entrance is published under the shared mobile rig's name.
+    ...published.filter(n => !walkerPreviews[n] && n !== "fiddlesticks/respawn_soul" &&
+      (n === kind || n.startsWith(kind + "/"))),
   ]);
 }
 
@@ -55,7 +57,7 @@ const skillStages: Record<string, readonly string[]> = {
   "event_horizon.dark-matter": ["event_horizon/meteor", "event_horizon/meteor_red", "event_horizon/impact", "event_horizon/impact_red"],
   "gold_ward.perfect-timing": ["stasis/native/body"],
   "inhibitor.super-reinforcements": ["inhibitor/blue_activation", "inhibitor/activation"],
-  "ivern.daisy": ["ivern/spawn"],
+  "ivern.daisy": ["daisy/spawn", "daisy/ready_flash", "ivern/spawn"],
   "jack_in_the_box.fright": ["jack_in_the_box/hit"],
   "kayn.reaping-slash": ["kayn/sweep", "kayn/assassin_sweep"],
   "queen_nest.queen-s-wrath": ["queen_nest/anger"],
@@ -68,6 +70,8 @@ const skillStages: Record<string, readonly string[]> = {
 // Resolve shared systems in the context of the inspected card. For example
 // Pix's projectile is an attack on Pix and a summoned unit's effect on Lulu.
 const cardGroups: Record<string, Record<string, RegExp>> = {
+  anivia: { "被动 · 寒霜涅槃": /\/(egg_timer|rebirth)$/ },
+  anivia_egg: { "复生": /\/(egg_timer|rebirth)$/ },
   airdrop_bear: { "召唤物 · 提伯斯": /\/(body|arm|hand|leg|foot)$/, "普攻 · 提伯斯": /\/swipe/ },
   evolution_turret: { "普攻": /^evolution_turret\/(cast|missile)$/ },
   apex_turret: { "普攻": /^apex_turret\/(shell|blast)$/ },
@@ -75,10 +79,11 @@ const cardGroups: Record<string, Record<string, RegExp>> = {
   azir: { "普攻": /\/beam$/, "召唤物 · 黄沙士兵": /^(sand_soldier\/|azir\/shield)/ },
   belveth: { "召唤物 · 虚空鱼": /^voidfish/ },
   blitzcrank: { "机械飞爪": /\/q/ },
+  daisy: { "部署": /\/ready_flash$/ },
   demacian_standard: { "部署": /\/(fall|landing)/, "常驻": /\/(flag|haste_aura|buf_green|buf_red)$/ },
   ekko: { "被动": /\/anim_p_/ },
   enraged_reksai: { "普攻": /\/buff$/ },
-  fiddlesticks: { "部署": /\/respawn_soul$/, "移动": /\/hand_sparks$/, "普攻": /\/(channel|tether|tendrils|healing_sparks)$/,
+  fiddlesticks: { "移动": /\/hand_sparks$/, "普攻": /\/(channel|tether|tendrils|healing_sparks)$/,
     "换形 · 巫骇草人": /\/(awaken|eye_flash)$/ },
   garen: { "公共控制 · 沉默": /^garen\/silence$/ },
   gnar: { "变形": /\/(grow|revert|transform)$/ },
@@ -100,6 +105,7 @@ const cardGroups: Record<string, Record<string, RegExp>> = {
   reksai: { "部署": /\/(knockup|emerge|travel)/ },
   rift_herald: { "召唤物 · 虚空蠕虫": /^voidmite\// },
   samira: { "被动": /\/ready$/ },
+  sett: { "部署": /\/gleam$/ },
   scarecrow: { "部署": /\/respawn_soul$/, "移动 · 远古恐惧": /\/hand_sparks$/, "普攻": /\/(channel|tether|tendrils|healing_sparks)$/ },
   scuttle_crab: { "死亡": /\/(normal_ward|shrine)/, "虚空迅捷蟹": /\/void_/ },
   sona: { "被动 · 治疗": /\/heal_self$/ },

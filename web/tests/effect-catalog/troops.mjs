@@ -2,6 +2,67 @@ import assert from "node:assert/strict";
 import { equippedSystems, receiverHitSystems, sizePolicy, workbenchEffectRange, rules, systems, objects } from "../effect-hosts.mjs";
 
 export function troops(test) {
+  test(["anivia", "anivia_egg"], ({ kind, byName, mountsFor, loadouts }) => {
+    for (const [name, host] of [["egg_timer", "anivia_egg"], ["rebirth", "anivia"]]) {
+      const choices = mountsFor("anivia/" + name);
+      assert.deepEqual(choices.map(m => m.kind), [host, host]);
+      assert(choices.every(m => m.sockets[0].ground));
+    }
+    if (kind !== "anivia") return;
+    assert.deepEqual(byName["预留素材"], ["anivia/hit"]);
+    const [base, equipped] = loadouts();
+    assert(base.loaded.has("anivia/egg_timer") && base.loaded.has("anivia/rebirth"));
+    assert(!base.loaded.has("anivia/hit") && !equipped.loaded.has("anivia/hit"));
+    for (const suffix of ["storm", "storm_red", "storm_hit", "storm_full"]) {
+      const name = "anivia/" + suffix;
+      assert(!base.loaded.has(name) && equipped.loaded.has(name));
+      assert(byName["技能 · 冰雪风暴"].includes(name));
+    }
+    assert(receiverHitSystems.has("anivia/storm_hit"));
+    for (const [i, name] of ["anivia/storm", "anivia/storm_red"].entries()) {
+      assert.deepEqual(mountsFor(name).map(m => m.team), [i]);
+      assert.equal(systems[name].layers, 19);
+    }
+  });
+
+  test(["ivern", "daisy", "rift_herald", "voidmite"], ({ kind, byName, mountsFor }) => {
+    const daisy = kind === "ivern" || kind === "daisy";
+    const stages = daisy ? [
+      ["daisy/spawn", 0, "Buffbone_Glb_Ground_Loc"],
+      ["daisy/ready_flash", 29, undefined],
+      ["ivern/spawn", 29, "Root"],
+    ] : [["voidmite/hatch", 0, "HEAD"]];
+    const clip = daisy ? "IvernMinion_spawn_anm" : "SRU_Horde_Mini_Hatch_anm";
+    for (const [name, frame, bone] of stages) {
+      if (kind === "daisy" || kind === "voidmite") assert(byName["部署"].includes(name));
+      const mounts = mountsFor(name);
+      assert.deepEqual(mounts.map(m => m.team), [0, 1]);
+      for (const m of mounts) {
+        assert.equal(m.kind, daisy ? "daisy" : "voidmite");
+        assert.deepEqual(m.motion, { key: "deploy", clip, start: 0, end: daisy ? 26 : 20 });
+        assert.equal(m.start, frame / 30);
+        assert.equal(m.sockets[0].bone, bone);
+        assert(m.sockets[0].scaleTime);
+      }
+    }
+  });
+
+  test(["sett"], ({ byName, mountsFor }) => {
+    assert(byName["部署"].includes("sett/gleam"));
+    const [gleam] = mountsFor("sett/gleam");
+    assert.equal(gleam.clip, "Respawn");
+    assert.equal(gleam.start, 51 / 30);
+    assert.equal(gleam.sockets[0].bone, "R_Buffbone_Glb_Hand_Loc");
+  });
+  test(["scuttle_crab", "void_scuttle_crab"], ({ kind, mountsFor }) => {
+    const choices = mountsFor(kind + "/spawn");
+    assert.equal(choices.length, 2);
+    for (const m of choices) {
+      assert(m.sockets[0].scaleTime);
+      assert.deepEqual(m.motion, { key: "deploy", clip: "Crab_Spawn", start: 0, end: 20 });
+    }
+  });
+
   test(["airdrop_bear", "tibbers"], ({ kind, byName, mountsFor }) => {
     assert(byName["技能 · 焚怒降临"]?.includes("tibbers/hit"), kind);
     assert.equal(sizePolicy("tibbers/hit"), "targetLayers");

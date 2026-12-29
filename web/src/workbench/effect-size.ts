@@ -323,7 +323,8 @@ export function workbenchSizeNotes(kind: string, members: string[], name: string
     return [`技能半径 ${data.aurelionsol.active_skills[0].radius} ÷ 560`];
   }
   if (/^scuttle_crab\/.*(shrine|visionring|antenna)/.test(name)) return ["该次祭坛的治疗半径 ÷ 250.15558"];
-  if (/^anivia\/storm/.test(name)) return ["该次冰雪风暴半径 ÷ 395.5019"];
+  if (/^anivia\/storm(_red|_full)?$/.test(name)) return ["冰雪风暴最大半径 ÷ 395.5019"];
+  if (name === "anivia/egg_timer") return ["原版 6 秒倒计时按复生时间等比加速。"];
   if (name.startsWith("malzahar/grasp_zone")) return ["该次区域半径 ÷ 250"];
   const dimensions = ruleEffectDimensions[name];
   if (dimensions) {
