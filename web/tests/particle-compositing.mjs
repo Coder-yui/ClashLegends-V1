@@ -1578,6 +1578,20 @@ async function run(browser) {
   assert.deepEqual(errors, []);
   assert.deepEqual(failed, [], "Repeated or discontinuous WAKE strips: " + failed.join(", "));
   if (requested.length) return;
+  // Skin0's enemy border is magenta even with the blue wind disabled.
+  // Compare channel ratios so the moving second texture can modulate intensity.
+  for (const [system, base, flow] of [
+    ["anivia/storm", [8, 103, 255], [82, 209, 255]],
+    ["anivia/storm_red", [255, 34, 215], [220, 90, 255]],
+  ]) {
+    for (const [layer, tint] of [["IndicatorBG", base], ["IndicatorMULT", flow]]) {
+      const [sample] = await page.evaluate(([name, layer]) =>
+        window.scanRim(name, layer, [3], 390, 401), [system, layer]);
+      const peak = Math.max(...sample.rgb);
+      assert(peak > 10 && sample.rgb.every((v, i) => Math.abs(v / peak - tint[i] / 255) < .04),
+        system + "/" + layer + " tint " + JSON.stringify(sample));
+    }
+  }
   const hweiRims = await page.evaluate(async () => ({
     bolt: await window.scanRim("severing_bolt/warning_red", "Ring_A", [.25, .5, .85, .95], 170, 290),
     pool: await window.scanRim("pool_of_reflection/area_red", "Ring_A", [.25, .8, 1.5, 2.5], 250, 400),

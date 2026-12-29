@@ -8,6 +8,13 @@ import { nestTeamGlow } from "../../bindings/reksai";
 import { standardTeamGlow } from "../../bindings/demacian-standard";
 import rules from "../../../../content/battle_rules.json" with { type: "json" };
 
+export const glacialStorm = rules.anivia.active_skills[0];
+export const isStorm = (name: string) => name === "anivia/storm" || name === "anivia/storm_red";
+// The two native indicators already animate from half to full size.
+export function stormScale() {
+  return glacialStorm.radius / nativeAreaRadius.aniviaStorm;
+}
+
 export const electrocute = "lightning_spells/electrocute";
 export const stormsurge = "lightning_spells/stormsurge";
 export const electrocuteHeight = 400;
@@ -35,6 +42,7 @@ export const fixedEffectScale: Readonly<Record<string, number>> = {
 // Detached effects and summons can be drawn before the model loads or after it leaves.
 // Use the asset that supplied the stage, even if a parent card owns the action.
 export const particleOwners = {
+  "anivia/egg_timer": "anivia", "anivia/rebirth": "anivia",
   "azir/spawn": "sand_soldier", "azir/beam": "azir", "azir/shield": "sand_soldier",
   "azir/cast1": "azir", "azir/cast2": "azir",
   "evolution_turret/cast": "evolution_turret",
@@ -276,6 +284,7 @@ const retireOnHit = new Set([
   "twistedfate/blue",
 ]);
 export function emissionTail(name: string) {
+  if (isStorm(name)) return 1; // Unbound WindSwirl emitters.
   if (/^stellar_convergence\/(zone|core)(_red)?$/.test(name)) return 2;
   if (name === "corrosion/area" || name === "corrosion/area_red") return 1.25; // Embers2
   if (name === "pool_of_reflection/area") return 5; // Finish particles born during the three-second field.

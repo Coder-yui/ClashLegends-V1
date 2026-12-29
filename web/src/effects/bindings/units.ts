@@ -341,6 +341,11 @@ export function castBindings(skill: string, kind?: string): Binding[] {
   return castEffects[skill] ?? [];
 }
 export const phaseEffects: Record<string, Record<string, string>> = {
+  anivia: {
+    "frost_storm:zone_hit": "anivia/storm_hit",
+    "frost_storm:zone_full": "anivia/storm_full",
+    "revival:hatch": "anivia/rebirth",
+  },
   aurelionsol: { "active_strong:wave_hit": "aurelionsol_r/wave_hit" },
   kayle_ranged: { "attack_wave:hit": "kayle/wave_hit", "attack_wave:followup": "kayle/wave_hit" },
   jack_in_the_box: {
@@ -385,6 +390,7 @@ export const receiverPhases = new Set([
   phaseEffects.reksai["deploy:hit"],
   phaseEffects.target_dummy["aftershock:hit"],
   phaseEffects.jack_in_the_box["fright:hit"],
+  phaseEffects.anivia["frost_storm:zone_hit"],
   phaseEffects.aurelionsol["active_strong:wave_hit"],
   phaseEffects.kayle_ranged["attack_wave:hit"],
 ]);
@@ -400,6 +406,7 @@ export function contactAnchor(name: string) {
 
 // Reserved contacts are selectable on a target in the inspector only.
 export const reservedHitSystems = new Set([
+  "anivia/hit",
   "convergent_pulse/hit", "tidal_wave/hit", "voidfish/melee_hit", "yorick/ghoul_hit",
   "heal/hit", "medium_lightning/hit", "medium_lightning/hit_right",
   "corrosion/hit", "solar_flare/hit",
@@ -430,7 +437,10 @@ export const channelSockets: Record<string, { bone: string; localOffset?: [numbe
   "fiddlesticks/tether": { bone: "Chest" },
 };
 const voidSpawnEffects = ["spawn", "trail", "energy", "glow", "burst"].map(part => "void_spawn/" + part);
+const revivalSystems = ["anivia/egg_timer", phaseEffects.anivia["revival:hatch"]];
 export const stagedSystems: Record<string, string[]> = {
+  anivia: revivalSystems,
+  anivia_egg: revivalSystems,
   tombstone: tombstoneSystems,
   stellar_convergence: ["stellar_convergence/suction"],
   void_gate: ["void_gate/spit"],
@@ -558,7 +568,8 @@ export const skillEffects: Record<string, readonly string[]> = {
   "voidfish_ranged.void-regeneration": rangedFishRegeneration,
   "voidfish_ranged_army.void-regeneration": rangedFishRegeneration,
   "ashe.volley": [...alternateShots.ashe, volleyImpacts.ashe],
-  "anivia.glacial-storm": ["anivia/storm", "anivia/storm_red"],
+  "anivia.glacial-storm": ["anivia/storm", "anivia/storm_red",
+    phaseEffects.anivia["frost_storm:zone_full"], phaseEffects.anivia["frost_storm:zone_hit"]],
   "aurelionsol.falling-star-the-skies-descend": [
     "tell", "tell_enemy", "missile", "impact", "strong_tell", "strong_missile", "strong_impact",
     "wave", "wave_enemy", "wave_hit",
@@ -587,6 +598,7 @@ const passiveStages: Record<string, readonly string[]> = {
   reksai: ["reksai/travel", "reksai/knockup", "reksai/emerge_cast", phaseEffects.reksai["deploy:hit"]],
   scuttle_crab: stagedSystems.scuttle_crab,
   soul_tentacle: stagedSystems.soul_tentacle,
+  anivia: revivalSystems,
   tombstone: stagedSystems.tombstone,
   twitch: ["twitch/stealth_enter", "twitch/stealth_exit"],
   void_gate: stagedSystems.void_gate,

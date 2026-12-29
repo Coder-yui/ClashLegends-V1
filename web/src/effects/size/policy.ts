@@ -22,6 +22,7 @@ export const sizeGroups = {
     "voidfish_ranged/spawn",
   ],
   baseRig: [
+    "anivia/egg_timer",
     "minion/blue_birth", "minion/red_birth",
     "azir/spawn",
     "evolution_turret/cast",
@@ -61,6 +62,7 @@ export const sizeGroups = {
     "baron/siege_glow", "baron/siege_cast", "baron/blue_ranged_glow", "baron/exalted_buf",
   ],
   rig: [
+    "anivia/rebirth",
     ...nestTeamGlow,
     "apex_turret/beam_cast",
     "aurelionsol/anim_r_cas", "aurelionsol/idle_body_beam", "aurelionsol/idle_body_beam_end", "aurelionsol/idle_skin_override",
@@ -137,7 +139,7 @@ export const sizeGroups = {
     "aftershock/native/Tar",
     "soul_tentacle/hit",
     "fiddlesticks/drain_target",
-    "anivia/hit",
+    "anivia/hit", "anivia/storm_hit",
     "apex_turret/beam_hit",
     "blitzcrank/etar",
     "corki/hit",
@@ -221,7 +223,7 @@ export const sizeGroups = {
     "heal/warning", "heal/warning_red", "heal/impact", "heal/impact_red",
     "aftershock/native/AOE",
     "airdrop_bear/aura", "airdrop_bear/impact",
-    "anivia/storm", "anivia/storm_red",
+    "anivia/storm", "anivia/storm_red", "anivia/storm_full",
     "aurelionsol_r/impact", "aurelionsol_r/missile", "aurelionsol_r/strong_impact", "aurelionsol_r/strong_missile", "aurelionsol_r/strong_tell", "aurelionsol_r/tell", "aurelionsol_r/tell_enemy", "aurelionsol_r/wave", "aurelionsol_r/wave_enemy",
     "convergent_pulse/ball", "convergent_pulse/pulse",
     "corrosion/area", "corrosion/area_red", "corrosion/cast",

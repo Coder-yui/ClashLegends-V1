@@ -8,6 +8,7 @@ import { eventHeight } from "../geometry/anchors";
 import battleRules from "../../../content/battle_rules.json" with { type: "json" };
 import { worldPerParticleUnit } from "./size/dimensions";
 import {
+  glacialStorm, stormScale,
   gnarMegaScale,
   nativeAreaRadius,
   haymakerNearEdge,
@@ -187,6 +188,14 @@ export function applyCue(scene: EffectScene, event: BattleEvent, input: EffectFr
       position: Point;
     };
     const team = d.source.team === "Blue" ? 0 : 1;
+    if (d.source.kind === "anivia" && d.phase === "frost_storm:zone_end") {
+      // Reuse the area seed on both live expiry and a seek into the native wind tail.
+      const name = team === scene.seat ? "anivia/storm" : "anivia/storm_red";
+      const storm = scene.place("area/" + d.source.owner, name, event.tick - ticksAt(glacialStorm.zone_duration),
+        stormScale(), d.position, scene.facing(team), frame);
+      if (storm) storm.cutoff = glacialStorm.zone_duration;
+      return;
+    }
     if (d.source.kind === "malzahar" && d.phase === "summon:start") {
       scene.place(
         "portal/" + event.seq,
@@ -241,7 +250,7 @@ export function applyCue(scene: EffectScene, event: BattleEvent, input: EffectFr
           : phase;
       const affected = (data as { target?: number }).target;
       if (id === "reksai/emerge" || id === "aftershock/native/Tar" || id === "jack_in_the_box/hit" ||
-          id === "aurelionsol_r/wave_hit" || id === "kayle/wave_hit") {
+          id === "anivia/storm_hit" || id === "aurelionsol_r/wave_hit" || id === "kayle/wave_hit") {
         if (affected !== undefined)
           recordedHit("phase/" + event.seq, id, affected, d.position, scene.facing(team));
         return;
@@ -254,7 +263,7 @@ export function applyCue(scene: EffectScene, event: BattleEvent, input: EffectFr
         placeTowerDisable(scene, frame, tower, team, event.tick, "impact");
       } else {
         const cast = scene.spellHistory.get(d.source.owner);
-        let scale = phaseScales[id] ?? 0.4;
+        let scale = id === "anivia/storm_full" ? stormScale() : phaseScales[id] ?? 0.4;
         if (d.source.kind === "event_horizon") scale = (cast?.skillRadius ?? horizon.active_skills[0].radius) / nativeAreaRadius.darkMatter;
         if (d.source.kind === "zap") scale = (cast?.radius ?? zap.radius) / nativeAreaRadius.zap;
         const recipient = affected === undefined ? undefined : actor(affected);
@@ -273,6 +282,7 @@ export function applyCue(scene: EffectScene, event: BattleEvent, input: EffectFr
           targetBurst && recipient ? pointAt(recipient, "center", scene.delta).y : eventHeight(id, d.targetAir ?? recipient?.air),
         );
         if (effect) {
+          if (id === "anivia/rebirth") effect.sizeOwner = d.source.owner;
           if (d.source.kind === "zap") effect.enemyTint = team !== scene.seat;
           if (receiverPhases.has(id)) effect.hitReceiver = affected;
           effect.owner = affected;

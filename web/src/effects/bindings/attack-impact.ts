@@ -4,7 +4,6 @@ import type { AttackContext } from "../../battle/presentation";
 // The host's release segment survives changes of target, form or buff in flight.
 type Variants = string | readonly string[];
 const attacks: Record<string, Variants> = {
-  anivia: "anivia/hit",
   blitzcrank: "blitzcrank/hit",
   corki: "corki/hit",
   darius: ["darius/hit", "darius/hit_2"],

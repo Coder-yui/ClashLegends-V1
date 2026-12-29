@@ -214,18 +214,25 @@ export async function airModels(renderer, library, ParticleActor, backdrop) {
     const track = await library.load(name);
     const fx = new ParticleActor(name, track, "area/13");
     const reference = track.createLive(fx.seed);
-    const rim = track.layers.findIndex(l => l.name === "IndicatorBG");
     const skill = rules.anivia.active_skills[0];
     const scale = skill.radius / nativeAreaRadius.aniviaStorm;
     const counts = storms[name] = [];
-    // Compare the live pool with the retained stable window, including a
-    // rewind from the final combat step and the isolated preview's first pose.
-    for (const tick of [0, 1, 20, 40, 59, 0]) {
-      reference.advanceTo(3 + tick / 20);
-      fx.sample(tick / 20, "high", new Set(), false, Infinity, counts.length === 5);
+    const seen = new Set();
+    for (const tick of [0, 1, 10, 20, 29, 30, 45, 60, 89, 90, 95, 110, 0]) {
+      const t = tick / 20;
+      const stop = t >= skill.zone_duration ? skill.zone_duration : undefined;
+      reference.advanceTo(t + 1 / track.liveHz, stop);
+      fx.sample(t, "high", new Set(), false, stop, tick === 0);
       counts.push(fx.drawn);
       check(fx.drawn === reference.offsets.at(-1), name + " incomplete wind at " + tick);
-      check(track.layers.every((_, i) => fx.batches.get(i)?.mesh.visible), name + " missing layer");
+      for (const layer of fx.drawnLayerNames()) seen.add(layer);
+      if (stop !== undefined) {
+        check(!fx.drawsLayer("IndicatorBG") && !fx.drawsLayer("IndicatorMULT"), "retired rim");
+        continue;
+      }
+      const growth = t / skill.zone_growth_duration;
+      const rim = track.layers.findIndex(l => l.name === (growth < 1 ? "IndicatorExpand" : "IndicatorBG"));
+      check(fx.batches.get(rim)?.mesh.visible, name + " missing rim at " + tick);
       const { position, uv, p1 } = fx.batches.get(rim).mesh.geometry.attributes;
       // The texture's brightest alpha row is 66 of 128. The SCB includes
       // transparent padding on both sides, so its outer radius is too large.
@@ -235,10 +242,37 @@ export async function airModels(renderer, library, ParticleActor, backdrop) {
       ]).sort((a, b) => a[0] - b[0]);
       const [v0, inner] = radii[0], [v1, outer] = radii.at(-1);
       const bright = inner + (outer - inner) * (opacityPeak - v0) / (v1 - v0);
-      check(Math.abs(bright * p1.getX(0) * scale - skill.radius) < .01, name + " rim size");
+      const expected = skill.radius * (1 + Math.min(growth, 1)) / 2;
+      check(Math.abs(bright * p1.getX(0) * scale - expected) < .01, name + " rim size " + tick);
     }
+    check(seen.size === 19 && counts[0] === counts.at(-1) && counts.at(-2) === 0, name + " stages / replay");
     fx.sample(0, "off", new Set(), false);
     check(fx.drawn === 0, name + " off");
+    fx.dispose();
+  }
+  // At 60 ms Snow_Center samples both the X position table and a separate
+  // legacy shape offset per flake. Inspect submitted positions before drift.
+  const rebirth = await library.load("anivia/rebirth");
+  const snow = rebirth.layers.findIndex(l => l.name === "Snow_Center");
+  for (const key of [undefined, "phase/55/128"]) {
+    const fx = new ParticleActor("anivia/rebirth", rebirth, key);
+    const sample = age => fx.sample(age, "high", new Set(), false);
+    sample(0);
+    check(fx.drawn === 45 && !fx.drawsLayer("Snow_Center"), "premature snow");
+    const burst = () => {
+      sample(.05);
+      const { attributes: { p0 }, instanceCount } = fx.batches.get(snow).mesh.geometry;
+      check(instanceCount === 19, "snow burst count");
+      return Array.from({ length: instanceCount }, (_, i) => [p0.getY(i), p0.getZ(i), p0.getW(i)]);
+    };
+    const positions = burst();
+    const xs = positions.map(p => p[0]), ys = positions.map(p => p[1]);
+    check(Math.min(...xs) < -60 && Math.max(...xs) > 60 &&
+      Math.min(...ys) < 30 && Math.max(...ys) > 55 &&
+      positions.every(([x, y, z]) => Math.abs(x) <= 112 && y >= 13 && y <= 72 && Math.abs(z) <= 12),
+      "Snow_Center lost randomized emitter position or shape offset");
+    sample(2);
+    check(fx.drawn === 0 && burst().flat().join() === positions.flat().join(), "snow after seek");
     fx.dispose();
   }
   const births = {};

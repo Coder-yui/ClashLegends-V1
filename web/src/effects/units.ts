@@ -363,7 +363,12 @@ export function updateUnits(scene: EffectScene, input: EffectFrame) {
     // Keep the unit's own team marker when decorative particles are off.
     const deployedAt = u.deployStart ?? 0;
     if (u.hp > 0 && tick >= deployedAt) {
-      if (u.kind === "demacian_standard") {
+      if (!controlsOnly && u.kind === "anivia_egg" && u.visual?.revivalUntil !== undefined) {
+        const timer = scene.place("egg/" + u.id, "anivia/egg_timer", deployedAt,
+          worldPerParticleUnit, u, u.facing, frame, 0, true);
+        if (timer) timer.sampleAge = (tick - deployedAt) * systems[timer.name].duration /
+          Math.max(1, u.visual.revivalUntil - deployedAt);
+      } else if (u.kind === "demacian_standard") {
         const land = standardLanding(u);
         const name = standardTeamGlow[side];
         if (tick >= land) scene.place("unit/" + u.id + "/" + name, name, land, standardFlagScale, u, u.facing, frame, 0, true);

@@ -254,35 +254,57 @@ try {
     await untilPaint(() => window.combatNotices.length === 1 && window.combatNotices[0].text === "不可阻挡");
     await send({action:"kill", id:unit("rift_herald").id});
     await untilPaint(() => !window.combatNotices.length);
-    // The same entity becomes a killable egg. Before release it loses its
-    // windup. After release the area and its full-size rim are independent.
+    // Spell4 fills the one-second action lock at a single constant speed.
+    await send({ action:"scene", scene:"dummy", card:"anivia", skill:"anivia.glacial-storm", team:1 });
+    await until(() => unit("anivia")?.readyTick < window.frame.tick);
+    const bird = unit("anivia").id;
+    const stormStart = (await send({ action:"cast" })).tick;
+    const birdPose = () => window.paint.actions.find(a => a.id === bird);
+    await untilPaint(() => birdPose()?.clip === "Spell4" && hasFx("anivia/storm_red") && hasFx("anivia/storm_hit"));
+    for (const age of [0, 1, 5, 10, 16, 19]) {
+      await until(() => window.frame.tick === stormStart + age);
+      check(!hasFx("anivia/storm"), "allied storm under enemy rim");
+      check(birdPose()?.clip === "Spell4" && Math.abs(birdPose().time - birdPose().clipDuration * age / 20) < .00001, "Spell4 playback");
+    }
+    await step();
+    check(birdPose()?.clip.startsWith("Attack") && birdPose().motionStart === stormStart + 20 &&
+      hasFx("anivia/storm_red"), "attack after Spell4 lock");
+    // Immediate release survives even a same-step change of form.
     for (const release of [false, true]) {
       await send({ action:"scene", scene:"dummy", card:"anivia", skill:"anivia.glacial-storm", team:0 });
       await until(() => unit("anivia")?.readyTick < window.frame.tick);
       const id = unit("anivia").id;
-      const castAt = (await send({ action:"cast" })).tick;
-      await until(() => window.frame.tick === castAt + (release ? 15 : 14));
       const storm = () => window.frame.areas.some(a => a.effect === "frost_storm");
-      check(storm() === release, "storm release boundary");
-      if (release) await untilPaint(() => hasFx("anivia/storm"));
+      if (release) {
+        const cast = await send({ action:"cast" });
+        check(storm() && cast.areas[0].born === cast.tick, "instant storm");
+        await untilPaint(() => hasFx("anivia/storm"));
+      }
       const born = (await send({ action:"kill", id })).tick;
       check(unit("anivia_egg")?.id === id && unit("anivia_egg").hp === 165, "egg identity");
+      await untilPaint(() => hasFx("anivia/egg_timer"));
       await apply("freeze");
-      await resistance("anivia_egg", "unstoppable", "不可阻挡", release ? "egg-storm" : "egg-windup");
+      await resistance("anivia_egg", "unstoppable", "不可阻挡", release ? "egg-storm" : "egg-no-cast");
       check(!unit("anivia_egg").controls.includes("Freeze"), "frozen revival");
       await step();
       check(storm() === release && hasFx("anivia/storm") === release, "storm followed the egg");
       if (release) {
         await send({ action:"kill", id });
-        await until(() => window.frame.tick === born + 59);
+        await until(() => window.frame.tick === born + 45);
+        check(!hasFx("anivia/egg_timer") && !hasFx("anivia/rebirth") && hasFx("anivia/storm_full"), "shatter / maximum");
+        await until(() => window.frame.tick === born + 89);
         check(!unit("anivia_egg") && storm() && hasFx("anivia/storm"), "shatter cancelled the storm");
+        check(!hasFx("anivia/storm_red"), "enemy storm under allied rim");
         await step();
-        check(!storm() && !hasFx("anivia/storm"), "expired storm");
+        check(!storm() && hasFx("anivia/storm"), "wind outlives the damaging zone");
+        await until(() => window.frame.tick === born + 110);
+        check(!hasFx("anivia/storm"), "expired storm");
       } else {
         await until(() => window.frame.tick === born + 59);
         await apply("stasis");
         await resistance("anivia_egg", "unstoppable", "不可阻挡", "egg-last-tick");
         await step();
+        check(!hasFx("anivia/egg_timer") && hasFx("anivia/rebirth"), "hatch handoff");
         await apply("stun");
         check(unit("anivia")?.id === id && unit("anivia").controls.includes("Stun"), "hatch protection leaked");
       }

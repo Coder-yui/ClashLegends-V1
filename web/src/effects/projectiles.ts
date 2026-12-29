@@ -1,5 +1,5 @@
 import { homingPosition } from "../geometry/anchors";
-import { fallingStarWave, nativeAreaRadius } from "./size/calibration";
+import { fallingStarWave, nativeAreaRadius, stormScale } from "./size/calibration";
 import { Quaternion, Vector3 } from "three";
 import { apexBeamFlight, beamTravelTime, beamWarmup, blastHeight } from "./special/apex-artillery";
 import { missile, muzzleWeight } from "./bindings/units";
@@ -293,7 +293,7 @@ export function updateProjectilesAndAreas(scene: EffectScene, input: EffectFrame
         scale = wave.scale;
       }
     } else {
-      scale = radius / nativeAreaRadius.aniviaStorm;
+      scale = stormScale();
     }
     const item = scene.place(
       "area/" + a.id,
@@ -301,7 +301,7 @@ export function updateProjectilesAndAreas(scene: EffectScene, input: EffectFrame
       start,
       scale,
       a.position,
-      a.direction,
+      a.effect === "frost_storm" ? scene.facing(a.team === "Red" ? 1 : 0) : a.direction,
       frame,
       0,
       true,

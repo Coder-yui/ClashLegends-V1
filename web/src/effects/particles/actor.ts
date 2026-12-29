@@ -9,6 +9,7 @@ import * as T from "three";
 import {
   apexBeamHeadOffset,
   continuousEmission,
+  isStorm,
   phaseScales,
   pillarLayerAge,
   pillarLayerScale,
@@ -648,14 +649,16 @@ export class ParticleActor {
     // Ground_Child is emitted on the first simulation step after Ground_Mesh expires.
     if (tombstoneBirth.includes(this.name) && age >= wallGround.exit)
       age = Math.max(age, wallGround.exit + 1 / t.liveHz);
-    // Glacial Storm uses the full-size 3–6 s interval in both views. The
-    // retained wind and rim emitters still have their original birth delays.
+    // IndicatorExpand is born on the first native update. Align its particle
+    // age zero with release and its 1.5 s handoff with the full-strength tick.
+    const storm = isStorm(this.name);
+    if (storm || this.name === "anivia/egg_timer" || this.name === "anivia/rebirth" ||
+        this.name === "anivia/storm_hit") age += 1 / t.liveHz;
     // Voidling birth already includes the flash's initial wait. Both parts
     // must have advanced once when the child becomes visible.
     const flash = this.name === voidlingBirth.flash;
     if (flash || this.name === voidlingBirth.surface) age = Math.max(age, 1 / t.liveHz);
-    const preRoll = this.name === "anivia/storm" || this.name === "anivia/storm_red" ? 3 :
-      flash ? voidlingBirth.flashDelay : 0;
+    const preRoll = flash ? voidlingBirth.flashDelay : 0;
     age += preRoll;
     cutoff += preRoll;
     // Avatar is the visible body. Its three single-particle overlays must
@@ -706,7 +709,7 @@ export class ParticleActor {
       this.name === "pantheon/comet" || this.name === "pantheon/damage";
     // Closing the portal stops new births. Existing particles keep their native linger.
     const stopAt = this.name === "malzahar/portal_start" ? voidlingBirth.portalSeconds :
-      stopEmission && Number.isFinite(cutoff) ? cutoff : undefined;
+      (storm || stopEmission) && Number.isFinite(cutoff) ? cutoff : undefined;
     this.live.advanceTo(Math.min(age, endTime), stopAt);
     const point = new T.Vector3(),
       prev = new T.Vector3(),

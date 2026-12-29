@@ -128,7 +128,7 @@ export const sceneDepthInput = 1,
 // These audited hits keep the receiver exemption but retain each emitter's terrain test.
 // The two tower PoolGlow layers have a separately accepted walking-surface exemption.
 export const nativeHitTerrain: ReadonlySet<string> = new Set(["aatrox/passive_hit", "aftershock/native/Tar", "baron/siege_hit",
-  "aurelionsol_r/wave_hit",
+  "anivia/storm_hit", "aurelionsol_r/wave_hit",
   "explosive_cask/hit", "mega_inferno_bomb/hit", "severing_bolt/hit", "severing_bolt/passive_hit",
   "final_spark/hit", "tidal_wave/hit", "pantheon/tap_hit", "pantheon/tap_hit_empowered",
   "solar_flare/consume", "stellar_convergence/execute", "stellar_convergence/suction", "lightning_spells/electrocute",
