@@ -1,0 +1,77 @@
+施法队,战斗步,取样,施法者形态,本体或蛋生命,复生到期,动作,原片秒,权重,区域编号,圆心,半径,阶段,当步木桩扣血,木桩移速千分比,新建受击实例,特效与粒子数,本步声音或持续层
+蓝,0,init,anivia,620,,Idle1,1.40000,1.000,,,,,,1000,0,,8 spawn
+蓝,20,auto,anivia,620,,Attack1,0.00000,0.000,,,,,,1000,0,,8 windup
+蓝,26,auto,anivia,620,,Attack1,0.46667,1.000,,,,,,1000,0,missile 1,8 release
+蓝,28,auto,anivia,620,,Attack1,0.51429,1.000,,,,,78,1000,0,,8 hit
+蓝,44,auto,anivia,620,,Attack1,0.89524,1.000,,,,,,1000,0,,
+蓝,44,cast,anivia,620,,Spell4,0.00000,0.000,10,380 695,45,growth,9,800,1,storm_hit 10 / storm 31,8 active:cast / 8 frost_storm:start / 8 frost_storm:voice / 10 frost_storm:zone_sustain
+蓝,45,early,anivia,620,,Spell4,0.05833,0.500,10,380 695,46.50000000000001,growth,,800,0,storm_hit 10 / storm 37,10 frost_storm:zone_sustain
+蓝,46,step,anivia,620,,Spell4,0.11667,1.000,10,380 695,48,growth,,800,0,storm_hit 10 / storm 43,10 frost_storm:zone_sustain
+蓝,49,growth,anivia,620,,Spell4,0.29167,1.000,10,380 695,52.5,growth,,800,0,storm_hit 9 / storm 63,10 frost_storm:zone_sustain
+蓝,54,first,anivia,620,,Spell4,0.58333,1.000,10,380 695,60,growth,9,800,1,storm 96 / storm_hit 10,10 frost_storm:zone_sustain
+蓝,57,step,anivia,620,,Spell4,0.75833,1.000,10,380 695,64.5,growth,,800,0,storm 90 / storm_hit 10,10 frost_storm:zone_sustain
+蓝,58,marker,anivia,620,,Spell4,0.81667,1.000,10,380 695,66,growth,,800,0,storm 98 / storm_hit 10,10 frost_storm:zone_sustain
+蓝,59,step,anivia,620,,Spell4,0.87500,1.000,10,380 695,67.5,growth,,800,0,storm 104 / storm_hit 9,10 frost_storm:zone_sustain
+蓝,60,step,anivia,620,,Spell4,0.93333,1.000,10,380 695,69,growth,,800,0,storm 110 / storm_hit 7,10 frost_storm:zone_sustain
+蓝,63,step,anivia,620,,Spell4,1.10833,1.000,10,380 695,73.5,growth,,800,0,storm 130 / storm_hit 2,10 frost_storm:zone_sustain
+蓝,64,unlock,anivia,620,,Attack2,0.00000,0.000,10,380 695,75,growth,9,800,1,storm 144 / storm_hit 1 / storm_hit 10,8 windup / 10 frost_storm:zone_sustain
+蓝,65,step,anivia,620,,Attack2,0.08027,0.500,10,380 695,76.5,growth,,800,0,storm 149 / storm_hit 10,10 frost_storm:zone_sustain
+蓝,66,step,anivia,620,,Attack2,0.16053,1.000,10,380 695,78,growth,,800,0,storm 157 / storm_hit 10,10 frost_storm:zone_sustain
+蓝,68,step,anivia,620,,Attack2,0.32153,1.000,10,380 695,81,growth,,800,0,storm 171 / storm_hit 10,10 frost_storm:zone_sustain
+蓝,68,egg,anivia_egg,165,128,,,,10,380 695,81,growth,,800,0,storm 171 / storm_hit 10 / egg_timer 4,8 revival:sustain / 10 frost_storm:zone_sustain
+蓝,73,step,anivia_egg,165,128,Idle1,0.00000,1.000,10,380 695,88.5,growth,,800,0,storm 248 / storm_hit 1 / egg_timer 7,8 revival:sustain / 10 frost_storm:zone_sustain
+蓝,74,full,anivia_egg,165,128,Idle1,0.00000,1.000,10,380 695,90,sustain,27,700,1,storm 253 / egg_timer 8 / storm_hit 10,10 frost_storm:zone_full / 8 revival:sustain / 10 frost_storm:zone_sustain
+蓝,76,step,anivia_egg,165,128,Idle1,0.00000,1.000,10,380 695,90,sustain,,700,0,storm 257 / egg_timer 10 / storm_hit 10,8 revival:sustain / 10 frost_storm:zone_sustain
+蓝,84,step,anivia_egg,165,128,Idle1,0.00000,1.000,10,380 695,90,sustain,27,700,1,storm 271 / egg_timer 21 / storm_hit 10,8 revival:sustain / 10 frost_storm:zone_sustain
+蓝,87,middle,anivia_egg,165,128,Idle1,0.00000,1.000,10,380 695,90,sustain,,700,0,storm 276 / egg_timer 27 / storm_full 9 / storm_hit 10,8 revival:sustain / 10 frost_storm:zone_sustain
+蓝,94,step,anivia_egg,165,128,Idle1,0.00000,1.000,10,380 695,90,sustain,27,700,1,storm 239 / egg_timer 38 / storm_full 9 / storm_hit 1 / storm_hit 10,8 revival:sustain / 10 frost_storm:zone_sustain
+蓝,104,step,anivia_egg,165,128,Idle1,0.00000,1.000,10,380 695,90,sustain,27,700,1,storm 222 / egg_timer 47 / storm_hit 10,8 revival:sustain / 10 frost_storm:zone_sustain
+蓝,114,step,anivia_egg,165,128,Idle1,0.00000,1.000,10,380 695,90,sustain,27,700,1,storm 226 / egg_timer 45 / storm_hit 1 / storm_hit 10,8 revival:sustain / 10 frost_storm:zone_sustain
+蓝,124,step,anivia_egg,165,128,Idle1,0.00000,1.000,10,380 695,90,sustain,27,700,1,storm 223 / egg_timer 28 / storm_hit 1 / storm_hit 10,8 revival:sustain / 10 frost_storm:zone_sustain
+蓝,127,step,anivia_egg,165,128,Idle1,0.00000,1.000,10,380 695,90,sustain,,700,0,storm 219 / egg_timer 22 / storm_hit 10,8 revival:sustain / 10 frost_storm:zone_sustain
+蓝,128,hatch,anivia,620,,Attack2,0.00000,1.000,10,380 695,90,sustain,,700,0,storm 222 / storm_hit 10 / rebirth 45,8 revival:hatch / 8 windup / 8 revival:sustain / 10 frost_storm:zone_sustain
+蓝,129,step,anivia,620,,Attack2,0.08027,1.000,10,380 695,90,sustain,,700,0,storm 227 / storm_hit 10 / rebirth 65,8 revival:sustain / 10 frost_storm:zone_sustain
+蓝,133,step,anivia,620,,Attack2,0.40227,1.000,10,380 695,90,sustain,,700,0,storm 231 / storm_hit 4 / rebirth 49,8 revival:sustain / 10 frost_storm:zone_sustain
+蓝,134,last,anivia,620,,Attack2,0.46667,1.000,,,,,27,700,1,storm 8 / rebirth 31 / storm_hit 10 / missile 1,10 frost_storm:zone_end / 8 release / 8 revival:sustain
+蓝,136,step,anivia,620,,Attack2,0.51429,1.000,,,,,78,700,0,storm 6 / rebirth 29 / storm_hit 10,8 hit / 8 revival:sustain
+蓝,139,dying,anivia,620,,Attack2,0.58571,1.000,,,,,,700,0,storm 5 / rebirth 27 / storm_hit 10,
+蓝,144,step,anivia,620,,Attack2,0.70476,1.000,,,,,,700,0,storm 4 / rebirth 23,
+蓝,154,step,anivia,620,,Attack2,0.94286,1.000,,,,,,700,0,rebirth 4,
+红,0,init,anivia,620,,Idle1,1.40000,1.000,,,,,,1000,0,,8 spawn
+红,20,auto,anivia,620,,Attack1,0.00000,0.000,,,,,,1000,0,,8 windup
+红,26,auto,anivia,620,,Attack1,0.46667,1.000,,,,,,1000,0,missile 1,8 release
+红,28,auto,anivia,620,,Attack1,0.51429,1.000,,,,,78,1000,0,,8 hit
+红,44,auto,anivia,620,,Attack1,0.89524,1.000,,,,,,1000,0,,
+红,44,cast,anivia,620,,Spell4,0.00000,0.000,10,380 585,45,growth,9,800,1,storm_hit 10 / storm_red 31,8 active:cast / 8 frost_storm:start / 8 frost_storm:voice / 10 frost_storm:zone_sustain
+红,45,early,anivia,620,,Spell4,0.05833,0.500,10,380 585,46.50000000000001,growth,,800,0,storm_hit 10 / storm_red 37,10 frost_storm:zone_sustain
+红,45,egg,anivia_egg,165,105,Idle1,0.00000,1.000,10,380 585,46.50000000000001,growth,,800,0,storm_hit 10 / storm_red 37 / egg_timer 4,8 revival:sustain / 10 frost_storm:zone_sustain
+红,46,step,anivia_egg,165,105,Idle1,0.00000,0.000,10,380 585,48,growth,,800,0,storm_hit 10 / storm_red 43 / egg_timer 4,8 revival:sustain / 10 frost_storm:zone_sustain
+红,49,growth,anivia_egg,165,105,Idle1,0.00000,1.000,10,380 585,52.5,growth,,800,0,storm_hit 9 / storm_red 63 / egg_timer 6,8 revival:sustain / 10 frost_storm:zone_sustain
+红,54,first,anivia_egg,165,105,Idle1,0.00000,1.000,10,380 585,60,growth,9,800,1,storm_red 96 / egg_timer 12 / storm_hit 10,8 revival:sustain / 10 frost_storm:zone_sustain
+红,54,break,,,,,,,10,380 585,60,growth,,800,0,storm_red 96 / storm_hit 10,8 death / 10 frost_storm:zone_sustain
+红,57,step,,,,,,,10,380 585,64.5,growth,,800,0,storm_red 90 / storm_hit 10,10 frost_storm:zone_sustain
+红,58,marker,,,,,,,10,380 585,66,growth,,800,0,storm_red 98 / storm_hit 10,10 frost_storm:zone_sustain
+红,59,step,,,,,,,10,380 585,67.5,growth,,800,0,storm_red 104 / storm_hit 10,10 frost_storm:zone_sustain
+红,60,step,,,,,,,10,380 585,69,growth,,800,0,storm_red 110 / storm_hit 8,10 frost_storm:zone_sustain
+红,63,step,,,,,,,10,380 585,73.5,growth,,800,0,storm_red 131 / storm_hit 1,10 frost_storm:zone_sustain
+红,64,unlock,,,,,,,10,380 585,75,growth,9,800,1,storm_red 145 / storm_hit 1 / storm_hit 10,10 frost_storm:zone_sustain
+红,65,step,,,,,,,10,380 585,76.5,growth,,800,0,storm_red 149 / storm_hit 1 / storm_hit 10,10 frost_storm:zone_sustain
+红,66,step,,,,,,,10,380 585,78,growth,,800,0,storm_red 157 / storm_hit 10,10 frost_storm:zone_sustain
+红,68,step,,,,,,,10,380 585,81,growth,,800,0,storm_red 171 / storm_hit 10,10 frost_storm:zone_sustain
+红,73,step,,,,,,,10,380 585,88.5,growth,,800,0,storm_red 248 / storm_hit 2,10 frost_storm:zone_sustain
+红,74,full,,,,,,,10,380 585,90,sustain,27,700,1,storm_red 253 / storm_hit 1 / storm_hit 10,10 frost_storm:zone_full / 10 frost_storm:zone_sustain
+红,76,step,,,,,,,10,380 585,90,sustain,,700,0,storm_red 257 / storm_hit 10,10 frost_storm:zone_sustain
+红,84,step,,,,,,,10,380 585,90,sustain,27,700,1,storm_red 271 / storm_hit 1 / storm_hit 10,10 frost_storm:zone_sustain
+红,87,middle,,,,,,,10,380 585,90,sustain,,700,0,storm_red 275 / storm_full 9 / storm_hit 10,10 frost_storm:zone_sustain
+红,94,step,,,,,,,10,380 585,90,sustain,27,700,1,storm_red 243 / storm_full 9 / storm_hit 1 / storm_hit 10,10 frost_storm:zone_sustain
+红,104,step,,,,,,,10,380 585,90,sustain,27,700,1,storm_red 220 / storm_hit 10,10 frost_storm:zone_sustain
+红,114,step,,,,,,,10,380 585,90,sustain,27,700,1,storm_red 223 / storm_hit 10,10 frost_storm:zone_sustain
+红,124,step,,,,,,,10,380 585,90,sustain,27,700,1,storm_red 223 / storm_hit 10,10 frost_storm:zone_sustain
+红,127,step,,,,,,,10,380 585,90,sustain,,700,0,storm_red 219 / storm_hit 10,10 frost_storm:zone_sustain
+红,128,gone,,,,,,,10,380 585,90,sustain,,700,0,storm_red 223 / storm_hit 10,10 frost_storm:zone_sustain
+红,129,step,,,,,,,10,380 585,90,sustain,,700,0,storm_red 225 / storm_hit 9,10 frost_storm:zone_sustain
+红,133,step,,,,,,,10,380 585,90,sustain,,700,0,storm_red 230,10 frost_storm:zone_sustain
+红,134,last,,,,,,,,,,,27,700,1,storm_red 8 / storm_hit 10,10 frost_storm:zone_end
+红,139,dying,,,,,,,,,,,,700,0,storm_red 5 / storm_hit 7,
+红,144,step,,,,,,,,,,,,700,0,storm_red 4 / storm_hit 1,
+红,154,step,,,,,,,,,,,,700,0,,
