@@ -1,0 +1,17 @@
+卡牌或形态,对象,战斗播放倍速,起步,就绪,片名,原片秒数,动作倍速,部署内实绘采样,片内最大偏差秒,动作声片号,语音片号,声源实际播放倍率,声源采样偏移秒,部署内实绘特效（不含地图塔）
+纳尔,gnar,0.25,5,25,Respawn,2,2,241,0.000000000,—,317,0.25,0.000000,—
+草间人,scarecrow,0.25,5,45,fiddlesticks_respawn,4.3,2.15,480,0.000000191,1026,—,0.25,0.000000,fiddlesticks/respawn_soul / fiddlesticks/idle_scythe_glow / fiddlesticks/idle_demon_arm_fresnel
+灵魂触手,soul_tentacle,0.25,5,25,illaoiminion_spawn,2.533333,2.533333,240,0.000000207,1184,—,0.25,0.000000,soul_tentacle/avatar / soul_tentacle/base_active
+剑魔,aatrox,0.25,5,25,Respawn,3.066667,3.066667,240,0.000000175,—,12,0.25,0.000000,—
+金克丝,jinx,0.25,5,25,Respawn,2.566667,2.566667,240,0.000000174,543,—,0.25,0.000000,—
+正义天使（近战）,kayle,0.25,5,25,Respawn,2.866667,2.866667,240,0.000000127,1591,584,0.25,0.000000 / 0.000000,—
+正义天使（远程）,kayle_ranged,0.25,5,25,Respawn,2.866667,2.866667,240,0.000000127,1591,593,0.25,0.000000 / 0.000000,—
+虚空行者,kassadin,0.25,5,25,Respawn,3.333333,3.333333,240,0.000000158,—,573,0.25,0.000000,kassadin/idle_blade / kassadin/idle_lines
+纳尔,gnar,1,5,25,Respawn,2,2,60,0.000000000,—,317,1,0.000000,—
+草间人,scarecrow,1,5,45,fiddlesticks_respawn,4.3,2.15,121,0.000000191,1026,—,1,0.000000,fiddlesticks/respawn_soul / fiddlesticks/idle_scythe_glow / fiddlesticks/idle_demon_arm_fresnel
+灵魂触手,soul_tentacle,1,5,25,illaoiminion_spawn,2.533333,2.533333,60,0.000000203,1184,—,1,0.000000,soul_tentacle/avatar / soul_tentacle/base_active
+剑魔,aatrox,1,5,25,Respawn,3.066667,3.066667,60,0.000000172,—,12,1,0.000000,—
+金克丝,jinx,1,5,25,Respawn,2.566667,2.566667,60,0.000000172,543,—,1,0.000000,—
+正义天使（近战）,kayle,1,5,25,Respawn,2.866667,2.866667,61,0.000000127,1591,584,1,0.000000 / 0.000000,—
+正义天使（远程）,kayle_ranged,1,5,25,Respawn,2.866667,2.866667,57,0.000000126,1591,593,1,0.058400 / 0.000000,—
+虚空行者,kassadin,1,5,25,Respawn,3.333333,3.333333,61,0.000000159,—,573,1,0.000000,kassadin/idle_blade / kassadin/idle_lines

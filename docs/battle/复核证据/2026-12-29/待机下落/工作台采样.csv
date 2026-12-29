@@ -1,0 +1,35 @@
+卡牌,阵营,数量,装备技能,部署片,片长秒,起步片内秒,第3步片内秒,第6步片内秒,第19步片内秒,起步高度,第3步高度,第6步高度,就绪步,就绪时主片,下落阶段特效
+艾尼维亚（冰晶凤凰）,蓝,1,anivia.glacial-storm,Idle1,2.400000,1.400000,1.550000,1.700000,2.350000,164.359,124.359,84.359,20,Attack1,—
+艾尼维亚（冰晶凤凰）,红,1,anivia.glacial-storm,Idle1,2.400000,1.400000,1.550000,1.700000,2.350000,164.359,124.359,84.359,20,Attack1,—
+艾希,蓝,1,ashe.volley,Idle1,9.300000,8.300000,8.450000,8.600000,9.250000,80.000,40.000,0.000,20,Attack1,—
+艾希,红,1,ashe.volley,Idle1,9.300000,8.300000,8.450000,8.600000,9.250000,80.000,40.000,0.000,20,Attack1,—
+德莱厄斯,蓝,1,darius.noxian-guillotine,Idle1,4.000000,3.000000,3.150000,3.300000,3.950000,80.000,40.000,0.000,20,Run,—
+德莱厄斯,红,1,darius.noxian-guillotine,Idle1,4.000000,3.000000,3.150000,3.300000,3.950000,80.000,40.000,0.000,20,Run,—
+狂战士,蓝,2,olaf.vicious-strikes,Idle1,0.966667,0.933333,0.116667,0.266667,0.916667,80.000,40.000,0.000,20,Run,—
+狂战士,红,2,olaf.vicious-strikes,Idle1,0.966667,0.933333,0.116667,0.266667,0.916667,80.000,40.000,0.000,20,Run,—
+皮克斯,蓝,5,pix.faerie-siphon,Idle1,2.366667,1.366667,1.516667,1.666667,2.316667,164.609,124.609,84.609,20,Attack1,—
+皮克斯,红,5,pix.faerie-siphon,Idle1,2.366667,1.366667,1.516667,1.666667,2.316667,164.609,124.609,84.609,20,Attack1,—
+琴瑟仙女,蓝,1,sona.crescendo,Idle1,6.666667,5.666667,5.816667,5.966667,6.616667,148.772,108.772,68.772,20,Attack1,—
+琴瑟仙女,红,1,sona.crescendo,Idle1,6.666667,5.666667,5.816667,5.966667,6.616667,148.772,108.772,68.772,20,Attack1,—
+蛮族之王,蓝,1,tryndamere.undying-rage,Idle1,3.300000,2.300000,2.450000,2.600000,3.250000,80.000,40.000,0.000,20,HeldAttack1,—
+蛮族之王,红,1,tryndamere.undying-rage,Idle1,3.300000,2.300000,2.450000,2.600000,3.250000,80.000,40.000,0.000,20,HeldAttack1,—
+蒸汽机器人,蓝,1,blitzcrank.power-fist,Idle1,0.966667,0.933333,0.116667,0.266667,0.916667,80.000,40.000,0.000,20,Attack1,blitzcrank/idle_steam
+蒸汽机器人,红,1,blitzcrank.power-fist,Idle1,0.966667,0.933333,0.116667,0.266667,0.916667,80.000,40.000,0.000,20,Attack1,blitzcrank/idle_steam
+库奇,蓝,1,corki.missile-barrage,Idle1,1.000000,0.000000,0.150000,0.300000,0.950000,169.255,129.255,89.255,20,Attack1,corki/idle
+库奇,红,1,corki.missile-barrage,Idle1,1.000000,0.000000,0.150000,0.300000,0.950000,169.255,129.255,89.255,20,Attack1,corki/idle
+法外狂徒,蓝,1,graves.quickdraw,Idle1,5.000000,4.000000,4.150000,4.300000,4.950000,80.000,40.000,0.000,20,graves_attack1_anm,graves/idle
+法外狂徒,红,1,graves.quickdraw,Idle1,5.000000,4.000000,4.150000,4.300000,4.950000,80.000,40.000,0.000,20,graves_attack1_anm,graves/idle
+战争之影,蓝,1,hecarim.spirit-of-dread,Hecarim_idle1_anm,11.700001,10.700001,10.850001,11.000001,11.650001,80.000,40.000,0.000,20,Run,hecarim/idle_head_trail | hecarim/idle_tail_trail | hecarim/idle_legs_idle | hecarim/idle_hoof_idle
+战争之影,红,1,hecarim.spirit-of-dread,Hecarim_idle1_anm,11.700001,10.700001,10.850001,11.000001,11.650001,80.000,40.000,0.000,20,Run,hecarim/idle_head_trail | hecarim/idle_tail_trail | hecarim/idle_legs_idle | hecarim/idle_hoof_idle
+未来守护者,蓝,1,jayce.hyper-charge-lightning-field,jayce_ranged_idle1_anm,3.000000,2.000000,2.150000,2.300000,2.950000,80.000,40.000,0.000,20,Ranged_Attack2,jayce/ready_r | jayce/stance_r | jayce/stance_hammer
+未来守护者,红,1,jayce.hyper-charge-lightning-field,jayce_ranged_idle1_anm,3.000000,2.000000,2.150000,2.300000,2.950000,80.000,40.000,0.000,20,Ranged_Attack2,jayce/ready_r | jayce/stance_r | jayce/stance_hammer
+璐璐,蓝,1,lulu.wild-growth,Lulu_idle0_anm,4.600000,3.600000,3.750000,3.900000,4.550000,80.000,40.000,0.000,20,Attack1,lulu/idle
+璐璐,红,1,lulu.wild-growth,Lulu_idle0_anm,4.600000,3.600000,3.750000,3.900000,4.550000,80.000,40.000,0.000,20,Attack1,lulu/idle
+熔岩巨兽,蓝,1,malphite.ground-slam,Idle1,2.000000,1.000000,1.150000,1.300000,1.950000,80.000,40.000,0.000,20,Run,malphite/shield
+熔岩巨兽,红,1,malphite.ground-slam,Idle1,2.000000,1.000000,1.150000,1.300000,1.950000,80.000,40.000,0.000,20,Run,malphite/shield
+虚空先知,蓝,1,malzahar.nether-grasp,Idle1,2.000000,1.000000,1.150000,1.300000,1.950000,150.776,110.776,70.776,20,Attack1,malzahar/idle | malzahar/idle_forehead
+虚空先知,红,1,malzahar.nether-grasp,Idle1,2.000000,1.000000,1.150000,1.300000,1.950000,150.776,110.776,70.776,20,Attack1,malzahar/idle | malzahar/idle_forehead
+永恒梦魇,蓝,1,nocturne.shroud-of-darkness,Idle1,8.000000,7.000000,7.150000,7.300000,7.950000,139.123,99.123,59.123,20,Run,nocturne/idle_trail_head_01 | nocturne/idle_trail_eye_01 | nocturne/idle_trail
+永恒梦魇,红,1,nocturne.shroud-of-darkness,Idle1,8.000000,7.000000,7.150000,7.300000,7.950000,139.123,99.123,59.123,20,Run,nocturne/idle_trail_head_01 | nocturne/idle_trail_eye_01 | nocturne/idle_trail
+爆破鬼才,蓝,1,ziggs.bouncing-bomb,Ziggs_Idle1_anm,3.200000,2.200000,2.350000,2.500000,3.150000,80.000,40.000,0.000,20,Attack1,ziggs/idle_bomb_sparks | ziggs/idle_bomb_smoke
+爆破鬼才,红,1,ziggs.bouncing-bomb,Ziggs_Idle1_anm,3.200000,2.200000,2.350000,2.500000,3.150000,80.000,40.000,0.000,20,Attack1,ziggs/idle_bomb_sparks | ziggs/idle_bomb_smoke

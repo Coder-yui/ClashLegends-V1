@@ -1,0 +1,17 @@
+场景,对象,装备技能,部署起步,就绪步,部署片,末次采到部署片的步,该步片内秒,待机片,首次采到待机的步,就绪后首片,就绪后首采样步,就绪前动作采样数,特效首次采到的步（排除塔）,声音触发步/事件/片号（至就绪后1步）
+实时出牌,金币守卫,gold_ward.perfect-timing,5,25,sightward_base_idlein,12.9170,0.395850,sightward_base_idle,13.0000,sightward_base_idle,25.0000,239,—,5 gold_ward/deploy:start 339
+实时出牌,女王巢穴,queen_nest.queen-s-wrath,5,25,reksaitunnel_spawn,14.9165,0.495825,reksaitunnel_idle1,15.0000,reksaitunnel_idle1,25.0000,240,5.3335 queen_nest/team_green | 25.0000 queen_nest/sleep,5 queen_nest/deploy:start 945
+实时出牌,时间刺客,ekko.chronobreak,5,25,Idle_In,21.6665,0.833325,PunkGenius_Idle01_anm,21.7495,Run_Base,25.0000,239,5.3335 ekko/idle_weapon_glow | 5.3335 ekko/r-TimeDevice_Active | 5.3335 ekko/r-TrailEnd | 5.3335 ekko/r-RewindIndicator,5 ekko/deploy:voice 211
+实时出牌,盖伦,garen.decisive-strike,5,25,Respawn_Base,23.5835,0.929175,Idle1_Base,23.6670,Run_Base,25.0005,240,—,5 garen/deploy:voice 283
+实时出牌,荆棘喷射者,thorn_spitter.deadly-spines,5,25,Up,24.2505,0.962525,Idle1,24.3335,Idle1,25.0005,240,—,5 thorn_spitter/deploy:start 1274
+实时出牌,兹若特传送门,void_gate.void-burst,5,39,Spawn,38.2500,1.662500,Idle1,38.3335,Spit,39.0000,408,5.4165 void_gate/spawn | 39.4165 void_gate/spit | 39.4165 void_gate/idle | 39.6670 void_spawn/trail,5 void_gate/deploy:start 1407 | 39 void_spawn_single/deploy:start 1420
+实时出牌,虚空遁地兽,reksai.queen-s-wrath,21,41,Spell2_Knockup,38.2500,0.862500,Idle1_Base,38.3335,Run1,41.0000,238,21.1670 reksai/travel | 21.6670 reksai/emerge_cast,5 reksai/pre_deploy:sustain 971 | 21 reksai/deploy:start 778
+实时出牌,凛冬之柱,pillar_of_ice.frozen-domain,5,25,Rise,12.2500,0.362500,Idle,12.3335,Idle,25.0000,240,5.4165 pillar_of_ice/pillar,5 pillar_of_ice/deploy:start 887 | 25 pillar_of_ice/idle:sustain 888
+重建木桩场景,金币守卫,gold_ward.perfect-timing,0,20,sightward_base_idlein,8.0000,0.400000,sightward_base_idle,8.0835,sightward_base_idle,20.0000,248,—,—
+重建木桩场景,女王巢穴,queen_nest.queen-s-wrath,0,20,reksaitunnel_spawn,9.9995,0.499975,reksaitunnel_idle1,10.0825,reksaitunnel_idle1,20.0825,248,0.3644 queen_nest/team_green | 20.0825 queen_nest/sleep,—
+重建木桩场景,时间刺客,ekko.chronobreak,0,20,Idle_In,16.6660,0.833300,PunkGenius_Idle01_anm,16.7490,Attack_P_1,20.0825,247,0.3649 ekko/idle_weapon_glow | 0.3649 ekko/r-TimeDevice_Active | 0.3649 ekko/r-TrailEnd | 0.3649 ekko/r-RewindIndicator,20 ekko/windup 204
+重建木桩场景,盖伦,garen.decisive-strike,0,20,Respawn_Base,18.6660,0.933300,Idle1_Base,18.7495,Run_Base,20.0830,248,—,21 garen/windup 276
+重建木桩场景,荆棘喷射者,thorn_spitter.deadly-spines,0,20,Up,19.3330,0.966650,Idle1,19.4160,Attack1,20.0825,249,—,20 thorn_spitter/windup 1272
+重建木桩场景,兹若特传送门,void_gate.void-burst,0,34,Spawn,33.3320,1.666600,Idle1,33.4150,Spit,34.0820,416,0.3649 void_gate/spawn | 34.4150 void_gate/spit | 34.4150 void_gate/idle | 34.6655 void_spawn/trail,34 void_spawn_single/spawn 1420
+重建木桩场景,虚空遁地兽,reksai.queen-s-wrath,16,36,Spell2_Knockup,33.3325,0.866625,Idle1_Base,33.4160,Attack1,36.0825,239,16.2495 reksai/travel | 16.4160 reksai/emerge | 16.4160 reksai/knockup,0 reksai/pre_deploy:sustain 971 | 16 reksai/deploy:hit 965 | 36 reksai/windup 775
+重建木桩场景,凛冬之柱,pillar_of_ice.frozen-domain,0,20,Rise,7.3330,0.366650,Idle,7.4165,Idle,20.0825,248,0.3649 pillar_of_ice/pillar | 20.0825 status/attack_slow,20 pillar_of_ice/idle:sustain 888

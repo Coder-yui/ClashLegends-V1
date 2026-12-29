@@ -1,0 +1,12 @@
+卡牌或形态,对象,部署原片,完整时长秒,实际起步,就绪步,部署内实绘采样,片内最大偏差秒,就绪后首片,起步动作声片号,实测淡出秒,台词片号,部署内实绘特效（不含地图塔）
+凯隐本体,kayn,Idle1_In2,1.933333,6,26,60,0.000000000,Run,—,—,607,—
+拉亚斯特,kayn_slayer,Idle1_In_Slayer,5.1,5,25,60,0.000000000,Run_Slayer,1606,0.15,627,—
+腕豪,sett,Respawn,6.166667,6,26,60,0.000000000,Run_Base,1060,0.15,—,—
+图奇,twitch,Respawn,3.3,5,25,61,0.000000000,Run_Stealth,—,—,1385,twitch/idle、twitch/stealth_enter
+龙王,aurelionsol,Respawn,7.566667,6,26,60,0.000000000,RunIn,100,0.15,—,aurelionsol/idle_body_beam、aurelionsol/idle_body_beam_end、aurelionsol/idle_skin_override
+恕瑞玛卫队,shurima_guard,AzirSoldier_Spawn_anm,2.2,5,25,61,0.000000000,Run,1021、1021,0.15,—,azir/spawn
+赵信,xin,Spell4,2.333333,6,26,59,0.000000000,RunIn,1473,—,1474,xinzhao/crescent
+剑圣,masteryi,Respawn,2.666667,5,25,61,0.000000000,Run,—,—,705,—
+赏金猎人,missfortune,Respawn,2.666667,5,25,57,0.000000000,Run,—,—,765,—
+牧魂人,yorick,IdleIn,6.0,5,25,61,0.000000000,Run_Base,—,—,1500,yorick/idle_cape_test、yorick/idle_mist、yorick/idle_necklace
+卡牌大师,twisted_fate,twistedfate_2012_idle_enter_anm,2.766667,31,40,26,0.000000000,Run1,—,—,—,—

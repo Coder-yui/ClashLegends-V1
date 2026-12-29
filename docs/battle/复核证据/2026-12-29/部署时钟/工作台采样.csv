@@ -1,0 +1,24 @@
+卡牌,对象,战斗播放倍速,部署开始步,就绪步,动作,原片秒数,部署内采样数,第一步片内秒数,片内最大偏差秒,部署声音及片号（相对部署步）,部署期间实绘特效（不含地图塔）
+H-28Q尖端炮台,apex_turret,0.25,5,25,Spawn,1,240,0.050000,0.000000000,deploy:start #53 (0),—
+武器大师,jax,0.25,5,45,Respawn,2,481,0.050000,0.000000000,deploy:start #486 (0) / deploy:voice #487 (0),jax/idle_weapon_vfx
+火药桶,powder_keg,0.25,5,25,Spawn,1,240,0.050000,0.000000000,deploy:start #914 (0),powder_keg/warning_ally
+藤蔓鞭击者,vine_lasher,0.25,5,25,Up,1,239,0.050000,0.000000000,deploy:start #1403 (0),—
+H-28G进化炮台,evolution_turret,0.25,5,25,Spawn,1.066667,240,0.053333,0.000000000,deploy:start #1602 (0),—
+虚空兽,void_spawn,0.25,5,25,VoidSpawn_Spawn_anm,1.133333,239,0.056667,0.000000000,deploy:start #1420 (0) / deploy:start #1420 (0) / deploy:land #1600 (14) / deploy:land #1600 (14),void_spawn/trail / void_spawn/spawn
+高地水晶,inhibitor,0.25,5,25,SRUAP_ChaosInhibitor_spawn.anm,1.166667,240,0.058333,0.000000000,deploy:start #435 (0),inhibitor/blue_idle
+赛恩,sion,0.25,5,45,Idle_In,2.366667,480,0.059167,0.000000000,deploy:voice #1097 (0),—
+峡谷先锋,rift_herald,0.25,5,65,Spawn,3.633333,720,0.060556,0.000000000,deploy:start #979 (0),—
+战争女神,sivir,0.25,5,25,Sivir_Base_Respawn_anm,1.333333,240,0.066667,0.000000000,deploy:voice #1138 (0),—
+潘森,pantheon,0.5,49,79,Spell4_Hit → Spell4_Hit_ToIdle,2.1,178,0.050000,0.000000000,arrival:indicator #1583 (-45) / arrival_spear:flight #1578 (-29) / arrival_spear:impact #1579 (-25) / arrival:dive #871 (-22) / arrival:impact #1581 (-14) / arrival:slide #1580 (-14) / arrival:shock #1582 (0.8),pantheon/spear_flight / pantheon/spear_impact / pantheon/comet / pantheon/landing / pantheon/slide / pantheon/damage / pantheon/aftershock
+奥恩,ornn,0.5,5,25,Respawn,1.466667,120,0.073333,0.000000000,deploy:voice #845 (0),ornn/idle_horn_smoke
+提莫,teemo,0.5,5,25,Respawn,1.466667,120,0.073333,0.000000000,deploy:start #1260 (0),—
+麦林炮手,tristana,0.5,4,24,Respawn,1.466667,121,0.073333,0.000000000,deploy:voice #1311 (0),—
+训练木桩,target_dummy,0.5,5,25,Spawn,1.566667,120,0.078333,0.000000000,deploy:start #1244 (0),—
+峡谷迅捷蟹,scuttle_crab,0.5,5,25,Crab_Spawn,1.633333,120,0.081667,0.000000000,deploy:start #1029 (0),scuttle_crab/spawn
+虚空迅捷蟹,void_scuttle_crab,0.5,5,25,Crab_Spawn,1.633333,120,0.081667,0.000000000,deploy:start #1411 (0),void_scuttle_crab/spawn
+太阳圆盘,sun_disc,0.5,4,64,Spawn,4.966667,361,0.082778,0.000000000,deploy:start #1563 (0) / deploy:rise #1564 (0),sun_disc/spawn
+墓碑,tombstone,0.5,5,25,Spawn,1.666667,120,0.083333,0.000000000,deploy:start #1298 (0),tombstone/birth
+虚空女皇,belveth,0.5,5,25,Respawn_Ult_anm,1.733333,121,0.086667,0.000000000,deploy:start #115 (0),—
+翠神,ivern,0.5,5,25,Respawn,1.933333,120,0.096667,0.000000000,deploy:start #448 (0) / deploy:voice #449 (0),—
+草间人,scarecrow,0.5,5,45,fiddlesticks_respawn,4.3,240,0.107500,0.000000000,deploy:start #1026 (0),fiddlesticks/respawn_soul / fiddlesticks/idle_scythe_glow / fiddlesticks/idle_demon_arm_fresnel
+灵魂触手,soul_tentacle,0.5,5,25,illaoiminion_spawn,2.533334,120,0.126667,0.000000000,deploy:start #1184 (0),soul_tentacle/avatar / soul_tentacle/base_active

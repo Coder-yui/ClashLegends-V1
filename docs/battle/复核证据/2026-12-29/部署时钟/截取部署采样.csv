@@ -1,0 +1,13 @@
+卡牌或形态,对象,战斗播放倍速,起步,就绪,原片,起帧,止帧,片段倍率,部署内实绘采样,片内最大偏差秒,动作声片号,动作声偏移秒,语音片号,语音偏移秒,声源实际播放倍率,实绘特效（不含地图塔）
+沙漠皇帝,azir,0.25,5,45,Respawn,0,180,3,481,0.000000000,1604,0,105,0,0.25,azir/idle_collar_glow、azir/idle_left_shoulder_glow、azir/idle_right_shoulder_glow、azir/idle_weapon_glow
+沙漠玫瑰,samira,0.25,5,25,Respawn,34,94,2,241,0.000000000,1605,0,1006,0,0.25,—
+影流刺客,kayn_assassin,0.25,5,25,Idle1_In_Assassin,30,60,1,240,0.000000000,—,—,617,0,0.25,—
+格温,gwen,0.25,5,25,Respawn,99,129,1,240,0.000000000,—,—,389,0,0.25,—
+沙漠皇帝,azir,1,5,45,Respawn,0,180,3,117,0.000000000,1604,0.0584,105,0,1,azir/idle_collar_glow、azir/idle_left_shoulder_glow、azir/idle_right_shoulder_glow、azir/idle_weapon_glow
+沙漠玫瑰,samira,1,6,26,Respawn,34,94,2,60,0.000000000,1605,0,1006,0,1,—
+影流刺客,kayn_assassin,1,5,25,Idle1_In_Assassin,30,60,1,60,0.000000000,—,—,617,0,1,—
+格温,gwen,1,5,25,Respawn,99,129,1,61,0.000000000,—,—,389,0,1,—
+沙漠皇帝,azir,1,5,45,Respawn,0,180,3,120,0.000000000,1604,0,105,0,1,azir/idle_collar_glow、azir/idle_left_shoulder_glow、azir/idle_right_shoulder_glow、azir/idle_weapon_glow
+沙漠玫瑰,samira,1,5,25,Respawn,34,94,2,57,0.000000000,1605,0.0584,1006,0,1,—
+影流刺客,kayn_assassin,1,6,26,Idle1_In_Assassin,30,60,1,60,0.000000000,—,—,617,0,1,—
+格温,gwen,1,5,25,Respawn,99,129,1,61,0.000000000,—,—,389,0,1,—
