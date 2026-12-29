@@ -9,6 +9,7 @@ pub(super) struct Pose {
     pub(super) air: bool,
     pub(super) team: Team,
     pub(super) point: Point,
+    pub(super) spawn_point: Point,
     pub(super) facing: Point,
     pub(super) radius: f64,
     pub(super) structure: bool,
@@ -27,6 +28,9 @@ impl From<&UnitView> for Pose {
             air: u.air,
             team: u.team,
             point: u.position,
+            // Spit starts at the gate even on the frame it destroys itself.
+            // Each child's later landing still uses its own deployment point.
+            spawn_point: u.visual.void_gate_origin.unwrap_or(u.position),
             facing: u.facing,
             radius: u.radius,
             structure: u.structure,
@@ -100,6 +104,7 @@ impl Scene {
                                 air: false,
                                 team: p.team,
                                 point: p.origin,
+                                spawn_point: p.origin,
                                 facing: p.release_facing,
                                 radius: p.release_radius,
                                 structure: false,

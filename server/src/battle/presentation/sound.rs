@@ -13,7 +13,7 @@ impl Pose {
         data
     }
     fn spawn(&self, id: Id) -> Value {
-        let mut cue = self.cue(id, "spawn", self.point, id);
+        let mut cue = self.cue(id, "spawn", self.spawn_point, id);
         cue["deploy"] = json!(self.deploying);
         if self.group > 0 {
             cue["group"] = json!(self.group);

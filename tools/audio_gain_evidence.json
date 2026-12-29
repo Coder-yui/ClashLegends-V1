@@ -1450,6 +1450,7 @@
   "units/void_scuttle_crab/sru_dance_1.wav": {"sha256":"8c78537e86ecff97b018e852fc0a5fc591f184cc5d52f3655f5892e6dc6e1233","native":{"stage":"file","db":[-14],"events":[3991417609]}},
   "units/void_scuttle_crab/sru_dance_2.wav": {"sha256":"a62945d292544553b3b2d111a121b22d03945ea767ddd03fea853c5d6187acc7","native":{"stage":"file","db":[-14],"events":[3991417609]}},
   "units/void_scuttle_crab/sru_dance_3.wav": {"sha256":"012777eec522129e2fd3dfedca7f4a5d7e374a71e6bc7674bffd502bac1a0b1e","native":{"stage":"file","db":[-14],"events":[3991417609]}},
+  "units/void_spawn/VoidSpawn_spawn1_land_746464675.flac": {"sha256":"01496213bdd508042584c61ad3421b5479d1b5bc7917842747f065bf3876a9ca","native":{"stage":"playback","db":[-36],"appliedDb":-36,"events":[1567471199]}},
   "units/void_spawn/death_1.wav": {"sha256":"17932ed9005ce9449828779463b767e4c78323eede0f750eeec057f8312c842f","native":{"stage":"file","db":[-23],"events":[3679720236]}},
   "units/void_spawn/death_2.wav": {"sha256":"ceb508ef2b80ab379e33ff5b772a8b55a2f75a2b3af3ce3cc2a6af7e80a89362","native":{"stage":"file","db":[-23],"events":[3679720236]}},
   "units/void_spawn/deploy_start_1.wav": {"sha256":"70add8a6846a67c79140803e25ab2af535b5992c6410d96f43ed342c640bc6d6","native":{"stage":"file","db":[-23],"events":[1690100238]}},

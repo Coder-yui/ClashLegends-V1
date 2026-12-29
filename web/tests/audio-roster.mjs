@@ -175,6 +175,16 @@ try {
     assert(profileForSound("reksai", team).events["deploy:start"]);
     for (const kind of ["void_spawn", "void_spawn_single"]) {
       const events = profileForSound(kind, team).events;
+      const spawn = { kind, team, phase: "spawn", owner: 18, key: 18, deploy: true };
+      const land = { ...spawn, phase: "deploy:land", key: 5 };
+      assert.deepEqual(soundEvents(spawn, team).map(s => s.name), ["deploy:start"]);
+      assert.deepEqual(soundEvents(land, team), []);
+      assert.deepEqual(soundEvents({ ...land, timed: true }, team).map(s => s.name), ["deploy:land"]);
+      assert.equal(events["deploy:land"].action_time, 23 / 34);
+      assert.equal(events["deploy:land"].volume_db, -36);
+      assert.equal(events["deploy:land"].pool.length, 1);
+      assert(!events["deploy:start"].pool.includes(events["deploy:land"].pool[0]));
+      assert(!profileForSound("void_gate", team).events["deploy:land"]);
       for (const phase of ["sacrifice:start", "sacrifice:impact"]) {
         const sound = { kind, team, phase, owner: 18, key: 40 };
         assert.equal(events[phase].owner, "result");

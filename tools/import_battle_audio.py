@@ -479,9 +479,28 @@ def main():
                                     "WEM 253084284 · 声音层", -26))
 
     cuts = air_audio(resolved, sources, provenance, local_audio, native_source)
+    # The live rig uses the first Spawn clip only. Root carries the common
+    # spit at frame 0 and its separate landing marker at frame 23 of 34.
+    void_land = len(sources)
+    land_path = "units/void_spawn/VoidSpawn_spawn1_land_746464675.flac"
+    sources.append(local_audio / land_path)
+    provenance.append({"file": land_path, "wwise": (
+        "Play_sfx_S5_VoidSpawn_spawn1_land · WEM 746464675 · 容器 -25 dB · 总线合计 -11 dB"
+    )})
+    void_rules = json.loads((ROOT / "content/battle_rules.json").read_text())
+    cast = resolved["void_spawn/0/0"]["events"]["deploy:start"]["pool"][0]
+    provenance[cast]["wwise"] = "Play_sfx_S5_VoidSpawn_spawn_cast · WEM 241170627 · 出生起始"
     variants, profiles, unique = {}, [], {}
     for name, data in resolved.items():
         if name.split("/")[0] in ("void_spawn", "void_spawn_single"):
+            events = data["events"]
+            events["deploy:start"].pop("action_time", None)
+            events["deploy:start"].update(pitch_cents=200, pitch_range_cents=300)
+            deploy_seconds = void_rules[name.split("/")[0]]["deploy_time"]
+            events["deploy:land"] = {
+                "action_time": deploy_seconds * 23 / 34, "pool": [void_land],
+                "bus": "Combat", "volume_db": -36, "pitch_cents": 100, "pitch_range_cents": 100,
+            }
             # The jumper dies on takeoff. Both voices belong to the detached
             # jump and survive the unit's same-step cancellation.
             for phase in ("sacrifice:start", "sacrifice:impact"):

@@ -84,6 +84,12 @@ impl Layers {
                     start: field.tick,
                     muted: in_stasis.contains(&u.id) && muted_in_stasis(state.name),
                 };
+                // Use the same entrance as SpawnSplat, including after a late
+                // first snapshot or separation of overlapping gate children.
+                if let ("deploy", Some(landing)) = (state.name, u.visual.void_birth_origin) {
+                    layer.start = u.deploy_start;
+                    layer.state.position = landing;
+                }
                 let continuing = old.filter(|old| {
                     old.state.serial == state.serial && old.state.family == state.family
                 });

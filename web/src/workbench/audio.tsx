@@ -37,6 +37,11 @@ const mirrorLabels: Record<string, string> = {
 const standardLabels: Record<string, string> = {
   "haste_aura:sustain": "攻速光环 · 军旗循环",
 };
+const voidSpawnLabels: Record<string, string> = {
+  "deploy:start": "出生 · 吐出",
+  "deploy:land": "出生 · 落地",
+  "active:cast": "虚空强化",
+};
 const interfaceCues: Record<Cue, string> = {
   click: "点击",
   select: "选择",
@@ -443,7 +448,8 @@ export default function AudioPreview({
     hasAlternate && form === "1",
   );
   const events = useMemo(() => profileSelections(profile).map(({ name, spec }) => ({
-    name: (kind === "evolution_turret" ? evolutionLabels :
+    name: (kind === "void_spawn" || kind === "void_spawn_single" ? voidSpawnLabels :
+      kind === "evolution_turret" ? evolutionLabels :
       kind === "demacian_standard" ? standardLabels : mirrorLabels)[name] ?? name, spec,
   })), [kind, profile]);
   if (kind === "interface_audio") {

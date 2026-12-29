@@ -17203,6 +17203,7 @@
   },
   {
     "file": "units/void_spawn/deploy_start_1.wav",
+    "wwise": "Play_sfx_S5_VoidSpawn_spawn_cast · WEM 241170627 · 出生起始",
     "native": {
       "stage": "file",
       "db": [
@@ -19539,6 +19540,20 @@
       "appliedDb": -18,
       "events": [
         2819564303
+      ]
+    }
+  },
+  {
+    "file": "units/void_spawn/VoidSpawn_spawn1_land_746464675.flac",
+    "wwise": "Play_sfx_S5_VoidSpawn_spawn1_land · WEM 746464675 · 容器 -25 dB · 总线合计 -11 dB",
+    "native": {
+      "stage": "playback",
+      "db": [
+        -36
+      ],
+      "appliedDb": -36,
+      "events": [
+        1567471199
       ]
     }
   }

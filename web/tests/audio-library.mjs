@@ -90,6 +90,19 @@ try {
     assert.equal(await button.locator(".wb-source-label").innerText(), "原版增益 " + original);
     assert.equal(await button.locator(".wb-project-gain").innerText(), "项目增益 " + project);
   }
+  for (const kind of ["void_spawn", "void_spawn_single"]) {
+    await selectCard(page, kind);
+    for (const [name, gain, media] of [
+      ["出生 · 吐出", "-23 dB", /241170627/],
+      ["出生 · 落地", "-36 dB", /746464675/],
+    ]) {
+      const clip = playButton(name + " 变体 1");
+      await gains(clip, gain, "0 dB");
+      await clip.click();
+      assert.match(await details.innerText(), media);
+      await playButton("停止").click();
+    }
+  }
   await selectCard(page, "demacian_standard");
   const aura = playButton("攻速光环 · 军旗循环 变体 1");
   await gains(aura, "-30 dB", "0 dB");

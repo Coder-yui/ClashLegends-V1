@@ -150,7 +150,7 @@ function WorkbenchSession({ catalog, restarted, restart }: {
       if (restarted) return "battle";
       const view = new URLSearchParams(location.search).get("view");
       if (view === "models") return "model";
-      return view === "mounts" || view === "comparison" || view === "effects" || view === "photo" ? view : "battle";
+      return view === "mounts" || view === "comparison" || view === "effects" || view === "audio" || view === "photo" ? view : "battle";
     }),
     [alternateId, setAlternateId] = useState(""),
     [memberId, setMemberId] = useState(""),

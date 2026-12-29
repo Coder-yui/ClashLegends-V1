@@ -503,6 +503,84 @@ fn changing_effigy_during_recovery_keeps_the_channel_exit_in_both_baselines() {
 }
 
 #[test]
+fn void_spawn_spits_at_the_source_and_lands_once_per_surviving_body() {
+    for side in TEAMS {
+        for (kind, count, killed) in [
+            ("void_spawn_single", 1, false),
+            ("void_spawn_single", 1, true),
+            ("void_spawn", 2, false),
+            ("void_gate", 3, false),
+        ] {
+            let mut world = Workbench::new();
+            let mut stream = presentation::Stream::for_team(side.index());
+            let origin = Point::new(300., 820.);
+            let owner = world
+                .deploy(
+                    kind,
+                    (kind == "void_gate").then_some("void_gate.void-burst"),
+                    Team::Blue,
+                    origin,
+                )
+                .unwrap()
+                .unwrap();
+            let born = if kind == "void_gate" { 34 } else { 0 };
+            let mut starts = vec![];
+            let mut lands = vec![];
+            for tick in 0..=born + 24 {
+                if kind == "void_gate" && tick == born + 3 {
+                    world.cast(owner).unwrap();
+                }
+                if killed && tick == 12 {
+                    world.kill(owner).unwrap();
+                }
+                let field = world.game().view(side).field;
+                stream.advance(&field, &world.facts(), &[]);
+                let window = stream.window();
+                for s in window["events"]
+                    .as_array()
+                    .unwrap()
+                    .iter()
+                    .filter(|e| e["tick"] == tick)
+                    .flat_map(|e| e["sounds"].as_array().into_iter().flatten())
+                    .filter(|s| {
+                        matches!(s["kind"].as_str(), Some("void_spawn" | "void_spawn_single"))
+                    })
+                {
+                    let id = s["owner"].as_u64().unwrap();
+                    if s["phase"] == "death" {
+                        continue;
+                    }
+                    let unit = field.units.iter().find(|u| u.id == id).unwrap();
+                    if s["phase"] == "spawn" {
+                        assert_eq!(tick, unit.deploy_start);
+                        let point = if kind == "void_gate" {
+                            origin
+                        } else {
+                            unit.position
+                        };
+                        assert_eq!(s["position"], json!(point));
+                        starts.push(id);
+                    } else {
+                        assert_eq!(s["phase"], "deploy:land");
+                        assert_eq!(s["timed"], true);
+                        assert_eq!(tick, unit.deploy_start + 14); // ceil(23 / 34 * 20)
+                        assert_eq!(s["position"], json!(unit.visual.void_birth_origin.unwrap()));
+                        lands.push(id);
+                    }
+                }
+                world.step();
+            }
+            assert_eq!(starts.len(), count, "{kind}");
+            if killed {
+                assert!(lands.is_empty());
+            } else {
+                assert_eq!(starts, lands, "{kind}");
+            }
+        }
+    }
+}
+
+#[test]
 fn sacrifice_keeps_one_spin_and_one_landing_even_if_the_receiver_disappears() {
     for side in TEAMS {
         for mode in ["hit", "miss", "stasis", "killed"] {
