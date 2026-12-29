@@ -164,6 +164,15 @@ def apply_damage_text(card, key, rules):
         protection = "复生期间不可阻挡，仍可被击破。" if egg.get("timed_revival_unstoppable") else ""
         card[field] = (f"远程飞行法师。首次致死时化为{egg['hp']}生命的蛋。{protection}"
                        f"蛋存活{egg['timed_revival_delay']:g}秒后满血复生。冰雪风暴持续造成伤害和减速。")
+        storm = rule["active_skills"][0]
+        radius = storm["radius"]
+        onset = "立即" if not storm["impact_delay"] else f"{storm['impact_delay']:g}秒后"
+        skill(0, f"{onset}在身前{storm['forward_distance']/40:g}格召唤持续{storm['zone_duration']:g}秒的风暴。"
+              f"施法后{storm['cast_duration']:g}秒内无法移动或普攻。"
+              f"风暴在{storm['zone_growth_duration']:g}秒内从半径{radius/2:g}扩大到{radius:g}。"
+              f"生成时及此后每{storm['zone_tick_interval']:g}秒造成{storm['damage']}伤害并减速{1-storm['slow_multiplier']:.0%}，持续{storm['slow_duration']:g}秒。"
+              f"扩至最大后，每次造成{storm['zone_damage']}伤害并减速{1-storm['zone_slow_multiplier']:.0%}，持续{storm['zone_slow_duration']:g}秒。"
+              "消散时结算最后一次。出手后风暴独立存在。")
     elif key == "darius":
         execute = rule["active_skills"][0]
         stacks = rule["bleed_max_stacks"]

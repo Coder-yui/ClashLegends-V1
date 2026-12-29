@@ -298,6 +298,80 @@ fn a_dead_casters_grasp_keeps_the_pulse_reaction_through_the_last_public_step() 
 }
 
 #[test]
+fn storm_contacts_restore_on_both_seats_after_the_egg_is_gone() {
+    use clash_battle_core::classic::workbench::{fixtures::damage_structure, Workbench};
+    let mut world = Workbench::new();
+    let bird = world
+        .deploy(
+            "anivia",
+            Some("anivia.glacial-storm"),
+            Team::Blue,
+            Point::new(300., 920.),
+        )
+        .unwrap()
+        .unwrap();
+    let victim = world
+        .deploy(
+            "training_unit_dummy",
+            None,
+            Team::Red,
+            Point::new(300., 795.),
+        )
+        .unwrap()
+        .unwrap();
+    let mut streams = [Stream::for_team(0), Stream::for_team(1)];
+    let mut zone = None;
+    for tick in 1..=139 {
+        world.step();
+        if tick == 29 {
+            world.cast(bird).unwrap();
+        }
+        if tick == 30 || tick == 31 {
+            damage_structure(&mut world, bird, 99999);
+        }
+        let facts = world.facts();
+        for (team, stream) in [Team::Blue, Team::Red].into_iter().zip(&mut streams) {
+            let field = world.game().view(team).field;
+            stream.advance(&field, &facts, &[]);
+            if tick < 29 {
+                continue;
+            }
+            if tick < 119 {
+                let area = &field.areas[0];
+                assert_eq!(*zone.get_or_insert(area.id), area.id);
+                assert_eq!(area.audio.unwrap().0.owner, area.id);
+            } else {
+                assert!(field.areas.is_empty());
+            }
+            if ![29, 59, 119, 138, 139].contains(&tick) {
+                continue;
+            }
+            let base = json!(stream.history().since(None));
+            let tails: Vec<_> = base["contactTails"]
+                .as_array()
+                .into_iter()
+                .flatten()
+                .filter(|e| e["fact"]["data"]["source"]["owner"] == zone.unwrap())
+                .collect();
+            assert!(tails.iter().all(|e| e.get("sounds").is_none()));
+            let has = |phase: &str| tails.iter().any(|e| e["fact"]["data"]["phase"] == phase);
+            assert_eq!(has("frost_storm:zone_full"), tick == 59);
+            assert_eq!(has("frost_storm:zone_end"), (119..139).contains(&tick));
+            let last_hit = tails.iter().find(|e| {
+                e["fact"]["data"]["phase"] == "frost_storm:zone_hit" && e["tick"] == tick.min(119)
+            });
+            if tick < 139 {
+                let hit = last_hit.unwrap();
+                assert_eq!(hit["fact"]["data"]["target"], victim);
+                assert!(hit["receiver"]["radius"].as_f64().unwrap() > 0.);
+            } else {
+                assert!(tails.is_empty());
+            }
+        }
+    }
+}
+
+#[test]
 fn only_a_successful_hatch_keeps_the_same_revival_take_until_its_last_sample() {
     use clash_battle_core::classic::workbench::{fixtures::damage_structure, Workbench};
     for broken in [false, true] {
@@ -320,6 +394,17 @@ fn only_a_successful_hatch_keeps_the_same_revival_take_until_its_last_sample() {
                     .iter()
                     .filter(|v| v["phase"] == "revival:sustain")
                     .collect();
+                if tick == 85 {
+                    let base = json!(stream.history().since(None));
+                    let hatches: Vec<_> = base["contactTails"]
+                        .as_array()
+                        .into_iter()
+                        .flatten()
+                        .filter(|e| e["fact"]["data"]["phase"] == "revival:hatch")
+                        .collect();
+                    assert_eq!(hatches.len(), usize::from(!broken));
+                    assert!(hatches.iter().all(|e| e.get("sounds").is_none()));
+                }
                 let end = if broken { 84 } else { 94 };
                 assert_eq!(
                     revival.len(),

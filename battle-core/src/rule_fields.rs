@@ -139,7 +139,7 @@ fn mechanism(kind: &str) -> Option<Fields> {
     resource_full_stun_multiplier result_creation_delay shockwave_damage shockwave_duration
     shockwave_end_radius shockwave_slow_duration shockwave_slow_multiplier
     slow_duration slow_multiplier stun_duration uses_skill_resource zone_damage zone_duration
-    zone_slow_duration zone_slow_multiplier zone_tick_interval"),
+    zone_slow_duration zone_slow_multiplier zone_tick_interval zone_growth_duration"),
         "frontal" => ("cast_duration length", "damage impact_delay shape applies_on_hit_passive applies_on_hit_slow arc_degrees center_damage_multiplier center_width
     damage_by_use far_width full_resource_first_hit_heal from_center ground_only near_width
     projectile_count projectile_collision_radius projectile_explosion_radius projectile_flight_duration
@@ -348,6 +348,29 @@ fn skill(v: &Value, spell: Option<&str>, formation: bool) -> Result<(), String> 
     }
     if v["independent_on_creation"] == true && v.get("result_creation_delay").is_none() {
         return Err("missing result_creation_delay".into());
+    }
+    if v.get("zone_growth_duration").is_some() {
+        require_positive(
+            v,
+            &[
+                "zone_growth_duration",
+                "zone_duration",
+                "zone_tick_interval",
+                "zone_damage",
+            ],
+        )?;
+        let ticks = |k: &str| crate::time::ceil_ticks(v[k].as_f64().unwrap());
+        let growth = ticks("zone_growth_duration");
+        let total = ticks("zone_duration");
+        let period = ticks("zone_tick_interval");
+        if growth >= total
+            || !growth.is_multiple_of(period)
+            || !total.is_multiple_of(period)
+            || v.get("result_creation_delay").is_some()
+            || v.get("shockwave_duration").is_some()
+        {
+            return Err("growing zone must reach full size and end on separate pulse boundaries at a fixed location".into());
+        }
     }
     if matches!(kind, "frontal" | "blink_nova") {
         let per_hit = v.get("resource_hit_damage_sequences").is_some();

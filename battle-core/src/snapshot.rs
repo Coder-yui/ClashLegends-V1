@@ -23,7 +23,7 @@ impl Battle {
                 .areas
                 .values()
                 .map(|a| a.view)
-                .chain(self.classic.zones.iter().map(|z| z.view()))
+                .chain(self.classic.zones.iter().map(|z| z.view(self.tick)))
                 .collect(),
             units: self
                 .actors

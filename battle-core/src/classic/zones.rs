@@ -18,13 +18,22 @@ pub(crate) struct Zone {
 enum Phase {
     Impact,
     Pulses(u32),
+    // The same zone owns the first tick, full-strength transition and final tick.
+    Storm { left: u32, full_at: u64 },
     Ring { age: u32, hit: BTreeSet<Id> },
 }
 impl Zone {
-    pub(crate) fn view(&self) -> crate::AreaView {
+    fn storm_radius(&self, tick: u64, full_at: u64) -> f64 {
+        // Skin0 IndicatorExpand interpolates linearly from 0.5 to 1.
+        let fraction = (tick.min(full_at) - self.born) as f64 / (full_at - self.born) as f64;
+        stat(self.spec, "radius", 0.) * (0.5 + 0.5 * fraction)
+    }
+
+    pub(crate) fn view(&self, tick: u64) -> crate::AreaView {
         let (radius, pulses) = match self.stage {
             Phase::Impact => (stat(self.spec, "radius", 0.), 1),
             Phase::Pulses(n) => (stat(self.spec, "radius", 0.), n),
+            Phase::Storm { left, full_at } => (self.storm_radius(tick, full_at), left),
             Phase::Ring { age, .. } => (
                 stat(self.spec, "shockwave_end_radius", 0.) * f64::from(age)
                     / f64::from(ceil_ticks(stat(self.spec, "shockwave_duration", 1.)).max(1)),
@@ -35,13 +44,14 @@ impl Zone {
             born: self.born,
             phase: match self.stage {
                 Phase::Impact => "warning",
-                Phase::Pulses(_) => "sustain",
+                Phase::Storm { full_at, .. } if tick < full_at => "growth",
+                Phase::Pulses(_) | Phase::Storm { .. } => "sustain",
                 Phase::Ring { .. } => "wave",
             },
             source_kind: self.sound.kind,
             enhanced: self.full,
             effect: self.sound.action,
-            audio: if matches!(self.stage, Phase::Pulses(_)) {
+            audio: if matches!(self.stage, Phase::Pulses(_) | Phase::Storm { .. }) {
                 crate::audio_layers::cue(self.sound, "@zone_sustain")
                     .map(|phase| (self.sound, phase, self.born))
             } else {
@@ -60,7 +70,7 @@ impl Zone {
     }
 }
 impl Battle {
-    fn start_zone(&mut self, mut zone: Zone) {
+    fn register_zone(&mut self, mut zone: Zone) -> Zone {
         zone.id = self.next_id;
         zone.sound.owner = zone.id;
         self.next_id += 1;
@@ -72,7 +82,7 @@ impl Battle {
             self.action_phase(zone.sound, "@start", zone.ctx.origin, None);
         }
         self.emit(crate::Fact::AreaStarted(zone.id));
-        self.classic.zones.push(zone);
+        zone
     }
     pub(super) fn forward_release(
         &mut self,
@@ -80,19 +90,32 @@ impl Battle {
         s: &'static Value,
         full: bool,
         delay: u32,
+        changes: &mut Vec<Change>,
     ) {
         ctx.origin = ctx.origin + ctx.direction * stat(s, "forward_distance", 0.);
         let sound = self.actors[&ctx.caster].action_origin();
-        self.start_zone(Zone {
+        let stage = if let Some(growth) = s["zone_growth_duration"].as_f64() {
+            debug_assert_eq!(delay, 0);
+            let ticks = ceil_ticks(stat(s, "zone_duration", 0.));
+            let period = ceil_ticks(stat(s, "zone_tick_interval", 1.));
+            Phase::Storm {
+                left: 1 + ticks / period,
+                full_at: self.tick + u64::from(ceil_ticks(growth)),
+            }
+        } else {
+            Phase::Impact
+        };
+        let zone = self.register_zone(Zone {
             born: self.tick,
             sound,
             id: 0,
             ctx,
             spec: s,
             full,
-            stage: Phase::Impact,
+            stage,
             due: self.tick + u64::from(delay),
         });
+        self.resolve_zones([zone], changes);
     }
     pub(super) fn ground_pulses(
         &mut self,
@@ -103,7 +126,7 @@ impl Battle {
         let period = ceil_ticks(stat(s, "zone_tick_interval", 1.)).max(1);
         let count = ceil_ticks(stat(s, "zone_duration", 0.)) / period;
         if count > 0 {
-            self.start_zone(Zone {
+            let zone = self.register_zone(Zone {
                 born: self.tick,
                 sound,
                 id: 0,
@@ -113,11 +136,19 @@ impl Battle {
                 stage: Phase::Pulses(count),
                 due: self.tick + u64::from(period),
             });
+            self.classic.zones.push(zone);
         }
     }
     pub(crate) fn advance_zones(&mut self) {
         let mut changes = vec![];
-        for mut z in std::mem::take(&mut self.classic.zones) {
+        let zones = std::mem::take(&mut self.classic.zones);
+        self.resolve_zones(zones, &mut changes);
+        if !changes.is_empty() {
+            self.commit(changes);
+        }
+    }
+    fn resolve_zones(&mut self, zones: impl IntoIterator<Item = Zone>, changes: &mut Vec<Change>) {
+        for mut z in zones {
             if z.due > self.tick {
                 self.classic.zones.push(z);
                 continue;
@@ -141,7 +172,14 @@ impl Battle {
                             1.
                         },
                 ),
-                Phase::Pulses(_) => (
+                Phase::Storm { full_at, .. } if self.tick < *full_at => (
+                    z.storm_radius(self.tick, *full_at),
+                    stat(s, "damage", 0.),
+                    stat(s, "slow_multiplier", 1.),
+                    stat(s, "slow_duration", 0.),
+                    0.,
+                ),
+                Phase::Pulses(_) | Phase::Storm { .. } => (
                     stat(s, "radius", 0.),
                     stat(s, "zone_damage", 0.),
                     stat(s, "zone_slow_multiplier", 1.),
@@ -157,6 +195,9 @@ impl Battle {
                     0.,
                 ),
             };
+            if matches!(z.stage, Phase::Storm { full_at, .. } if full_at == self.tick) {
+                self.action_phase(z.sound, "@zone_full", z.ctx.origin, None);
+            }
             let ids: Vec<_> = self
                 .actors
                 .values()
@@ -173,14 +214,14 @@ impl Battle {
                         continue;
                     }
                 }
-                if self.consume_effect_shield(id, &mut changes) {
+                if self.consume_effect_shield(id, changes) {
                     continue;
                 }
                 let hit = Change::delivered(z.ctx.caster, id, -(damage.round() as i32));
-                changes.push(if matches!(z.stage, Phase::Ring { .. }) {
-                    hit.on_sound(z.sound, "@wave_hit")
-                } else {
-                    hit
+                changes.push(match z.stage {
+                    Phase::Ring { .. } => hit.on_sound(z.sound, "@wave_hit"),
+                    Phase::Storm { .. } => hit.on_sound(z.sound, "@zone_hit"),
+                    _ => hit,
                 });
                 let a = self.actors.get_mut(&id).unwrap();
                 if a.def.role != Role::Nexus && duration > 0. {
@@ -217,8 +258,8 @@ impl Battle {
                         self.emit(crate::Fact::AreaEnded(z.id))
                     }
                 }
-                Phase::Pulses(left) if left > 1 => {
-                    z.stage = Phase::Pulses(left - 1);
+                Phase::Pulses(ref mut left) | Phase::Storm { ref mut left, .. } if *left > 1 => {
+                    *left -= 1;
                     z.due += u64::from(ceil_ticks(stat(s, "zone_tick_interval", 1.)));
                     self.classic.zones.push(z);
                 }
@@ -234,9 +275,6 @@ impl Battle {
                     self.emit(crate::Fact::AreaEnded(z.id));
                 }
             }
-        }
-        if !changes.is_empty() {
-            self.commit(changes);
         }
     }
 }

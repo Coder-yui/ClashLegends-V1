@@ -234,6 +234,12 @@ impl Battle {
         }
         if ability.kind == super::SkillKind::ForwardArea {
             let creation = window.creation;
+            // Commands run after this tick's deferred jobs and zones. An
+            // instant release must be independent before the next command.
+            if creation == 0 {
+                self.forward_release(ctx, s, full, delay, changes);
+                return;
+            }
             self.classic.casts.push(Pending {
                 ctx,
                 spec: s,
@@ -308,7 +314,9 @@ impl Battle {
                 Stage::Snip(n, phase) => {
                     self.frontal_amount(job.ctx, job.spec, f64::from(n), phase, &mut changes)
                 }
-                Stage::Release(full, delay) => self.forward_release(job.ctx, job.spec, full, delay),
+                Stage::Release(full, delay) => {
+                    self.forward_release(job.ctx, job.spec, full, delay, &mut changes)
+                }
                 Stage::Spin => {
                     self.unit_phase(job.ctx.caster, "active:spin", None);
                     self.nova(job.ctx, job.spec, &mut changes)

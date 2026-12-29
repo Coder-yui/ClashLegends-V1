@@ -110,7 +110,7 @@
 	"anivia": {
 		"active_skills": [
 			{
-				"cast_duration": 1.17,
+				"cast_duration": 1.0,
 				"cast_locks": [
 					"movement",
 					"attack",
@@ -118,23 +118,23 @@
 				],
 				"cooldown": 10.0,
 				"cost": 2,
-				"damage": 90,
+				"damage": 9,
 				"forward_distance": 125.0,
 				"id": "anivia.glacial-storm",
 				"cast_action": {"base": "frost_storm"},
-				"impact_delay": 0.72,
+				"impact_delay": 0.0,
 				"kind": "forward_area",
 				"max_uses": 1,
 				"name": "冰雪风暴",
-				"radius": 86.0,
+				"radius": 90.0,
 				"slow_duration": 1.0,
-				"slow_multiplier": 0.65,
-				"stun_duration": 0.0,
-				"zone_damage": 42,
-				"zone_duration": 3.0,
-				"zone_slow_duration": 1.1,
-				"zone_slow_multiplier": 0.6,
-				"zone_tick_interval": 1.0
+				"slow_multiplier": 0.8,
+				"zone_growth_duration": 1.5,
+				"zone_damage": 27,
+				"zone_duration": 4.5,
+				"zone_slow_duration": 1.5,
+				"zone_slow_multiplier": 0.7,
+				"zone_tick_interval": 0.5
 			}
 		],
 		"building_only": false,

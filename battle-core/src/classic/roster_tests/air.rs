@@ -33,10 +33,49 @@ fn until(g: &mut ClassicMatch, end: u64) {
 }
 
 #[test]
-fn rebirth_cancels_an_unreleased_storm_without_refunding_it() {
-    for elapsed in [0, 14] {
+fn storm_releases_immediately_and_only_locks_the_body_for_one_second() {
+    for attacking in [false, true] {
         let (mut g, id) = deploy("anivia", 0, 10);
-        // Isolate the zone from the first basic attack after hatching.
+        let pos = g.battle.actors[&id].pos;
+        if attacking {
+            g.battle
+                .spawn(Team::Red, pos + Point::new(0., -125.), target_dummy(1000))
+                .unwrap();
+        }
+        until(&mut g, 21);
+        g.battle.actors.get_mut(&id).unwrap().def.speed = 36.;
+        cast(&mut g).unwrap();
+        let start = g.tick();
+        let body = &g.battle.actors[&id];
+        assert_eq!(body.card_state.cast.impact_tick, start);
+        assert_eq!(body.card_state.cast.end, start + 20);
+        assert_eq!(body.card_state.cast.uses, 1);
+        assert!(!g.battle.classic.casts.iter().any(|j| j.ctx.caster == id));
+        let zones = g.battle.snapshot().areas;
+        let zone = &zones[0];
+        assert_eq!(zone.born, start);
+        for age in 0..20 {
+            until(&mut g, start + age);
+            let bird = &g.battle.actors[&id];
+            assert_eq!(bird.pos, pos);
+            assert!(bird.attack.is_none());
+        }
+        until(&mut g, start + 20);
+        let bird = &g.battle.actors[&id];
+        if attacking {
+            assert_eq!(bird.attack.unwrap().start, start + 20);
+        } else {
+            assert_ne!(bird.pos, pos);
+        }
+        assert_eq!(g.battle.snapshot().areas[0].position, zone.position);
+    }
+}
+
+#[test]
+fn storm_keeps_growing_and_finishes_after_rebirth_or_shatter() {
+    for broken in [false, true] {
+        let (mut g, id) = deploy("anivia", 0, 10);
+        // A successful hatch occurs before the last three pulses.
         g.battle.actors.get_mut(&id).unwrap().def.action = Action::Idle;
         let pos = g.battle.actors[&id].pos;
         let enemy = g
@@ -45,54 +84,16 @@ fn rebirth_cancels_an_unreleased_storm_without_refunding_it() {
             .unwrap();
         until(&mut g, 21);
         cast(&mut g).unwrap();
-        let start = g.tick();
+        let impact = g.tick();
         let gold = g.players[0].gold;
-        until(&mut g, start + elapsed);
-        g.battle.commit(vec![Change::delivered(enemy, id, -9999)]);
-        let egg = &g.battle.actors[&id];
-        assert_eq!(egg.def.key, "anivia_egg");
-        assert_eq!(egg.card_state.cast.end, g.tick());
-        assert_eq!(egg.card_state.cast.uses, 1);
-        assert_eq!(g.players[0].gold, gold);
-        assert!(!g.battle.classic.casts.iter().any(|j| j.ctx.caster == id));
-        assert_eq!(
-            g.battle
-                .drain_events()
-                .filter(|e| matches!(e.fact,
-                    crate::Fact::CastInterrupted { id: owner, start: t, action: "frost_storm" }
-                    if owner == id && t == start
-                ))
-                .count(),
-            1
-        );
-        until(&mut g, start + 15);
-        assert!(g.battle.snapshot().areas.is_empty());
-        until(&mut g, start + 75);
-        assert_eq!(g.battle.actors[&id].def.key, "anivia");
-        assert_eq!(g.battle.actors[&enemy].hp, 1000);
-        assert_eq!(g.battle.actors[&id].card_state.cast.uses, 1);
-    }
-}
-
-#[test]
-fn a_launched_storm_keeps_three_pulses_through_egg_and_shatter() {
-    for broken in [false, true] {
-        let (mut g, id) = deploy("anivia", 0, 10);
-        let pos = g.battle.actors[&id].pos;
-        let enemy = g
-            .battle
-            .spawn(Team::Red, pos + Point::new(0., -125.), target_dummy(1000))
-            .unwrap();
-        until(&mut g, 21);
-        cast(&mut g).unwrap();
-        let impact = g.tick() + 15;
-        until(&mut g, impact - 1);
-        assert_eq!(g.battle.actors[&enemy].hp, 1000);
-        g.step(&[]);
-        assert_eq!(g.battle.actors[&enemy].hp, 910);
+        assert_eq!(g.battle.actors[&enemy].hp, 991);
         g.battle.commit(vec![Change::delivered(enemy, id, -9999)]);
         g.battle.remove_dead();
-        assert_eq!(g.battle.actors[&id].def.key, "anivia_egg");
+        let egg = &g.battle.actors[&id];
+        assert_eq!(egg.def.key, "anivia_egg");
+        assert_eq!(egg.card_state.cast.end, impact);
+        assert_eq!(egg.card_state.cast.uses, 1);
+        assert_eq!(g.players[0].gold, gold);
         let areas = g.battle.snapshot().areas;
         assert_eq!(areas.len(), 1);
         let z = &areas[0];
@@ -103,25 +104,105 @@ fn a_launched_storm_keeps_three_pulses_through_egg_and_shatter() {
             (z.id, "anivia", Team::Blue)
         );
         assert_eq!((phase, start), ("frost_storm:zone_sustain", impact));
+        assert_eq!(z.shape, crate::Shape::Circle { radius: 45. });
+        assert_eq!(
+            g.battle.actors[&id].visual_state(impact).revival_until,
+            Some(impact + 60)
+        );
         if broken {
-            until(&mut g, impact + 10);
+            until(&mut g, impact + 4);
             g.battle.commit(vec![Change::delivered(enemy, id, -9999)]);
             g.battle.remove_dead();
         }
-        for pulse in 1..=3 {
-            until(&mut g, impact + 20 * pulse - 1);
+        for pulse in 1..=9 {
+            until(&mut g, impact + 10 * pulse - 1);
             let old = g.battle.actors[&enemy].hp;
             g.step(&[]);
             let victim = &g.battle.actors[&enemy];
-            assert_eq!(victim.hp, old - 42);
-            assert_eq!(victim.rates().0, 600);
+            assert_eq!(victim.hp, old - if pulse < 3 { 9 } else { 27 });
+            assert_eq!(victim.rates().0, if pulse < 3 { 800 } else { 700 });
         }
+        assert!(g.battle.snapshot().areas.is_empty());
+        let phases: Vec<_> = g
+            .battle
+            .drain_events()
+            .filter_map(|e| match e.fact {
+                crate::Fact::ActionPhase {
+                    source,
+                    phase,
+                    target,
+                    ..
+                } if source.owner == z.id => Some((e.tick - impact, phase, target)),
+                _ => None,
+            })
+            .collect();
+        let hits: Vec<_> = phases
+            .iter()
+            .filter(|(_, p, t)| *p == "@zone_hit" && *t == Some(enemy))
+            .map(|v| v.0)
+            .collect();
+        assert_eq!(hits, (0..=9).map(|n| n * 10).collect::<Vec<_>>());
+        assert!(phases.contains(&(30, "@zone_full", None)));
+        assert!(phases.contains(&(90, "@zone_end", None)));
         assert_eq!(g.battle.actors[&enemy].hp, 784);
         assert_eq!(
             g.battle.actors.get(&id).map(|a| a.def.key),
             (!broken).then_some("anivia")
         );
     }
+}
+
+#[test]
+fn storm_checks_current_range_and_shields_on_each_tick() {
+    let (mut g, id) = deploy("anivia", 0, 10);
+    g.battle.actors.get_mut(&id).unwrap().def.action = Action::Idle;
+    let center = g.battle.actors[&id].pos + Point::new(0., -125.);
+    let [blocked, edge, outside] = [0., 90., -96.].map(|x| {
+        let mut def = target_dummy(1000);
+        def.radius = 5.;
+        if x > 0. {
+            def.layer = Layer::Air;
+        }
+        g.battle
+            .spawn(Team::Red, center + Point::new(x, 0.), def)
+            .unwrap()
+    });
+    g.battle
+        .actors
+        .get_mut(&blocked)
+        .unwrap()
+        .effect_shield_until = 100;
+    until(&mut g, 21);
+    cast(&mut g).unwrap();
+    let start = g.tick();
+    for age in 0..=90 {
+        until(&mut g, start + age);
+        let areas = g.battle.snapshot().areas;
+        if age < 90 {
+            assert_eq!(areas.len(), 1);
+            let z = &areas[0];
+            assert_eq!(z.phase, if age < 30 { "growth" } else { "sustain" });
+            let crate::Shape::Circle { radius } = z.shape else {
+                panic!()
+            };
+            assert!((radius - (45. + 1.5 * age.min(30) as f64)).abs() < 1e-8);
+            assert_eq!(z.next_tick, start + (age / 10 + 1) * 10);
+        } else {
+            assert!(areas.is_empty());
+        }
+        if age < 10 {
+            assert_eq!(g.battle.actors[&blocked].hp, 1000);
+        }
+        if age < 30 {
+            assert_eq!(g.battle.actors[&edge].hp, 1000);
+        }
+    }
+    assert_eq!(g.battle.actors[&blocked].hp, 793);
+    assert_eq!(g.battle.actors[&edge].hp, 811);
+    assert_eq!(g.battle.actors[&outside].hp, 1000);
+    assert!(!g.battle.drain_events().any(|e| e.tick == start
+        && matches!(e.fact,
+        crate::Fact::ActionPhase { phase: "@zone_hit",target: Some(t),.. } if t == blocked)));
 }
 
 #[test]

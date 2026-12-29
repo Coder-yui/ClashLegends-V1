@@ -30,6 +30,7 @@ export interface Unit {
     lifestealStart?: number;
     skillBuffStart?: number;
     voidEmpowerStart?: number;
+    revivalUntil?: number;
     voidBirthOrigin?: Point;
     voidGateOrigin?: Point;
     sandWardUntil?: number;

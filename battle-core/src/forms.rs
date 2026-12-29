@@ -60,7 +60,13 @@ impl UnitDef {
 impl crate::Actor {
     // A standalone practice egg has the same body but no pending hatch.
     pub(crate) fn reviving(&self) -> bool {
-        self.revert.is_some() && self.def.is_revival_form()
+        self.revival_until().is_some()
+    }
+    pub(crate) fn revival_until(&self) -> Option<u64> {
+        self.revert
+            .as_ref()
+            .filter(|_| self.def.is_revival_form())
+            .map(|r| r.due)
     }
 }
 
@@ -208,7 +214,10 @@ impl Battle {
             .collect();
         for (id, mut r) in due {
             self.actors[&id].card_state.body_growth().apply(&mut r.form);
-            let _ = self.replace_form(id, r.form, r.health, Some(0));
+            let hatching = self.actors[&id].reviving();
+            if self.replace_form(id, r.form, r.health, Some(0)).is_ok() && hatching {
+                self.unit_phase(id, "revival:hatch", None);
+            }
         }
     }
 }

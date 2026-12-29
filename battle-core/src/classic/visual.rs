@@ -79,6 +79,7 @@ impl Actor {
                 .filter(|t| tick < t + crate::vitals::HEAL_PULSE_TICKS),
             skill_buff_start: self.skill_buff_start(tick),
             void_empower_start: state.forms.void_empowerment.map(|(tick, _)| tick),
+            revival_until: self.revival_until(),
             void_birth_origin: state
                 .lifecycle
                 .void_birth_origin

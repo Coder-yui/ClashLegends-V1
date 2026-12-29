@@ -101,6 +101,7 @@ impl Visuals {
                     "aftershock:hit"
                     | "fright:hit"
                     | "@wave_hit"
+                    | "@zone_hit"
                     | "attack_wave:hit"
                     | "attack_wave:followup",
                 target: Some(target),
@@ -158,6 +159,18 @@ impl Visuals {
             } if source.kind == "aurelionsol" => {
                 baseline_only = true;
                 81 // Both four-second tracks include the exact final sample.
+            }
+            Fact::ActionPhase {
+                source,
+                phase: phase @ ("@zone_hit" | "@zone_full" | "@zone_end" | "revival:hatch"),
+                ..
+            } if source.kind == "anivia" => {
+                baseline_only = true;
+                match phase {
+                    "@zone_full" => 60,
+                    "revival:hatch" => 40,
+                    _ => 20,
+                }
             }
             Fact::ActionPhase {
                 source,

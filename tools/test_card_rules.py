@@ -30,6 +30,16 @@ class CardRuleTests(unittest.TestCase):
         apply_damage_text(public, key, self.rules)
         return card, public
 
+    def test_storm_text_tracks_both_stages(self):
+        self.rules["anivia"]["active_skills"][0].update(
+            radius=106, zone_duration=5, zone_growth_duration=2, damage=11, zone_damage=33,
+            cast_duration=.9, impact_delay=.1,
+            slow_multiplier=.9, zone_slow_multiplier=.85, zone_slow_duration=1.25)
+        for card in self.project("anivia"):
+            text = card["skills"][0]["description"]
+            for expected in ("0.1秒后", "施法后0.9秒", "持续5秒", "2秒内从半径53扩大到106", "11伤害并减速10%", "33伤害并减速15%", "持续1.25秒"):
+                self.assertIn(expected, text)
+
     def test_egg_protection_requires_the_revival_flag(self):
         egg = self.rules["anivia_egg"]
         egg.update(timed_revival_delay=2.5, hp=192)
