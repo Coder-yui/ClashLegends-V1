@@ -429,7 +429,7 @@ export const channelSockets: Record<string, { bone: string; localOffset?: [numbe
   "malzahar/grasp": { bone: "head", localOffset: [0, 5, 10] },
   "fiddlesticks/tether": { bone: "Chest" },
 };
-const sacrificeEffects = ["energy", "glow", "burst"].map(part => "void_spawn/" + part);
+const voidSpawnEffects = ["spawn", "trail", "energy", "glow", "burst"].map(part => "void_spawn/" + part);
 export const stagedSystems: Record<string, string[]> = {
   tombstone: tombstoneSystems,
   stellar_convergence: ["stellar_convergence/suction"],
@@ -455,8 +455,8 @@ export const stagedSystems: Record<string, string[]> = {
   malzahar: ["malzahar/portal_start", "malzahar/portal_end", "malzahar/grasp_zone", "malzahar/grasp_zone_red"],
   voidling: [voidlingBirth.surface],
   fiddlesticks: ["fiddlesticks/channel", "fiddlesticks/drain_target"],
-  void_spawn: sacrificeEffects,
-  void_spawn_single: ["void_spawn/spawn", "void_spawn/trail", ...sacrificeEffects],
+  void_spawn: voidSpawnEffects,
+  void_spawn_single: voidSpawnEffects,
   daisy: ["ivern/slam"],
   demacian_standard: [
     "demacian_standard/fall",

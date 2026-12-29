@@ -330,7 +330,7 @@ window.replay = async (url) => {
       }
       return points;
     }
-    if (!item?.walk || !item.actor?.drawn) return;
+    if (!(item?.walk || item?.name === "void_spawn/trail") || !item.actor?.drawn) return;
     const mesh = item.actor.batches.get(0).mesh;
     const { drawRange, attributes } = mesh.geometry;
     const vertices = [];
@@ -389,7 +389,7 @@ window.replay = async (url) => {
       m.render(f, tick);
     }
     if (id === "imp" || id === "tombstone") tombstone.walkers(f, tick);
-    if (f.presentation.motion && (plant || ["void_gate", "target_dummy", "scarecrow", "soul_tentacle"].includes(id))) {
+    if (f.presentation.motion && (plant || ["void_gate", "void_spawn", "void_spawn_single", "target_dummy", "scarecrow", "soul_tentacle"].includes(id))) {
       if (plant) {
         const owner = f.units.find(u => u.kind === id);
         const items = [...fx.instances.values()];
@@ -461,7 +461,6 @@ window.replay = async (url) => {
             item.name === "fiddlesticks/awaken" && tick >= item.start + 10 ? " tail" :
             item.name === "fiddlesticks/drain_target" && f.units.some(u => u.id === item.hitReceiver && u.kind === "melee_minion")
               ? tick >= item.start + 30 ? " late moving" : " moving" :
-            item.name === "void_gate/spit" && !f.units.some(u => u.kind === "void_gate") ? " burst" :
             item.name.startsWith("soul_tentacle/") && !f.units.some(u => u.kind === "soul_tentacle") ? " death" :
             item.name === "soul_tentacle/slam" && emptySlams.has(item.start) ? " empty" : "";
           const stage = item.name + (item.name === "fiddlesticks/hand_sparks" && tick >= item.start + 21 ? " stride" : suffix);
@@ -895,9 +894,16 @@ window.replay = async (url) => {
           const children = f.units.filter(u => u.kind === "void_spawn_single" && u.deployStart === burst.tick);
           const sounds = f.cues.flatMap(e => e.sounds ?? []);
           const emitted = name => [...fx.instances.values()].filter(v => v.name === name && v.start === burst.tick);
-          check("Void Burst shares one spit and keeps two child voices", children.length === 2 &&
+          check("Void Burst grants both children empowerment at birth", children.length === 2 &&
+            children.every(u => u.visual?.voidEmpowerStart === burst.tick && u.radius === 18.75 &&
+              u.maxHp === 199 && u.skill == null));
+          check("Void Burst plays only gate death and keeps two child voices", children.length === 2 &&
             children.every(u => sounds.filter(s => s.owner === u.id && s.phase === "spawn").length === 1) &&
-            emitted("void_gate/spit").length === 1 && emitted("void_gate/death").length === 1);
+            emitted("void_gate/spit").length === 0 && emitted("void_gate/death").length === 1);
+        }
+        for (const effect of fx.instances.values()) {
+          if (effect.name === "void_gate/spit") check("only a living gate can spit",
+            f.units.some(u => u.kind === "void_gate" && u.id === effect.owner));
         }
       }
       for (const path of f.effectPaths ?? []) {
@@ -1297,16 +1303,30 @@ window.replay = async (url) => {
           check("the chest emerges below the gate centre", u.visual?.voidGateOrigin && chest?.y < 0 &&
             almost(chest.toArray(), world(u.visual.voidGateOrigin, f, chest.y)));
         }
-        if (id === "void_gate" && u.kind === "void_spawn_single" && tick === u.deployStart + 11) {
+        const voidEntry = u.kind === "void_spawn" || u.kind === "void_spawn_single";
+        if (voidEntry && tick === u.deployStart + 11) {
+          const trail = fx.instances.get("unit/" + u.id + "/void_spawn/trail/Thorax");
+          const verts = movementVertices(trail);
+          const tex = verts?.filter((_, index) => index % 10 === 3);
+          check("chest trail uses unwrapped birth distance", tex?.length > 2 &&
+            tex[0] > 1 && tex.at(-1) < 1 && tex.every((v, i) => !i || v <= tex[i - 1]));
           const splat = fx.instances.get("spawn-splat/" + u.id);
           const marker = u.deployStart + 18 / 34 * (u.readyTick - u.deployStart);
           check("spawn dust starts at authored frame 18", splat && approach(splat.start, marker));
-          if (splat) entranceMarkers.push({ f, id: u.id, marker, at: splat.position.clone() });
+          if (u.kind === "void_spawn") {
+            const pair = f.units.filter(other => other.kind === u.kind && other.deployStart === u.deployStart);
+            const other = pair.find(other => other.id !== u.id);
+            const second = other && fx.instances.get("spawn-splat/" + other.id);
+            check("paired spawns have separate trails and landing points", pair.length === 2 &&
+              !u.visual?.voidGateOrigin && u.visual?.voidBirthOrigin && trail?.actor?.drawn &&
+              splat && second && approach(splat.position.distanceTo(second.position), 48));
+          }
+          if (splat) entranceMarkers.push({ f, u, marker, at: splat.position.clone(), rotation: splat.rotation.clone() });
         }
-        if (id === "void_gate" && u.kind === "void_spawn_single" && [2,6].includes(tick - u.readyTick)) {
+        if (voidEntry && [2,6].includes(tick - u.readyTick)) {
           const key = "spawn-splat/" + u.id;
           const splat = fx.instances.get(key);
-          check("gate child leaves its detached entrance after walking", !!splat);
+          check("void spawn leaves its detached entrance after walking", !!splat);
           if (splat) splatSeeks.push({ f, key, at: splat.position.toArray(), start: splat.start, stop: splat.stop });
         }
         if (id === "queen_nest" && ["nest_reksai", "enraged_reksai"].includes(u.kind)) {
@@ -1316,7 +1336,7 @@ window.replay = async (url) => {
         }
         if (id === "queen_nest" && u.kind === "nest_reksai")
           check("ordinary nest queen uses unempowered attacks", ![...fx.instances.values()].some(v => v.owner === u.id && ["reksai/buff", "reksai/swipe", "reksai/swipe_second"].includes(v.name)));
-        if (id === "void_spawn" && u.kind === id && actor) {
+        if ((id === "void_spawn" || id === "void_gate") && voidEntry && actor) {
           const start = u.visual?.voidEmpowerStart;
           check("Void empowerment owns only its Horn light and surface", start == null
             ? !actor.hornLight?.visible && actor.voidTime.value < 0
@@ -1436,8 +1456,8 @@ window.replay = async (url) => {
         if (id === "queen_nest") check("nest never plays the champion burrow", !/^reksai\/(?:emerge|knockup|travel)$/.test(a.system));
         if (id === "shurima_guard") check("soldier strike never plays emperor projectile impact", a.system !== "azir/hit");
         if (id === "void_scuttle_crab") check("crab sacrifice leaves its own shrine", a.system !== "void_spawn/burst");
-        if (id === "void_gate" && a.system === "void_spawn/spawn") {
-          const dustHeight = a.position[1] - 130 * a.scale[1];
+        if (a.system === "void_spawn/spawn") {
+          const dustHeight = a.position[1] + (item.layerOffsets.Basic1.y - 130) * a.scale[1];
           check("spawn dust clears the terrain after its native offset", dustHeight > 0 && dustHeight < 2);
         }
         if (a.system === "airdrop_bear/impact" || a.system === "airdrop_bear/aura") {
@@ -2135,6 +2155,8 @@ window.replay = async (url) => {
     const restored = fx.instances.get(key);
     check("silent seek " + stage, restored?.start === start &&
       restored.position.distanceTo(position) < .02 && restored.rotation.angleTo(rotation) < .001 && restored.actor?.drawn === drawn);
+    if (stage === "void_gate/death")
+      check("seeking gate death cannot revive the spit", ![...fx.instances.values()].some(e => e.name === "void_gate/spit"));
     if (stage === "soul_tentacle/avatar" || stage === "soul_tentacle/avatar death") {
       const actor = m.actors.get(restored.owner);
       check("rebuild transparent host " + stage, actor.skinMeshes().every(mesh => !mesh.layers.isEnabled(0)));
@@ -2146,7 +2168,7 @@ window.replay = async (url) => {
     }
     if (vertices) {
       const replay = movementVertices(restored);
-      check((restored?.walk ? "same wake vertices and texture coordinates " : "same detached particles ") + stage, replay?.length === vertices.length &&
+      check((restored?.walk || stage === "void_spawn/trail" ? "same wake vertices and texture coordinates " : "same detached particles ") + stage, replay?.length === vertices.length &&
         vertices.every((v, i) => Math.abs(replay[i] - v) < .001));
       if (restored?.name === "fiddlesticks/hand_sparks" || restored?.name === "fiddlesticks/drain_target" ||
           restored?.name === "fiddlesticks/awaken") {
@@ -2190,17 +2212,35 @@ window.replay = async (url) => {
       }
     }
   }
-  for (const {f, id, marker, at} of entranceMarkers) {
+  for (const {f, u, marker, at, rotation} of entranceMarkers) {
     m.reset(f.presentation.cursor, f.presentation.motion);
     m.render({...f, cues: []}, marker);
-    const overhead = m.actors.get(id)?.socket("C_Buffbone_Glb_Overhead_Loc")?.getWorldPosition(new Vector3());
-    check("spawn dust starts at the overhead joint", overhead && overhead.distanceTo(at) < .01);
+    const overhead = m.actors.get(u.id)?.socket("C_Buffbone_Glb_Overhead_Loc");
+    check("spawn dust starts at the overhead joint", overhead &&
+      overhead.getWorldPosition(new Vector3()).distanceTo(at) < .01 &&
+      overhead.getWorldQuaternion(new Quaternion()).angleTo(rotation) < .001);
+    // The system pivot alone cannot tell whether the actual dust is under the feet.
+    for (const [frame, layers] of [[21, ["Basic1", "GroundDust1"]], [29, ["GroundDust2"]]]) {
+      const time = u.deployStart + frame / 34 * (u.readyTick - u.deployStart);
+      const sample = frames.find(v => v.tick === Math.ceil(time));
+      if (!sample) continue;
+      m.reset(sample.presentation.cursor, sample.presentation.motion);
+      m.render({...sample, cues: []}, time);
+      const ground = m.actors.get(u.id)?.socket("Buffbone_Glb_Ground_Loc")?.getWorldPosition(new Vector3());
+      const dust = fx.instances.get("spawn-splat/" + u.id)?.actor;
+      for (const layer of layers) {
+        const batch = dust?.batches.get(dust.track.layers.findIndex(l => l.name === layer));
+        const centre = batch?.mesh.visible && batch.mesh.localToWorld(new Vector3().fromArray(batch.data.array, 1));
+        check("spawn contact " + layer, ground && centre && centre.y > 0 && centre.y < 2 &&
+          Math.hypot(ground.x - centre.x, ground.z - centre.z) < .01);
+      }
+    }
   }
   for (const {f, key, at, start, stop} of splatSeeks) {
     m.reset(f.presentation.cursor);
     m.render({...f, cues: []}, f.tick);
     const splat = fx.instances.get(key);
-    check("seek rebuilds detached gate-child dust at its original position and age",
+    check("seek rebuilds detached spawn dust at its original position and age",
       !!splat && almost(at, splat.position.toArray()) && start === splat.start && stop === splat.stop);
   }
   for (const {f, key, at, q, age} of deathSeeks) {

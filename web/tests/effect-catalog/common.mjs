@@ -81,6 +81,7 @@ export function checkCommon(card, totals) {
     }
   }
   const procedural = Object.keys(customEffectLabels).filter(name => name.startsWith(kind + "/"));
+  if (kind === "void_spawn_single" || kind === "void_gate") procedural.push("void_spawn/empowerment");
   for (const name of procedural) assert(!systems[name], "Unexpected native asset for " + name);
   const stages = [...published, ...procedural];
   totals.procedural += procedural.length;

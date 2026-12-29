@@ -79,6 +79,7 @@ export interface Instance {
   owner?: number;
   beamWorldLength?: number;
   onlyLayers?: ReadonlySet<string>;
+  layerOffsets?: ParticleActor["layerOffsets"];
   mutedLayers?: ReadonlySet<string>;
   ghostSkin?: readonly Mesh[];
   cableStart?: Vector3;

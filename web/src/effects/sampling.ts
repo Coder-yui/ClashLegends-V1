@@ -147,6 +147,7 @@ export function sampleInstances(scene: EffectScene, input: EffectFrame) {
         item.actor.hitReceiver = item.hitReceiver;
         item.actor.hitOcclusion = scene.library.hitOcclusion;
       }
+      item.actor.layerOffsets = item.layerOffsets;
       if (item.flight) item.actor.setFlightPath(item.flight);
       scene.root.add(item.actor.root);
     }

@@ -16,7 +16,7 @@ import { tapRange } from "../effects/bindings/pantheon";
 import { tentacleAreas } from "../effects/bindings/tentacle";
 import { secondsAt, ticksAt } from "../battle/time";
 import { discDeathRate, discShieldRate, discShieldSeconds, discSpawnSeconds } from "../bindings/sun-disc";
-import { voidBirth, voidImpact } from "../bindings/void-spawn";
+import { voidBirth, voidEmpowerment, voidImpact, voidSplatOffsets } from "../bindings/void-spawn";
 import { entrancePath } from "../effects/special/entrance-path";
 import { deathTracks } from "../effects/special/death-clip";
 import { groundElevation } from "../geometry/model-height";
@@ -100,6 +100,7 @@ const pillarActive = (time: number) => time >= pillarCast && time < pillarCast +
 const minZoom = 0.2;
 const maxZoom = 4;
 const mapTile = maps.find(map => map.id === "rift")!.tile;
+const empowermentLayers = ["体表轮廓", "额角光球"];
 
 type RangeToggle = { team?: number; showRange: boolean; onToggleRange: () => void };
 
@@ -227,11 +228,11 @@ export function EffectInspector({
   members: string[];
   groups: EffectGroup[];
 }) {
-  const [name, select] = useState(() => {
-    const initial = new URLSearchParams(location.search).get("effect");
-    return initial && groups.some(g => g.systems.includes(initial)) ? initial : groups[0].systems[0];
-  });
+  // Standalone objects can receive their skill groups after the first render.
+  const [requested, select] = useState(() => new URLSearchParams(location.search).get("effect"));
+  const name = requested && groups.some(g => g.systems.includes(requested)) ? requested : groups[0].systems[0];
   const standardAura = name === standardAuraSystem;
+  const empowerment = name === voidEmpowerment.system;
   const custom = customEffectLabels[name];
   const nest = name === "queen_nest/sleep" || name === "queen_nest/anger" ? name : undefined;
   const shell = name === "apex_turret/shell";
@@ -252,19 +253,20 @@ export function EffectInspector({
   const [models] = useState(() => new ModelResources());
   const [skinName, setSkinName] = useState("");
   useEffect(() => () => models.dispose(), [models]);
-  const [onModel, setOnModel] = useState(false);
+  const [onModel, setOnModel] = useState(() => new URLSearchParams(location.search).get("mount") === "1");
   const [hostKey, setHostKey] = useState("");
   const memberKey = members.join("|");
   const mounts = useMemo(() => effectMounts(kind, memberKey ? memberKey.split("|") : [], name),
     [kind, memberKey, name]);
   const selected = mounts.find(m => mountLabel(m) === hostKey) ?? mounts.find(m => m.team === team) ?? mounts[0];
-  const mount = onModel ? selected : undefined;
+  // The rim is a surface shader. It always needs the real, animated rig.
+  const mount = onModel || empowerment ? selected : undefined;
   const auraSide = standardAura ? selected?.team ?? team : undefined;
   const swipe = selected?.profile.asset === "tibbers" && name.startsWith("airdrop_bear/swipe") ? selected : undefined;
   const [playing, play] = useState(true),
     [age, seek] = useState(0),
     [duration, length] = useState(1);
-  const continuous = standardAura || nest === "queen_nest/sleep" || (!mount?.flight && continuousEmission(name));
+  const continuous = empowerment || standardAura || nest === "queen_nest/sleep" || (!mount?.flight && continuousEmission(name));
   const [layers, list] = useState<string[]>([]),
     [muted, mute] = useState(new Set<string>());
   const previewMuted = useMemo(() => name === "freeze/iceborn"
@@ -575,6 +577,7 @@ export function EffectInspector({
         signs.sample(system, 0, ticksAt(time.current), options.current.muted));
     }
     async function loadPreview() {
+      if (empowerment && !mount) throw new Error("虚空强化缺少虚空兽模型");
       if (nest && !mount) return showNestSign(nest);
       if (standardAura && !mount) return showStandardAura();
       if (custom && !mount) {
@@ -623,8 +626,12 @@ export function EffectInspector({
         const gateSpit = name === "void_gate/spit";
         const leap = name === "void_spawn/energy" || name === "void_spawn/glow";
         const burst = name === "void_spawn/burst";
-        const entrance = name === "void_spawn/trail" || name === "fiddlesticks/respawn_soul";
+        const trail = name === "void_spawn/trail";
+        const entrance = trail || name === "fiddlesticks/respawn_soul";
         const splat = name === "void_spawn/spawn";
+        const deploySeconds = mount.kind === "void_spawn"
+          ? battleRules.void_spawn.deploy_time : battleRules.void_spawn_single.deploy_time;
+        const spawnRate = voidBirth.duration / deploySeconds;
         const ordinaryDeath = name === "void_spawn/death";
         if (gateSpit) model.mixer.clipAction(clips.find(c => c.name === mount.profile.idle)!).play();
         if (clip && mount.profile.asset === "sun_disc" && mount.profile.attacks.some(a => a.clip === clip.name)) {
@@ -660,6 +667,13 @@ export function EffectInspector({
         // Both Spawn clips start below ground and rise well above the idle bounds.
         // The higher crest is at y = 105.4 on Spawn1, frame 12.
         if (name === "imp/ghoul_activate") focus.y = 44;
+        // Spawn travels from Z -114 to +5, and both jumps crest above Y 115.
+        // Frame the full arc without following a moving joint during a seek.
+        if (trail || splat || leap || burst) {
+          if (trail || splat) focus.set(0, splat ? 35 : 48, splat ? -28 : -55);
+          else focus.set(0, burst ? 94 : 70, burst ? 104 : 40);
+          halfHeight = Math.max(halfHeight, splat || burst ? 100 : 143);
+        }
         if (name === wardDeath.system) {
           // Death tosses the gem above the idle bounds before it shatters.
           focus.y += extent.y * .35;
@@ -680,6 +694,18 @@ export function EffectInspector({
           model.root.updateMatrixWorld(true);
         }
         if (nest) return showNestSign(nest);
+        if (empowerment) {
+          setSkinName(mount.profile.asset);
+          surface.dataset.model = mount.profile.asset;
+          surface.dataset.growth = String(mount.growth);
+          list(empowermentLayers);
+          return animate(4, () => {
+            const { muted } = options.current;
+            model.mixer.setTime(time.current);
+            return model.previewVoidEmpowerment(time.current,
+              !muted.has(empowermentLayers[0]), !muted.has(empowermentLayers[1]));
+          });
+        }
         if (!track) {
           const start = mount.start ?? 0;
           const node = shell ? model.socket(mount.sockets[0].bone!) : model.root;
@@ -742,6 +768,11 @@ export function EffectInspector({
             position: node.getWorldPosition(new Vector3()),
             rotation: node.getWorldQuaternion(node.quaternion.clone()).normalize(),
           } : undefined;
+          if (splat && detached && clip) {
+            const placement = model.root.matrixWorld.clone();
+            const ground = entrancePath(clip, model.root, model.socket(voidBirth.ground)!, (_, matrix) => matrix.copy(placement));
+            native.layerOffsets = voidSplatOffsets(ground, detached.position, detached.rotation, dimensions.scale);
+          }
           if (name === "fiddlesticks/awaken" && node)
             native.seedTrail([{ age: 0, position: node.getWorldPosition(new Vector3()), orientation: node.quaternion.clone().identity() }], 0);
           if ((entrance || name === "fiddlesticks/hand_sparks") && clip && node) {
@@ -802,7 +833,7 @@ export function EffectInspector({
           } else {
             const clipAge = leap ? time.current / duration * voidImpact.seconds : mount.motion && clip
               ? clipTime(mount.motion, tick, clip.duration)
-              : time.current + (mount.start ?? 0);
+              : time.current * (trail || splat ? spawnRate : 1) + (mount.start ?? 0);
             // Seeking to the last frame must not loop a one-shot back to its first pose.
             if (gateSpit && action && clip) action.enabled = clipAge < clip.duration;
             const hold = build || dying || laser || tentacleAttack || tapRange[name] || name === "imp/ghoul_activate" || name === "gnar/wallop_cracks" ||
@@ -841,6 +872,9 @@ export function EffectInspector({
             const root = native.root;
             let particleTime = leap ? poseTime : build ? time.current * discSpawnSeconds / duration :
               name === "sun_disc/shield" ? time.current * discShieldRate : destruction ? time.current * discDeathRate : sampleTime();
+            // Chest trail follows clip time until deployment ends, then ages in real seconds.
+            if (trail) particleTime = time.current < deploySeconds
+              ? time.current * spawnRate : voidBirth.duration + time.current - deploySeconds;
             if (name === avatarName) {
               native.tentacleSkin = { age: time.current };
               particleTime = effectPhase(name, time.current, track.duration);
@@ -901,7 +935,7 @@ export function EffectInspector({
             }
             native.sample(particleTime, opt.quality, opt.muted,
               !glow && name !== "demacian_standard/flag",
-              name === "void_spawn/trail" ? voidBirth.duration :
+              trail ? voidBirth.duration :
               name === "void_gate/spawn" ? battleRules.void_gate.deploy_time :
               ray && particleTime >= ray.seconds ? ray.seconds : Infinity);
             if (name === avatarName) model.useTentacleAvatar(native.drawn > 0);
@@ -1117,7 +1151,7 @@ export function EffectInspector({
           </label>
         </div>
         {standardAura && <div className="wb-fx-settings">{hostSettings}</div>}
-        <p>战场尺寸 · {layerPolicy ? (follows ?
+        <p>战场尺寸 · {empowerment ? `强化体型 ×${mount?.growth}` : layerPolicy ? (follows ?
           `带系数的发射器按${policy === "targetLayers" ? "目标" : "施法者"}${usesNativeBoundSize(name) ? "的原生绑定尺寸" : "身高"}调整${follows}` :
           "各层使用固定尺寸和偏移") : sizeDescription[policy]}</p>
         <div className="wb-size-basis" aria-label="实战缩放依据">
@@ -1143,7 +1177,8 @@ export function EffectInspector({
           {kind === "airdrop_bear" && !swipe && name !== "tibbers/hit" && <p>外圈标出本次施放半径。提伯斯下落时，内圈从外沿收至落点。</p>}
           {kind === "lightning" && <p>地面预警圈直接取本次施放半径</p>}
           {name === "void_spawn/burst" && <p>攻城动作第 23 帧锁定引导骨。实战中爆炸位置取建筑近侧。</p>}
-          {name === "void_spawn/spawn" && <p>单只虚空兽出生动作第 18 帧锁定头顶骨，地面烟尘保留原始偏移。</p>}
+          {name === "void_spawn/spawn" && <p>出生动作第 18 帧锁定头顶骨。挂载时两圈扬尘分别对齐首次触地和回弹落点。</p>}
+          {empowerment && <p>轮廓光沿模型表面明暗起伏，光球跟随额角。可切换待机和跑动查看。</p>}
         </div>
         {receiverHitSystems.has(name) && <p>受击遮挡 · {nativeHitTerrain.has(name)
           ? "可透过受击者，地面按各层原生深度设置遮挡，前景单位仍可遮挡。"
@@ -1215,7 +1250,7 @@ export function EffectInspector({
         <canvas key={name + (mount ? mountLabel(mount) : "")} ref={canvas} aria-label={custom ? "自制特效预览" : "原生粒子预览"} />
         <div className="wb-fx-guides">
           <div>
-            {mounts.length > 0 && <button type="button" aria-pressed={!!mount} onClick={() => setOnModel(v => !v)}>挂载到模型</button>}
+            {mounts.length > 0 && !empowerment && <button type="button" aria-pressed={!!mount} onClick={() => setOnModel(v => !v)}>挂载到模型</button>}
             {mount && name === "voidfish_ranged/regeneration" &&
               <button type="button" aria-pressed={showRegeneration} onClick={() => setShowRegeneration(v => !v)}>自制持续光</button>}
             {range && <button type="button" aria-pressed={showRange} onClick={onToggleRange}>显示作用范围</button>}
@@ -1247,7 +1282,7 @@ export function EffectInspector({
           </button>
           {standardAura && <button onClick={() => { goto(0); play(true); }}>重播建立</button>}
           <output>
-            {continuous ? age.toFixed(2) + (name.startsWith("baron/") ? " s · 强化持续至离场" : " s · 持续发射") : age.toFixed(2) + " / " + duration.toFixed(2) + " s"}
+            {continuous ? age.toFixed(2) + (empowerment || name.startsWith("baron/") ? " s · 强化持续至离场" : " s · 持续发射") : age.toFixed(2) + " / " + duration.toFixed(2) + " s"}
           </output>
         </div>
         <input

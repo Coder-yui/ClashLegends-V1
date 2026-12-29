@@ -42,7 +42,6 @@ export interface EffectModels {
   playing?: (id: number) => ClipPose | undefined;
   modelPoint?: ModelPoint;
   releasedBody?: (shot: Frame["shots"][number]) => EffectBody | undefined;
-  voidBirthPose?: (profile: ModelProfile) => { offset: Vector3; first: Vector3 } | undefined;
   entrancePath?: (unit: Unit, socket: string) => FlightPath | undefined;
   leapImpact?: (source: Pick<Unit, "kind" | "team" | "radius">) =>
     { body: EffectBody; height: number; rotation: Quaternion } | undefined;

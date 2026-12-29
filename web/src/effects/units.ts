@@ -15,7 +15,7 @@ import { visibleSkill } from "../bindings/loadout";
 import battleRules from "../../../content/battle_rules.json" with { type: "json" };
 import { effectBody, worldPerParticleUnit, type EffectBody } from "./size/dimensions";
 import { profileFor, windupProgress } from "../motion/index";
-import { gateExit, voidBirth } from "../bindings/void-spawn";
+import { voidBirth, voidBirthGrowth, voidSplatOffsets } from "../bindings/void-spawn";
 import { effectPhase, fixedEffectScale, gnarMiniScale, gnarMegaScale, ruleEffectScale, nativeAreaRadius, voidfishBirth, haymakerNearEdge, haymakerScale } from "./size/calibration";
 import { Vector3, type Object3D } from "three";
 import { restorationDuration } from "./special/restoration-heal";
@@ -491,9 +491,10 @@ export function updateUnits(scene: EffectScene, input: EffectFrame) {
       }
     }
     const pose = playing?.(u.id);
-    // The gate's single child plays VoidSpawn_Spawn (34 frames at 30 fps).
+    // Direct deployments and gate children share VoidSpawn_Spawn (34 frames at 30 fps).
     // Chest dust follows the jump. The splat samples the overhead socket once at frame 18.
-    if (u.kind === "void_spawn_single" && u.deployStart !== undefined && u.readyTick !== undefined) {
+    if ((u.kind === "void_spawn" || u.kind === "void_spawn_single") &&
+        u.deployStart !== undefined && u.readyTick !== undefined) {
       const born = u.deployStart, ready = u.readyTick;
       const { duration } = voidBirth;
       const age = pose?.clip === voidBirth.clip && pose.time !== undefined
@@ -511,21 +512,16 @@ export function updateUnits(scene: EffectScene, input: EffectFrame) {
       const splatTick = born + (ready - born) * voidBirth.seconds / duration;
       const splatKey = "spawn-splat/" + u.id;
       const birth = u.visual?.voidBirthOrigin ?? (tick < ready ? u : undefined);
-      const profile = birth && age >= voidBirth.seconds && age < 2.8 && !scene.instances.has(splatKey)
-        && (u.visual?.poseStop ?? -1) < born && profileFor(u, tick, scene.seat);
-      const marker = profile && input.voidBirthPose?.(profile);
-      if (birth && profile && marker) {
-        // Use the entrance pose even after the creature has turned, grown or moved.
-        const { offset, first } = marker;
-        const gate = u.visual?.voidGateOrigin;
-        const exit = gate && gateExit(gate, birth, first, profile.scale, voidBirth.seconds / duration);
-        const facing = exit?.facing ?? scene.facing(u.team);
-        const landing = {
-          x: (exit ?? birth).x + facing.y * offset.x + facing.x * offset.z,
-          y: (exit ?? birth).y + facing.y * offset.z - facing.x * offset.x,
-        };
-        const splat = scene.place(splatKey, "void_spawn/spawn", splatTick, artScales.void_spawn * 40, landing, facing, frame, offset.y);
+      if (birth && age >= voidBirth.seconds && age < 2.8 && !scene.instances.has(splatKey)
+          && (u.visual?.poseStop ?? -1) < born) {
+        const overhead = input.entrancePath?.(u, voidBirth.socket);
+        const ground = input.entrancePath?.(u, voidBirth.ground);
+        const splat = overhead && ground && scene.place(splatKey, "void_spawn/spawn", splatTick,
+          artScales.void_spawn * 40, birth, scene.facing(u.team), frame);
         if (splat) {
+          // Freeze the whole socket transform before the unit can move or turn.
+          overhead.pose(voidBirth.seconds, splat.position, splat.rotation);
+          splat.layerOffsets = voidSplatOffsets(ground, splat.position, splat.rotation, splat.scale, voidBirthGrowth(u));
           splat.sizeOwner = u.id;
           splat.stop = ready + (2.8 - duration) * ticksPerSecond;
           splat.actionOwner = u.id;

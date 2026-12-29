@@ -1,6 +1,7 @@
 import { tombstoneBirth, tombstoneReserves } from "../bindings/tombstone";
 import { walkerPreviews } from "./walker-previews";
 import { standardAuraSystem } from "../bindings/demacian-standard";
+import { voidEmpowerment } from "../bindings/void-spawn";
 import rules from "../../../content/battle_rules.json" with { type: "json" };
 import {
   associatedSystems,
@@ -28,6 +29,7 @@ export const wallLabels: Readonly<Record<string, string>> = {
 
 export const customEffectLabels: Readonly<Record<string, string>> = {
   [standardAuraSystem]: "自制 · 攻速光环",
+  [voidEmpowerment.system]: "自制 · 虚空强化",
   "queen_nest/sleep": "自制 · 睡眠 Zzz",
   "queen_nest/anger": "自制 · 愤怒",
   "apex_turret/shell": "自制 · 火焰炮弹",
@@ -59,6 +61,8 @@ const skillStages: Record<string, readonly string[]> = {
   "queen_nest.queen-s-wrath": ["queen_nest/anger"],
   "solar_flare.sunlight": ["solar_flare/mark", "solar_flare/consume"],
   "stellar_convergence.black-hole-devour": ["stellar_convergence/execute"],
+  "void_gate.void-burst": [voidEmpowerment.system],
+  "void_spawn.void-empowerment": [voidEmpowerment.system],
 };
 
 // Resolve shared systems in the context of the inspected card. For example
@@ -105,7 +109,7 @@ const cardGroups: Record<string, Record<string, RegExp>> = {
   twitch: { "被动 · 隐身": /\/stealth_/ },
   void_gate: { "召唤物 · 虚空兽": /^void_spawn\//, "召唤": /\/spit$/ },
   void_scuttle_crab: { "死亡": /\/void_/ },
-  void_spawn: { "单只虚空兽 · 部署": /\/(spawn|trail)$/, "自爆": /\/(energy|glow|burst)$/ },
+  void_spawn: { "部署": /\/(spawn|trail)$/, "自爆": /\/(energy|glow|burst)$/ },
   void_spawn_single: { "部署": /\/(spawn|trail)$/, "自爆": /\/(energy|glow|burst)$/ },
   void_summoning: { "召唤物 · 虚空鱼": /^voidfish/ },
 };
@@ -163,7 +167,7 @@ export function workbenchEffectGroups(
   }
   const grouped = new Map<string, string[]>();
   // Procedural stages don't have a .vfx asset or a native loading entry.
-  const custom = Object.keys(customEffectLabels).filter(id => id.startsWith(kind + "/"));
+  const custom = Object.keys(customEffectLabels).filter(id => id.startsWith(kind + "/") || owners.has(id));
   const stages = [...custom, ...names];
   for (const system of stages) {
     const name = owners.get(system) ?? baseGroup(kind, system);

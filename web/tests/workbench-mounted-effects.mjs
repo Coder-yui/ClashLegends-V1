@@ -129,6 +129,7 @@ try {
       ["void_spawn/death", "void_spawn", .17],
     ]],
     ["void_spawn", [
+      ["void_spawn/trail", "void_spawn", .42], ["void_spawn/spawn", "void_spawn", .12],
       ["void_spawn/energy", "void_spawn", .22], ["void_spawn/glow", "void_spawn", .52],
       ["void_spawn/burst", "void_spawn", .12],
     ]],
@@ -168,6 +169,18 @@ try {
         }
         await seek(age);
         assert.ok(Number(await canvas.getAttribute("data-particles")) > 0, side + " " + system + " at " + age);
+        if (system === "void_spawn/trail" || system === "void_spawn/spawn") {
+          // A nonzero particle count can still leave the whole jump outside the camera.
+          const { x, y, width, height } = await canvas.boundingBox();
+          const middle = () => page.screenshot({ clip: {
+            x: x + width / 4, y: y + height / 6, width: width / 2, height: height * 2 / 3,
+          } });
+          const first = await middle();
+          await seek(system === "void_spawn/trail" ? .35 : .32);
+          assert.ok(!first.equals(await middle()), side + " visible motion " + system);
+          await seek(age);
+          assert.ok(first.equals(await middle()), side + " scrub " + system);
+        }
         if (thorn) {
           const scale = await canvas.getAttribute("data-scale");
           await choose("挂载模型", side + " · 荆棘喷射者 · 致命棘刺");
@@ -431,6 +444,33 @@ try {
       await seek(.1);
       assert.ok(Number(await canvas.getAttribute("data-particles")) > 0);
     }
+  }
+  for (const [kind, label] of [["void_spawn", "虚空兽"], ["void_spawn_single", "虚空兽（单只）"], ["void_gate", "虚空兽（单只）"]]) {
+    // The standalone object's skill list arrives over the workbench socket.
+    await page.goto((process.env.LOBBY_URL ?? "http://127.0.0.1:4317") +
+      "/play/workbench?model=" + kind + "&view=effects&effect=void_spawn/empowerment");
+    const canvas = page.locator('canvas[data-system="void_spawn/empowerment"][data-model="void_spawn"]');
+    await canvas.waitFor({ timeout: 8000 });
+    await seek(.21);
+    assert.equal(await canvas.getAttribute("data-growth"), "1.25");
+    const both = await canvas.screenshot();
+    const toggleLayer = async (name, count) => {
+      await page.getByRole("checkbox", {name, exact: true}).click();
+      await page.waitForFunction(n => Number(document.querySelector("canvas[data-system]")?.dataset.particles) === n, count);
+      return canvas.screenshot();
+    };
+    const horn = await toggleLayer("体表轮廓", 1);
+    const plain = await toggleLayer("额角光球", 0);
+    const rim = await toggleLayer("体表轮廓", 1);
+    assert(!plain.equals(horn) && !plain.equals(rim) && !both.equals(horn) && !both.equals(rim));
+    assert(both.equals(await toggleLayer("额角光球", 2)));
+    await choose("挂载模型", "红方 · " + label + " · 跑动");
+    await seek(.12);
+    const run = await canvas.screenshot();
+    await seek(.27);
+    assert(!run.equals(await canvas.screenshot()));
+    await seek(.12);
+    assert(run.equals(await canvas.screenshot()));
   }
   assert.deepEqual(errors, []);
   console.log("Gold ward death and stasis, standard aura, cloth and native W, apex fire, laser and impact, evolution turret muzzle, missile and repair, void gate and spawn, scarecrow, mounted minions, Jinx casts and flight, both Aatrox forms, Gnar releases and swings, Tibbers fire and swipes, voidfish lights and regeneration, and super minion receivers passed.");

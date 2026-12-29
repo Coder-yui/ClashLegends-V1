@@ -70,9 +70,8 @@ export function measureReleaseSockets(profile: ModelProfile, asset: GLTF, mixer:
   if (profile.asset === "void_spawn") {
     const rotation = new Quaternion();
     const point = sample(profile.attacks[0].clip, voidImpact.socket, voidImpact.seconds, rotation);
-    const birth = sample(voidBirth.clip, voidBirth.socket, voidBirth.seconds);
     const thorax = sample(voidBirth.clip, "Thorax", 0);
-    return { birth, thorax, impact: { point, rotation } };
+    return { thorax, impact: { point, rotation } };
   }
   if (!hands?.length) return;
   const attacks = profile.attacks.map(({ clip }, i) =>

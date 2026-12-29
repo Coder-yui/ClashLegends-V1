@@ -130,6 +130,8 @@ export class ParticleActor {
   }
   private readonly sizeRules?: Record<number, LayerSizeRule>;
   onlyLayers?: ReadonlySet<string>;
+  // Fixed local translations for detached layers. Set before the first sample.
+  layerOffsets?: Readonly<Record<string, T.Vector3>>;
   private closeWakeAtHost = false;
   enemyTint = false;
   innerFraction?: number;
@@ -338,6 +340,8 @@ export class ParticleActor {
     const material = this.hitOcclusion?.material(original) ?? original;
     const mesh = new T.Mesh(geo, material);
     mesh.name = layer.name;
+    const offset = this.layerOffsets?.[layer.name];
+    if (offset) mesh.position.copy(offset);
     // Materials are shared across casts. Bind the viewing side per draw.
     if (material.uniforms.enemyPulse) mesh.onBeforeRender = () => {
       material.uniforms.enemyPulse.value = this.enemyTint;

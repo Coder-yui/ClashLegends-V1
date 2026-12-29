@@ -123,7 +123,7 @@ if (!structures && !roster) {
 }
 if (encounters) {
   for (const [kind, stages] of Object.entries({
-    void_gate: ["void_gate/spawn", "void_gate/spit", "void_gate/spit burst", "void_gate/death", "void_spawn/trail"],
+    void_gate: ["void_gate/spawn", "void_gate/spit", "void_gate/death", "void_spawn/trail"],
     soul_tentacle: ["soul_tentacle/slam", "soul_tentacle/slam empty", "soul_tentacle/hit",
       "soul_tentacle/avatar", "soul_tentacle/base_active", "soul_tentacle/avatar death", "soul_tentacle/base_active death"],
     scarecrow: ["fiddlesticks/respawn_soul", "fiddlesticks/hand_sparks", "fiddlesticks/awaken", "fiddlesticks/awaken tail",
@@ -139,7 +139,11 @@ if (encounters) {
   for (const name of ["only buffed tentacle contacts flash", "tentacle flash at body center", "tentacle sparks follow the locked strip"])
     assert.ok(results["soul_tentacle--Red--0"].checks.includes(name), name);
   assert.ok(results["scarecrow--Red--0"].checks.includes("interpolated births fiddlesticks/hand_sparks"));
-  assert.ok(results["void_gate--Red--0"].checks.includes("Void Burst shares one spit and keeps two child voices"));
+  for (const name of ["Void Burst plays only gate death and keeps two child voices", "only a living gate can spit",
+      "Void Burst grants both children empowerment at birth", "Void empowerment owns only its Horn light and surface",
+      "seeking gate death cannot revive the spit"])
+    assert.ok(results["void_gate--Red--0"].checks.includes(name), name);
+  assert.ok(results["void_spawn--Red--0"].checks.includes("paired spawns have separate trails and landing points"));
   for (const kind of ["thorn_spitter", "vine_lasher"])
     for (const name of ["one enhanced plant hit", "no ordinary plant hit", "plant flash at body center", "enrage follows the enlarged plant"])
       assert.ok(results[kind + "--Red--0"].checks.includes(name), kind + " missing " + name);
@@ -152,7 +156,11 @@ if (encounters) {
     assert.ok(results["scarecrow--Red--0"].checks.includes("fiddlesticks/" + effect + " follows its clip and joint"), effect);
   for (const kind of ["void_gate", "void_spawn"]) {
     const { checks } = results[kind + "--Red--0"];
-    for (const name of ["only the birth clip emits the Thorax trail", "seek keeps the remaining hit reaction", "cold jump restores the original scale and channel joint",
+    for (const name of ["chest trail uses unwrapped birth distance", "same wake vertices and texture coordinates void_spawn/trail",
+      "spawn dust starts at the overhead joint", "spawn dust clears the terrain after its native offset",
+      "spawn contact Basic1", "spawn contact GroundDust1", "spawn contact GroundDust2",
+      "seek rebuilds detached spawn dust at its original position and age",
+      "only the birth clip emits the Thorax trail", "seek keeps the remaining hit reaction", "cold jump restores the original scale and channel joint",
       "one jump lands on its own channel joint", "seek restores the burst without a second body"])
       assert.ok(checks.includes(name), kind + " missing " + name);
   }
@@ -161,7 +169,7 @@ if (process.argv.includes("--roster")) {
   for (const branch of [0, 1])
     assert.ok(results["malzahar--Blue--" + branch].checks.includes(
       "Avatar1 follows the summoned voidling for up to two seconds"));
-  assert.ok(results["void_gate--Blue--0"].checks.includes("Void Burst shares one spit and keeps two child voices"));
+  assert.ok(results["void_gate--Blue--0"].checks.includes("Void Burst plays only gate death and keeps two child voices"));
   for (const check of ["spawn dust starts at the overhead joint", "spawn dust clears the terrain after its native offset"])
     assert.ok(results["void_gate--Blue--0"].checks.includes(check), check);
   const rage = results["tryndamere--Blue--0"];

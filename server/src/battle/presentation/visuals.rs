@@ -192,25 +192,30 @@ impl Visuals {
                     60
                 }
             }
-            Fact::Summoned { source: id, .. } | Fact::Died(id)
+            Fact::Summoned { source, .. }
+                if current
+                    .units
+                    .get(&source)
+                    .is_some_and(|p| p.kind == "void_gate") =>
+            {
+                // BirthSpit only belongs to a living gate. Void Burst keeps
+                // the children's entrance clocks and the gate's death below.
+                baseline_only = true;
+                52
+            }
+            Fact::Died(id)
                 if unit(id).is_some_and(|p| p.kind == "void_gate")
-                    || (matches!(event.fact, Fact::Died(_))
-                        && !current.leaps.contains_key(&id)
+                    || (!current.leaps.contains_key(&id)
                         && unit(id).is_some_and(|p| {
                             matches!(p.kind, "void_spawn" | "void_spawn_single")
                         })) =>
             {
-                // A self-destroying gate can spit on its last step. Ordinary
-                // deaths also outlive the body. Capture only the visible pose.
+                // Death outlives the body. Capture only the visible pose.
                 if !current.units.contains_key(&id) {
                     item["effectSource"] = effect_source(id, &previous.units[&id]);
                 }
                 baseline_only = true;
-                if matches!(event.fact, Fact::Died(_)) {
-                    44
-                } else {
-                    52
-                }
+                44
             }
             Fact::AttackReleased { source, .. }
                 if unit(source).is_some_and(|p| p.kind == "soul_tentacle") =>

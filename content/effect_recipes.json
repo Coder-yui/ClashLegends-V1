@@ -3300,6 +3300,7 @@
   },
   "void_spawn/trail": {
     "entry": "Characters/Jade_VoidSpawn/Skins/Skin0/Particles/Jade_VoidSpawn_Base_Trail",
+    "hostDrivenWake": true,
     "seconds": 1.6,
     "wad": "Maps/Shipping/Map12.wad.client"
   },

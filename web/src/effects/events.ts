@@ -329,16 +329,14 @@ export function applyCue(scene: EffectScene, event: BattleEvent, input: EffectFr
         birth.stop = event.tick + ticksAt(voidlingBirth.surfaceSeconds);
       }
     }
-    const gate = actor(source) ?? event.effectSource;
+    // Never replay BirthSpit from a previous pose after Void Burst.
+    const gate = units.get(source);
     if (gate?.kind === "void_gate") {
-      // The two children of Void Burst share a single Spit animation.
       const spit = scene.place("spit/" + source + "/" + event.tick, "void_gate/spit",
         event.tick, 0.4, gate, gate.facing, frame);
       if (spit) {
         spit.owner = source;
-        // An ordinary wave ends with the gate. Void Burst fires on the
-        // destruction step itself and shares a single detached spit.
-        if (!event.effectSource) spit.actionOwner = source;
+        spit.actionOwner = source;
       }
     }
   } else if (kind === "spawned" || kind === "died") {

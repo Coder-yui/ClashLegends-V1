@@ -2,7 +2,7 @@ import { tombstoneBirth } from "../bindings/tombstone";
 import { walkerPreviews } from "./walker-previews";
 import { burrowEmergence, clawBones, frenzyClaws, nestGlowMount, nestTeamGlow } from "../bindings/reksai";
 import { standardAuraSystem, standardTeamGlow } from "../bindings/demacian-standard";
-import { voidBirth, voidImpact } from "../bindings/void-spawn";
+import { voidBirth, voidEmpowerment, voidImpact } from "../bindings/void-spawn";
 import { voidlingBirth } from "../effects/bindings/voidling";
 import { wardDeath } from "../effects/special/gold-ward";
 import { tapRange } from "../effects/bindings/pantheon";
@@ -78,7 +78,6 @@ export function stageHost(kind: string, name: string) {
   if (kind === "queen_nest" && name.startsWith("reksai/"))
     return name.includes("/anim_") ? "nest_reksai" : "enraged_reksai";
   if (kind === "void_gate" && name.startsWith("void_spawn/")) return "void_spawn_single";
-  if (kind === "void_spawn" && (name === "void_spawn/trail" || name === "void_spawn/spawn")) return "void_spawn_single";
   if (name === "fiddlesticks/hand_sparks") return "fiddlesticks";
   if (kind === "ivern" && (name.startsWith("daisy/") || name === "ivern/spawn")) return "daisy";
   if (kind === "azir" && (name.startsWith("sand_soldier/") || name === "azir/spawn")) return "sand_soldier";
@@ -249,10 +248,16 @@ export function effectMounts(kind: string, members: string[], name: string) {
       continue;
     }
     if (profile.asset === "void_spawn" && name.startsWith("void_spawn/")) {
-      if (name === "void_spawn/spawn" || name === "void_spawn/trail") {
+      if (name === voidEmpowerment.system) {
+        const growth = rule.active_skills?.find(s => s.kind === "sacrifice_empower")?.body_scale_multiplier;
+        if (growth) for (const clip of [profile.idle, profile.run]) {
+          choices.push({ ...base, growth, clip, label: rule.name + (clip === profile.idle ? " · 待机" : " · 跑动"),
+            sockets: [{ bone: voidEmpowerment.socket }] });
+        }
+      } else if (name === "void_spawn/spawn" || name === "void_spawn/trail") {
         const splat = name === "void_spawn/spawn";
         choices.push({ ...base, clip: voidBirth.clip, start: splat ? voidBirth.seconds : 0,
-          sockets: [splat ? { bone: voidBirth.socket, yaw: 0 } : { bone: "Thorax" }] });
+          sockets: [{ bone: splat ? voidBirth.socket : "Thorax" }] });
       } else if (name === "void_spawn/death") {
         choices.push({ ...base, clip: profile.death.clip, sockets: [{ bone: voidImpact.socket, yaw: 0 }] });
       } else {

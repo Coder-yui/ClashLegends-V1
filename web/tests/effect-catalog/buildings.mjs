@@ -92,11 +92,20 @@ export function buildings(test) {
     }
   });
 
-  test(["void_gate", "void_spawn_single", "void_spawn"], ({ kind, mountsFor, loadouts }) => {
-    const live = loadouts()[0].loaded;
+  test(["void_gate", "void_spawn_single", "void_spawn"], ({ kind, byName, mountsFor, loadouts }) => {
+    const empowered = "void_spawn/empowerment";
+    assert(loadouts().every(l => !l.loaded.has(empowered)));
+    const host = kind === "void_gate" ? "void_spawn_single" : kind;
+    assert.deepEqual(byName[kind === "void_gate" ? "技能 · 虚空迸发" : "技能 · 虚空强化"], [empowered]);
+    const mounts = mountsFor(empowered);
+    assert.deepEqual(mounts.map(m => [m.team, m.clip]), [[0, "Idle1"], [0, "Run"], [1, "Idle1"], [1, "Run"]]);
+    assert(mounts.every(m => m.kind === host && m.sockets[0].bone === "Horn" &&
+      m.growth === rules[host].active_skills[0].body_scale_multiplier));
     assert.deepEqual(mountsFor("void_spawn/burst").map(c => c.profile.asset), ["void_spawn", "void_spawn"]);
-    for (const stage of ["spawn", "trail"])
-      assert.equal(live.has("void_spawn/" + stage), kind !== "void_spawn");
+    for (const system of ["void_spawn/spawn", "void_spawn/trail"]) {
+      assert(loadouts().every(l => l.loaded.has(system)));
+      assert(byName[kind === "void_gate" ? "召唤物 · 虚空兽" : "部署"].includes(system));
+    }
     if (kind === "void_gate") for (const [stage, clip] of Object.entries({
       spawn: "Spawn", spit: "Spit", idle: "Idle1", death: "Death",
     })) {
@@ -114,7 +123,8 @@ export function buildings(test) {
       const born = ["trail", "spawn"].includes(stage);
       const clip = born ? "VoidSpawn_Spawn_anm" : stage === "death" ? "Death" : "VoidSpawn_TurretAttack1_anm";
       assert(mounts.every(m => m.clip === clip && (m.start ?? 0) === start && m.sockets[0].bone === joint));
-      if (born) assert(mounts.every(m => m.kind === "void_spawn_single"));
+      if (born) assert(mounts.every(m => m.kind === (kind === "void_gate" ? "void_spawn_single" : kind)));
+      if (stage === "spawn") assert(mounts.every(m => m.sockets[0].yaw === undefined));
     }
   });
 

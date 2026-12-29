@@ -7,6 +7,7 @@ import { passiveSwordMaterial, applyWorldEnderBlade, worldEnderMaterial } from "
 import { enrageWings } from "./kayle-materials";
 import { frostFlakes } from "./control-frost";
 import { voidHornLight } from "./void-empowerment";
+import { voidEmpowerment } from "../bindings/void-spawn";
 import { bodyGrowth, effectBody, type EffectBody } from "../effects/size/dimensions";
 import { AnimationAction, Box3, Color, Material, Mesh, Object3D, SkinnedMesh, Vector3 } from "three";
 import { clone } from "three/addons/utils/SkeletonUtils.js";
@@ -106,6 +107,24 @@ export class ActorModel {
     if (this.root.rotation.z !== roll) this.root.rotation.set(0, this.root.rotation.y, roll, "ZXY");
   }
 
+  private updateVoidHorn(age: number) {
+    if (age >= 0 && !this.hornLight) {
+      const horn = this.socket(voidEmpowerment.socket);
+      if (horn) horn.add(this.hornLight = voidHornLight());
+    }
+    if (this.hornLight) {
+      this.hornLight.visible = age >= 0;
+      this.hornLight.material.opacity = .85 * (.94 + .06 * Math.sin(age * 2.7));
+    }
+  }
+
+  previewVoidEmpowerment(age: number, rim: boolean, horn: boolean) {
+    this.voidTime.value = rim ? age : -1;
+    this.updateVoidHorn(horn ? age : -1);
+    this.applySurface(rim ? "empowered" : "normal", 1);
+    return Number(rim) + Number(this.hornLight?.visible ?? false);
+  }
+
   updateSurface(tick: number, unit: Unit | undefined, viewer: number, showEffects: boolean, pixelScale = 1, previewHitStart?: number) {
     const stasis = unit?.controls.includes("Stasis");
     this.kayleWings?.update(tick, showEffects && !stasis
@@ -118,14 +137,7 @@ export class ActorModel {
     this.applyHitRoll(tick, stasis ? undefined : unit, previewHitStart);
     const voidStart = unit?.visual?.voidEmpowerStart;
     this.voidTime.value = voidStart !== undefined && showEffects ? (tick - voidStart) / ticksPerSecond : -1;
-    if (this.voidTime.value >= 0 && !this.hornLight) {
-      const horn = this.socket("Horn");
-      if (horn) horn.add(this.hornLight = voidHornLight());
-    }
-    if (this.hornLight) {
-      this.hornLight.visible = this.voidTime.value >= 0 && !stasis;
-      this.hornLight.material.opacity = .85 * (.94 + .06 * Math.sin(this.voidTime.value * 2.7));
-    }
+    this.updateVoidHorn(stasis ? -1 : this.voidTime.value);
     const next = !unit ? "normal" : stasis ? "stasis"
       : frozen ? "freeze" : flash ? "hit"
       : this.voidTime.value >= 0 ? "empowered" : "normal";
@@ -151,6 +163,9 @@ export class ActorModel {
       this.fade.flowOrigin.value.set(x, y, z, 1 / Math.max(1, this.effectBody.height));
       this.fade.flowPhase.value = flowPhase(tick);
     } else this.fade.flowPhase.value = -1;
+    this.applySurface(next, opacity);
+  }
+  private applySurface(next: ActorModel["surface"], opacity: number) {
     if (next === this.surface && opacity === this.fade.bodyOpacity.value) return;
     this.fade.bodyOpacity.value = opacity;
     this.surface = next;

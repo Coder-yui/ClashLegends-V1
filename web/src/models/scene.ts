@@ -1,7 +1,7 @@
 import { ticksPerSecond, tickMs } from "../battle/time.ts";
 import { rewindHidesBody } from "../battle/status-effects";
 import { standardLanding } from "../bindings/demacian-standard";
-import { gateExit, voidImpact } from "../bindings/void-spawn";
+import { gateExit, voidBirthGrowth, voidImpact } from "../bindings/void-spawn";
 import { reusesRig, rigFor } from "../motion/rig.ts";
 import { restoreMotion, type MotionHistory } from "../motion/history";
 import { walking } from "../motion/locomotion";
@@ -280,7 +280,7 @@ export class BattleModels {
     const gate = u.visual?.voidGateOrigin;
     const first = gate && this.load(actor.profile)?.releaseSockets?.thorax;
     const exit = gate && first && u.deployStart !== undefined && u.readyTick !== undefined && tick < u.readyTick
-      ? gateExit(gate, u.visual?.voidBirthOrigin ?? u, first, actor.profile.scale,
+      ? gateExit(gate, u.visual?.voidBirthOrigin ?? u, first, actor.root.scale.x,
         (tick - u.deployStart) / (u.readyTick - u.deployStart)) : undefined;
     const facing = exit?.facing ?? u.facing;
     actor.root.position.set(
@@ -1080,8 +1080,8 @@ export class BattleModels {
         const sign = this.me ? -1 : 1;
         const { width, height } = frame.map;
         const forward = this.effects.facing(unit.team);
-        const scale = profile.scale;
-        const elevation = groundElevation(profile);
+        const scale = profile.scale * voidBirthGrowth(unit);
+        const elevation = groundElevation(profile, scale);
         return entrancePath(clip, asset.scene, socket, (progress, matrix) => {
           const exit = gate && first && gateExit(gate, landing, first, scale, progress);
           const { x, y } = exit ?? landing;
@@ -1090,13 +1090,6 @@ export class BattleModels {
           matrix.scale(this.vector.setScalar(scale));
           matrix.setPosition(sign * (x - width / 2), elevation, sign * (y - height / 2));
         });
-      },
-      voidBirthPose: profile => {
-        const sockets = this.load(profile)?.releaseSockets;
-        if (!sockets?.birth || !sockets.thorax) return;
-        const offset = this.vector.copy(sockets.birth).multiplyScalar(profile.scale);
-        offset.y += groundElevation(profile);
-        return { offset, first: sockets.thorax };
       },
       leapImpact: (source) => {
         const profile = profileFor(source)!;
