@@ -1,5 +1,5 @@
 {
-  "version": "61bc6190-382fdba4d960",
+  "version": "61bc6190-ec2c581387f3",
   "cards": [
     {
       "id": "aatrox",
@@ -1468,7 +1468,7 @@
     {
       "id": "void_gate",
       "name": "兹若特传送门",
-      "description": "部署完成时召唤1只虚空兽，之后每6秒召唤一批。虚空兽出生后等待1秒才能行动，不能使用虚空强化。",
+      "description": "部署完成时召唤1只虚空兽，之后每6秒召唤一批。周期召唤的虚空兽未强化，出生后等待1秒才能行动。",
       "type": "building",
       "cost": 6,
       "image": "/play/media/void_gate.webp",
@@ -1476,7 +1476,7 @@
         {
           "id": "void_gate.void-burst",
           "name": "虚空迸发",
-          "description": "立即摧毁自身并召唤2只虚空兽。普通死亡不会额外召唤。",
+          "description": "立即摧毁自身，召唤2只已获得虚空强化的虚空兽。每只爆炸造成360伤害，生命上限提高20%，体型增大25%，移速提高20%。普通死亡不会额外召唤。",
           "image": "/play/media/battle/void_gate_0.webp"
         }
       ]

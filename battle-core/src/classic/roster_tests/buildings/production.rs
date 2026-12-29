@@ -38,6 +38,10 @@ fn producers_use_ready_as_first_wave_and_do_not_pay_a_periodic_wave_on_death() {
                     (child, Team::Blue, due, due + delay)
                 );
                 assert!(a.def.skill.is_none() && a.card_state.equipped_skill.is_none());
+                if key == "void_gate" {
+                    assert_eq!((a.hp, a.def.radius), (166, 15.));
+                    assert!(a.card_state.forms.void_empowerment.is_none());
+                }
                 assert!(a.pos.x < CENTER.x);
                 assert_eq!(
                     a.card_state.lifecycle.void_gate_origin,
@@ -99,14 +103,15 @@ fn shared_production_defers_one_wave_but_only_stasis_pauses_decay() {
 }
 
 #[test]
-fn gather_adds_four_and_void_burst_replaces_the_gate_with_two_unskilled_beasts() {
+fn gather_adds_four_and_void_burst_replaces_the_gate_with_two_empowered_beasts() {
     for (key, ready_count, extra, fee, child, delay) in [
         ("tombstone", 2, 4, 3, "imp", 0),
         ("void_gate", 1, 2, 6, "void_spawn_single", 20),
     ] {
         let (mut g, id) = ready(key);
         assert_eq!(g.players[0].gold, 10 - fee);
-        assert_eq!(births(&mut g, id).len(), ready_count);
+        let first = births(&mut g, id);
+        assert_eq!(first.len(), ready_count);
         let origin = g.battle.actors[&id].pos;
         let before = g.players[0].gold;
         cast(&mut g).unwrap();
@@ -122,6 +127,17 @@ fn gather_adds_four_and_void_burst_replaces_the_gate_with_two_unskilled_beasts()
                 (key == "void_gate").then_some(origin)
             );
             assert!(a.card_state.equipped_skill.is_none() && a.def.skill.is_none());
+            if key == "void_gate" {
+                assert_eq!((a.hp, a.def.hp, a.def.radius), (199, 199, 18.75));
+                let buff = a.empowerment.unwrap();
+                assert_eq!((buff.damage, buff.movement), (1500, 1200));
+                assert_eq!(a.card_state.forms.void_empowerment.unwrap().0, at);
+                let landing = a.card_state.lifecycle.void_birth_origin.unwrap();
+                assert_eq!((landing - origin).length(), 30. + 18.75 + 3.);
+                let earlier = &g.battle.actors[&first[0].1];
+                assert_eq!((earlier.hp, earlier.def.radius), (166, 15.));
+                assert!(earlier.empowerment.is_none());
+            }
             assert_eq!(g.battle.owners[&kid], 0);
         }
         assert_eq!(g.battle.actors.contains_key(&id), key == "tombstone");
@@ -141,4 +157,39 @@ fn gather_adds_four_and_void_burst_replaces_the_gate_with_two_unskilled_beasts()
         wait(&mut g, end);
         assert!(births(&mut g, id).is_empty());
     }
+}
+
+#[test]
+fn void_burst_only_upgrades_its_two_explosions() {
+    let (mut g, gate) = ready("void_gate");
+    let center = g.battle.actors[&gate].pos;
+    let normal = births(&mut g, gate)[0].1;
+    let target = victim(
+        &mut g.battle,
+        center,
+        0.,
+        -80.,
+        Layer::Ground,
+        Role::Building,
+    );
+    cast(&mut g).unwrap();
+    let born = g.tick();
+    let pair = births(&mut g, gate);
+    assert_eq!(pair.len(), 2);
+    wait(&mut g, born + 80);
+    let mut hits = g
+        .drain_events()
+        .filter_map(|e| match e.fact {
+            Fact::Damage {
+                source,
+                target: id,
+                lost,
+                ..
+            } if id == target => Some((source, lost)),
+            _ => None,
+        })
+        .collect::<Vec<_>>();
+    hits.sort_unstable();
+    assert_eq!(hits, [(normal, 240), (pair[0].1, 360), (pair[1].1, 360)]);
+    assert_eq!(g.battle.actors[&target].hp, 2500 - 240 - 360 * 2);
 }

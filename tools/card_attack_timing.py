@@ -90,6 +90,10 @@ def refresh_attributes(attrs, stats, batch=None):
     if "range" in stats:
         reach = stats["range"]
         values["攻击距离"] = f"{reach:g}（{reach / 40:.2f}格）"
+    if "sacrifice_damage" in stats:
+        values["起跳距离"] = values["攻击距离"]
+        values["爆炸伤害"] = number(stats["sacrifice_damage"])
+        values["爆炸延迟"] = seconds(stats["sacrifice_delay"]) + "秒"
     if "radius" in stats and stats["type"] == "spell":
         radius = stats["radius"]
         values["作用范围"] = f"{radius:g}（{radius / 40:.2f}格）"

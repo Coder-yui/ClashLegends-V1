@@ -4,6 +4,15 @@ use super::units::stat;
 use crate::{targeting::Body, vitals::Change, Actor, Battle, Id, Point, Role};
 use serde_json::Value;
 
+impl crate::forms::BodyGrowth {
+    pub(super) fn from_rule(def: &crate::UnitDef, spec: &Value) -> Self {
+        Self {
+            bonus_hp: (f64::from(def.hp) * stat(spec, "health_bonus_ratio", 0.)).round() as i32,
+            radius_scale: stat(spec, "body_scale_multiplier", 1.),
+        }
+    }
+}
+
 impl Actor {
     pub(super) fn apply_permanent_growth(&mut self, spec: &Value) -> bool {
         if self.card_state.forms.permanent_growth.is_some() {
@@ -14,17 +23,29 @@ impl Actor {
     }
 
     pub(super) fn grant_growth(&mut self, spec: &Value) -> crate::forms::BodyGrowth {
-        let growth = crate::forms::BodyGrowth {
-            bonus_hp: (f64::from(self.def.hp) * stat(spec, "health_bonus_ratio", 0.)).round()
-                as i32,
-            radius_scale: stat(spec, "body_scale_multiplier", 1.),
-        };
+        let growth = crate::forms::BodyGrowth::from_rule(&self.def, spec);
         self.def.radius = self.nominal_radius();
         self.contact.requested = None;
         growth.apply(&mut self.def);
         self.hp += growth.bonus_hp;
         self.route_goal = None;
         growth
+    }
+
+    // The body has already grown, either at placement or from a live cast.
+    pub(super) fn record_void_empowerment(
+        &mut self,
+        tick: u64,
+        spec: &Value,
+        growth: crate::forms::BodyGrowth,
+    ) {
+        self.card_state.forms.void_empowerment = Some((tick, growth));
+        self.empowerment = Some(crate::status::Empowerment {
+            until: u64::MAX,
+            damage: (1000. * stat(spec, "damage_multiplier", 1.)).round() as u16,
+            movement: (1000. * stat(spec, "speed_multiplier", 1.)).round() as u16,
+            attack: 1000,
+        });
     }
 }
 impl Battle {

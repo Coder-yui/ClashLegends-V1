@@ -179,13 +179,8 @@ impl Battle {
                 if a.card_state.forms.void_empowerment.is_some() {
                     return;
                 }
-                a.card_state.forms.void_empowerment = Some((tick, a.grant_growth(s)));
-                a.empowerment = Some(crate::status::Empowerment {
-                    until: u64::MAX,
-                    damage: (1000. * stat(s, "damage_multiplier", 1.)).round() as u16,
-                    movement: (1000. * stat(s, "speed_multiplier", 1.)).round() as u16,
-                    attack: 1000,
-                });
+                let growth = a.grant_growth(s);
+                a.record_void_empowerment(tick, s, growth);
             }
             SkillKind::SelfSacrifice | SkillKind::Detonate => {
                 a.card_state.lifecycle.blast_ratio = s["execute_health_ratio"].as_f64();

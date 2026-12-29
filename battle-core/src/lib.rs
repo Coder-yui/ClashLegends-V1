@@ -173,7 +173,9 @@ impl Battle {
         }
         a.since = self.tick;
         a.deploy_start = self.tick;
-        if a.def.key == "void_spawn_single" {
+        // Each member's detached landing dust must stay at its own deployment
+        // position when seeking after the troop has started walking.
+        if matches!(a.def.key, "void_spawn" | "void_spawn_single") {
             a.card_state.lifecycle.void_birth_origin = Some(pos);
         }
         if let Some(shield) = a.def.rules.and_then(|s| s["deployment_shield"].as_i64()) {

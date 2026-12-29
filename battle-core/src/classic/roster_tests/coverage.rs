@@ -218,8 +218,9 @@ fn every_public_deck_choice_resolves_and_mixed_rosters_reach_a_result() {
             // Rek'Sai rounds route corners and waits 20 steps after emerging.
             vec![(1000, 15537, 181), (3399, 11805, 774)],
             vec![(1000, 15896, 103), (3700, 10516, 511)],
-            // T720: the tombstone on the right bridge axis now produces on its left.
-            vec![(1000, 16059, 173), (3560, 10052, 730)],
+            // At one tile both Void Spawns jump at T1477. The one with 1 HP
+            // now also reaches the princess tower at T1493 for 240 damage.
+            vec![(1000, 16059, 173), (3560, 9812, 730)],
             // At T2646 and T2661 the ground minion is hit, but neither
             // Yorick's splash nor Last Rites reaches Aurelion Sol above it.
             vec![(1000, 14758, 121), (3700, 10489, 520)],

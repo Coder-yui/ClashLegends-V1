@@ -58,6 +58,20 @@ class CardRuleTests(unittest.TestCase):
         self.assertIn("额外召唤5只", detail["skills"][0]["description"])
         self.rules["void_spawn_single"]["deploy_time"] = 0.35
         self.assertIn("等待0.35秒", self.project("void_gate")[0]["brief"])
+        self.rules["void_spawn_single"]["active_skills"][0].update(damage_multiplier=1.75)
+        for card in self.project("void_gate"):
+            text = card["skills"][0]["description"]
+            self.assertIn("2只已获得虚空强化的虚空兽", text)
+            self.assertIn("每只爆炸造成420伤害", text)
+
+    def test_jump_attributes_follow_each_source(self):
+        for key, owner, reach in [("void_spawn", "void_spawn", 50), ("void_gate", "void_spawn_single", 60)]:
+            self.rules[owner].update(range=reach, sacrifice_damage=265, sacrifice_delay=0.95)
+            detail, _ = self.project(key)
+            attrs = {a["name"]: a["value"] for a in detail["sections"][-1]["attributes"]}
+            self.assertEqual(attrs["起跳距离"], f"{reach}（{reach / 40:.2f}格）")
+            self.assertEqual(attrs["爆炸伤害"], "265")
+            self.assertEqual(attrs["爆炸延迟"], "0.95秒")
 
     def test_structure_skill_values_follow_the_selected_branch(self):
         self.rules["target_dummy"]["active_skills"][0].update(ground_only=True, damage=95, radius=130)

@@ -500,6 +500,53 @@ fn sacrifice_empowerment_and_wild_growth_have_independent_one_time_grants() {
 }
 
 #[test]
+fn void_jump_starts_at_one_tile_between_collision_edges_even_after_growth() {
+    for key in ["void_spawn", "void_spawn_single"] {
+        for (empowered, radius) in [(false, 15.), (true, 18.75)] {
+            for gap in [40., 40.01] {
+                let mut b = practice_field();
+                let mut def = units::unit(key);
+                assert_eq!(def.range, 40.);
+                def.skill = Some(abilities::carried(
+                    &roster::rules()[key]["active_skills"][0],
+                ));
+                let id = b.spawn(Team::Blue, CENTER, def).unwrap();
+                let target = victim(
+                    &mut b,
+                    CENTER,
+                    radius + gap + 10.,
+                    0.,
+                    Layer::Ground,
+                    Role::Building,
+                );
+                let cast = [(
+                    Team::Blue,
+                    crate::Cast {
+                        caster: id,
+                        aim: Aim::Instant,
+                    },
+                )];
+                b.step(if empowered { &cast } else { &[] });
+                if gap > 40. {
+                    assert!(b.actors.contains_key(&id));
+                    assert!(!b.effect_paths.iter().any(|p| p.kind == "sacrifice"));
+                    b.step(&[]);
+                }
+                let flight = b
+                    .effect_paths
+                    .iter()
+                    .find(|p| p.kind == "sacrifice")
+                    .unwrap();
+                assert_eq!(flight.target, Some(target));
+                assert_eq!(flight.pose.as_ref().unwrap().radius, radius);
+                assert_eq!(flight.impact - flight.start, 16);
+                assert!(!b.actors.contains_key(&id));
+            }
+        }
+    }
+}
+
+#[test]
 fn void_jump_locks_the_building_and_resolves_at_its_near_edge_sixteen_ticks_later() {
     for key in ["void_spawn", "void_spawn_single"] {
         for invalid in ["none", "stasis", "dead", "shield", "killed_before_jump"] {

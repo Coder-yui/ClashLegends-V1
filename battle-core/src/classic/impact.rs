@@ -149,7 +149,20 @@ impl Battle {
         }
     }
     pub(super) fn summon_member(&mut self, ctx: Origin, s: &'static Value, i: u8) {
-        let def = unit(s["spawn_id"].as_str().unwrap());
+        let mut def = unit(s["spawn_id"].as_str().unwrap());
+        // Void Burst grants the child's own permanent buff before computing
+        // the ring and legal landing. It never equips or casts a second skill.
+        let empowered = (s["id"] == "void_gate.void-burst").then(|| {
+            let buff = def.rules.unwrap()["active_skills"]
+                .as_array()
+                .unwrap()
+                .iter()
+                .find(|skill| skill["kind"] == "sacrifice_empower")
+                .expect("Void Burst requires Void Empowerment");
+            let growth = crate::forms::BodyGrowth::from_rule(&def, buff);
+            growth.apply(&mut def);
+            (buff, growth)
+        });
         let offset = self.summon_offset(ctx, s, i, def.radius);
         let delay = stat(
             s,
@@ -158,8 +171,11 @@ impl Battle {
         );
         let desired = ctx.origin + offset;
         if let Ok(child) = self.spawn_near(ctx.team, desired, def) {
-            self.actors.get_mut(&child).unwrap().ready_tick =
-                self.tick + u64::from(ceil_ticks(delay));
+            let actor = self.actors.get_mut(&child).unwrap();
+            actor.ready_tick = self.tick + u64::from(ceil_ticks(delay));
+            if let Some((buff, growth)) = empowered {
+                actor.record_void_empowerment(self.tick, buff, growth);
+            }
             self.summoned(ctx.caster, child);
             if i == 0 && s["id"] == "inhibitor.super-reinforcements" {
                 let caster = &self.actors[&ctx.caster];

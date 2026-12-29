@@ -344,8 +344,13 @@ def apply_damage_text(card, key, rules):
             skill(0, f"立即额外召唤{active['spawn_count']}只{extra}，周期召唤的时间不变。")
         else:
             wait = rule.get("spawn_deploy_time", child.get("deploy_time", 1))
-            card[field] = spawn + f"{name}出生后等待{wait:g}秒才能行动，不能使用虚空强化。"
-            skill(0, f"立即摧毁自身并召唤{active['spawn_count']}只{extra}。普通死亡不会额外召唤。")
+            card[field] = spawn + f"周期召唤的{name}未强化，出生后等待{wait:g}秒才能行动。"
+            member = rules[active["spawn_id"]]
+            buff = next(s for s in member["active_skills"] if s["kind"] == "sacrifice_empower")
+            skill(0, f"立即摧毁自身，召唤{active['spawn_count']}只已获得{buff['name']}的{extra}。"
+                  f"每只爆炸造成{member['sacrifice_damage'] * buff['damage_multiplier']:g}伤害，"
+                  f"生命上限提高{buff['health_bonus_ratio']:.0%}，体型增大{buff['body_scale_multiplier'] - 1:.0%}，"
+                  f"移速提高{buff['speed_multiplier'] - 1:.0%}。普通死亡不会额外召唤。")
     elif key == "void_spawn":
         buff = rule["active_skills"][0]
         card[field] = (f"并排部署{rule['deployment_count']}只虚空兽，只追击建筑。起跳时牺牲自身，{rule['sacrifice_delay']:g}秒后"
