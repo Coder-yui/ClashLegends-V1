@@ -6,21 +6,28 @@ export function readNativeModel(
 ) {
   const native = readVfxSystem(raw);
   if (!randomBirth?.length) return native;
-  // The pinned evaluator only samples emitterPosition's time keys. For native
-  // randomized point emitters, let its birth sampler draw the authored tables.
+  // The pinned evaluator samples emitterPosition's time keys but skips its
+  // per-particle probability tables. Use the birth sampler's translation slot
+  // only when it is free and the shape applies no rotation to that translation.
   return {
     ...native,
     emitters: native.emitters.map((e) => {
       if (!randomBirth?.includes(e.name)) return e;
-      if (e.shape.kind !== "point" || !e.emitterPosition.tables.length)
-        throw Error("Expected a randomized point emitter: " + e.name);
+      const shape = e.shape;
+      if (!e.emitterPosition.tables.length || e.emitterSpace ||
+          !(shape.kind === "point" || (shape.kind === "legacy" &&
+            !shape.angles.length && !shape.translation.keys.length &&
+            !shape.translation.tables.length && shape.translation.constant.every(v => v === 0))))
+        throw Error("Expected an unrotated emitter with a free birth translation: " + e.name);
       return {
         ...e,
         emitterPosition: { constant: [0, 0, 0], keys: [], tables: [] },
         shape: {
           kind: "legacy" as const,
           translation: e.emitterPosition,
-          offset: { constant: e.shape.offset, keys: [], tables: [] },
+          offset: shape.kind === "point"
+            ? { constant: shape.offset, keys: [], tables: [] }
+            : shape.offset,
           angles: [],
           axes: [],
         },

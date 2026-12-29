@@ -126,6 +126,11 @@
     "entry": "Characters/AnnieTibbers/Skins/Skin0/Particles/AnnieTibbers_Base_BA_ArmSwipe_02",
     "seconds": 1.5
   },
+  "anivia/egg_timer": {
+    "entry": "Characters/Anivia/Skins/Skin0/Particles/Anivia_Base_EggTimer",
+    "seconds": 6,
+    "wad": "Champions/Anivia.wad.client"
+  },
   "anivia/hit": {
     "entry": "Characters/Anivia/Skins/Skin0/Particles/Anivia_Base_BA_Tar",
     "seconds": 2,
@@ -138,40 +143,32 @@
     ],
     "wad": "Champions/Anivia.wad.client"
   },
+  "anivia/rebirth": {
+    "entry": "Characters/Anivia/Skins/Skin0/Particles/Anivia_Base_Rebirth",
+    "seconds": 2,
+    "wad": "Champions/Anivia.wad.client",
+    "randomBirth": [
+      "Snow_Center"
+    ]
+  },
   "anivia/storm": {
     "entry": "Characters/Anivia/Skins/Skin0/Particles/Anivia_Base_R_AOE_Green",
-    "only": [
-      "Darkness",
-      "Darkness2",
-      "Frost1",
-      "Frost2",
-      "IndicatorBG",
-      "IndicatorMULT",
-      "Smoke",
-      "SnowBorder",
-      "WindGlow",
-      "WindSwirl01",
-      "WindSwirl2",
-      "WindSwirlInner"
-    ],
+    "seconds": 5.5,
+    "wad": "Champions/Anivia.wad.client"
+  },
+  "anivia/storm_full": {
+    "entry": "Characters/Anivia/Skins/Skin0/Particles/Anivia_Base_R_Full",
+    "seconds": 3,
+    "wad": "Champions/Anivia.wad.client"
+  },
+  "anivia/storm_hit": {
+    "entry": "Characters/Anivia/Skins/Skin0/Particles/Anivia_Base_R_Tar",
+    "seconds": 1,
     "wad": "Champions/Anivia.wad.client"
   },
   "anivia/storm_red": {
     "entry": "Characters/Anivia/Skins/Skin0/Particles/Anivia_Base_R_AOE_Red",
-    "only": [
-      "Darkness",
-      "Darkness1",
-      "Frost",
-      "Frost1",
-      "IndicatorBG",
-      "IndicatorMULT",
-      "Smoke",
-      "SnowBorder",
-      "WindGlow",
-      "WindSwirl",
-      "WindSwirl1",
-      "WindSwirlInner"
-    ],
+    "seconds": 5.5,
     "wad": "Champions/Anivia.wad.client"
   },
   "annie/stunned": {
@@ -651,6 +648,16 @@
   },
   "daisy/anim_ba": {
     "entry": "Characters/IvernMinion/Skins/Skin0/Particles/IvernMinion_Base_BA",
+    "seconds": 2,
+    "wad": "Champions/Ivern.wad.client"
+  },
+  "daisy/ready_flash": {
+    "entry": "Characters/IvernMinion/Skins/Skin0/Particles/IvernMinion_Base_Z_Blue_Spawn_ReadyFlash",
+    "seconds": 2,
+    "wad": "Champions/Ivern.wad.client"
+  },
+  "daisy/spawn": {
+    "entry": "Characters/IvernMinion/Skins/Skin0/Particles/IvernMinion_Base_R_Spawn",
     "seconds": 2,
     "wad": "Champions/Ivern.wad.client"
   },
@@ -2529,6 +2536,11 @@
   "sett/full_body": {
     "entry": "Characters/Sett/Skins/Skin0/Particles/Sett_Base_W_Max_Buf_Avatar",
     "seconds": 6,
+    "wad": "Champions/Sett.wad.client"
+  },
+  "sett/gleam": {
+    "entry": "Characters/Sett/Skins/Skin0/Particles/Sett_Base_Emote_Recall_Gleam",
+    "seconds": 2,
     "wad": "Champions/Sett.wad.client"
   },
   "sett/hit_1": {
