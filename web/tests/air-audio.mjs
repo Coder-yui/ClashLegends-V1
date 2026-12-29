@@ -7,7 +7,8 @@ export async function checkAirAudio(page) {
     const events = [], gains = [];
     const player = new battle.BattleAudio(0, e => events.push(e));
     player.prepare(base, ["aurelionsol", "malzahar", "sona", "kayle", "kayle_ranged", "corki",
-      "pix", "pix_single", "anivia", "nocturne", "voidling"], {
+      "pix", "pix_single", "anivia", "anivia_egg", "nocturne", "voidling"], {
+      anivia: "anivia.glacial-storm",
       aurelionsol: "aurelionsol.falling-star-the-skies-descend", malzahar: "malzahar.void-swarm",
     });
     while (player.preparing) await new Promise(resolve => setTimeout(resolve, 10));
@@ -95,6 +96,38 @@ export async function checkAirAudio(page) {
     const spawn = { ...sound("nocturne", "spawn", 81, 4000), deploy: true, group: 81 };
     step(4000, [spawn]);
     const spec = events.find(e => e.action === "play" && e.sound.kind === "nocturne")?.selection.spec;
+    // A released storm has two synchronized area layers. The caster can
+    // change form or die without moving or stopping either one.
+    player.reset(seq);
+    events.length = 0;
+    const wind = "frost_storm:zone_";
+    const zone = part => sound("anivia", wind + part, 51, 4100);
+    const egg = { ...sound("anivia_egg", "revival:sustain", 8, 4110), loop: false };
+    const area = { id: 51, position: { x: 50, y: 0 },
+      audio: [{ kind: "anivia", team: "Blue", owner: 51 }, wind + "sustain", 4100] };
+    base.areas.push(area);
+    step(4100);
+    step(4110, [], [egg]);
+    step(4119, [], [], 1, [{ kind: "died", data: 8 }]);
+    step(4130, [zone("full")]);
+    step(4137);
+    step(4138);
+    const pitch = [...player.voices].find(v => v.sound.phase === wind + "full")?.source.detune.value;
+    base.areas.length = 0;
+    step(4190, [zone("end")]);
+    const phasesPlayed = () => events.filter(t => t.sound?.kind.startsWith("anivia") &&
+      ["layerStart", "layerEnd", "play"].includes(t.action))
+      .map(t => [t.action, t.sound.phase, t.shown, t.offset ?? null]);
+    const storm = phasesPlayed();
+    player.reset(seq);
+    events.length = 0;
+    base.areas.push(area);
+    step(4160, [], [egg]);
+    step(4170, [sound("anivia", "revival:hatch", 8, 4170)], [egg]);
+    step(4179);
+    player.reset(seq);
+    step(4185);
+    const resumed = phasesPlayed();
     player.dispose();
     // Feed two different channels through the production route. A regular
     // stereo panner sums them on the near side, clipping this edge case.
@@ -111,8 +144,27 @@ export async function checkAirAudio(page) {
       const out = await context.startRendering();
       stereo.push([out.getChannelData(0)[500], out.getChannelData(1)[500]]);
     }
-    return { beams, stars, ramps, swarm, deaths, aura, blades, bolts, flying, restored, loopSeconds, stereo };
+    return { storm, resumed, pitch, beams, stars, ramps, swarm, deaths, aura, blades, bolts, flying, restored, loopSeconds, stereo };
   });
+  assert.equal(result.pitch, 200);
+  assert.deepEqual(result.storm, [
+    ["layerStart", "frost_storm:zone_sustain", 4100, 0],
+    ["layerStart", "frost_storm:zone_start", 4100, 0],
+    ["layerStart", "revival:sustain", 4110, 0],
+    ["layerEnd", "revival:sustain", 4119, null],
+    ["play", "frost_storm:zone_full", 4138, 0],
+    ["layerEnd", "frost_storm:zone_sustain", 4190, null],
+    ["layerEnd", "frost_storm:zone_start", 4190, null],
+    ["play", "frost_storm:zone_end", 4190, 0],
+  ]);
+  assert.deepEqual(result.resumed, [
+    ["layerStart", "revival:sustain", 4160, 2.5],
+    ["layerStart", "frost_storm:zone_sustain", 4160, 3],
+    ["layerStart", "frost_storm:zone_start", 4160, 3],
+    ["play", "revival:hatch", 4170, 0],
+    ["layerEnd", "revival:sustain", 4179, null],
+    ["layerStart", "frost_storm:zone_sustain", 4185, 4.25],
+  ]);
   assert.deepEqual(result.beams, [[8, 10], [7, 11]]);
   assert.deepEqual(result.stars, [[], [[71, 20], [72, 20]], [[72, 20]]]);
   const close = (a, b) => assert(Math.abs(a - b) < 0.00001, a + " vs " + b);

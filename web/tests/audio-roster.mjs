@@ -2,6 +2,9 @@
 // card/form/team profile; identical inherited profiles count only once per card.
 import assert from "node:assert/strict";
 import catalog from "../../content/catalog.json" with { type: "json" };
+import fitted from "../../content/deployment_frames.json" with { type: "json" };
+import rules from "../../content/battle_rules.json" with { type: "json" };
+import sources from "../src/workbench-audio-sources.json" with { type: "json" };
 import { build } from "esbuild";
 import { readFile, mkdtemp, rm } from "node:fs/promises";
 import { tmpdir } from "node:os";
@@ -30,7 +33,7 @@ try {
   const evidence = JSON.parse(await readFile(path));
   const built = await build({
     stdin: {
-      contents: 'export * from "./audio/catalog"; export { AudioBanks } from "./audio/banks"; export { cardSources } from "./bindings/loadout"; export { frameLayerSounds } from "./audio/layers";',
+      contents: 'export * from "./audio/catalog"; export { AudioBanks } from "./audio/banks"; export { ClipSelection } from "./audio/clip-selection"; export { cardSources } from "./bindings/loadout"; export { frameLayerSounds } from "./audio/layers";',
       resolveDir: fileURLToPath(new URL("../src/", import.meta.url)),
     },
     bundle: true,
@@ -39,7 +42,7 @@ try {
   });
   const {
     audioCatalog: c,
-    AudioBanks, cardSources, profileBanks, profileForSound,
+    AudioBanks, ClipSelection, cardSources, profileBanks, profileForSound,
     frameLayerSounds,
     soundEvents,
     profileSelections,
@@ -79,6 +82,72 @@ try {
     }
   }
   for (const team of [0, 1]) {
+    for (const [kind, event, samples, frame] of [
+      ["sett", 3307240241, 286964, 0],
+      ["kayn_slayer", 3568891209, 145707, 0],
+      ["yorick", 2857737854, 89733, 131],
+    ]) {
+      const action = profileForSound(kind, team).events["deploy:start"];
+      const [id] = action.pool;
+      assert.deepEqual(sources[id].native.events, [event], kind);
+      assert.equal(c.clips[id][2], samples, kind + " / complete WEM");
+      assert.equal(action.delay ?? 0, frame / fitted.fps, kind);
+    }
+    for (const [kind, frames] of Object.entries(fitted.endFrame)) {
+      const events = profileForSound(kind, team).events;
+      const rate = frames / fitted.fps / (rules[kind].deploy_time ?? 1);
+      assert(rate > 1 && rate < 2);
+      if (kind === "daisy") {
+        assert.equal(events["deploy:start"].delay, 1.3 / 40);
+        assert.deepEqual(sources[events["deploy:start"].pool[0]].native.events, [427489169]);
+      }
+      for (const id of [...events["deploy:start"].pool, ...events["deploy:land"]?.pool ?? []])
+        assert(sources[id].edit.includes(rate.toFixed(4) + " 倍速"), kind);
+    }
+    assert.deepEqual(profileForSound("sand_soldier", team).events["deploy:start"],
+      profileForSound("shurima_guard", team).events["deploy:start"]);
+    for (const [kind, { endFrame, seconds, audio }] of Object.entries(fitted.approved)) {
+      const events = profileForSound(kind, team).events;
+      const rate = endFrame / fitted.fps / seconds;
+      const action = events["deploy:start"];
+      assert.equal(seconds, rules[kind].deploy_time ?? 1);
+      assert(rate >= 2, kind);
+      if (audio === "voiceOnly") {
+        assert.equal(action, undefined, kind);
+        continue;
+      }
+      assert.equal(action.bus, "Combat", kind);
+      for (const id of action.pool) {
+        const edit = sources[id].edit;
+        if (audio === "preTimed") {
+          assert.match(edit, /加速.*保持音高/);
+          assert(Math.abs(Number(edit.match(/[\d.]+/)[0]) - rate) < .001, kind);
+        } else assert(edit.includes(rate.toFixed(4) + " 倍速"), kind);
+      }
+    }
+    for (const [kind, { startFrame, endFrame }] of Object.entries(fitted.cuts)) {
+      const action = profileForSound(kind, team).events["deploy:start"];
+      if (kind === "kayn_assassin" || kind === "gwen") {
+        assert.equal(action, undefined, kind);
+        continue;
+      }
+      const rate = (endFrame - startFrame) / fitted.fps / (rules[kind].deploy_time ?? 1);
+      assert.equal(action.bus, "Combat", kind);
+      assert.equal(action.pool.length, 1, kind);
+      const source = sources[action.pool[0]];
+      assert.deepEqual(source.native.events, [kind === "azir" ? 4004657837 : 2599440358]);
+      assert(source.edit.includes("f" + startFrame + "–f" + endFrame), kind);
+      assert(source.edit.includes(rate.toFixed(4) + " 倍速"), kind);
+    }
+    const melee = profileForSound("kayle", team).events, ranged = profileForSound("kayle_ranged", team).events;
+    assert.deepEqual(melee["deploy:start"].pool, ranged["deploy:start"].pool);
+    assert(melee["deploy:voice"].pool.every(id => !ranged["deploy:voice"].pool.includes(id)));
+    for (const kind of ["sion", "sivir", "ornn", "tristana", "ivern", "gnar", "jax",
+      "aatrox", "kayle", "kayle_ranged", "kassadin", ...Object.keys(fitted.cuts)]) {
+      const voice = profileForSound(kind, team).events["deploy:voice"];
+      assert.equal(voice.bus, "Voice");
+      assert(voice.pool.every(id => !sources[id].edit?.includes("倍速")), kind);
+    }
     const block = kind => soundEvents({kind, team, phase: "effect_shield:block"});
     assert.equal(block("sivir").length, 1);
     assert.deepEqual(block("nocturne"), block("sivir"));
@@ -141,7 +210,18 @@ try {
     }
     const wake = small.events["wake:sustain"];
     assert.equal(wake.volume_db, -6);
-    assert.deepEqual(wake.pool, small.events["deploy:start"].pool);
+    const spawn = small.events["deploy:start"], repair = small.events["active:cast"];
+    assert.deepEqual(wake.pool, repair.pool);
+    assert.deepEqual(wake.pool, spawn.source_pool);
+    assert(spawn.pool.every((id, i) => c.clips[id][2] < c.clips[wake.pool[i]][2]));
+    const picker = new ClipSelection({ get: () => ({}) });
+    let previous;
+    for (let i = 0; i < 20; i++) {
+      const pick = picker.select({ kind: "evolution_turret", owner: 5, key: i }, i % 2 ? repair : spawn, i);
+      pick.remember();
+      assert.notEqual(sources[pick.id].file, previous);
+      previous = sources[pick.id].file;
+    }
     assert.equal(small.events["dormant:exit"], undefined);
     assert.equal(small.events.death.delay, .06);
     const motor = small.events["engine:sustain"];

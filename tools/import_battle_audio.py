@@ -3,6 +3,7 @@ import argparse
 from array import array
 import hashlib
 import json
+import math
 import os
 from pathlib import Path
 import shutil
@@ -12,7 +13,7 @@ import tempfile
 import wave
 from collections import defaultdict
 from audio_provenance import add_gain_evidence, build_provenance
-from air_audio import air_audio
+from air_audio import ClipEdit, air_audio, anivia_audio
 
 ROOT = Path(__file__).resolve().parents[1]
 SOURCE = ROOT.parent / "ClashLegends"
@@ -24,11 +25,23 @@ RATE = 44100
 
 DISC_TIMING = json.loads((ROOT / "content/sun_disc_timing.json").read_text())
 DISC = DISC_TIMING["deployment"]
-DISC_SECONDS = json.loads((ROOT / "content/battle_rules.json").read_text())["sun_disc"]["deploy_time"]
+RULES = json.loads((ROOT / "content/battle_rules.json").read_text())
+DISC_SECONDS = RULES["sun_disc"]["deploy_time"]
 DISC_TEMPO = DISC["endFrame"] / DISC["fps"] / DISC_SECONDS
 DISC_DEATH = DISC_TIMING["death"]
 DEATH_TEMPO = DISC_DEATH["sourceSeconds"] / DISC_DEATH["modelSeconds"]
 DISC_RISE = {"AzirObelisk_cast_224742912", "AzirObelisk_cast_133971770"}
+
+
+def tempo_pcm(pcm, channels, tempo):
+    # FFmpeg skips samples above 2x. Split fast actions into overlapping
+    # stages to keep pitch, transients and the complete reverb tail.
+    stages = max(1, math.ceil(math.log2(tempo)))
+    filters = ",".join([f"atempo={tempo ** (1 / stages)}"] * stages)
+    return subprocess.check_output([
+        "ffmpeg", "-v", "error", "-f", "s16le", "-ar", str(RATE), "-ac", str(channels),
+        "-i", "pipe:0", "-af", filters, "-f", "s16le", "-"
+    ], input=pcm)
 
 
 def obelisk_pcm(pcm, rise):
@@ -37,22 +50,12 @@ def obelisk_pcm(pcm, rise):
     delay = round(RATE * DISC["riseDelayMs"] / 1000) if rise else 0
     if pcm[:2 * delay] != bytes(2 * delay):
         raise ValueError("Unexpected audio before the obelisk rise action")
-    # Compress the complete WEM, including its reverb, without changing pitch.
-    body = subprocess.check_output([
-        "ffmpeg", "-v", "error", "-f", "s16le", "-ar", str(RATE), "-ac", "1",
-        "-i", "pipe:0", "-af", f"atempo={DISC_TEMPO}", "-f", "s16le", "-"
-    ], input=pcm[2 * delay:])
+    body = tempo_pcm(pcm[2 * delay:], 1, DISC_TEMPO)
     return bytes(2 * round(delay / DISC_TEMPO)) + body
 
 
 def disc_death_pcm(pcm):
-    # Follow Death through the collapse and into the falling debris. Keep
-    # both atempo stages below 2x so FFmpeg overlaps rather than skips samples.
-    tempo = DEATH_TEMPO ** 0.5
-    compressed = subprocess.check_output([
-        "ffmpeg", "-v", "error", "-f", "s16le", "-ar", str(RATE), "-ac", "1",
-        "-i", "pipe:0", "-af", f"atempo={tempo},atempo={tempo}", "-f", "s16le", "-"
-    ], input=pcm)
+    compressed = tempo_pcm(pcm, 1, DEATH_TEMPO)
     keep = round(RATE * DISC_DEATH["audioSeconds"])
     if len(compressed) <= 2 * keep:
         return compressed
@@ -182,14 +185,143 @@ def skill_banks(variants, profiles, clips):
     return result
 
 
-def clip_pcm(path, cut):
+def deployment_tempos(variants, profiles, sources, provenance):
+    # Only complete one-shots with a linked SFX. Sun Disc handles its own
+    # leading silence above. Dialogue, ambient loops and skill sounds stay native.
+    timing = json.loads((ROOT / "content/deployment_frames.json").read_text())
+    tempos, copies = {}, {}
+    for name, index in variants.items():
+        kind = name.split("/")[0]
+        body = "void_spawn" if kind == "void_spawn_single" else kind
+        approved = timing["approved"].get(body)
+        if not approved and body not in timing["endFrame"]:
+            continue
+        seconds = RULES[kind].get("deploy_time", 1)
+        frames = approved["endFrame"] if approved else timing["endFrame"][body]
+        rate = frames / timing["fps"] / seconds
+        if approved:
+            # Approval covers this full clip and deployment window only.
+            if seconds != approved["seconds"] or rate < 2:
+                raise ValueError(f"Review changed deployment for {kind}: {rate}")
+            if approved["audio"] in ("voiceOnly", "preTimed"):
+                continue
+            if approved["audio"] != "fit":
+                raise ValueError(f"Unknown deployment audio for {kind}")
+        elif not 1 < rate < 2:
+            raise ValueError(f"Review deployment tempo for {kind}: {rate}")
+        events = profiles[index]["events"]
+        for phase in ("deploy:start", "deploy:land") if body == "void_spawn" else ("deploy:start",):
+            spec = events[phase]
+            if spec["bus"] != "Combat":
+                raise ValueError(f"Review deployment sound for {kind}: {phase}")
+            if kind == "daisy":
+                # IvernMinion Spawn starts DaisySpawn_cast on frame 1.
+                spec["delay"] = seconds / frames
+            # Repair and wake reuse the same three source clips at normal speed.
+            if kind == "evolution_turret" and "source_pool" not in spec:
+                spec["source_pool"] = spec["pool"]
+                for clip in spec["source_pool"]:
+                    if clip not in copies:
+                        copies[clip] = len(sources)
+                        sources.append(sources[clip])
+                        provenance.append(provenance[clip].copy())
+                spec["pool"] = [copies[i] for i in spec["source_pool"]]
+            for clip in spec["pool"]:
+                if tempos.setdefault(clip, rate) != rate:
+                    raise ValueError(f"Conflicting deployment tempos: {sources[clip]}")
+                provenance[clip]["edit"] = f"部署动作同步，保留音高，{rate:.4f} 倍速，保留完整尾音"
+    for profile in profiles:
+        for phase, spec in profile.get("events", {}).items():
+            if phase not in ("deploy:start", "deploy:land") and tempos.keys() & set(spec["pool"]):
+                raise ValueError(f"Deployment edit reused by {phase}")
+    return tempos
+
+
+def deployment_slices(variants, profiles, sources, provenance, cuts, tempos, native_source):
+    # Both Respawn sounds start at frame zero. Take the intersection with the
+    # animation window before stretching. Samira's WEM ends before the pose does.
+    timing = json.loads((ROOT / "content/deployment_frames.json").read_text())
+    for champ, wem, gain in (("Azir", 353653098, -12), ("Samira", 776199022, -20)):
+        kind = champ.lower()
+        region = timing["cuts"][kind]
+        first, last = region["startFrame"], region["endFrame"]
+        rate = (last - first) / timing["fps"] / RULES[kind].get("deploy_time", 1)
+        file = f"units/{kind}/{champ}_Respawn3D_{wem}.flac"
+        path = ROOT / "content/audio" / file
+        channels, pcm = read_pcm(path)
+        start = round(first * RATE / timing["fps"])
+        end = min(len(pcm) // (2 * channels), round(last * RATE / timing["fps"]))
+        if region["clip"] != "Respawn" or start >= end or rate <= 1:
+            raise ValueError(f"Review deployment sound for {kind}")
+        source = native_source(file, f"Play_sfx_{champ}_Respawn3D_buffactivate", f"WEM {wem} · 动作声", gain)
+        source["edit"] = (
+            f"部署原片 f{first}–f{last}，取样本 {start}–{end}，保留音高，{rate:.4f} 倍速，截口淡化 5 毫秒"
+        )
+        clip = len(sources)
+        sources.append(path)
+        provenance.append(source)
+        cuts[clip] = ClipEdit(start, end - start)
+        tempos[clip] = rate
+        # TXTP already includes the -4 dB shared bus. Keep dialogue independent.
+        for index in {idx for name, idx in variants.items() if name.split("/")[0] == kind}:
+            events = profiles[index]["events"]
+            if "deploy:start" in events:
+                raise ValueError(f"Duplicate deployment sound for {kind}")
+            events["deploy:start"] = {"bus": "Combat", "pool": [clip], "volume_db": 0}
+
+
+def interruptible_audio(variants, profiles, sources, provenance):
+    # Keep the entire sound. Only the live action can tell when to fade it.
+    # The original Sett slot held an irreversible, one-second intro edit.
+    for kind, event, stem, wem, frame in (
+        ("sett", "Sett_Respawn3D_buffactivate", "Sett_Respawn3D", 564986862, 0),
+        ("kayn_slayer", "Kayn_Idle1_buffactivate_Slayer", "Kayn_Idle1_Slayer", 657221798, 0),
+        ("yorick", "Yorick_Base_idle", "Yorick_Base_idle", 680359513, 131),
+    ):
+        folder = kind.split("_")[0]
+        file = f"units/{folder}/{stem}_{wem}.flac"
+        source = ROOT / "content/audio" / file
+        info = {"file": file, "wwise": f"Play_sfx_{event} · WEM {wem} · f{frame} · 原片完整事件增益"}
+        clip = len(sources)
+        if kind == "sett":
+            clip, = profiles[variants["sett/0/0"]]["events"]["deploy:start"]["pool"]
+            sources[clip], provenance[clip] = source, info
+        else:
+            sources.append(source)
+            provenance.append(info)
+        spec = {"bus": "Combat", "pool": [clip], "volume_db": 0}
+        if frame:
+            spec["delay"] = frame / 30
+        for index in {idx for name, idx in variants.items() if name.split("/")[0] == kind}:
+            profiles[index]["events"]["deploy:start"] = spec
+
+
+def clip_pcm(path, cut, tempo):
     channels, pcm = read_pcm(path)
     if cut is not None:
         start, count, overlap = cut
         stride = 2 * channels
         if start < 0 or count <= 0 or (start + count) * stride > len(pcm):
             raise ValueError(f"Invalid source clip: {path} {cut}")
+        truncated = (start + count) * stride < len(pcm)
         pcm = pcm[start * stride:(start + count) * stride]
+        if tempo:
+            # De-click only the newly exposed edges, after time stretching.
+            frames = round(count / tempo)
+            pcm = tempo_pcm(pcm, channels, tempo)[:frames * stride]
+            samples = array("h", pcm)
+            if sys.byteorder != "little":
+                samples.byteswap()
+            fade = min(round(.005 * RATE), len(pcm) // stride // 2)
+            for i in range(fade * channels):
+                factor = (i // channels) / fade
+                if start:
+                    samples[i] = round(samples[i] * factor)
+                if truncated:
+                    samples[-1-i] = round(samples[-1-i] * factor)
+            if sys.byteorder != "little":
+                samples.byteswap()
+            return channels, samples.tobytes()
         if overlap:
             if not 0 < 2 * overlap <= count:
                 raise ValueError(f"Invalid loop crossfade: {path} {cut}")
@@ -203,10 +335,10 @@ def clip_pcm(path, cut):
             if sys.byteorder != "little":
                 samples.byteswap()
             pcm = samples.tobytes()
-    return channels, pcm
+    return channels, tempo_pcm(pcm, channels, tempo) if tempo else pcm
 
 
-def verify_banks(manifest, sources, cuts):
+def verify_banks(manifest, sources, cuts, tempos):
     if len(manifest["clips"]) != len(sources):
         raise ValueError("Clip count differs from the reference project")
     groups = defaultdict(list)
@@ -226,7 +358,7 @@ def verify_banks(manifest, sources, cuts):
             raise ValueError(f"Incomplete FLAC sample count: {file}")
         pcm = subprocess.check_output(["ffmpeg", "-v", "error", "-i", str(file), "-f", "s16le", "-"])
         for index, source, offset, length in entries:
-            channels, expected = clip_pcm(source, cuts.get(index))
+            channels, expected = clip_pcm(source, cuts.get(index), tempos.get(index))
             stride = 2 * channels
             if expected != pcm[offset*stride:(offset+length)*stride]:
                 raise ValueError(f"PCM mismatch: {source}")
@@ -487,7 +619,6 @@ def main():
     provenance.append({"file": land_path, "wwise": (
         "Play_sfx_S5_VoidSpawn_spawn1_land · WEM 746464675 · 容器 -25 dB · 总线合计 -11 dB"
     )})
-    void_rules = json.loads((ROOT / "content/battle_rules.json").read_text())
     cast = resolved["void_spawn/0/0"]["events"]["deploy:start"]["pool"][0]
     provenance[cast]["wwise"] = "Play_sfx_S5_VoidSpawn_spawn_cast · WEM 241170627 · 出生起始"
     variants, profiles, unique = {}, [], {}
@@ -496,7 +627,7 @@ def main():
             events = data["events"]
             events["deploy:start"].pop("action_time", None)
             events["deploy:start"].update(pitch_cents=200, pitch_range_cents=300)
-            deploy_seconds = void_rules[name.split("/")[0]]["deploy_time"]
+            deploy_seconds = RULES[name.split("/")[0]]["deploy_time"]
             events["deploy:land"] = {
                 "action_time": deploy_seconds * 23 / 34, "pool": [void_land],
                 "bus": "Combat", "volume_db": -36, "pitch_cents": 100, "pitch_range_cents": 100,
@@ -686,6 +817,11 @@ def main():
             unique[signature] = len(profiles)
             profiles.append(data)
         variants[name] = unique[signature]
+    tempos = deployment_tempos(variants, profiles, sources, provenance)
+    deployment_slices(variants, profiles, sources, provenance, cuts, tempos, native_source)
+    interruptible_audio(variants, profiles, sources, provenance)
+    # Append new media after existing clips. Their indices seed random containers.
+    anivia_audio(variants, profiles, sources, provenance, local_audio, native_source)
     events = event_index(variants, profiles)
     events_file = ROOT / "content/audio_events.json"
     add_gain_evidence(provenance, sources)
@@ -698,7 +834,7 @@ def main():
             raise ValueError("Workbench labels differ from the reference production records")
         if old.get("skillBanks") != skill_banks(variants, profiles, old["clips"]):
             raise ValueError("Incorrect skill-only bank assignments")
-        verify_banks(old, sources, cuts)
+        verify_banks(old, sources, cuts, tempos)
         return
     events_file.write_text(json.dumps(events, separators=(",", ":")) + "\n")
     skill_clips = world_ender_clips(variants, profiles)
@@ -712,7 +848,7 @@ def main():
     for (folder, skill), entries in sorted(groups.items()):
         buffers = {}
         for path, index in entries:
-            channels, pcm = clip_pcm(path, cuts.get(index))
+            channels, pcm = clip_pcm(path, cuts.get(index), tempos.get(index))
             if channels not in (1, 2) or not pcm:
                 raise ValueError(f"Invalid audio: {path}")
             buf, offsets = buffers.setdefault(channels, (bytearray(), []))

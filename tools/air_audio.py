@@ -81,11 +81,6 @@ def air_audio(resolved, sources, provenance, local_audio, native_source):
         index = clip(local_audio / path, info)
         air_layers.setdefault(unit, {})[phase] = {"pool": [index], "bus": "Combat", "volume_db": 0}
 
-    onset = "units/anivia/GlacialStorm_onset_1072498615_654023714.flac"
-    clip(local_audio / onset, {
-        "file": onset, "edit": "前 0.72 秒，风声单层淡入 0.6 秒，两层从 0.67 秒起共同淡出 0.05 秒",
-    }, event("anivia", "frost_storm:start")["pool"][0])
-
     cuts = {}
     first = event("sona", "heal_aura:sustain")["pool"][0]
     path, origin = sources[first], provenance[first]
@@ -172,3 +167,34 @@ def air_audio(resolved, sources, provenance, local_audio, native_source):
             events["crescendo:release"].update(owner="result")
             events["heal_aura:sustain"].update(pool=aura, random_avoid=1, container=318482632, fade_out=.25)
     return cuts
+
+
+def anivia_audio(variants, profiles, sources, provenance, local_audio, native_source):
+    # Both buffactivate actions belong to the detached zone, starting together.
+    # Reuse the former cut-up onset and sustain slots for the two complete layers.
+    storm = {}
+    for phase, stem, name, media, gain, slot, options in (
+        ("frost_storm:zone_start", "GlacialStorm_start", "GlacialStorm_buffactivate",
+         1072498615, -11, "frost_storm:start", dict(fade_out=.4, fade_out_curve="exp1")),
+        ("frost_storm:zone_sustain", "GlacialStorm_wind", "GlacialStorm_buffactivate",
+         654023714, -14, "frost_storm:zone_sustain", dict(fade_in=.6, fade_out=.5, fade_out_curve="exp1")),
+        ("frost_storm:zone_full", "GlacialStorm_max", "GlacialStorm_max",
+         150675687, -9, None, dict(delay=.4, pitch_cents=200)),
+        ("revival:hatch", "Rebirth_cast", "Rebirth_cast", 930829679, -10, None, {}),
+    ):
+        path = f"units/anivia/{stem}_{media}.flac"
+        info = native_source(path, f"Play_sfx_Anivia_{name}", f"WEM {media} · 容器", gain)
+        if slot:
+            index = profiles[variants["anivia/0/0"]]["events"][slot]["pool"][0]
+            sources[index] = local_audio / path
+            provenance[index] = info
+        else:
+            index = len(sources)
+            sources.append(local_audio / path)
+            provenance.append(info)
+        storm[phase] = dict(bus="Combat", pool=[index], volume_db=0, **options)
+
+    for index in {v for k, v in variants.items() if k.startswith("anivia/")}:
+        events = profiles[index]["events"]
+        events.pop("frost_storm:start")
+        events.update(storm)

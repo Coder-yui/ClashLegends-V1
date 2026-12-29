@@ -116,7 +116,7 @@ export function frameLayerSounds(
   for (const area of frame.areas) {
     if (!area.audio) continue;
     const [origin, phase, start] = area.audio;
-    requested.push({
+    const layer = {
       kind: origin.kind,
       team: origin.team === "Blue" ? 0 : 1,
       form: origin.form,
@@ -125,7 +125,10 @@ export function frameLayerSounds(
       position: area.position,
       key: start,
       loop: true,
-    });
+    };
+    requested.push(layer);
+    if (phase === "frost_storm:zone_sustain")
+      requested.push({ ...layer, phase: "frost_storm:zone_start", loop: false });
   }
   for (const spell of frame.spells) {
     if (shown < spell.born || shown >= spell.end) continue;

@@ -34,8 +34,11 @@ export class ClipSelection {
     const identity = container && [container, sound.owner, sound.key, seq].join("/");
     const previous = identity && this.shuffledClips.get(identity);
     const history = container ? this.shuffleHistory.get(container) : undefined;
+    // Deployment and repair can share a Wwise container but use different
+    // edits of its WEMs. Avoid repeating the original take across both.
+    const take = (id: number) => spec.source_pool?.[spec.pool.indexOf(id)] ?? id;
     const choices = history
-      ? spec.pool.filter((id) => !history.bag.includes(id) && !history.recent.includes(id))
+      ? spec.pool.filter((id) => !history.bag.includes(take(id)) && !history.recent.includes(take(id)))
       : spec.pool;
     const clip = typeof previous === "number" ? previous : choices[variant % choices.length];
     const slice = clipSlice(clip, spec);
@@ -49,8 +52,8 @@ export class ClipSelection {
         ? () => {
             this.shuffledClips.set(identity, clip);
             // Finish a full shuffle before reusing a clip. The repeat window crosses that boundary.
-            const bag = [...(history?.bag ?? []), clip];
-            const recent = avoid ? [...(history?.recent ?? []), clip].slice(-avoid) : [];
+            const bag = [...(history?.bag ?? []), take(clip)];
+            const recent = avoid ? [...(history?.recent ?? []), take(clip)].slice(-avoid) : [];
             this.shuffleHistory.set(container, {
               bag: spec.shuffle_avoid === undefined || bag.length === spec.pool.length ? [] : bag,
               recent,

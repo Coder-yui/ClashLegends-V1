@@ -442,6 +442,57 @@ try {
       frame(tick, [cue], [], [], tick + delay);
     }
     const sword = traces.map(t => [t.selection.name, t.reason ?? t.offset]);
+    audio.prepare(base, ["jinx", "kayle", "kayle_ranged", "soul_tentacle", "scarecrow",
+      "azir", "samira", "garen", "ashe", "jax", "teemo"]);
+    while (audio.preparing) await wait(10);
+    audio.reset(seq);
+    traces.length = 0;
+    // A late first paint used to discard the entire Jinx respawn. Catch up
+    // in the edited sound, while Kayle's line keeps its first syllable.
+    for (const [tick, kind, delay] of [
+      [2480, "jinx", 1.25], [2490, "kayle", 1.25], [2500, "kayle_ranged", 1.25],
+      [2510, "soul_tentacle", 3], [2520, "scarecrow", 4],
+      [2532, "garen", 1.168], [2535, "ashe", 2], [2538, "garen", 2.01],
+      [2541, "jax", 1.25], [2544, "teemo", 1.25],
+      [2546, "azir", 1.25], [2548, "samira", 1.25], [2550, "jinx", 16],
+    ]) frame(tick, [sound(tick, 50, "spawn", kind)], [], [], tick + delay);
+    const deployments = traces.map(t => [t.sound.kind, t.selection.name, t.reason ?? t.offset]);
+    audio.prepare(base, ["kayn_slayer", "sett", "yorick", "twisted_fate"]);
+    while (audio.preparing) await wait(10);
+    audio.reset(seq);
+    traces.length = 0;
+    const entrances = ["kayn_slayer", "sett", "yorick", "yorick"];
+    base.units = entrances.map((kind, i) => ({ id: i + 1, kind, controls: [], activity: "Deploying",
+      since: 2570, deployStart: 2570, readyTick: 2590 }));
+    frame(2570, entrances.map((kind, i) => sound(i + 1, 50, "spawn", kind)));
+    const fades = [];
+    for (const voice of audio.voices) {
+      const stop = voice.source.stop.bind(voice.source);
+      voice.source.stop = when => {
+        fades.push([voice.sound.owner, voice.family.split("/")[0], Math.round(1000 * (when - context.currentTime))]);
+        stop(when);
+      };
+    }
+    for (const u of base.units) Object.assign(u, { activity: "Idle", since: 2590 });
+    frame(2590);
+    if (fades.length) throw Error("Readiness alone faded deployment audio");
+    for (const u of base.units.slice(0, 3)) Object.assign(u, { activity: "March", since: 2592 });
+    frame(2592);
+    const interruptionFades = fades.slice();
+    frame(2657);
+    frame(2658);
+    frame(2660, [sound(5, 50, "pre_deploy:start", "twisted_fate")], [], [], 2661.25);
+    const lateEntrances = heard(traces).filter(t => t.tick > 2570).map(t => [t.sound.owner, t.selection.name, t.offset]);
+    base.units = [];
+    audio.prepare(base, ["voidmite", "pix_single"]);
+    while (audio.preparing) await wait(10);
+    audio.reset(seq);
+    traces.length = 0;
+    // Independent birth cues start with their transient, even on a late first paint.
+    frame(2664, [sound(6, 50, "spawn", "voidmite")], [], [], 2665.166);
+    frame(2668, [sound(7, 50, "spawn", "pix_single")], [], [], 2670);
+    frame(2672, [sound(8, 50, "spawn", "voidmite")], [], [], 2674.01);
+    const births = traces.map(t => [t.sound.owner, t.selection.name, t.reason ?? t.offset]);
     audio.prepare(base, ["pantheon"], { pantheon: "pantheon.comet-spear" });
     while (audio.preparing) await wait(10);
     audio.reset(seq);
@@ -584,7 +635,7 @@ try {
     return {
       defense,
       preloaded, finished, admitted, swapped, evolution, trap,
-      solar, ward, barrel, queen, blades, sword, pantheon, arrival,
+      solar, ward, barrel, queen, blades, sword, deployments, interruptionFades, lateEntrances, births, pantheon, arrival,
       one,
       crowd,
       pair,
@@ -760,6 +811,20 @@ try {
     ["death", "late"], ["death:voice", "late"], ["form:refresh", 0.4],
     ["form:refresh", "late"], ["attack_hit", "late"],
   ]);
+  assert.deepEqual(result.deployments, [
+    ["jinx", "deploy:start", .0625],
+    ["kayle", "deploy:start", .0625], ["kayle", "deploy:voice", 0],
+    ["kayle_ranged", "deploy:start", .0625], ["kayle_ranged", "deploy:voice", 0],
+    ["soul_tentacle", "deploy:start", .15], ["scarecrow", "deploy:start", .2],
+    ["garen", "deploy:voice", 0], ["ashe", "deploy:voice", 0], ["garen", "deploy:voice", "late"],
+    ["jax", "deploy:start", .0625], ["jax", "deploy:voice", 0], ["teemo", "deploy:start", .0625],
+    ["azir", "deploy:start", .0625], ["azir", "deploy:voice", 0],
+    ["samira", "deploy:start", .0625], ["samira", "deploy:voice", 0],
+    ["jinx", "deploy:start", "late"],
+  ]);
+  assert.deepEqual(result.interruptionFades.sort(), [[1, "deploy:start", 150], [2, "deploy:start", 150]]);
+  assert.deepEqual(result.lateEntrances, [[4, "deploy:start", 0], [5, "pre_deploy:start", .0625]]);
+  assert.deepEqual(result.births, [[6, "spawn:start", 0], [7, "spawn:start", 0], [8, "spawn:start", "late"]]);
   assert.deepEqual(result.lanes, [0, 100]);
   assert.equal(result.nextStroke, 1);
   assert.deepEqual(result.impact, [

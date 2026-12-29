@@ -434,19 +434,17 @@
     }
   },
   {
-    "file": "units/anivia/GlacialStorm_onset_1072498615_654023714.flac",
-    "edit": "前 0.72 秒，风声单层淡入 0.6 秒，两层从 0.67 秒起共同淡出 0.05 秒",
+    "file": "units/anivia/GlacialStorm_start_1072498615.flac",
+    "wwise": "Play_sfx_Anivia_GlacialStorm_buffactivate · WEM 1072498615 · 容器 -11 dB · 共享总线 -4 dB",
     "native": {
       "stage": "file",
       "db": [
-        -18,
         -15
       ],
       "events": [
         1414845678
       ]
-    },
-    "layers": "WEM 1072498615（-15 dB）、WEM 654023714（-18 dB，600 毫秒线性淡入）"
+    }
   },
   {
     "file": "units/anivia/play_sfx_anivia_glacialstorm_onbuffdeactivate.wav",
@@ -461,19 +459,17 @@
     }
   },
   {
-    "file": "units/anivia/play_sfx_anivia_glacialstorm_zone_sustain.wav",
-    "edit": "截取 0.72–3.72 秒，开头淡入 0.025 秒，末尾淡出 0.08 秒",
+    "file": "units/anivia/GlacialStorm_wind_654023714.flac",
+    "wwise": "Play_sfx_Anivia_GlacialStorm_buffactivate · WEM 654023714 · 容器 -14 dB · 共享总线 -4 dB",
     "native": {
       "stage": "file",
       "db": [
-        -18,
-        -15
+        -18
       ],
       "events": [
         1414845678
       ]
-    },
-    "layers": "事件 1414845678（-18 / -15 dB）"
+    }
   },
   {
     "file": "units/anivia/anivia_rebirth_full_half.wav",
@@ -1399,6 +1395,7 @@
   },
   {
     "file": "units/belveth/deploy_1.wav",
+    "edit": "部署动作同步，保留音高，1.7333 倍速，保留完整尾音",
     "native": {
       "stage": "file",
       "db": [
@@ -2030,6 +2027,7 @@
   },
   {
     "file": "units/daisy/play_sfx_ivern_ivernr_daisyspawn_cast_r.wav",
+    "edit": "部署动作同步，保留音高，1.0256 倍速，保留完整尾音",
     "native": {
       "stage": "file",
       "db": [
@@ -5296,6 +5294,7 @@
   },
   {
     "file": "units/inhibitor/spawn.wav",
+    "edit": "部署动作同步，保留音高，1.1667 倍速，保留完整尾音",
     "native": {
       "stage": "file",
       "db": [
@@ -5456,6 +5455,7 @@
   },
   {
     "file": "units/ivern/play_sfx_ivern_respawn3d_buffactivate.wav",
+    "edit": "部署动作同步，保留音高，1.9333 倍速，保留完整尾音",
     "native": {
       "stage": "file",
       "db": [
@@ -11856,6 +11856,7 @@
   },
   {
     "file": "units/rift_herald/deploy_start_1.wav",
+    "edit": "部署动作同步，保留音高，1.2111 倍速，保留完整尾音",
     "native": {
       "stage": "file",
       "db": [
@@ -12469,6 +12470,7 @@
   },
   {
     "file": "units/scuttle_crab/play_sfx_sru_crab_spawn_cast.wav",
+    "edit": "部署动作同步，保留音高，1.6333 倍速，保留完整尾音",
     "native": {
       "stage": "file",
       "db": [
@@ -12843,8 +12845,8 @@
     }
   },
   {
-    "file": "units/sett/play_sfx_sett_respawn3d_buffactivate_intro.wav",
-    "edit": "截取前 1 秒，从 0.95 秒起线性淡出 0.05 秒",
+    "file": "units/sett/Sett_Respawn3D_564986862.flac",
+    "wwise": "Play_sfx_Sett_Respawn3D_buffactivate · WEM 564986862 · f0 · 原片完整事件增益",
     "native": {
       "stage": "file",
       "db": [
@@ -14327,6 +14329,7 @@
   },
   {
     "file": "units/soul_tentacle/play_sfx_illaoi_illaoitentaclespawn_buffactivate_r1.wav",
+    "edit": "部署动作同步，保留音高，2.5333 倍速，保留完整尾音",
     "native": {
       "stage": "file",
       "db": [
@@ -14339,6 +14342,7 @@
   },
   {
     "file": "units/soul_tentacle/play_sfx_illaoi_illaoitentaclespawn_buffactivate_r2.wav",
+    "edit": "部署动作同步，保留音高，2.5333 倍速，保留完整尾音",
     "native": {
       "stage": "file",
       "db": [
@@ -14351,6 +14355,7 @@
   },
   {
     "file": "units/soul_tentacle/play_sfx_illaoi_illaoitentaclespawn_buffactivate_r3.wav",
+    "edit": "部署动作同步，保留音高，2.5333 倍速，保留完整尾音",
     "native": {
       "stage": "file",
       "db": [
@@ -15058,6 +15063,7 @@
   },
   {
     "file": "units/target_dummy/play_sfx_practicedummy_spawn_r1.wav",
+    "edit": "部署动作同步，保留音高，1.5667 倍速，保留完整尾音",
     "native": {
       "stage": "file",
       "db": [
@@ -15070,6 +15076,7 @@
   },
   {
     "file": "units/target_dummy/play_sfx_practicedummy_spawn_r2.wav",
+    "edit": "部署动作同步，保留音高，1.5667 倍速，保留完整尾音",
     "native": {
       "stage": "file",
       "db": [
@@ -15253,6 +15260,7 @@
   },
   {
     "file": "units/teemo/play_sfx_teemo_respawn3d_buffactivate.wav",
+    "edit": "部署动作同步，保留音高，1.4667 倍速，保留完整尾音",
     "native": {
       "stage": "file",
       "db": [
@@ -15722,6 +15730,7 @@
   },
   {
     "file": "units/tombstone/play_sfx_yorick_yorickw_onhitlocation_r1.wav",
+    "edit": "部署动作同步，保留音高，1.6667 倍速，保留完整尾音",
     "native": {
       "stage": "file",
       "db": [
@@ -17093,6 +17102,7 @@
   },
   {
     "file": "units/void_scuttle_crab/spawn_cast_1.wav",
+    "edit": "部署动作同步，保留音高，1.6333 倍速，保留完整尾音",
     "native": {
       "stage": "file",
       "db": [
@@ -17204,6 +17214,7 @@
   {
     "file": "units/void_spawn/deploy_start_1.wav",
     "wwise": "Play_sfx_S5_VoidSpawn_spawn_cast · WEM 241170627 · 出生起始",
+    "edit": "部署动作同步，保留音高，1.1333 倍速，保留完整尾音",
     "native": {
       "stage": "file",
       "db": [
@@ -19421,6 +19432,7 @@
   {
     "file": "units/kayle/Kayle_Recall3D_winddown_812122933.flac",
     "wwise": "Play_sfx_Kayle_Recall3D_winddown · WEM 812122933 · 原声层 -18 dB · 共享总线 -4 dB",
+    "edit": "部署动作同步，保留音高，2.8667 倍速，保留完整尾音",
     "native": {
       "stage": "file",
       "db": [
@@ -19546,6 +19558,7 @@
   {
     "file": "units/void_spawn/VoidSpawn_spawn1_land_746464675.flac",
     "wwise": "Play_sfx_S5_VoidSpawn_spawn1_land · WEM 746464675 · 容器 -25 dB · 总线合计 -11 dB",
+    "edit": "部署动作同步，保留音高，1.1333 倍速，保留完整尾音",
     "native": {
       "stage": "playback",
       "db": [
@@ -19554,6 +19567,125 @@
       "appliedDb": -36,
       "events": [
         1567471199
+      ]
+    }
+  },
+  {
+    "file": "units/evolution_turret/play_sfx_heimertyellow_heimerdingerqspawndestroyaudio_onbuffactivate_r1_d.wav",
+    "edit": "部署动作同步，保留音高，1.0667 倍速，保留完整尾音",
+    "native": {
+      "stage": "file",
+      "db": [
+        -9
+      ],
+      "events": [
+        4008859642
+      ]
+    }
+  },
+  {
+    "file": "units/evolution_turret/play_sfx_heimertyellow_heimerdingerqspawndestroyaudio_onbuffactivate_r2_d.wav",
+    "edit": "部署动作同步，保留音高，1.0667 倍速，保留完整尾音",
+    "native": {
+      "stage": "file",
+      "db": [
+        -9
+      ],
+      "events": [
+        4008859642
+      ]
+    }
+  },
+  {
+    "file": "units/evolution_turret/play_sfx_heimertyellow_heimerdingerqspawndestroyaudio_onbuffactivate_r3_d.wav",
+    "edit": "部署动作同步，保留音高，1.0667 倍速，保留完整尾音",
+    "native": {
+      "stage": "file",
+      "db": [
+        -9
+      ],
+      "events": [
+        4008859642
+      ]
+    }
+  },
+  {
+    "file": "units/azir/Azir_Respawn3D_353653098.flac",
+    "wwise": "Play_sfx_Azir_Respawn3D_buffactivate · WEM 353653098 · 动作声 -12 dB · 共享总线 -4 dB",
+    "edit": "部署原片 f0–f180，取样本 0–264600，保留音高，3.0000 倍速，截口淡化 5 毫秒",
+    "native": {
+      "stage": "file",
+      "db": [
+        -16
+      ],
+      "events": [
+        4004657837
+      ]
+    }
+  },
+  {
+    "file": "units/samira/Samira_Respawn3D_776199022.flac",
+    "wwise": "Play_sfx_Samira_Respawn3D_buffactivate · WEM 776199022 · 动作声 -20 dB · 共享总线 -4 dB",
+    "edit": "部署原片 f34–f94，取样本 49980–121316，保留音高，2.0000 倍速，截口淡化 5 毫秒",
+    "native": {
+      "stage": "file",
+      "db": [
+        -24
+      ],
+      "events": [
+        2599440358
+      ]
+    }
+  },
+  {
+    "file": "units/kayn/Kayn_Idle1_Slayer_657221798.flac",
+    "wwise": "Play_sfx_Kayn_Idle1_buffactivate_Slayer · WEM 657221798 · f0 · 原片完整事件增益",
+    "native": {
+      "stage": "file",
+      "db": [
+        -21
+      ],
+      "events": [
+        3568891209
+      ]
+    }
+  },
+  {
+    "file": "units/yorick/Yorick_Base_idle_680359513.flac",
+    "wwise": "Play_sfx_Yorick_Base_idle · WEM 680359513 · f131 · 原片完整事件增益",
+    "native": {
+      "stage": "file",
+      "db": [
+        -25
+      ],
+      "events": [
+        2857737854
+      ]
+    }
+  },
+  {
+    "file": "units/anivia/GlacialStorm_max_150675687.flac",
+    "wwise": "Play_sfx_Anivia_GlacialStorm_max · WEM 150675687 · 容器 -9 dB · 共享总线 -4 dB",
+    "native": {
+      "stage": "file",
+      "db": [
+        -13
+      ],
+      "events": [
+        812460292
+      ]
+    }
+  },
+  {
+    "file": "units/anivia/Rebirth_cast_930829679.flac",
+    "wwise": "Play_sfx_Anivia_Rebirth_cast · WEM 930829679 · 容器 -10 dB · 共享总线 -4 dB",
+    "native": {
+      "stage": "file",
+      "db": [
+        -14
+      ],
+      "events": [
+        484621663
       ]
     }
   }

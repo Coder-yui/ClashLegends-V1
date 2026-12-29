@@ -4,6 +4,7 @@ import { viewTeam } from "../battle/projection";
 
 export interface ClipEvent {
   pool: number[];
+  source_pool?: number[];
   volume_db?: number;
   clip_volume_db?: Partial<Record<string, number>>;
   shuffle_avoid?: number;

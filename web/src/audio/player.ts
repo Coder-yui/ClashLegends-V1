@@ -1,4 +1,6 @@
 import { AudioBanks, type DeploymentAudio } from "./banks";
+import deployments from "../../../content/deployment_frames.json" with { type: "json" };
+import { deploymentContinues, interruptibleDeployments } from "../motion/deployment";
 import { ClipSelection } from "./clip-selection";
 import { nexusResultDelay, secondsAt, tickMs, ticksPerSecond } from "../battle/time";
 export type { DeploymentAudio } from "./banks";
@@ -26,7 +28,29 @@ import {
 } from "./mix";
 import type { BattleEvent, BattleSound, Point } from "../battle/presentation";
 
-function canCatchUp({ kind, phase }: BattleSound) {
+const deploymentFade = .15;
+
+function deploymentAction({ sound, selection }: PendingSound) {
+  return sound.phase === "spawn" && selection.name === "deploy:start";
+}
+
+function entranceSound(item: PendingSound) {
+  return deploymentAction(item) && interruptibleDeployments.has(item.sound.kind);
+}
+
+function entranceInterrupted(frame: Frame, owner: number, shown: number) {
+  const u = frame.units.find(unit => unit.id === owner);
+  return u && u.deployStart !== undefined && shown >= u.deployStart &&
+    !deploymentContinues(u, shown);
+}
+
+function hasLongCatchUpWindow(item: PendingSound) {
+  const { sound: { kind, phase }, selection } = item;
+  // Gate starts before Twisted Fate appears and covers the full marker.
+  if (kind === "twisted_fate" && selection.name === "pre_deploy:start") return true;
+  // Keep the longer recovery window for individually reviewed entrances.
+  if (deploymentAction(item) && (Object.hasOwn(deployments.approved, kind) ||
+      Object.hasOwn(deployments.cuts, kind) || interruptibleDeployments.has(kind))) return true;
   // Join the obelisk build (including its delayed rise) or destruction at the current pose.
   if (kind === "sun_disc" && (phase === "spawn" || phase === "death")) return true;
   // A credited kill reuses World Ender's two-second transformation clip.
@@ -60,6 +84,7 @@ interface Voice {
   slot: number;
   ended: boolean;
   owned: boolean;
+  interruptibleEntrance?: boolean;
   family?: string;
   tick: number;
   pan: StereoPannerNode;
@@ -274,7 +299,8 @@ export class BattleAudio {
         ),
     );
     for (const voice of this.voices)
-      if (matches(voice.sound, voice.owned)) this.stop(voice);
+      if (matches(voice.sound, voice.owned))
+        this.stop(voice, voice.interruptibleEntrance ? deploymentFade / this.rate : undefined);
     if (kind === "attackCancelled")
       this.trace?.({
         action: "cancel",
@@ -408,9 +434,17 @@ export class BattleAudio {
     }
     for (const [id, tick] of this.playedGroups)
       if (tick + 200 < shown) this.playedGroups.delete(id);
+    // Walking can take over without a sound cue. Fade only the playing
+    // entrance, never a spoken line, pre-deploy marker or separate hit.
+    for (const voice of this.voices) {
+      if (voice.interruptibleEntrance && entranceInterrupted(frame, voice.sound.owner, shown))
+        this.stop(voice, deploymentFade / rate);
+    }
     if (!this.pending.length) return;
     const ready: PendingSound[] = [];
     this.pending = this.pending.filter((item) => {
+      // A delayed marker (Yorick f131) must not fire after an interruption.
+      if (entranceSound(item) && entranceInterrupted(frame, item.sound.owner, shown)) return false;
       // The start event carries only the first forecast. Follow the same
       // swing until its sound starts, including a zero lead and fractional ticks.
       if (item.leadTicks !== undefined) {
@@ -428,9 +462,11 @@ export class BattleAudio {
       // Allow one extra tick for these scene changes without clipping speech or the cast.
       const { kind, phase } = item.sound;
       const extraTick = (kind === "sun_disc" && phase === "shield:cast") ||
-        (kind === "aatrox" && (phase === "spawn" || phase === "death")) ||
+        (kind === "aatrox" && phase === "death") ||
+        deploymentAction(item) || (phase === "spawn" &&
+          (item.selection.name === "deploy:voice" || item.selection.name === "spawn:start")) ||
         ((kind === "gold_ward" || kind === "powder_keg") && (phase === "death" || phase === "bounty:gain"));
-      const windowMs = canCatchUp(item.sound) ? 750 : extraTick ? 100 : 50;
+      const windowMs = hasLongCatchUpWindow(item) ? 750 : extraTick ? 100 : 50;
       if (((shown - item.tick) * tickMs) / rate > windowMs || now > item.deadline) {
         const reason = item.deadline === Infinity ? "late" : "bank-timeout";
         this.trace?.({ action: "drop", ...item, shown, reason });
@@ -468,7 +504,8 @@ export class BattleAudio {
     // Join a delayed deployment or transformation at its current pose. On-time cues
     // keep the full original attack transient, including at fractional ticks.
     const elapsed = (shown - item.tick) / ticksPerSecond;
-    const offset = canCatchUp(sound) && elapsed > 0.05 * rate ? elapsed * 2 ** (clip.detune / 1200) : 0;
+    const seek = deploymentAction(item) || hasLongCatchUpWindow(item);
+    const offset = seek && elapsed > 0.05 * rate ? elapsed * 2 ** (clip.detune / 1200) : 0;
     if (offset >= clip.duration) {
       this.trace?.({ action: "drop", ...item, shown, reason: "clip-ended" });
       return true;
@@ -515,6 +552,7 @@ export class BattleAudio {
     voice.slot = slot;
     voice.priority = priority;
     voice.owned = unitOwns(item.selection.name, spec);
+    voice.interruptibleEntrance = entranceSound(item);
     this.voices.add(voice);
     if (item.contact) this.playedGroups.set(item.contact, item.tick);
     if (shield) this.playedGroups.set(shield + "/" + sound.phase, item.tick);
