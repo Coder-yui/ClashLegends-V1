@@ -1,3 +1,4 @@
+import { noticeSkill } from "../cards/kayn";
 import type { Frame } from "../battle/frame";
 import { viewTeam } from "../battle/projection";
 import { ticksAt } from "../battle/time";
@@ -150,7 +151,7 @@ export function skillNotices(cards: readonly Card[]) {
 
   // Only prepare skills the host has revealed to this seat.
   function prepare(frame: Frame) {
-    for (const [, , id] of frame.skillUses ?? []) icon(skills.get(id));
+    for (const use of frame.skillUses ?? []) icon(noticeSkill(frame, use, skills.get(use[2])));
   }
 
   function draw(ctx: CanvasRenderingContext2D, frame: Frame, viewer: number, tick: number, reduced = false) {
@@ -171,8 +172,8 @@ export function skillNotices(cards: readonly Card[]) {
       ctx.translate(viewer ? width - nexus.x : nexus.x, viewer ? height - nexus.y : nexus.y);
       ctx.scale(1, 1 / projection);
       ctx.translate(0, crystalCenter);
-      for (const [i, [, , id]] of uses.entries()) {
-        const skill = skills.get(id)!;
+      for (const [i, use] of uses.entries()) {
+        const skill = noticeSkill(frame, use, skills.get(use[2]))!;
         const image = icon(skill);
         const t = times[i];
         const rise = reduced ? 1 : 1 - (1 - t) ** 3;

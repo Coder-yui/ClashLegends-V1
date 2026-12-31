@@ -1,3 +1,4 @@
+import { kaynImages } from "../cards/kayn";
 import { activeSlots } from "../cards/deck";
 import { useEffect, useMemo, useRef, useState } from "react";
 import type { Catalog, Deck, Match } from "../platform/api";
@@ -13,6 +14,7 @@ function openingImages(catalog: Catalog, map: string, me: number, deck: Deck) {
     const card = catalog.cards.find((c) => c.id === id);
     if (!card) continue;
     images.add(cardArt(card, true));
+    if (id === "kayn") for (const url of kaynImages) images.add(url);
     const skill = card.skills.find((s) => s.id === deck.skills[id]);
     if (slot < activeSlots && skill?.image) images.add(skill.image);
   }

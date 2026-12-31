@@ -35,9 +35,17 @@ try {
       return img.naturalWidth ? img : undefined;
     };
     const text = ctx.fillText.bind(ctx);
+    const fillRect = ctx.fillRect.bind(ctx);
+    ctx.fillRect = (...args) => {
+      if (["#2eadff", "#ff3d47"].includes(ctx.fillStyle))
+        window.growthCells.push([ctx.fillStyle, ctx.globalAlpha, ...args]);
+      fillRect(...args);
+    };
     const drawImage = ctx.drawImage.bind(ctx);
     ctx.drawImage = (image, ...args) => {
       if (args.length === 4 && args[2] === 30) window.handIcons.push(new URL(image.src).pathname);
+      if (args.length === 4 && args[2] === 40) window.activeIcons.push(new URL(image.src).pathname);
+      if (args.length === 8 && image.src.includes("kayn")) window.faces.push(new URL(image.src).pathname);
       drawImage(image, ...args);
     };
     let labels, paint, frame;
@@ -56,10 +64,22 @@ try {
       paint = overlay.createCaptureOverlay(ctx, { me: 0, deck }, cards, image, hud);
       return sample(80);
     };
+    window.kayn = async () => {
+      const deck = { cards: ["kayn", "mirror"], skills: { kayn: "kayn.reaping-slash" } };
+      paint = overlay.createCaptureOverlay(ctx, { me: 0, deck }, cards, image, true);
+      sample(80, { hand: ["kayn", "mirror", "heal", "zap"], costs: [4, 4, 2, 2], lastCard: "kayn",
+        handForms: ["kayn", "kayn", "heal", "zap"], active: [{ caster: 7, uses: 2 }],
+        activeCards: ["kayn"], units: [{ id: 7, kind: "kayn" }],
+        kaynGrowth: { melee: 3, ranged: 2, unlocked: null } });
+      await Promise.all(Array.from(photos.values(), img => img.decode()));
+    };
     window.sample = (tick, patch = {}) => {
       frame = { ...frame, ...patch };
       labels = {};
       window.handIcons = [];
+      window.activeIcons = [];
+      window.faces = [];
+      window.growthCells = [];
       ctx.fillStyle = "#2e4a42";
       ctx.fillRect(0, 0, 720, 1280);
       paint(frame, tick, 1, 560);
@@ -78,6 +98,36 @@ try {
       clip: { x: 0, y, width: 720, height: 220 },
     });
   };
+  await page.evaluate(() => kayn());
+  await sample(80);
+  const cells = await page.evaluate(() => window.growthCells);
+  // Only the real card carries the meters. The visible mirror retains the old body.
+  assert.equal(cells.length, 10);
+  for (const [rows, color, lit] of [[cells.slice(0, 4), "#2eadff", 2], [cells.slice(4), "#ff3d47", 3]]) {
+    assert.ok(rows.every(([c, alpha, , y], i) => c === color && (alpha === 1) === (i < lit)
+      && (i === 0 || y < rows[i - 1][3])));
+  }
+  assert.ok(cells[0][2] < cells.at(-1)[2]);
+  await snap("kayn-progress", 1060);
+  const title = "凯隐已经升级为影流刺客";
+  const upgraded = await sample(81, { tick: 81, handForms: ["kayn_assassin", "kayn", "heal", "zap"],
+    kaynGrowth: { melee: 3, ranged: 4, unlocked: ["kayn_assassin", 81] } });
+  assert.ok(upgraded["影流刺客"] && upgraded["镜·凯隐"] && upgraded[title]);
+  const baseIcon = "/play/media/battle/kayn_0.webp", upgradedIcon = "/play/media/battle/kayn_q_ass.png";
+  assert.deepEqual(await page.evaluate(() => window.growthCells), []);
+  assert.deepEqual(await page.evaluate(() => window.handIcons), [upgradedIcon, baseIcon]);
+  assert.deepEqual(await page.evaluate(() => window.activeIcons), [baseIcon]);
+  await snap("kayn-upgrade", 1030);
+  const queued = await sample(120.99, { tick: 120, baseline: 2, hand: ["freeze", "mirror", "heal", "zap"],
+    handForms: ["freeze", "kayn_assassin", "heal", "zap"], next: "kayn", nextForm: "kayn_assassin",
+    active: [{caster: 8, uses: 2}], units: [{ id: 8, kind: "kayn_assassin" }] });
+  assert.ok(queued["镜·影流刺客"] && queued["影流刺客"] && queued[title]);
+  assert.deepEqual(await page.evaluate(() => window.activeIcons), [upgradedIcon]);
+  const faces = await page.evaluate(() => window.faces);
+  assert.equal(faces.length, 2);
+  assert.ok(faces[0].includes("kayn_assassin") && faces[0] === faces[1]);
+  assert.equal((await sample(121, { tick: 121 }))[title], undefined);
+  await page.evaluate(() => start());
   const deal = { tick: 81, version: 1, hand: ["olaf", "gold_ward", "solar_flare", "freeze"], next: "jinx", gold: 2 };
   const initial = await sample(80);
   assert.deepEqual(await page.evaluate(() => window.handIcons), ["/play/media/battle/olaf_1.webp"]);

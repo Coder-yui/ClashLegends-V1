@@ -1,5 +1,6 @@
 import type { Frame } from "../battle/frame";
 import { battleTime, nexusResultDelay, tickMs } from "../battle/time";
+import { casterSkill, formSkill, kaynFace, kaynForms, kaynImages, kaynNotice, kaynProgress } from "../cards/kayn";
 import { cardArt } from "../cards/card-art";
 import { activeSlots, handSkill } from "../cards/deck";
 import { dealDuration, goldSteps, handChange } from "../match/hand-motion";
@@ -52,6 +53,7 @@ export function createCaptureOverlay(
   let previous: Frame | undefined;
   let now = 0, dealt = -Infinity, paid = -Infinity, ended = -Infinity, gain = false;
   if (hud) image(coinURL);
+  if (hud && match.deck.cards.includes("kayn")) kaynImages.forEach(image);
 
   function advance(frame: Frame, visualTick: number) {
     const change = previous ? handChange(previous, frame) : "reset";
@@ -77,12 +79,14 @@ export function createCaptureOverlay(
     previous = frame;
   }
 
-  function face(frame: Frame, id: string, cost: number | undefined, x: number, y: number, size: number, angle = 0) {
+  function face(frame: Frame, id: string, cost: number | undefined, x: number, y: number, size: number, angle = 0, slot?: number) {
     const mirror = id === "mirror" && frame.lastCard;
     const card = cards.get(mirror || id);
     if (!card) return;
     const w = 66 + 58 * size, h = 72 + 36 * size, badge = 24 + 8 * size;
-    const portrait = image(cardArt(card, true)), coin = image(coinURL);
+    const form = slot === undefined ? frame.nextForm : frame.handForms?.[slot];
+    const variant = card.id === "kayn" ? kaynFace(form) : undefined;
+    const portrait = image(variant?.image ?? cardArt(card, true)), coin = image(coinURL);
     ctx.save();
     ctx.translate(x, y);
     ctx.rotate(angle);
@@ -104,13 +108,31 @@ export function createCaptureOverlay(
     ctx.strokeRect(0, 0, w, h);
     ctx.fillStyle = "#fff5dc";
     ctx.font = "bold " + (13 + size * 4) + "px sans-serif";
-    ctx.fillText((mirror ? "镜·" : "") + card.name, w / 2, h - 7, w - 6);
+    ctx.fillText((mirror ? "镜·" : "") + (variant ?? card).name, w / 2, h - 7, w - 6);
     if (coin) ctx.drawImage(coin, 1, 1, badge, badge);
     if (size > 0) {
-      const skill = handSkill(match.deck, id, card);
+      const skill = formSkill(handSkill(match.deck, id, card), form);
       const icon = skill?.image && image(skill.image);
       const side = 30 * size;
       if (icon) skillIcon(icon, w - 3 - side / 2, 3 + side / 2, side);
+      const progress = kaynProgress(frame, id);
+      if (progress) {
+        ctx.save();
+        const alpha = ctx.globalAlpha * size;
+        for (const [i, f] of kaynForms.entries()) {
+          const x = i ? w - 16 : 3, top = badge + 2, bottom = h - 27;
+          const step = (bottom - top - 4) / f.limit;
+          ctx.globalAlpha = alpha;
+          ctx.fillStyle = "#07111b";
+          ctx.fillRect(x, top, 13, bottom - top);
+          ctx.fillStyle = f.color;
+          for (let j = 0; j < f.limit; j++) {
+            ctx.globalAlpha = alpha * (j < progress[f.count] ? 1 : .26);
+            ctx.fillRect(x + 3, bottom - 2 - (j + 1) * step, 7, Math.max(1, step - 1.75));
+          }
+        }
+        ctx.restore();
+      }
     }
     ctx.fillStyle = coin ? "#382514" : "#fff5dc";
     ctx.fillText(cost === undefined || cost === 99 ? "?" : String(cost), 1 + badge / 2, badge * .72);
@@ -139,7 +161,7 @@ export function createCaptureOverlay(
     ctx.restore();
     for (const [slot, id] of match.deck.cards.slice(0, activeSlots).entries()) {
       const c = cards.get(frame.activeCards?.[slot] ?? id);
-      const skill = c?.skills.find(s => s.id === match.deck.skills[c.id]);
+      const skill = casterSkill(frame, slot, c?.skills.find(s => s.id === match.deck.skills[c.id]));
       const icon = skill?.image && image(skill.image);
       const x = slot ? 694 : 26;
       if (!icon && !frame.active[slot]?.uses) {
@@ -164,7 +186,16 @@ export function createCaptureOverlay(
       return { id, i, t, x: 88 + distance * (1 - (1 - t) ** 1.4), y: 71 - 6 * t - arc };
     });
     for (const { id, i, t, x, y } of slots.sort((a, b) => b.t - a.t))
-      face(frame, id, frame.costs[i], x, y, t, -.1 * Math.sin(2 * Math.PI * t));
+      face(frame, id, frame.costs[i], x, y, t, -.1 * Math.sin(2 * Math.PI * t), i);
+
+    const notice = kaynNotice(frame, now / tickMs);
+    if (notice) {
+      ctx.fillStyle = "#051621ee";
+      ctx.fillRect(226, -89, 268, 34);
+      ctx.fillStyle = notice.color;
+      ctx.font = "bold 19px sans-serif";
+      ctx.fillText(notice.text, 360, -65);
+    }
 
     const coin = image(coinURL);
     const flip = gain ? progress(now - paid, 370) : 1;

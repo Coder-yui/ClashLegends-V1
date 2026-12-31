@@ -1,4 +1,16 @@
 {
+  "kayn_assassin": {
+    "image": "/play/media/card-art/kayn_assassin-65c0a7a1683a93f3.webp",
+    "kind": "photo",
+    "source": "fbaf758e:web/src/workbench-portraits/kayn_assassin.webp",
+    "sourceSha256": "65c0a7a1683a93f334f57b9cb0853d53e25b1609684da2b6920cc5b1505f7a3b"
+  },
+  "kayn_slayer": {
+    "image": "/play/media/card-art/kayn_slayer-f7dff49f2179195a.webp",
+    "kind": "photo",
+    "source": "fbaf758e:web/src/workbench-portraits/kayn_slayer.webp",
+    "sourceSha256": "f7dff49f2179195a603ba5e7b7461d650320075992491299df87ac007d3ac60f"
+  },
   "nexus": {
     "image": "/play/media/card-art/nexus-afe580ccbbdc87d4.webp",
     "kind": "photo",

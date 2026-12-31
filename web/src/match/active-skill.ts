@@ -1,3 +1,4 @@
+import { casterSkill } from "../cards/kayn.ts";
 import type { Frame } from "../battle/frame";
 import type { Card, Skill } from "../platform/api";
 
@@ -8,6 +9,7 @@ export function activeSkillState(
   ready: boolean, pendingSlot: number | null,
 ) {
   const active = frame.active[slot];
+  skill = casterSkill(frame, slot, skill);
   const button = frame.buttons?.[slot];
   const cost = frame.activeCost?.[slot] ?? skill?.cost ?? card.skillCost ?? 0;
   const energy = frame.skillResource?.[slot];

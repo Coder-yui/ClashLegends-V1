@@ -1,6 +1,7 @@
 import type { CSSProperties } from "react";
 import type { Card } from "../platform/api";
 import { cardArt } from "./card-art";
+import { kaynFace } from "./kayn";
 import metadata from "../preparation-data.json" with { type: "json" };
 
 export const artwork: Record<
@@ -12,17 +13,20 @@ export function BattleCardFace({
   source,
   cost,
   preview,
+  form,
 }: {
   card: Card;
   source?: Card;
   cost?: number;
   preview?: string;
+  form?: string | null;
 }) {
   const portrait = source ?? card;
-  const title = source ? "镜·" + source.name : card.name;
+  const variant = portrait.id === "kayn" ? kaynFace(form) : undefined;
+  const title = (source ? "镜·" : "") + (variant ?? portrait).name;
   return (
     <>
-      <img src={preview || cardArt(portrait, true)} alt="" />
+      <img src={preview || variant?.image || cardArt(portrait, true)} alt="" />
       <span className="card-title">{title}</span>
       {cost !== undefined && (
         <small

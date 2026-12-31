@@ -1,3 +1,4 @@
+import { formSkill, kaynForms, kaynNotice, kaynProgress } from "../cards/kayn";
 import { activeSlots, handSkill } from "../cards/deck";
 import { battleTime, ticksPerSecond } from "../battle/time.ts";
 import { GameIcon } from "../game-icon";
@@ -270,6 +271,7 @@ export function MatchPage({
       </section>
     );
   }
+  const growthNotice = frame && kaynNotice(frame);
   const nextCard = frame && card(frame.next);
   const mirrorSource = frame?.lastCard ? card(frame.lastCard) : undefined;
   const placement = frame && selected !== undefined && deploymentCard(frame, selected);
@@ -397,6 +399,7 @@ export function MatchPage({
                   <BattleCardFace
                     card={nextCard}
                     source={nextCard.id === "mirror" ? mirrorSource : undefined}
+                    form={frame.nextForm}
                     cost={frame.nextCost}
                   />
                 </div>
@@ -405,7 +408,9 @@ export function MatchPage({
             <div className="battle-hand">
               {frame.hand.map((id, i) => {
                 const c = card(id)!;
-                const skill = handSkill(match.deck, id, id === "mirror" ? mirrorSource : c);
+                const form = frame.handForms?.[i];
+                const skill = formSkill(handSkill(match.deck, id, id === "mirror" ? mirrorSource : c), form);
+                const progress = kaynProgress(frame, id);
                 const cost = playCost(frame, i, selected === i ? armedSkill : undefined);
                 return (
                   <button
@@ -422,8 +427,20 @@ export function MatchPage({
                       <BattleCardFace
                         card={c}
                         source={id === "mirror" ? mirrorSource : undefined}
+                        form={form}
                         cost={cost}
                       />
+                      {progress && (
+                        <span className="kayn-progress" role="img"
+                          aria-label={kaynForms.map(f => f.label + " " + progress[f.count] + "/" + f.limit).join("，")}>
+                          {kaynForms.map(f => (
+                            <span key={f.id} style={{ color: f.color }}>
+                              {Array.from({ length: f.limit }, (_, index) =>
+                                <i key={index} data-lit={index < progress[f.count] || undefined} />)}
+                            </span>
+                          ))}
+                        </span>
+                      )}
                       <kbd>{keyLabel(bindings[actions[i][0]])}</kbd>
                       {skill?.image && (
                         <img className="hand-skill" src={skill.image} alt={skill.name} />
@@ -477,6 +494,9 @@ export function MatchPage({
               })}
             </div>
           </>
+        )}
+        {growthNotice && (
+          <p className="kayn-notice" role="status" style={{ color: growthNotice.color }}>{growthNotice.text}</p>
         )}
         <p className="battle-hint" role="status">
           {message && <span key={message}>{message}</span>}
