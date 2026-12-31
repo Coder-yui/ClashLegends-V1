@@ -45,7 +45,7 @@
     {"system": "jax/idle_weapon_vfx", "bone": "Weapon_Head_Stretch2"}
   ],
   "kassadin": [
-    {"system": "kassadin/idle_lines", "bone": "Root"}
+    {"system": "kassadin/idle_lines"}
   ],
   "lulu": [
     {"system": "lulu/idle", "bone": "BUFFBONE_CSTM_WEAPON_1"}

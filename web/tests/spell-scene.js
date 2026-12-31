@@ -1247,14 +1247,19 @@ window.runSpell = async (file, record, bench) => {
             }
           }
         }
-        if (startSpray && f.tick === spell.impact + 1) {
+        if (startSpray && age >= 0.05 && age <= 0.15) {
           const slot = actor.track.layers.findIndex(l => l.name === "Flash");
           const mesh = actor.batches.get(slot).mesh;
           const p = mesh.geometry.getAttribute("p0");
           const flash = mesh.localToWorld(mesh.position.clone().set(p.getY(0), p.getZ(0), p.getW(0)));
+          // Flash is born at 2/60 s. Its weight falls linearly from 1 to 0
+          // over 12 steps. The parent travels through 6/60 s, so the lost
+          // shares are 1/12, 2/12, 3/12 and 4/12 of one step of travel.
+          const steps = Math.min(6, Math.round(age * 60)) - 2;
+          const drift = spell.speed / 60 * steps * (steps + 1) / 24;
           if (Math.abs(flash.y - 70 * t.scale) > 0.001 ||
-              Math.abs(flash.z - (z - sign * heading * 50 * t.scale)) > 0.001)
-            throw Error("Tidal splash lost its parent emitter transform");
+              Math.abs(flash.z - (z - sign * heading * (50 * t.scale + drift))) > 0.001)
+            throw Error("Tidal splash lost its parent transform or binding at " + f.tick);
           for (const material of actor.track.materials) {
             if (!material.depthTest || material.depthWrite || material.polygonOffset ||
                 material.uniforms.pushPull.value !== 0 || material.defines.SOFT_DEPTH)

@@ -94,7 +94,7 @@ export function applyCue(scene: EffectScene, event: BattleEvent, input: EffectFr
         x: d.position.x - haymakerNearEdge * haymakerScale * d.direction.x,
         y: d.position.y - haymakerNearEdge * haymakerScale * d.direction.y,
       };
-      scene.place(
+      const impact = scene.place(
         "punch/" + event.seq,
         d.enhanced ? "sett/max" : "sett/min",
         event.tick,
@@ -103,6 +103,9 @@ export function applyCue(scene: EffectScene, event: BattleEvent, input: EffectFr
         d.direction,
         frame,
       );
+      // Avatar is a skinned layer. The cone itself stays on the ground
+      // at the original impact, including after stasis or death.
+      if (impact) impact.skinOwner = d.caster;
     }
   } else if (kind === "spellContact") {
     const d = data as { key: string; position: Point; target: number; radius?: number; targetAir?: boolean; direction?: Point };
@@ -267,7 +270,9 @@ export function applyCue(scene: EffectScene, event: BattleEvent, input: EffectFr
         if (d.source.kind === "event_horizon") scale = (cast?.skillRadius ?? horizon.active_skills[0].radius) / nativeAreaRadius.darkMatter;
         if (d.source.kind === "zap") scale = (cast?.radius ?? zap.radius) / nativeAreaRadius.zap;
         const recipient = affected === undefined ? undefined : actor(affected);
-        const targetBurst = id === "jax/tar";
+        const burstHeight = id === "jax/tar" && affected !== undefined
+          ? (recipient ? pointAt(recipient, "center", scene.delta).y :
+            input.modelPoint?.(affected, "center", scene.delta)?.y ?? restHeight) : undefined;
         const thrust = d.source.kind === "pantheon"
           ? d.direction ?? recordedTapDirection(frame, d.source.owner, event.tick)
           : undefined;
@@ -279,7 +284,7 @@ export function applyCue(scene: EffectScene, event: BattleEvent, input: EffectFr
           d.position,
           thrust ? aimNegativeZ(thrust) : scene.facing(team),
           frame,
-          targetBurst && recipient ? pointAt(recipient, "center", scene.delta).y : eventHeight(id, d.targetAir ?? recipient?.air),
+          burstHeight ?? eventHeight(id, d.targetAir ?? recipient?.air),
         );
         if (effect) {
           if (id === "anivia/rebirth") effect.sizeOwner = d.source.owner;

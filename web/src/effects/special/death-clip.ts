@@ -12,12 +12,16 @@ import { entrancePath } from "./entrance-path";
 // Shared by battle and the mounted viewer. Death has no live Unit. Keep just
 // the initial placement and joint curves so detached smoke can finish.
 export function deathTracks(asset: string, clip: AnimationClip, root: Object3D,
-  socket: (name: string) => Object3D | undefined) {
+  socket: (name: string) => Object3D | undefined, ticks: number, clipEnd?: number) {
   const rule = animationClipEffects(asset, clip.name);
   if (!rule) return;
+  const duration = Math.min(clip.duration, clipEnd ?? Infinity);
+  const rate = asset === "tombstone" ? 1 : duration / secondsAt(ticks);
   root.updateWorldMatrix(true, false);
   const origin = root.matrixWorld.clone();
-  return rule.events.flatMap((mark, index) => {
+  const tracks = rule.events.flatMap((mark, index) => {
+    const first = (mark.frame ?? 0) / rule.fps;
+    if (first >= duration) return [];
     const node = mark.bone ? socket(mark.bone) : root;
     if (!node) return [];
     const curve = entrancePath(clip, root, node, (_, matrix) => {
@@ -26,24 +30,30 @@ export function deathTracks(asset: string, clip: AnimationClip, root: Object3D,
       // model's negative correction belongs to the skinned body and sockets.
       if (!mark.bone && mark.system === "aurelionsol/death") matrix.elements[13] = 0;
     });
-    const first = (mark.frame ?? 0) / rule.fps;
+    // Markers and sockets use clip seconds. Only an explicit scaleTime
+    // also speeds up particle simulation when the death clip is shortened.
+    const clipPerParticle = mark.scaleTime ? 1 : rate;
     const last = mark.endFrame !== undefined ? mark.endFrame / rule.fps :
-      mark.finish ? first + systems[mark.system].duration : clip.duration;
+      mark.finish ? first + systems[mark.system].duration * clipPerParticle : duration;
     const flight: FlightPath = {
-      seconds: Math.max(0, Math.min(clip.duration, last) - first),
-      pose(age, position, orientation) { curve.pose(age + first, position, orientation); },
+      seconds: Math.max(0, Math.min(duration, last) - first) / clipPerParticle,
+      pose(age, position, orientation) {
+        curve.pose(Math.min(duration, age * clipPerParticle + first), position, orientation);
+      },
     };
-    return [{ index, mark, first, last, flight }];
+    return [{ index, mark, first, last, flight, clipPerParticle }];
   });
+  return { tracks, rate };
 }
 
 export function deathBinding(unit: Unit, asset: string, start: number, ticks: number,
-  clip: AnimationClip, root: Object3D, body: EffectBody, socket: (name: string) => Object3D | undefined) {
-  const tracks = deathTracks(asset, clip, root, socket);
-  if (!tracks) return;
-  const secondsPerTick = asset === "tombstone" ? 1 / ticksPerSecond : clip.duration / ticks;
+  clip: AnimationClip, root: Object3D, body: EffectBody, socket: (name: string) => Object3D | undefined,
+  clipEnd?: number) {
+  const binding = deathTracks(asset, clip, root, socket, ticks, clipEnd);
+  if (!binding) return;
+  const secondsPerTick = binding.rate / ticksPerSecond;
   let until = start + ticks;
-  const events = tracks.map(track => {
+  const events = binding.tracks.map(track => {
     until = Math.max(until, start + track.last / secondsPerTick);
     const key = "death/" + unit.id + "/" + track.mark.system + "/" + track.index;
     return { ...track, key };
@@ -67,12 +77,12 @@ export function drawDeaths(scene: EffectScene, input: EffectFrame) {
         ground.sampleAge = wallGround.exit + time;
       }
     }
-    for (const { key, mark, first, last, flight } of events) {
+    for (const { key, mark, first, last, flight, clipPerParticle } of events) {
       if (time < first || time >= last) continue;
       const entry = scene.place(key, mark.system, start, worldPerParticleUnit,
         unit, unit.facing, input.frame, 0, true, true);
       if (!entry) continue;
-      entry.sampleAge = time - first;
+      entry.sampleAge = (time - first) / clipPerParticle;
       entry.sizeBody = body;
       entry.owner = unit.id;
       if (unit.kind === "tombstone") {

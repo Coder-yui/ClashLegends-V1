@@ -63,6 +63,13 @@ async function probe(
             const layer = missile.layers[i];
             if (!layer.trail || !batch.mesh.visible) continue;
             const geo = batch.mesh.geometry, knots = geo.drawRange.count / 6 + 1;
+            // Depth sorting must use the current strip, including after
+            // its storage has grown and the leading knots have expired.
+            const bounds = new T.Box3();
+            for (let j = 0; j < geo.drawRange.count; j++)
+              bounds.expandByPoint(new T.Vector3().fromBufferAttribute(geo.attributes.position, geo.index.getX(j)));
+            if (!geo.boundingSphere || !bounds.getCenter(new T.Vector3()).equals(geo.boundingSphere.center))
+              throw Error(system + "/" + layer.name + " stale sorting centre at " + age);
             const run = shot.live;
             const births = new Map();
             for (let j = run.offsets[i]; j < run.offsets[i + 1]; j++)

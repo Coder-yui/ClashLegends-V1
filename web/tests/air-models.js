@@ -35,7 +35,8 @@ export async function airModels(renderer, library, ParticleActor, backdrop) {
         if ((o.material.userData.nativeSubmesh ?? o.material.name).startsWith("wings_")) wings.push(o);
       });
       const death = asset.animations.find(a => a.name === "Death");
-      const tracks = deathTracks(kind, death, model, name => actor.socket(name));
+      const { tracks } = deathTracks(kind, death, model, name => actor.socket(name),
+        profile.death.ticks, profile.death.clipEnd);
       if (kind === "aurelionsol" || kind === "corki") {
         const stars = tracks.filter(t => t.mark.system === "aurelionsol/death_star");
         if (kind === "aurelionsol") {
@@ -48,7 +49,7 @@ export async function airModels(renderer, library, ParticleActor, backdrop) {
         for (const t of kind === "corki" ? tracks : stars) {
           for (const fraction of [.8, .2, 0]) {
             const age = t.flight.seconds * fraction;
-            actor.mixer.setTime(t.first + age);
+            actor.mixer.setTime(t.first + age * t.clipPerParticle);
             const sampled = new Vector3(), q = new Quaternion();
             t.flight.pose(age, sampled, q);
             const bone = actor.socket(t.mark.bone);

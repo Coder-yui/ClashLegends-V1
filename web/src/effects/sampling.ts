@@ -1,17 +1,18 @@
 import { effectTuning, usesNativeBoundSize, attachmentHeight, particleDimensions } from "./size/dimensions";
-import { effectPhase, emissionTail } from "./size/calibration";
-import { jinxMinigun, jinxRocket, jinxPassive } from "./bindings/jinx-effects";
-import { contactAnchor, controlEffects } from "./bindings/units";
+import { chargedWeapon, effectPhase, emissionTail } from "./size/calibration";
+import { jinxRocket, jinxPassive } from "./bindings/jinx-effects";
+import { contactAnchor, controlEffects, missileWarmup } from "./bindings/units";
+import { hatchSeconds, socketHistorySystems } from "./bindings/animation-effects";
 import { voidlingBirth } from "./bindings/voidling";
 import { beamWarmup } from "./special/apex-artillery";
 import { ParticleActor, systems } from "./particles/index";
 import { ticksPerSecond } from "../battle/time";
 import { slowLifetime } from "../battle/status-effects";
-import type { EffectFrame } from "./frame";
+import { restoreImpact } from "./event-anchors";
+import { socketPath, type EffectFrame } from "./frame";
 import { EffectScene, jinxExplosion, up } from "./scene";
 
 const empty = new Set<string>();
-
 export function sampleInstances(scene: EffectScene, input: EffectFrame) {
   const { frame, tick, units, unitBodies, resized, anchor, skin, socket, model, pointAt, controlsOnly } = input;
   const inStasis = (id?: number) => id !== undefined && !!units.get(id)?.controls.includes("Stasis");
@@ -20,6 +21,31 @@ export function sampleInstances(scene: EffectScene, input: EffectFrame) {
       duration = info.duration;
     const rate = item.sampleRate ?? 1;
     let age = Math.max(0, (tick - item.start) * rate / ticksPerSecond);
+    let finalSocket = false;
+    // Interpolate a moving root while it emits. Once the action ends,
+    // its tail belongs at the last confirmed position, regardless of FPS.
+    const streaks = item.name === jinxPassive.streaks;
+    if (item.seen && item.owner !== undefined &&
+        (streaks || (item.animation?.finish && !item.animation.bone && !item.birthPose))) {
+      const source = units.get(item.owner);
+      // A dying or blinking unit stays at the confirmed position until
+      // the next step. The clock can then omit the interpolation origin.
+      const step = tick > frame.tick && (source?.stepOrigin ?? source);
+      if (step) {
+        const sign = scene.seat ? -1 : 1;
+        const root = item.lastStep ??= { age: 0, position: item.position.clone(), orientation: item.rotation.clone() };
+        root.age = (frame.tick - item.start) / ticksPerSecond;
+        root.position.set(sign * (step.x - frame.map.width / 2), item.position.y, sign * (step.y - frame.map.height / 2));
+        root.orientation.setFromAxisAngle(up, Math.atan2(step.facing.x * sign, step.facing.y * sign));
+        if (streaks && !item.trailStart?.length) item.trailStart = [
+          { age: root.age, position: root.position.clone(), orientation: root.orientation.clone() },
+        ];
+      } else item.lastStep = undefined;
+    } else if (!item.seen && item.lastStep) {
+      item.position.copy(item.lastStep.position);
+      item.rotation.copy(item.lastStep.orientation);
+      item.lastStep = undefined;
+    }
     if (item.animation && item.sampleAge !== undefined) {
       // A parallel cue can temporarily replace the recovery pose. Preserve
       // the original swing stamp so returning to it cannot replay a swipe.
@@ -32,12 +58,25 @@ export function sampleInstances(scene: EffectScene, input: EffectFrame) {
         continue;
       }
       if (!item.seen && item.animation.finish) {
+        // The last displayed sample can be anywhere in the previous
+        // step. Stop at the pose change, even on a seek or a slow display.
+        const boundary = Math.min(Math.floor(item.animation.lastTick) + 1, item.animation.endTick ?? Infinity);
+        const endAge = item.animation.endAge ?? (boundary - item.start) * rate / ticksPerSecond;
         // Even a future cutoff hides bound quads. Let complete one-shots
         // expire by age without sending a stop to the particle renderer.
         if (item.animation.finish === "natural") item.persistent = false;
-        else item.cutoff ??= item.sampleAge;
-        item.sampleAge += Math.max(0, tick - item.animation.lastTick) * rate / ticksPerSecond;
-        item.animation.lastTick = tick;
+        else if (item.name === "voidmite/hatch" && item.owner !== undefined) {
+          // The last birth is between two movement steps. Use the HEAD
+          // immediately after it, even if the seek lands deep in the fade.
+          item.cutoff ??= Math.min(endAge, hatchSeconds);
+          const next = input.idleTrails?.get(item.owner)?.get("HEAD")?.find(p => p.age >= endAge);
+          if (next && (!item.actor || tick < boundary + 1))
+            item.trailStart = [...(item.trailStart ?? []), next];
+          // At the boundary itself the right endpoint is on the model.
+          // It enters history only when the clock passes that whole step.
+          finalSocket = !next && tick <= boundary && endAge >= hatchSeconds && units.has(item.owner);
+        } else item.cutoff ??= endAge;
+        item.sampleAge = endAge + (tick - boundary) * rate / ticksPerSecond;
         // The next motion can begin while particles bound to the previous
         // motion are still alive. Keep their emitter on the posed socket.
         if (item.animation.bone && item.owner !== undefined) {
@@ -50,15 +89,22 @@ export function sampleInstances(scene: EffectScene, input: EffectFrame) {
     }
     if (!item.seen && item.name === jinxPassive.streaks && item.cutoff === undefined) {
       const unit = item.owner === undefined ? undefined : units.get(item.owner);
-      if (unit) item.cutoff = Math.max(0, ((unit.visual?.controlStarts?.Stasis ?? tick) - item.start) / ticksPerSecond);
+      if (unit) item.cutoff = Math.max(0, ((unit.visual?.controlStarts?.Stasis ?? frame.tick) - item.start) / ticksPerSecond);
     }
     if (
       !item.seen &&
       item.persistent &&
       item.shot &&
       item.cutoff === undefined
-    )
-      item.cutoff = age;
+    ) {
+      item.cutoff = Math.max(0, (frame.tick - item.start) / ticksPerSecond);
+      if (item.flight && item.name.startsWith("ziggs/")) {
+        // Live deltas omit the baseline tail. A skipped last stride must
+        // end on the same landing step and position as a direct seek.
+        item.cutoff = Math.min(item.cutoff, item.flight.seconds);
+        item.flight.pose(item.cutoff, item.position, item.rotation);
+      }
+    }
     if (
       item.name === "void_gate/spawn" &&
       item.owner !== undefined &&
@@ -79,13 +125,15 @@ export function sampleInstances(scene: EffectScene, input: EffectFrame) {
       !(item.name === jinxPassive.streaks && item.cutoff !== undefined);
     const groundOnly = masked && item.hitReceiver !== undefined && contactAnchor(item.name) === "world";
     // Never draw a wake across the hidden interval on leaving stasis.
-    const resetTrail = masked && (item.name.startsWith("nocturne/idle_trail") || item.name === "aurelionsol/stars");
+    const resetTrail = masked && (socketHistorySystems.has(item.name) || item.name.startsWith("nocturne/idle_trail") || item.name === "aurelionsol/stars");
     const expired =
       item.name === "soul_tentacle/base_active" ? !item.seen :
-      item.walk ? item.cutoff !== undefined && age >= item.cutoff + slowLifetime :
+      item.walk ? item.cutoff !== undefined && age + 1e-9 >= item.cutoff + slowLifetime :
       item.cutoff !== undefined
-        ? age >= (item.animation ? duration : Math.min(
-            item.name === jinxPassive.streaks ? Infinity : duration,
+        // Six steps is 0.3 s, but 0.1 s of flight + 0.2 s of tail rounds
+        // upward. Retire on the same step as the authoritative path.
+        ? age + 1e-9 >= (item.animation ? duration : Math.min(
+            item.name === jinxPassive.streaks || chargedWeapon(item.name) ? Infinity : duration,
             item.cutoff + emissionTail(item.name),
           ))
         : item.persistent
@@ -118,7 +166,7 @@ export function sampleInstances(scene: EffectScene, input: EffectFrame) {
     if (item.sizeOwner !== undefined && (!item.sizeBody || (item.liveSize && item.seen && resized.has(item.sizeOwner))) &&
         (policy === "body" || policy === "rig" || policy === "baseRig" ||
          policy === "sourceLayers" || policy === "rigLayers" || policy === "targetLayers" || policy === "bodyShield" || usesNativeBoundSize(item.name) || item.name === "baron/body")) {
-      const current = unitBodies.get(item.sizeOwner);
+      const current = unitBodies.get(item.sizeOwner) ?? input.receiverBody?.(item.sizeOwner);
       if (current && current !== item.sizeBody) {
         item.sizeBody = current;
         item.dimensions = undefined;
@@ -152,7 +200,7 @@ export function sampleInstances(scene: EffectScene, input: EffectFrame) {
         item.actor.hitOcclusion = scene.library.hitOcclusion;
       }
       item.actor.layerOffsets = item.layerOffsets;
-      if (item.flight) item.actor.setFlightPath(item.flight);
+      if (item.flight) item.actor.setFlightPath(item.flight, missileWarmup(item.name, track.liveHz, !!item.shot));
       scene.root.add(item.actor.root);
     }
     if (tick < item.start) {
@@ -166,9 +214,20 @@ export function sampleInstances(scene: EffectScene, input: EffectFrame) {
     if (item.followAnchor) {
       const target = units.get(item.followAnchor.id);
       if (target) pointAt(target, item.followAnchor.slot, item.position);
+      if (item.followAnchor.slot === "head") {
+        const id = item.followAnchor.id;
+        if (!target) input.modelPoint?.(id, "head", item.position);
+        const body = target ?? frame.presentation.motion?.[id]?.death?.[1];
+        if (body) item.trailStart = socketPath(input.idleTrails?.get(id)?.get("@head"), body, item.start, item.rotation);
+      }
     }
-    if (item.followSocket)
-      socket?.(item.followSocket.id, item.followSocket.name)?.getWorldPosition(item.position);
+    if (item.contact) restoreImpact(scene, item, input);
+    if (item.followSocket) {
+      const { id, name } = item.followSocket;
+      socket?.(id, name)?.getWorldPosition(item.position);
+      const owner = units.get(id) ?? frame.presentation.motion?.[id]?.death?.[1];
+      if (owner) item.trailStart = socketPath(input.idleTrails?.get(id)?.get(name), owner, item.start, item.rotation);
+    }
     if (item.owner !== undefined && (item.name === voidlingBirth.surface || item.name.startsWith("void_gate/"))) {
       // Keep the instance origin in sync with the already posed skin on a
       // running frame and a seek. The static flash owns a different instance.
@@ -183,18 +242,22 @@ export function sampleInstances(scene: EffectScene, input: EffectFrame) {
     a.onlyLayers = item.onlyLayers;
     a.enemyTint = !!item.enemyTint;
     // A ground contact can also have a skin flash (Gnar's slam).
-    a.sources = groundOnly ? undefined :
-      item.ghostSkin ??
-      (item.owner === undefined ? undefined : skin(item.owner));
+    const skinOwner = item.skinOwner ?? item.owner;
+    const hideSkin = groundOnly || (item.skinOwner !== undefined &&
+      (!units.has(item.skinOwner) || inStasis(item.skinOwner)));
+    a.sources = hideSkin ? undefined :
+      item.ghostSkin ?? (skinOwner === undefined ? undefined : skin(skinOwner));
     a.cableStart = item.cableStart;
     a.cableEnd = item.cableEnd;
-    a.beamLength = item.beamWorldLength === undefined ? 3410 : item.beamWorldLength / dimensions.scale;
+    if (item.beamWorldLength !== undefined) a.beamLength = item.beamWorldLength / dimensions.scale;
     if (item.beamFrom !== undefined && item.beamTo !== undefined) {
       const from = anchor(item.beamFrom, true),
         target = units.get(item.beamTo);
       if (from) item.position.copy(from);
-      if (target) {
-        pointAt(target, "center", scene.delta).sub(item.position);
+      const end = target ? pointAt(target, "center", scene.delta)
+        : input.modelPoint?.(item.beamTo, "center", scene.delta);
+      if (end) {
+        end.sub(item.position);
         a.beamLength = scene.delta.length() / dimensions.scale;
         if (scene.delta.lengthSq())
           item.rotation.setFromRotationMatrix(
@@ -211,6 +274,11 @@ export function sampleInstances(scene: EffectScene, input: EffectFrame) {
       .multiply(a.root.scale).applyQuaternion(a.root.quaternion));
     a.boundHeight = dimensions.boundHeight;
     a.lingerAtRest = !!item.lingerAtRest;
+    a.projectile = !!item.shot;
+    // A complete one-shot can still give birth after its clip ends. Keep
+    // the last emitting socket, e.g. Daisy's landing dirt after a freeze.
+    a.socketStopped = !item.seen && !finalSocket && !!item.animation?.finish &&
+      !!item.animation.bone && socketHistorySystems.has(item.name);
     a.innerFraction = item.innerFraction;
     a.fieldRadius = item.fieldRadius;
     if (item.name === "soul_tentacle/avatar" && item.owner !== undefined)
@@ -225,13 +293,25 @@ export function sampleInstances(scene: EffectScene, input: EffectFrame) {
     if (item.walk) a.setWalkPath(item.walk, phase, scene.seat);
     const cycleOffset = item.walk || item.name === jinxPassive.streaks ? activeAge - phase : 0;
     a.emissionFrom = (item.emissionFrom ?? -Infinity) - cycleOffset;
-    // These Skin0 missiles need time to emit. Show the first emitted
-    // particles at release, even if a close-range shot lands one tick later.
-    const showAtLaunch = item.shot && (item.name === "sun_disc/bolt" || item.name === jinxRocket.flight || item.name === jinxMinigun.flight || item.name === "jayce/bullet");
     const warmup = item.name === "heimerdinger/charged" ? beamWarmup :
-      item.name === "jack_in_the_box/missile" ? 1 / 60 : showAtLaunch ? 1 / 30 : 0;
+      missileWarmup(item.name, a.track.liveHz, !!item.shot);
     if (item.trailStart?.length) {
-      a.seedTrail(item.trailStart, warmup);
+      let samples = item.trailStart;
+      if (item.persistent && item.sampleAge === undefined && phase < activeAge) {
+        // Live emitters drop the old ribbon when their loop clock wraps.
+        // Rebase only the most recent monotonic span to the same clock.
+        const span = [];
+        let next = phase;
+        for (let i = samples.length - 1; i >= 0; i--) {
+          const p = samples[i];
+          const time = effectPhase(item.name, p.age, duration);
+          if (time > next) break;
+          span.push({ ...p, age: time });
+          next = time;
+        }
+        samples = span.reverse();
+      }
+      if (samples.length) a.seedTrail(samples, warmup);
       item.trailStart = undefined;
     }
     a.sample(
@@ -241,7 +321,9 @@ export function sampleInstances(scene: EffectScene, input: EffectFrame) {
       item.moving,
       item.cutoff === undefined ? undefined : item.cutoff - cycleOffset + warmup,
       false,
-      tick > frame.tick && (item.name === "fiddlesticks/hand_sparks" || item.name === "fiddlesticks/drain_target"),
+      tick > frame.tick && ((item.seen && (streaks || item.shot)) || socketHistorySystems.has(item.name) ||
+        !!item.contact || !!item.followSocket || item.followAnchor?.slot === "head" ||
+        item.name === "fiddlesticks/hand_sparks" || item.name === "fiddlesticks/drain_target"),
     );
     if (item.name === "pillar_of_ice/pillar" && item.owner !== undefined && a.drawsLayer("ice_pillar")) {
       const fallback = model?.(item.owner)?.getObjectByName("IcePillar");

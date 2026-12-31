@@ -8,10 +8,13 @@ import { walking } from "../motion/locomotion";
 import { idlePlacements, placementLift } from "../motion/deployment";
 import { visibleSkill } from "../bindings/loadout";
 import type { EffectModels, TrailPose } from "../effects/frame";
-import { animationClipEffects, clipEmissions, type ClipEmission } from "../effects/bindings/animation-effects";
+import { animationClipEffects } from "../effects/bindings/animation-effects";
 import { deathBinding, type DeathBinding } from "../effects/special/death-clip";
-import { skinIdleEffects } from "../effects/bindings/units";
+import { rocketFist } from "./clip-parts";
+import { EffectHistory, socketTailSeconds } from "./effect-history";
+import { RewindHistory } from "../effects/special/rewind-history";
 import { bodyGrowth, effectBody, type EffectBody } from "../effects/size/dimensions";
+import { shieldFits } from "./model-body";
 import { Color, Material, Group, Mesh, OrthographicCamera, Quaternion, Scene, Vector3, WebGLRenderer } from "three";
 import { jinxWeapon, jinxShotForm } from "../effects/bindings/jinx-effects";
 import { BattleEffects, type Launch } from "../effects/index";
@@ -30,17 +33,19 @@ import { BattleTerrain } from "../terrain/terrain";
 import { GroundMarks } from "./unit-ground-marks";
 import { type ControlPoints } from "./health-bars";
 import { type Frame, type Unit } from "../battle/frame";
-import type { Point } from "../battle/presentation";
+import { headHits, samplesSocketPath, type Point } from "../battle/presentation";
 import { castPack, modelBinding, followupProfile, clipTime, motionFor, profileFor, type ModelProfile } from "../motion/index";
 import { enableStructureShadows } from "./surfaces.ts";
 import { type ModelAsset, ModelResources } from "./assets.ts";
-import { ActorModel, hitRoll } from "./actor.ts";
+import { ActorModel, hitRoll, referenceAnchorHeight } from "./actor.ts";
 import { blastHeight, withBeamTails } from "../effects/special/apex-artillery";
 import { entrancePath } from "../effects/special/entrance-path";
+import { specialAttackSocket } from "./rig-corrections.ts";
 import { discReleaseSocket } from "./player.ts";
 
 const animatedMuzzles = new Set([
   "gnar", "siege_minion", "ranged_minion", "sun_disc", "apex_turret", "evolution_turret", "jack_in_the_box",
+  "ashe", "ivern", "jinx", "missfortune", "samira", "sivir", "teemo", "tristana", "twisted_fate", "twitch",
   "thorn_spitter", "anivia", "corki", "kayle_ranged", "lulu", "malzahar", "pix", "pix_single", "sona",
 ]);
 
@@ -330,14 +335,18 @@ export class BattleModels {
     }));
   }
 
+  soundPose(id: number) {
+    const actor = this.actors.get(id);
+    return actor?.root.visible ? actor.playing() : undefined;
+  }
+
   playing(id: number | undefined) {
     return id === undefined ? undefined : this.actors.get(id)?.playing();
   }
 
   private pendingMotion: MotionHistory = {};
   private readonly scrapeTrails = new Map<number, TrailPose[]>();
-  private readonly idleTrails = new Map<number, Map<string, TrailPose[]>>();
-  private readonly clipHistory = new Map<number, Map<string, ClipEmission>>();
+  private readonly effectHistory = new EffectHistory();
   private readonly deaths = new Map<number, DeathBinding>();
   private readonly drainChests = new Map<number, Map<number, Vector3>>();
   private readonly awakenOrigins = new Map<number, Vector3>();
@@ -345,14 +354,14 @@ export class BattleModels {
   // Restored poses seed one render. Death effects keep their own lifetime.
   private clearPoseSamples() {
     this.scrapeTrails.clear();
-    this.idleTrails.clear();
-    this.clipHistory.clear();
+    this.effectHistory.clear();
     this.drainChests.clear();
     this.awakenOrigins.clear();
   }
 
   reset(cursor = 0, motion?: MotionHistory) {
     this.pendingMotion = { ...motion };
+    this.effectHistory.windups.clear();
     this.deaths.clear();
     this.clearPoseSamples();
     this.trimGhosts(0);
@@ -416,7 +425,9 @@ export class BattleModels {
       // until the jump ends, even after the short ordinary death clip.
       const jumping = death && frame.effectPaths?.some(p => p.kind === "sacrifice" && p.owner === id);
       const pastBody = profile && death && !jumping && !profile.followup && tick >= death[0] + profile.death.ticks;
-      if (!profile || (pastBody && !animationClipEffects(profile.asset, profile.death.clip)?.events.some(e => e.finish))) {
+      const tail = profile && socketTailSeconds(profile.asset, profile.death.clip);
+      const lingering = pastBody && death && tail && tick < death[0] + tail * ticksPerSecond;
+      if (!profile || (pastBody && !lingering && !animationClipEffects(profile.asset, profile.death.clip)?.events.some(e => e.finish))) {
         delete this.pendingMotion[id];
         continue;
       }
@@ -430,7 +441,7 @@ export class BattleModels {
       const actor = this.actorFor(id, profile, skill);
       if (!actor) continue;
       delete this.pendingMotion[id];
-      if (pastBody && death) {
+      if (pastBody && death && !lingering) {
         this.place(actor, unit, frame, death[0]);
         this.bindDeath(actor, unit, death[0]);
         actor.dispose();
@@ -438,64 +449,105 @@ export class BattleModels {
         continue;
       }
       if (live && track.hit !== undefined) actor.hit(track.hit, track.hit);
+      const holdRoot = unit.kind !== "garen" && unit.kind !== "blitzcrank";
+      let rootIndex = 0;
       restoreMotion(track, unit, death?.[0] ?? frame.tick, profile, actor.sequence,
         (input, motion, at, frozen, heldUntil) => {
           actor.lastUnit = input;
-          actor.sample(motion, at, frozen);
+          // Root orientation events start from the historical direction,
+          // even if the first visible frame already faces the new target.
+          const roots = track.idleTrail;
+          if (holdRoot && roots)
+            while (rootIndex + 1 < roots.length && roots[rootIndex + 1][0] <= at) rootIndex++;
+          const held = holdRoot && roots?.length && roots[rootIndex][0] <= at ? roots[rootIndex] : undefined;
+          const turn = track.turn?.[0] === at ? track.turn[1] : undefined;
+          actor.sample(motion, at, frozen, turn ?? held?.[2]);
           // Reuse the restored mixer, including the first blended stride.
           // The live body is placed again before anything is drawn.
-          if (!live) return;
-          const type = track.awaken?.[0] === at ? "awaken" : track.drainSource ? "drain" :
-            track.idleTrail ? "idle" : "scrape";
-          const sample = type === "awaken" ? track.awaken : type === "drain" ?
-            track.drainSource?.find(([t]) => t === at) : type === "idle" ?
-              track.idleTrail?.find(([t]) => t === at || (heldUntil !== undefined && t >= at && t < heldUntil)) :
-              motion.key === "run" && track.scrape?.find(([t]) => t === at);
-          if (!sample) return;
+          if (!live && !track.idleTrail) return;
+          // A drain, hand trail and incoming impact can share the same
+          // body. A targeted hit must not suppress the caster's own effects.
+          const awaken = track.awaken?.[0] === at ? track.awaken : undefined;
+          const drain = track.drainSource?.find(([t]) => t === at);
+          const scrape = motion.key === "run" ? track.scrape?.find(([t]) => t === at) : undefined;
+          // Walk the public changes once. A stationary unit still moves
+          // its weapon, so evaluate the pose for each intervening step.
+          const idle = held ?? roots?.find(([t]) => t === at || (heldUntil !== undefined && t >= at && t < heldUntil));
+          const sample = awaken ?? drain ?? scrape ?? idle;
+          if (!sample && frozen && input.kind === "blitzcrank" && heldUntil !== undefined &&
+              frame.effectPaths?.some(p => p.kind === "hook" && p.owner === id && frame.tick < p.end)) {
+            // The fist keeps travelling even when the arm is held in stasis.
+            this.place(actor, input, frame, at);
+            actor.applyHitRoll(at, undefined);
+            this.effectHistory.capture(actor, input, at, heldUntil);
+          }
+          if (!sample) {
+            // Stasis clears the world path, but not the age of a loop event.
+            // Use the restored stride without recording a hidden trail.
+            if (live && track.idleTrail?.length && at < track.idleTrail[0][0])
+              this.effectHistory.observe(input, actor.playing(), at, undefined, true);
+            return;
+          }
           const [, position, facing, radius, hit] = sample;
           this.place(actor, { ...input, ...position, facing, radius }, frame, at);
-          actor.applyHitRoll(at, frozen ? undefined : input, hit ?? -Infinity);
-          if (type !== "idle") return this.captureBirth(actor, id, at, motion.start, type);
-          let trails = this.idleTrails.get(id);
-          if (!trails) this.idleTrails.set(id, trails = new Map());
-          const sockets = input.kind === "aurelionsol"
-            ? [{ bone: "Star1" }, { bone: "Star2" }] : skinIdleEffects(input.kind);
-          for (const { bone } of sockets ?? []) {
-            const node = actor.socket(bone);
-            if (!node) continue;
-            let trail = trails.get(bone);
-            if (!trail) trails.set(bone, trail = []);
-            const point = node.getWorldPosition(new Vector3());
-            const orientation = node.getWorldQuaternion(new Quaternion());
-            for (let t = sample[0]; t < (heldUntil ?? at + 1); t++) {
-              const age = (t - (unit.deployStart ?? 0)) / ticksPerSecond;
-              if (trail.at(-1)?.age === age) trail.pop();
-              trail.push({ age, position: point, orientation });
+          // Until Dread Effigy the same id still belonged to a building.
+          const building = track.awaken && at < track.awaken[0];
+          actor.applyHitRoll(at, frozen || building ? undefined : input, hit ?? -Infinity);
+          if (awaken) this.captureBirth(actor, id, at, motion.start, "awaken");
+          if (drain) this.captureBirth(actor, id, at, motion.start, "drain");
+          if (scrape) this.captureBirth(actor, id, at, motion.start, "scrape");
+          if (!idle && !drain) return;
+          const end = heldUntil ?? at + 1;
+          let begin = Math.max(at, sample[0]);
+          const capture = (until: number) => {
+            this.effectHistory.capture(actor, input, begin, until);
+            if (input.kind === "ekko" && (unit.visual?.rewindReady || unit.skill === "ekko.chronobreak")) {
+              let history = this.effects.histories.get(id);
+              if (!history) this.effects.histories.set(id, history = new RewindHistory(actor.root));
+              for (let t = begin; t < until; t++) history.capture(t, actor.effectBody);
+            }
+            begin = until;
+          };
+          // Freeze pins the mixer. Collision can still move the body between
+          // births. Split only at recorded changes, without replaying a clip.
+          if (frozen && roots && idle) {
+            for (const [step, point, direction, size] of roots) {
+              if (step <= begin) continue;
+              if (step >= end) break;
+              capture(step);
+              this.place(actor, { ...input, ...point, facing: direction, radius: size }, frame, at);
             }
           }
+          capture(end);
         }, (input, motion, at) => {
           // Inspect the scalar clip clock only. Never replay commands, sounds
           // or a second full skeleton for the outgoing emitter's last step.
           // A star born during Respawn can still be drawn four seconds later.
-          const historySeconds = profile.asset === "aurelionsol" ? 4 : 2;
+          const historySeconds = Math.max(2, tail ?? 0);
           if (at < frame.tick - historySeconds * ticksPerSecond || input.controls.includes("Stasis")) return;
           const clip = actor.actions.get(motion.clip)?.getClip();
           if (!clip) return;
-          const pose = { profileAsset: profile.asset, clip: clip.name, motionKey: motion.key,
+          const pose = { profileAsset: actor.profile.asset, clip: clip.name, motionKey: motion.key,
             motionStart: motion.start, time: clipTime(motion, at, clip.duration),
             motion, clipDuration: clip.duration };
-          for (const emission of clipEmissions(input, pose, at) ?? []) {
-            const { mark, generation } = emission;
-            if (mark.loop || (!mark.finish && (mark.scaleTime || !mark.frame))) continue;
-            let history = this.clipHistory.get(id);
-            if (!history) this.clipHistory.set(id, history = new Map());
-            emission.born = history.get(generation)?.born ?? emission.born;
-            history.set(generation, emission);
-          }
-        });
+          if (at < (track.idleTrail?.[0]?.[0] ?? Infinity))
+            this.effectHistory.observe(input, pose, at);
+        }, unit.kind === "jinx" || unit.kind === "sion" ? input => {
+          const form = profileFor(input, undefined, this.me)!;
+          if (form !== actor.profile)
+            actor.switchForm(form, this.load(form, skill) ?? this.load(profile, skill)!);
+          return actor;
+        } : undefined);
+      if (actor.profile !== profile) actor.switchForm(profile, this.load(profile, skill)!);
       if (death && !live) {
         this.place(actor, unit, frame, death[0]);
         actor.death = death[0];
+        if (lingering) {
+          this.effectHistory.finish(id, actor);
+          this.bindDeath(actor, unit, death[0]);
+          actor.dispose();
+          this.actors.delete(id);
+        }
       }
     }
   }
@@ -535,20 +587,31 @@ export class BattleModels {
       const actor = this.actors.get(owner);
       const u = units.get(owner) ?? actor?.lastUnit;
       if (!actor || !u) continue;
+      // A batched release can arrive after its hit or a weapon change.
+      // updateLaunches can recover that exact socket. Sampling a past tick
+      // from the current unit would also rewind its newly restored mixer.
+      if (fired && frame.tick > event.tick && animatedMuzzles.has(u.kind) &&
+          (frame.shots.some(s => s.id === data[2] && s.releaseFacing) ||
+           frame.presentation.shotTails?.some(t => t.shot.id === data[2] && t.shot.releaseFacing) ||
+           event.effectSource?.kind === "jinx")) {
+        this.metrics.launches++;
+        continue;
+      }
+      if (fired && u.kind === "graves" && frame.scatterReleases?.length) {
+        // One cached marker for the whole salvo, even on a batched release.
+        this.metrics.launches++;
+        continue;
+      }
       const motion = motionFor(u, actor.profile, event.tick);
       const attackIndex = u.kind === "gnar" && motion.segment !== undefined
         ? motion.segment : (u.attack?.cycle ?? 1) - 1;
-      const wildCard = fired && u.kind === "twisted_fate" &&
-        frame.shots.some((shot) => shot.id === data[2] && shot.volley);
-      const volley = fired && u.kind === "ashe" && data[1] === 0;
-      const volleySocket = fired && data[1] === 0 && rigFor(actor.profile.asset).volley?.socket;
+      const volleySocket = fired && (data[1] === 0 ||
+        frame.shots.some(shot => shot.id === data[2] && shot.volley)) && rigFor(actor.profile.asset).volley?.socket;
       const jinxForm = fired && u.kind === "jinx"
         ? jinxShotForm(frame, data[2], u.alternateForm) : undefined;
-      const hand = volleySocket ? actor.socket(volleySocket) : jinxForm !== undefined ? actor.socket(jinxWeapon(jinxForm).socket) : volley
-        ? actor.socket("Bow_01")
-        : wildCard
-          ? actor.socket("R_Hand")
-          : actor.hands[attackIndex % actor.hands.length];
+      const hand = volleySocket ? actor.socket(volleySocket) :
+        jinxForm !== undefined ? actor.socket(jinxWeapon(jinxForm).socket) :
+        actor.hands[attackIndex % actor.hands.length];
       if ((fired && !hand) || (strike && hand)) continue;
       if (
         (!fired && motion.release !== event.tick) ||
@@ -563,7 +626,10 @@ export class BattleModels {
         // A late cue has the right clip time but the shooter's newer position and facing.
         const useReleasePose = tick > event.tick && animatedMuzzles.has(u.kind) &&
           (u.kind !== "sun_disc" || Math.floor(tick) > event.tick || u.attack?.release !== event.tick) &&
-          frame.shots.some(shot => shot.id === data[2] && shot.releaseFacing);
+          // A point-blank Jinx shot is already gone. Its source still
+          // records the release pose, before the first interpolated turn.
+          (event.effectSource?.kind === "jinx" ||
+           frame.shots.some(shot => shot.id === data[2] && shot.releaseFacing));
         if (!useReleasePose) {
           const world = hand!.getWorldPosition(this.vector).clone();
           this.launches.set(data[2], {
@@ -654,6 +720,7 @@ export class BattleModels {
     const { width, height, projection } = frame.map;
     const visible = new Set<number>();
     const vertical = Math.sqrt(1 - projection ** 2) / projection;
+    this.effectHistory.headHits = headHits(frame.tick, frame.cues, frame.presentation.contactTails);
     this.restoreBodies(frame, tick);
     for (const live of deployed) {
       const pose = live.frozenPose;
@@ -740,7 +807,7 @@ export class BattleModels {
     const clip = actor.actions.get(death.clip)?.getClip();
     if (!clip) return;
     const binding = deathBinding(unit, asset, start, death.ticks, clip, actor.root, actor.effectBody,
-      name => actor.socket(name));
+      name => actor.socket(name), death.clipEnd);
     if (binding) this.deaths.set(unit.id, binding);
   }
 
@@ -799,6 +866,10 @@ export class BattleModels {
       const live = leap || ruins.has(id) || actor.death !== undefined ? undefined : units.get(id);
       // Let final hits settle while the last simulation step is held.
       actor.updateSurface(deathTick, live, this.me, this.effects.quality !== "off");
+      // The blade keeps flying after its owner dies. The death clip has
+      // its own weapon mesh, which must stay hidden until that same return.
+      if (actor.returningWeapon)
+        actor.returningWeapon.visible = !frame.shots.some(shot => shot.owner === id && shot.sourceKind === "sivir");
       if (leap) {
         if (leap.pose) this.resizeBody(actor, id, { kind: leap.sourceKind ?? "void_spawn", radius: leap.pose.radius });
         actor.root.visible = tick < leap.impact;
@@ -890,22 +961,17 @@ export class BattleModels {
         // A unit killed during placement must not hang at the last live height.
         if (actor.lastUnit && idlePlacements.has(actor.lastUnit.kind))
           actor.root.position.y = actor.elevation + placementLift(actor.lastUnit, deathTick);
-        actor.sample(
-          {
-            key: "death",
-            clip: death.clip,
-            blend: death.blend,
-            clipEnd: death.clipEnd,
-            start: actor.death,
-            end:
-              actor.death +
-              (death.holdEnd
-                ? actor.actions.get(death.clip)!.getClip().duration * ticksPerSecond
-                : death.ticks),
-          },
-          deathTick,
-          false,
-        );
+        if (actor.lastUnit?.kind === "jinx" || (actor.lastUnit?.kind === "blitzcrank" &&
+            frame.effectPaths?.some(p => p.kind === "hook" && p.owner === id && frame.tick < p.end))) {
+          // A committed hook and the last muzzle flash can outlive the
+          // shooter. Both need the intervening whole-step Death poses.
+          const first = Math.max(actor.death, Math.floor(actor.sampledTick ?? -1) + 1);
+          for (let at = first; at < deathTick; at++) {
+            actor.sampleDeath(actor.death, at);
+            this.effectHistory.capture(actor, actor.lastUnit, at, at + 1);
+          }
+        }
+        actor.sampleDeath(actor.death, deathTick);
         if (actor.lastUnit && animationClipEffects(actor.profile.asset, death.clip) && !this.deaths.has(id))
           this.bindDeath(actor, actor.lastUnit, actor.death);
         if (actor.kayleWings) {
@@ -927,18 +993,37 @@ export class BattleModels {
         const frozen = !ended && (u.frozen || u.controls.includes("Stasis"));
         // The first paint of a step may land between snapshots. Seed the
         // same socket pose as a seek, then restore the interpolated body.
-        const awaken = u.visual?.formStart !== undefined && frame.tick <= u.visual.formStart + 1 &&
+        const scarecrow = u.kind === "fiddlesticks" || u.kind === "scarecrow";
+        const awaken = scarecrow && u.visual?.formStart !== undefined && frame.tick <= u.visual.formStart + 1 &&
           !this.awakenOrigins.has(id);
-        const drain = !!u.visual?.drainTargets?.length;
-        if ((u.kind === "fiddlesticks" || u.kind === "scarecrow") && u.stepOrigin && !frozen &&
-            (actor.sampledTick ?? -Infinity) < frame.tick && (awaken || drain || walking(u))) {
+        const drain = scarecrow && !!u.visual?.drainTargets?.length;
+        // The previous channel may still need one Chest sample when its
+        // last receiver disappears, including on a change of kind.
+        const channel = scarecrow && u.activity === "Channeling";
+        const scrape = scarecrow && walking(u);
+        const head = this.effectHistory.headHits?.get(id);
+        const path = samplesSocketPath(u, frame.tick) || (head !== undefined && frame.tick <= head + 1) ||
+          drain || channel;
+        // Sampling a muzzle can already have advanced the mixer to this
+        // whole tick without having recorded any socket origins.
+        if ((path || awaken || scrape) && sampleTick > frame.tick && !frozen && (actor.sampledTick ?? -Infinity) <= frame.tick) {
           const step = { ...u, ...u.stepOrigin };
           const pose = actor.sequence.resolve(motionFor(step, actor.profile, frame.tick), frame.tick);
-          actor.sample(pose, frame.tick, false);
-          if (awaken || drain || pose.key === "run") {
+          actor.sample(pose, frame.tick, false, step.facing);
+          if (path || awaken || pose.key === "run") {
             this.place(actor, step, frame, frame.tick);
             actor.applyHitRoll(frame.tick, step);
-            this.captureBirth(actor, id, frame.tick, pose.start, awaken ? "awaken" : drain ? "drain" : "scrape");
+            if (awaken) this.captureBirth(actor, id, frame.tick, pose.start, "awaken");
+            if (drain) this.captureBirth(actor, id, frame.tick, pose.start, "drain");
+            if (scrape && pose.key === "run") this.captureBirth(actor, id, frame.tick, pose.start, "scrape");
+            if (path) {
+              this.effectHistory.capture(actor, step, frame.tick, frame.tick + 1);
+              if (step.kind === "ekko") {
+                let history = this.effects.histories.get(id);
+                if (!history) this.effects.histories.set(id, history = new RewindHistory(actor.root));
+                history.capture(frame.tick, actor.effectBody);
+              }
+            }
             this.place(actor, u, frame, sampleTick);
             actor.applyHitRoll(deathTick, u);
           }
@@ -952,7 +1037,20 @@ export class BattleModels {
             sampleTick,
             frozen,
           );
+        // Freeze holds the pose, not the horn smoke or blade sparks.
+        // Under stasis only the hook still needs the hidden wrist.
+        if (frozen && tick > frame.tick && ((path && !u.controls.includes("Stasis")) ||
+            (u.kind === "blitzcrank" && frame.effectPaths?.some(p => p.kind === "hook" && p.owner === id && frame.tick < p.end)))) {
+          const pose = actor.lastUnit ?? u;
+          // The step before thawing may already interpolate the first stride.
+          // Keep the frozen pose, but sample at its original ground position.
+          if (u.stepOrigin) this.place(actor, { ...pose, x: u.stepOrigin.x, y: u.stepOrigin.y }, frame, sampleTick);
+          this.effectHistory.capture(actor, u, frame.tick, frame.tick + 1);
+          if (u.stepOrigin) this.place(actor, pose, frame, sampleTick);
+        }
       } else {
+        if (actor.death !== undefined && socketTailSeconds(actor.profile.asset, death.clip))
+          this.effectHistory.finish(id, actor, this.effects.instances.values());
         actor.dispose();
         this.actors.delete(id);
         if (actor.castsStructureShadow) this.renderer.shadowMap.needsUpdate = true;
@@ -971,8 +1069,47 @@ export class BattleModels {
     // Keep each release point available to both the native particle and 2D view.
     // On seek, moving weapons need their release pose instead of the current pose.
     const anchoredShots = new Set<number>();
+    const releasePoint = (local: Vector3, profile: ModelProfile, asset: ModelAsset, kind: string, radius: number,
+      facing: Point, center: Point, owner: number, born: number, hit?: number | null) => {
+      const sign = this.me ? -1 : 1;
+      const yaw = Math.atan2(sign * facing.x, sign * facing.y) + (profile.yaw ?? 0);
+      const scale = profile.scale * bodyGrowth({kind, radius});
+      const world = new Vector3(local.x * Math.cos(yaw) + local.z * Math.sin(yaw), local.y,
+        local.z * Math.cos(yaw) - local.x * Math.sin(yaw)).multiplyScalar(scale);
+      if (hit != null && !profile.events?.hit)
+        world.applyAxisAngle(this.vector.set(0, 0, 1), hitRoll(owner, born - hit));
+      world.x += sign * (center.x - width / 2);
+      world.y += modelElevation(profile, asset.bodyRange.center, asset.flightBaseY ?? asset.bounds.min.y, scale);
+      world.z += sign * (center.y - height / 2);
+      return world;
+    };
+    for (const group of frame.scatterReleases ?? []) {
+      for (const [id] of group.rays) anchoredShots.add(id);
+      if (group.rays.every(([id]) => this.launches.has(id))) continue;
+      const profile = profileFor({ kind: "graves", team: group.team }, tick, this.me)!;
+      const asset = this.load(profile);
+      const local = asset?.releaseSockets?.attacks?.[0];
+      if (!asset || !local) continue;
+      const world = releasePoint(local, profile, asset, "graves", group.radius,
+        group.facing, group.origin, group.owner, group.tick, group.hit);
+      const point = projectBattlePoint(world, frame.map);
+      for (const [id, contact] of group.rays)
+        this.launches.set(id, { world, tick: group.tick, ...point, contact: contact ?? undefined });
+    }
     const tails = frame.presentation.shotTails;
-    const shots = tails?.length ? frame.shots.concat(tails.map(t => t.shot)) : frame.shots;
+    const shots = tails?.length ? frame.shots.concat(tails.map(t => t.shot)) : [...frame.shots];
+    // A point-blank shot can land on its release step. It never became
+    // a flight, but its flash still needs the original pose on a seek.
+    for (const events of [frame.presentation.contactTails, frame.cues]) for (const e of events ?? []) {
+      const origin = e.effectSource;
+      if (e.tick > tick || origin?.kind !== "jinx" || e.fact.kind !== "fired") continue;
+      const [owner, target, id] = e.fact.data as number[];
+      if (!shots.some(s => s.id === id)) shots.push({
+        id, owner, target, born: e.tick, team: origin.team, sourceKind: origin.kind,
+        origin, position: origin, segment: origin.segment, form: origin.form,
+        releaseFacing: origin.facing, releaseRadius: origin.radius,
+      });
+    }
     for (const shot of shots) {
       const tower = shot.sourceKind === "princess_tower";
       if (!tower && !animatedMuzzles.has(shot.sourceKind)) continue;
@@ -982,16 +1119,34 @@ export class BattleModels {
       if (tower) {
         world = this.actors.get(shot.owner)?.hands[0]?.getWorldPosition(new Vector3());
       } else {
-        const profile = profileFor({kind: shot.sourceKind, team: shot.team}, tick, this.me)!;
+        const minigun = shot.sourceKind === "jinx" && shot.form;
+        const profile = profileFor({kind: shot.sourceKind, team: shot.team, alternateForm: minigun}, tick, this.me)!;
         const volley = shot.volley && rigFor(profile.asset).volley;
-        const asset = this.load(profile, volley ? volley.skill : undefined);
+        const track = frame.presentation.motion?.[shot.owner];
+        // A buff can expire during windup. Motion still owns the original
+        // attack branch even when the projectile itself no longer pierces.
+        let pose;
+        if (track) for (let i = track.keys.length - 1; i >= 0; i--) {
+          if (track.keys[i][0] <= shot.born) {
+            pose = track.keys[i][1];
+            break;
+          }
+        }
+        const special = minigun ? ["jinx.switcheroo", "attack"] :
+          shot.sourceKind === "teemo" && shot.empowered ? ["teemo.blinding-dart", "empowered_attack"] :
+          shot.sourceKind === "twitch" && (shot.direction || pose?.attack?.role === "active_buff_attack") ? ["twitch.spray-and-pray", "active_buff_attack"] : undefined;
+        const asset = this.load(profile, volley ? volley.skill : special?.[0]);
         if (!asset) continue;
-        const segment = shot.cycle ? shot.cycle - 1 : shot.segment ?? 0;
+        const segment = shot.segment ?? (shot.cycle ?? 1) - 1;
         const owner = units.get(shot.owner);
         const sockets = asset.releaseSockets?.attacks;
         let local: Vector3 | undefined;
         if (volley) {
           local = asset.volleySocket;
+        } else if (special) {
+          const swap = pose?.visual?.weaponSwapStart;
+          const weaponTime = minigun && swap !== undefined ? (shot.born - swap) / ticksPerSecond : undefined;
+          local = specialAttackSocket(profile, asset, special[1], segment, weaponTime);
         } else if (shot.sourceKind === "sun_disc") {
           if (shot.releaseReadyTick === undefined || !shot.releaseFacing) continue;
           local = discReleaseSocket(profile, asset, segment, shot.born - shot.releaseReadyTick);
@@ -1004,21 +1159,12 @@ export class BattleModels {
         const facing = shot.releaseFacing ?? owner?.facing ?? {
           x: shot.position.x - shot.origin.x, y: shot.position.y - shot.origin.y,
         };
-        const sign = this.me ? -1 : 1;
-        const yaw = Math.atan2(sign * facing.x, sign * facing.y) + (profile.yaw ?? 0);
-        const growth = bodyGrowth({kind: shot.sourceKind, radius: shot.releaseRadius ?? owner?.radius ?? 0});
-        const scale = profile.scale * growth;
         const release = frame.presentation.shotPaths?.[shot.id]?.[0]?.[3];
         const [center, hit] = release ?? [shot.origin, null];
-        world = new Vector3(local.x * Math.cos(yaw) + local.z * Math.sin(yaw), local.y,
-          local.z * Math.cos(yaw) - local.x * Math.sin(yaw)).multiplyScalar(scale);
-        if (hit != null && !profile.events?.hit)
-          world.applyAxisAngle(this.vector.set(0, 0, 1), hitRoll(shot.owner, shot.born - hit));
-        world.x += sign * (center.x - width / 2);
-        world.y += modelElevation(profile, asset.bodyRange.center, asset.flightBaseY ?? asset.bounds.min.y, scale);
-        world.z += sign * (center.y - height / 2);
+        world = releasePoint(local, profile, asset, shot.sourceKind, shot.releaseRadius ?? owner?.radius ?? 0,
+          facing, center, shot.owner, shot.born, hit);
       }
-      if (world) this.launches.set(shot.id, { world, tick: shot.born, ...projectBattlePoint(world, frame.map) });
+      if (world) this.launches.set(shot.id, { world, form: shot.form, tick: shot.born, ...projectBattlePoint(world, frame.map) });
     }
     for (const [id, launch] of this.launches)
       if (tick - launch.tick > 3 && !anchoredShots.has(id)) this.launches.delete(id);
@@ -1038,8 +1184,9 @@ export class BattleModels {
       deaths: this.deaths,
       standards, pillars, tentacles,
       scrapeTrails: this.scrapeTrails,
-      idleTrails: this.idleTrails,
-      clipHistory: this.clipHistory,
+      idleTrails: this.effectHistory.trails,
+      clipHistory: this.effectHistory.clips,
+      windups: this.effectHistory.windups,
       drainChests: this.drainChests,
       awakenOrigins: this.awakenOrigins,
       launches: this.launches,
@@ -1061,10 +1208,10 @@ export class BattleModels {
       modelPoint: (id, slot, out) => {
         const actor = this.actors.get(id);
         if (actor) return actor.bodyPoint(slot, out);
-        // A contact can outlive the victim's short Death animation. Rebuild
-        // its reference centre from the last public body without reviving it.
+        // Some victims (Pix) have no Death clip. Resolve the same reference
+        // height for a lethal head hit and its later replay, without a rig.
         const body = frame.presentation.motion?.[id]?.death?.[1];
-        if (!body || slot !== "center") return;
+        if (!body || (slot !== "center" && slot !== "head")) return;
         const profile = profileFor(body, deathTick, this.me);
         const asset = profile && this.load(profile);
         if (!profile || !asset) return;
@@ -1072,7 +1219,8 @@ export class BattleModels {
         const scale = profile.scale * bodyGrowth(body);
         const floor = modelElevation(profile, range.center, asset.flightBaseY ?? asset.bounds.min.y, scale);
         const sign = this.me ? -1 : 1;
-        return out.set(sign * (body.x - frame.map.width / 2), floor + range.center * scale,
+        const height = referenceAnchorHeight(slot, asset.bounds, range.center);
+        return out.set(sign * (body.x - frame.map.width / 2), floor + height * scale,
           sign * (body.y - frame.map.height / 2));
       },
       entrancePath: (unit, name) => {
@@ -1110,6 +1258,36 @@ export class BattleModels {
         const height = groundElevation(profile) + impact.point.y * profile.scale * growth;
         return { body, height, rotation: impact.rotation };
       },
+      receiverHeight: (id, at, radius) => {
+        const actor = this.actors.get(id);
+        const body = actor?.lastUnit ?? frame.presentation.motion?.[id]?.death?.[1];
+        if (!body) return;
+        if (actor && body.radius === radius) {
+          // The deployment lift can have ended between contact and seek.
+          return actor.bodyPoint("center", this.vector).y - actor.root.position.y + actor.elevation + placementLift(body, at);
+        }
+        const unit = { ...body, radius };
+        const profile = profileFor(unit, at, this.me);
+        const asset = profile && this.load(profile);
+        if (!profile || !asset) return;
+        const range = profile.air ? asset.airBodyRange ?? asset.bodyRange : asset.bodyRange;
+        const scale = profile.scale * bodyGrowth(unit);
+        return modelElevation(profile, range.center, asset.flightBaseY ?? asset.bounds.min.y, scale)
+          + referenceAnchorHeight("center", asset.bounds, range.center) * scale + placementLift(body, at);
+      },
+      receiverBody: (id, radius) => {
+        // One-shot contacts use the original receiver radius, even if
+        // the body grows or leaves the field while sparks are still alive.
+        const receiver = frame.presentation.motion?.[id]?.death?.[1] ?? deployed.find(u => u.id === id);
+        if (!receiver) return;
+        const unit = radius === undefined ? receiver : { ...receiver, radius };
+        const profile = profileFor(unit, deathTick, this.me);
+        const asset = profile && this.load(profile);
+        if (!profile || !asset) return;
+        const range = profile.air ? asset.airBodyRange ?? asset.bodyRange : asset.bodyRange;
+        return effectBody(profile.asset, asset.bounds.max.y - asset.bounds.min.y,
+          profile.scale, bodyGrowth(unit), shieldFits[profile.asset]?.radius ?? range.radius);
+      },
       releasedBody: shot => {
         if (shot.releaseRadius === undefined) return;
         const source = { kind: shot.sourceKind, team: shot.team, alternateForm: shot.form, radius: shot.releaseRadius };
@@ -1118,6 +1296,19 @@ export class BattleModels {
         if (profile && bounds) return effectBody(profile.asset, bounds.max.y - bounds.min.y, profile.scale, bodyGrowth(source));
       },
     });
+    for (const [id, actor] of this.actors) {
+      if (actor.profile.asset !== "blitzcrank") continue;
+      const hand = actor.socket("R_hand"), grab = actor.socket("R_hand_grab");
+      if (!hand || !grab) continue;
+      const path = frame.effectPaths?.find(p => p.kind === "hook" && p.owner === id &&
+        deathTick >= p.start && deathTick < p.end);
+      const outbound = path && deathTick < path.impact;
+      const name = outbound ? "blitzcrank/qmis" : "blitzcrank/qreturn";
+      const fist = path && this.effects.instances.get("travel/" + id + "/" + path.start + "/" + name);
+      rocketFist(hand, grab, !!(fist?.seen && fist.actor?.drawsLayer(outbound ? "fist_open" : "fist")));
+    }
+    for (const id of this.effectHistory.windups.keys())
+      if (!this.actors.has(id)) this.effectHistory.windups.delete(id);
     this.clearPoseSamples();
     for (const { unit } of tentacles ?? []) {
       const skin = this.effects.instances.get("unit/" + unit.id + "/soul_tentacle/avatar")?.actor;

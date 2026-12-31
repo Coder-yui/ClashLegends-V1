@@ -7,7 +7,7 @@ import { build } from "esbuild";
 import { chromium } from "playwright-core";
 import { models, roster, teamDiskExemptions } from "../src/motion/registry.ts";
 
-function installFixture(T, ParticleLibrary, ParticleActor, ParticleBackdrop, GroundMarks, HasteWind, impactPixels, fadedSurface, bodyFadeUniforms) {
+function installFixture(T, ParticleLibrary, ParticleActor, ParticleBackdrop, GroundMarks, HasteWind, impactPixels, fadedSurface, bodyFadeUniforms, eventAnchors) {
   const renderer = new T.WebGLRenderer({ alpha: true, antialias: true });
   renderer.setSize(256, 256);
   document.body.append(renderer.domElement);
@@ -66,6 +66,41 @@ function installFixture(T, ParticleLibrary, ParticleActor, ParticleBackdrop, Gro
     const track = await library.load(system);
     const { uniforms } = track.materials[track.layers.findIndex(l => l.name === layer)];
     return uniforms.reflectionParams?.value.toArray() ?? [uniforms.sphereRim.value.w];
+  };
+  // A visible batch can still lose every triangle to face culling. Rotate
+  // the eye around the same particle without replacing its authored side.
+  window.cameraMesh = async (system, layer, age) => {
+    const track = await library.load(system), actor = new ParticleActor(system, track);
+    const i = track.layers.findIndex(l => l.name === layer);
+    const probe = new T.Scene(), eye = camera.clone();
+    probe.background = new T.Color(0x303030);
+    probe.add(actor.root);
+    actor.onlyLayers = new Set([layer]);
+    actor.root.scale.setScalar(.4);
+    actor.sample(age, "high", new Set(), false);
+    const gl = renderer.getContext(), pixels = new Uint8Array(256 * 256 * 4);
+    const counts = [1, -1].map(sign => {
+      eye.position.set(0, 810, sign * 588);
+      eye.lookAt(0, 0, 0);
+      renderer.render(probe, eye);
+      gl.readPixels(0, 0, 256, 256, gl.RGBA, gl.UNSIGNED_BYTE, pixels);
+      let n = 0;
+      for (let j = 0; j < pixels.length; j += 4)
+        if (Math.max(...[0, 1, 2].map(c => Math.abs(pixels[j + c] - 48))) > 2) n++;
+      return n;
+    });
+    actor.dispose();
+    return { counts, facing: track.layers[i].cameraFacingMesh, single: track.materials[i].side !== T.DoubleSide };
+  };
+  window.firstUpdate = async (name, first) => {
+    const track = await library.load(name);
+    const fx = new ParticleActor(name, track);
+    const timed = [first, 1 / track.liveHz, .338, first].map(age => {
+      fx.sample(age, "high", new Set(), false);
+      return [...fx.batches].filter(([, batch]) => batch.mesh.visible).map(([i]) => track.layers[i].name);
+    });
+    fx.dispose();
+    return timed;
   };
   window.emptyMesh = async (system, layer) => {
     const track = await library.load(system);
@@ -154,6 +189,104 @@ function installFixture(T, ParticleLibrary, ParticleActor, ParticleBackdrop, Gro
       else if (age > .15) sparks.push(Math.abs((world.y + other.y) / 2 + .48 * 250 * age ** 2));
     }
     return [stones.length, sparks.length, Math.max(...stones), Math.max(...sparks)];
+  };
+
+  // A late frame can share the same root and particle count while putting
+  // every flash on the wrong side of a turn. Read the submitted instances.
+  window.carriedFlash = async () => {
+    const name = "jinx/rocket_cast", track = await library.load(name);
+    const layer = track.layers.findIndex(l => l.name === "Flash");
+    const points = [[0,0,0], [20,0,0], [50,0,0], [50,-15,30]];
+    const sample = mode => {
+      const fx = new ParticleActor(name, track);
+      fx.root.scale.setScalar(.32);
+      if (mode === "seek") fx.seedTrail(points.slice(0, 3).map((p, i) => ({
+        age: i / 30, position: new T.Vector3(...p), orientation: new T.Quaternion(),
+      })), 0);
+      for (let i = mode === "seek" ? 3 : 0; i < 4; i++) {
+        if (mode !== "still") fx.root.position.fromArray(points[i]);
+        fx.sample(i / 30, "high", new Set(), true);
+      }
+      const batch = fx.batches.get(layer);
+      const p = fx.root.localToWorld(new T.Vector3().fromArray(batch.data.array, 1));
+      fx.dispose();
+      return p;
+    };
+    const base = sample("still");
+    return ["live", "seek"].map(mode => sample(mode).sub(base).toArray().map(v => +v.toFixed(3)));
+  };
+
+  window.carriedSteam = async () => {
+    const name = "blitzcrank/qcas", track = await library.load(name);
+    const layer = track.layers.findIndex(l => l.name === "steam_left");
+    const sample = step => {
+      const fx = new ParticleActor(name, track);
+      fx.root.scale.setScalar(.4);
+      // A single displacement after several births. Particles from the
+      // same emitter have different lifetimes and stop following in turn.
+      for (let i = 0; i <= 8; i++) {
+        if (i === 8) fx.root.position.x = step;
+        fx.sample(i / 60, "high", new Set(), true);
+      }
+      const batch = fx.batches.get(layer);
+      const result = Array.from({length: batch.mesh.geometry.instanceCount}, (_, j) => {
+        const index = fx.live.offsets[layer] + j;
+        return { x: step + batch.data.array[j * track.width + 1] * .4,
+          born: fx.live.rows[index * track.width + 38], life: fx.live.binding.lifetimes[index] };
+      });
+      fx.dispose();
+      return result;
+    };
+    const base = sample(0);
+    return sample(60).map(({x, born, life}, i) => ({born, life, dx: x - base[i].x}));
+  };
+
+  window.pixContact = async () => {
+    const name = "pix/hit", track = await library.load(name);
+    const sample = (ages, dead = false) => {
+      const fx = new ParticleActor(name, track);
+      fx.root.scale.setScalar(.4);
+      const receiver = {id: 7, radius: 20, x: 360, y: 640};
+      const anchors = eventAnchors({ seat: 0, lastUnits: new Map() }, { receiver }, {
+        frame: { map: {width: 720, height: 1280}, presentation: {} },
+        units: dead ? new Map() : new Map([[7, receiver]]),
+        pointAt: () => {}, modelPoint: (_id, _slot, p) => p.set(0, 0, 22.5),
+      });
+      const hit = {name, position: new T.Vector3(), rotation: new T.Quaternion()};
+      anchors.attachHit(hit, dead ? undefined : receiver, 7);
+      fx.seedTrail(hit.trailStart, 0);
+      for (const t of ages) {
+        fx.root.position.z = t * 300;
+        fx.sample(t, "high", new Set(), hit.moving, undefined, false, t % .05 !== 0);
+      }
+      const z = [...fx.batches.values()].flatMap(({mesh, data}) =>
+        Array.from({length: mesh.geometry.instanceCount}, (_, j) =>
+          +(fx.root.position.z + .4 * data.array[j * track.width + 3]).toFixed(3)));
+      fx.dispose();
+      return z;
+    };
+    return [sample([0, .0125, .025, .0375, .05, .075]), sample([.075]), sample([.075], true)];
+  };
+
+  window.pixTail = async name => {
+    const track = await library.load(name);
+    const tail = track.layers.findIndex(l => l.name === (name === "lulu/pix" ? "sparkle_02" : "flame_trail_long"));
+    const flash = track.layers.findIndex(l => l.name === "flash_01");
+    const stop = 7 / 30;
+    const samples = [stop - .05, stop, stop + .05, stop + .101, stop + .501];
+    const fx = new ParticleActor(name, track);
+    fx.projectile = true;
+    const frames = samples.map(t => {
+      fx.root.position.x = Math.min(t, stop) * 240;
+      fx.sample(t, "high", new Set(), true, t >= stop ? stop : undefined);
+      const batch = fx.batches.get(tail);
+      return {
+        head: !!fx.batches.get(flash)?.mesh.visible,
+        particles: batch?.mesh.visible ? batch.mesh.geometry.instanceCount : 0,
+      };
+    });
+    fx.dispose();
+    return frames;
   };
 
   window.beamContact = async () => {
@@ -793,10 +926,16 @@ function installFixture(T, ParticleLibrary, ParticleActor, ParticleBackdrop, Gro
       if (layer.meshFile) {
         const color = batch.mesh.geometry.getAttribute("color");
         const saved = color.array.slice();
-        for (let i = 0; i < color.count; i++) color.setW(i, 1);
+        const refracts = material.defines.QUAD_DISTORTION;
+        for (let i = 0; i < color.count; i++) {
+          if (refracts) color.setXYZW(i, 0, 0, 0, 0);
+          else color.setW(i, 1);
+        }
         color.needsUpdate = true;
         vertexFade = difference(original, pixels());
-        if (corrosion) {
+        if (refracts) {
+          if (vertexFade) throw Error(layer.name + " samples SCB colour in distortion_mesh_vs");
+        } else if (corrosion) {
           // None of the seven Morgana W meshes carries an SCB vertex color block.
           if (vertexFade || saved.some((v, i) => v !== color.array[i]))
             throw Error(system + "/" + layer.name + " unexpected vertex alpha");
@@ -816,15 +955,29 @@ function installFixture(T, ParticleLibrary, ParticleActor, ParticleBackdrop, Gro
         fx.root.visible = false;
         const flat = pixels();
         fx.root.visible = true;
-        backdrop.capture(renderer, probe, eye, fx.root, fx.inputs);
-        // Bard multiplies the scene by his coloured symbol. Isolate displacement
-        // on a uniform background with both colour lookups set to neutral white.
+        // Isolate displacement from the authored sprite, ramp and particle RGB.
+        // For dual passes the early backdrop must be neutral before the late capture.
         const image = material.uniforms.image.value, ramp = material.uniforms.ramp.value;
+        const savedTint = warpOnly && batch.data.array.slice();
         if (bard || warpOnly) {
           material.uniforms.image.value = library.white;
           material.uniforms.ramp.value = library.white;
         }
+        if (savedTint) {
+          const p1 = batch.mesh.geometry.getAttribute("p1");
+          const p2 = batch.mesh.geometry.getAttribute("p2");
+          for (let i = 0; i < p1.count; i++) {
+            p1.setW(i, 1);
+            p2.setXY(i, 1, 1);
+          }
+          batch.data.needsUpdate = true;
+        }
+        backdrop.capture(renderer, probe, eye, fx.root, fx.inputs);
         if (difference(flat, pixels())) throw Error(layer.name + " tinted a neutral flat surface");
+        if (savedTint) {
+          batch.data.array.set(savedTint);
+          batch.data.needsUpdate = true;
+        }
         material.uniforms.image.value = image;
         material.uniforms.ramp.value = ramp;
         probe.background = pattern;
@@ -867,11 +1020,13 @@ function installFixture(T, ParticleLibrary, ParticleActor, ParticleBackdrop, Gro
       // The native quad distortion shader reads opacity from the lifetime texture.
       const nativeWarp = material.defines.QUAD_DISTORTION;
       if (warpOnly && !nativeWarp) throw Error(system + "/" + layer.name + " lost distortion mask");
-      const ramp = material.uniforms.ramp.value;
+      // Some emitters bind no lifetime ramp. Its identity fallback is opaque.
+      const coverage = layer.colorFile ? material.uniforms.ramp : material.uniforms.normalMap;
+      const originalCoverage = coverage.value;
       const clear = nativeWarp && new T.DataTexture(new Uint8Array([255,255,255,0]), 1, 1);
-      if (clear) { clear.needsUpdate = true; material.uniforms.ramp.value = clear; }
+      if (clear) { clear.needsUpdate = true; coverage.value = clear; }
       const residual = difference(bare, pixels());
-      if (clear) { material.uniforms.ramp.value = ramp; clear.dispose(); }
+      if (clear) { coverage.value = originalCoverage; clear.dispose(); }
       result.push({ name: layer.name, peak, peakTime, residual, vertexFade, reverseFace, fixedMask: !!layer.fixedAlphaUV, frontPixels, goldPixels });
     }
     if (ground) { ground.geometry.dispose(); ground.material.dispose(); }
@@ -1074,6 +1229,137 @@ function installFixture(T, ParticleLibrary, ParticleActor, ParticleBackdrop, Gro
     return result;
   };
 
+  // A seek may have the end of a fast stride immediately. Playback can
+  // paint the stopped trail before that endpoint reaches pose history.
+  window.delayedStride = async () => {
+    const name = "voidmite/hatch", track = await library.load(name);
+    // On update five a static bit expires after the two trails emit.
+    // The 32-slot pool first hits its limit and then falls back to 31.
+    // A previous faster pose would already have grown it to 64.
+    const burst = warm => {
+      let speed = 2400;
+      const distance = t => Math.min(t, .05) * 2200 + Math.max(t - .05, 0) * speed;
+      const run = track.createSocketLive(distance)(79);
+      if (warm) {
+        run.advanceTo(.075);
+        run.advanceTo(0);
+      }
+      speed = 1667;
+      run.advanceTo(.0875);
+      return [...run.offsets];
+    };
+    for (const warm of [false, true])
+      if (burst(warm).join() !== "0,0,18,36") throw Error("missing hatch births when a bit expires");
+    // Sett's hand at 50, 100 and 116.67 ms. Both variants fill 64 slots
+    // on update seven before four old particles retire. Losing births
+    // here also erases a later emitter, even on uninterrupted playback.
+    for (const [system, d1, d2, d3, expected] of [
+      ["sett/anim_w_max_swipe", 98.198, 137.428, 145.354, "0,2,3,4,31,62,66,71,72,73"],
+      ["sett/anim_w_min_swipe", 80.685, 170.523, 179.450, "0,1,2,3,4,31,62,66,71,72"],
+    ]) {
+      const distance = t => Math.min(t * 20, 1) * d1 +
+        Math.min(1, Math.max(0, t * 20 - 1)) * (d2 - d1) +
+        Math.max(0, t * 60 - 6) * (d3 - d2);
+      const swipe = (await library.load(system)).createSocketLive(distance)(79);
+      for (const age of [.05, .1, .125, 0, .125]) {
+        swipe.advanceTo(age);
+        if (age === .125 && swipe.offsets.join() !== expected)
+          throw Error(system + " lost births on the seventh update: " + swipe.offsets.join());
+      }
+    }
+    const path = Array.from({ length: 28 }, (_, i) => ({
+      age: i / 20, position: new T.Vector3(i * 3 + (i === 27 ? 25 : 0), 0, 0),
+      orientation: new T.Quaternion(),
+    }));
+    function run(delayed) {
+      const fx = new ParticleActor(name, track, "delayed HEAD");
+      fx.root.scale.setScalar(.44);
+      fx.root.position.copy(path.at(-1).position);
+      fx.socketStopped = true;
+      if (delayed) {
+        fx.seedTrail(path.slice(0, -1), 0);
+        fx.sample(1.3375, "high", new Set(), true, 40 / 30, false, true);
+      }
+      fx.seedTrail(path, 0);
+      fx.sample(1.4, "high", new Set(), true, 40 / 30);
+      const strips = ["Rip_texture_Trail", "Rip_blur_Trail"].map(layer => {
+        const { mesh } = fx.batches.get(track.layers.findIndex(l => l.name === layer));
+        const { attributes, drawRange } = mesh.geometry;
+        if (!mesh.visible || drawRange.count < 6) throw Error(layer + " lost its last stride");
+        const n = (drawRange.count / 6 + 1) * 2;
+        return [n, ...attributes.position.array.slice(0, 3 * n), ...attributes.uv.array.slice(0, 2 * n)];
+      });
+      fx.dispose();
+      return strips;
+    }
+    return [run(true), run(false)];
+  };
+
+  // Check the generated vertex stream as well as the material. Each
+  // synthetic joint travels at 300 native units/s at two visual scales.
+  window.posedWakes = async () => {
+    const report = [];
+    for (const [name, layer] of [
+      ["sett/anim_w_max_swipe", "Pantheon"],
+      ["sett/anim_w_min_swipe", "Pantheon1"],
+      ["voidmite/hatch", "Rip_texture_Trail"],
+      ["jax/idle_weapon_vfx", "Idle_Trail"],
+      ["gwen/anim_q_hand_trail", "Strands_Ribbon"],
+      ["teemo/bolt", "MAIN_TRAIL"],
+    ]) {
+      const track = await library.load(name);
+      const index = track.layers.findIndex(l => l.name === layer);
+      const config = track.layers[index].trail;
+      const release = name === "teemo/bolt";
+      const at = release ? .25 : .2;
+      const stop = release ? .2 : Infinity;
+      function run(scale, jump, speed = 300) {
+        const fx = new ParticleActor(name, track, "moving joint");
+        fx.root.scale.setScalar(scale);
+        const joint = age => ({ age, position: new T.Vector3(Math.min(stop, age) * speed * scale, 0, 0),
+          orientation: new T.Quaternion() });
+        function draw(age, temporary = false) {
+          fx.root.position.copy(joint(age).position);
+          fx.sample(age, "high", new Set(), true, stop, false, temporary);
+        }
+        if (jump) fx.seedTrail([0,.05,.1,.15].map(joint), 0);
+        else {
+          for (let t = 0; t < 4; t++) {
+            draw(t / 20);
+            draw(t / 20 + .0125, true);
+          }
+          draw(.2);
+        }
+        draw(at);
+        const mesh = fx.batches.get(index)?.mesh;
+        const knots = mesh?.visible ? mesh.geometry.drawRange.count / 6 + 1 : 0;
+        const u = [], vertices = [];
+        const { rows, offsets } = fx.live;
+        let error = 0;
+        for (let i = 0; i < knots; i++) {
+          const row = config.smoothing === 2 ? offsets[index] + i : offsets[index] + knots - 1 - i;
+          const born = rows[row * track.width + 38];
+          const value = mesh.geometry.attributes.uv.getX(2 * i);
+          u.push(value);
+          const xyz = mesh.geometry.attributes.position;
+          for (const v of [2 * i, 2 * i + 1]) vertices.push(xyz.getX(v), xyz.getY(v), xyz.getZ(v));
+          error = Math.max(error, Math.abs(value - speed * born / config.tiling.constant[0]));
+        }
+        fx.dispose();
+        return { u, vertices, error };
+      }
+      const live = run(.44, false), seek = run(.44, true), larger = run(.8, true);
+      const still = run(.44, false, 0);
+      const delta = (a, b) => a.length !== b.length ? Infinity :
+        Math.max(0, ...a.map((v, i) => Math.abs(v - b[i])));
+      report.push({ name, n: live.u.length, still: still.u.length,
+        error: Math.max(live.error, seek.error, larger.error),
+        uv: Math.max(delta(live.u, seek.u), delta(live.u, larger.u)),
+        vertices: delta(live.vertices, seek.vertices) });
+    }
+    return report;
+  };
+
   // Lay two consecutive WAKE intervals flat. Read the real material
   // on both sides of their shared coordinate and compare the two interiors.
   window.trailSeam = async (system, layer) => {
@@ -1102,15 +1388,19 @@ function installFixture(T, ParticleLibrary, ParticleActor, ParticleBackdrop, Gro
       return pixels;
     }
     const pixels = draw();
-    // The minigun strip varies by only five alpha levels across U. Also
-    // exercise its shader with a known gradient, independent of quantization.
+    // Faint strips and masks can hide the wrong U range. Measure a known
+    // gradient through the same shader and also check the actual texture.
     const minigun = system === "jinx/bullet" && layer === "Trail_Darkness";
+    const ground = /^(ekko|gwen|lulu|missfortune|missfortune_w|teemo)\//.test(system);
     const ageScroll = minigun || system === "explosive_cask/flight";
     const image = track.materials[index].uniforms.image;
     const original = image.value;
     let gradient, contrast;
-    if (minigun) {
-      const data = Uint8Array.from({ length: 256 * 4 }, (_, i) => i >> 2);
+    if (minigun || ground) {
+      // An additive glow with two low channels multiplies down to zero.
+      // Keep alpha opaque for that blend and exercise alpha on the others.
+      const additive = track.layers[index].blendMode === 4;
+      const data = Uint8Array.from({ length: 256 * 4 }, (_, i) => additive && i % 4 === 3 ? 255 : i >> 2);
       gradient = new T.DataTexture(data, 256, 1);
       gradient.wrapS = T.RepeatWrapping;
       gradient.needsUpdate = true;
@@ -1118,7 +1408,7 @@ function installFixture(T, ParticleLibrary, ParticleActor, ParticleBackdrop, Gro
       contrast = draw();
     }
     let wrapError;
-    if (system === "turret/blue_bolt" || ageScroll) {
+    if (system === "turret/blue_bolt" || ageScroll || ground) {
       // Cancel scroll with opposite WAKE travel. Blue bolts cross a wrap.
       // For cask and minigun, follow the first knot for 20 ticks at 120 Hz:
       // 1.5 cycles/s * 20/120 = 1/4 texture = 3.5 WAKE intervals.
@@ -1126,19 +1416,29 @@ function installFixture(T, ParticleLibrary, ParticleActor, ParticleBackdrop, Gro
       const speed = layer === "trail3" ? 2 : 2.3;
       const frame = Math.ceil(60 / speed);
       const scroll = geo.getAttribute("p6");
-      function atTime(time) {
+      function phaseAt(time) {
         live.advanceTo(time);
         if (live.offsets[index] === live.offsets[index + 1]) throw Error("Missing knot: " + layer);
-        const phase = live.rows[live.offsets[index] * track.width + 24];
+        const start = live.offsets[index] * track.width;
+        if (ground && live.rows[start + 26] !== 0) throw Error("Unexpected WAKE frame: " + system + "/" + layer);
+        return live.rows[start + 24];
+      }
+      function atPhase(phase) {
         for (let i = 0; i < scroll.count; i++) scroll.setX(i, phase);
         scroll.needsUpdate = true;
         return draw();
       }
-      const before = atTime(ageScroll ? 10 / 120 : (frame - 1) / 60);
-      const shift = ageScroll ? 3.5 : speed / (60 * track.layers[index].cell[0]);
+      // Some emitters have non-linear age curves. Follow the same knot
+      // over two live steps and undo its measured whole-texture scroll.
+      const start = system === "missfortune_w/trail" ? 2 : 1;
+      const first = phaseAt(ground ? start / track.liveHz : ageScroll ? 10 / 120 : (frame - 1) / 60);
+      const last = phaseAt(ground ? (start + 2) / track.liveHz : ageScroll ? 30 / 120 : frame / 60);
+      const before = atPhase(first);
+      const shift = ground ? (last - first) / track.layers[index].cell[0] :
+        ageScroll ? 3.5 : speed / (60 * track.layers[index].cell[0]);
       for (let i = 0; i < uv.count; i++) uv.setX(i, uv.getX(i) - shift);
       uv.needsUpdate = true;
-      const after = atTime(ageScroll ? 30 / 120 : frame / 60);
+      const after = atPhase(last);
       wrapError = after.reduce((total, value, i) => total + Math.abs(value - before[i]), 0) / after.length;
     }
     image.value = original;
@@ -1154,8 +1454,12 @@ function installFixture(T, ParticleLibrary, ParticleActor, ParticleBackdrop, Gro
       }
       return total;
     }
-    return { seam: difference(127,128), interior: difference(48,176), wrapError,
-      ...(contrast && { gradientInterior: difference(48,176,contrast) }) };
+    // Thin oblique strands also change sharply *within* each interval.
+    // The join should have no more contrast than the neighboring slopes.
+    const slope = (difference(126,127) + difference(128,129)) / 2;
+    return { seam: difference(127,128), slope, interior: difference(48,176), wrapError,
+      ...(contrast && { gradientInterior: difference(48,176,contrast), gradientSeam: difference(127,128,contrast),
+        gradientRight: difference(151,225,contrast) }) };
   };
 
   // Skin0 selects a random yaw over a full turn and aims every streak along
@@ -1370,7 +1674,8 @@ const bundle = await build({
       window.locketScale = ruleEffectScale.locket;
       import {fadedSurface} from "./src/models/surfaces";
       import {bodyFadeUniforms} from "./src/effects/special/body-fade";
-      (${installFixture.toString()})(T, ParticleLibrary, ParticleActor, ParticleBackdrop, GroundMarks, HasteWind, impactPixels, fadedSurface, bodyFadeUniforms);`,
+      import {eventAnchors} from "./src/effects/event-anchors";
+      (${installFixture.toString()})(T, ParticleLibrary, ParticleActor, ParticleBackdrop, GroundMarks, HasteWind, impactPixels, fadedSurface, bodyFadeUniforms, eventAnchors);`,
   },
   bundle: true,
   write: false,
@@ -1411,11 +1716,17 @@ async function run(browser) {
   });
   await page.goto("http://vfx.test/");
   console.log("Air model wing and mesh beam samples", await page.evaluate(() => window.checkAirModels()));
+  for (const args of [["samira/death_flash", "Temp_Mesh", .25], ["olaf/shield", "ShieldFacing1", .4]]) {
+    const row = await page.evaluate(a => window.cameraMesh(...a), args);
+    assert(row.facing && row.counts.every(n => n > 60), args[0] + " " + JSON.stringify(row));
+    if (args[0] === "samira/death_flash") assert(row.single, "Keep the native backdrop culling");
+  }
   for (const system of ["sona/cast", "sona/heal_self", "nocturne/cleave",
     "aurelionsol_r/tell", "aurelionsol_r/tell_enemy", "aurelionsol_r/strong_tell",
-    "aurelionsol_r/impact", "aurelionsol_r/strong_impact", "corki/blast", "corki/big_blast", "corki/death"]) {
+    "aurelionsol_r/impact", "aurelionsol_r/strong_impact", "corki/blast", "corki/big_blast", "corki/death",
+    "teemo/blind", "tryndamere/rage", "samira/anim_sword_1", "garen/anim_q_land"]) {
     const rows = await page.evaluate(s => window.layerAlpha(s, false, true), system);
-    assert.equal(rows.length, system === "sona/heal_self" ? 2 : 1, system + " distortion layers");
+    assert.equal(rows.length, ["sona/heal_self", "tryndamere/rage"].includes(system) ? 2 : 1, system + " distortion layers");
     for (const row of rows)
       assert(row.peak > 0 && row.residual === 0, system + " " + JSON.stringify(row));
   }
@@ -1441,6 +1752,44 @@ async function run(browser) {
   const drain = await page.evaluate(() => window.drainMotion());
   assert(drain.before && drain.after && drain.detached && drain.min > 0,
     "W_Tar sparks must travel along their birth +Z: " + JSON.stringify(drain));
+  for (const [system, age, layer] of [
+    ["sett/anim_ba_swipe_01", 0, "Temp_Mesh11"],
+    ["sett/anim_ba_swipe_02", 0, "Temp_Mesh13"],
+    ["ziggs/death", .012, "centerFlare"],
+  ]) {
+    const [release, nativeStep, later, seek] = await page.evaluate(args => window.firstUpdate(...args), [system, age]);
+    assert(release.includes(layer), system + " missing " + layer);
+    assert.deepEqual(release, nativeStep);
+    assert.deepEqual(seek, release);
+    if (system.startsWith("sett/")) assert.deepEqual(later, []);
+    else assert(later.includes("Sparks1"), "delayed death particles");
+  }
+  // Birth at 1/30 s, lifetime .15 s. The next two displacements carry
+  // weights 7/9 and 5/9 respectively, in their own world-space directions.
+  const carried = [43.333, -8.333, 16.667];
+  assert.deepEqual(await page.evaluate(() => window.carriedFlash()), [carried, carried]);
+  const steam = (await page.evaluate(() => window.carriedSteam())).filter(p => p.born <= 7 / 60 + 1e-6);
+  assert.ok(new Set(steam.map(p => p.life)).size > 1 && steam.some(p => p.dx > .01) && steam.some(p => Math.abs(p.dx) < .001),
+    "sample both carried and detached steam " + JSON.stringify(steam));
+  for (const {born, life, dx} of steam) {
+    // The authored line runs from 0.2 to -4.8. A negative share does
+    // not move the steam backwards as the caster steps forward.
+    const expected = 60 * Math.max(0, .2 - 5 * (8 / 60 - born) / life);
+    assert.ok(life >= .5 && life <= 1 && Math.abs(dx - expected) < .001, JSON.stringify({born, life, dx, expected}));
+  }
+  const [running, seeking, afterDeath] = await page.evaluate(() => window.pixContact());
+  assert.ok(running.length > 1);
+  assert.deepEqual(running, seeking, "detached Pix sparks keep their contact on a moving receiver");
+  assert.deepEqual(running, afterDeath, "Pix sparks keep the contact if the receiver dies during a seek");
+  for (const system of ["lulu/bolt", "lulu/pix"]) {
+    const [flight, impact, next, later, done] = await page.evaluate(n => window.pixTail(n), system);
+    assert.ok(flight.head && flight.particles > 0, system + " head and wake in flight");
+    assert.ok(!impact.head && !next.head && impact.particles > 0 && next.particles > 0,
+      system + " keeps the released layer through contact");
+    assert.ok(next.particles <= impact.particles && later.particles <= next.particles);
+    assert.equal(done.particles, 0);
+    if (system === "lulu/pix") assert.equal(later.particles, 0);
+  }
   const contact = await page.evaluate(() => window.beamContact());
   console.log("apex contact", contact);
   assert.deepEqual(contact, [[0, 0], [30, 22.5], [60, 35]]);
@@ -1551,6 +1900,15 @@ async function run(browser) {
     assert.deepEqual(errors, []);
     return;
   }
+  const posed = await page.evaluate(() => window.posedWakes());
+  const [delayed, complete] = await page.evaluate(() => window.delayedStride());
+  assert.deepEqual(delayed, complete, "velocity wake changed when the final stride arrived late");
+  console.log("posed wakes", posed);
+  for (const row of posed) {
+    assert(row.n >= 2 && row.error < .0001 && row.uv < .0001 && row.vertices < .001, JSON.stringify(row));
+    if (row.name.startsWith("sett/")) assert.equal(row.still, 0, row.name);
+    if (row.name === "voidmite/hatch") assert(row.still > 0 && row.n > row.still, row.name);
+  }
   // Run the same probes in the default suite and in focused --wake checks.
   const requested = process.argv.slice(2).filter(arg => arg.startsWith("--wake="))
     .map(arg => arg.slice("--wake=".length));
@@ -1561,6 +1919,22 @@ async function run(browser) {
     "explosive_cask/flight/Trail_Boost", "explosive_cask/flight/Trail_Glow",
     "aurelionsol/death_star/CometTrail", "aurelionsol/death_star/Trail1",
     "jinx/bullet/Trail_Darkness",
+    "ekko/r-TimeDevice_Active/Trail_PlasmaAdd",
+    "gwen/anim_ba_weapontrail01/DarkBG_Ribbon",
+    "gwen/anim_ba_weapontrail01/MistTrail1_Add01",
+    "gwen/anim_q_hand_trail/Energy_Ribbon",
+    "gwen/anim_q_hand_trail/Line_Ribbon1",
+    "gwen/anim_q_hand_trail/Strands_Ribbon",
+    "gwen/anim_q_weapontrail_atk01/DarkBG_Ribbon",
+    "gwen/anim_q_weapontrail_atk01/MistTrail1_Add01",
+    "gwen/anim_w_weapontrail_generic/MistTrail",
+    "gwen/anim_w_weapontrail_generic/Strands_Ribbon",
+    "lulu/pix/Trail_Glow",
+    "missfortune/bullet/SmokeTrail",
+    "missfortune/bullet/SmokeTrail1",
+    "missfortune_w/trail/SmokeTrail1",
+    "teemo/blind/MAIN_TRAIL",
+    "teemo/bolt/MAIN_TRAIL",
   ];
   const failed = [];
   for (const id of strips) {
@@ -1570,7 +1944,9 @@ async function run(browser) {
       [id.slice(0, split), id.slice(split + 1)]);
     console.log(id, sample);
     const continuous = sample.gradientInterior !== undefined
-      ? sample.gradientInterior > 500 && sample.seam < 100
+      ? sample.gradientInterior > 500 && sample.gradientRight > 200 &&
+        sample.gradientSeam < sample.gradientInterior / 8 &&
+        sample.seam < Math.max(100, sample.interior / 8, 1.5 * sample.slope)
       : sample.interior > 500 && sample.seam < sample.interior / 8;
     const scrollOK = sample.wrapError === undefined || sample.wrapError < 0.1;
     if (!continuous || !scrollOK) failed.push(id);

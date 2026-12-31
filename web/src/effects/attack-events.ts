@@ -26,6 +26,17 @@ export function applyAttackCue(
   const { kind, data } = fact;
   const { frame, launches, pointAt, socket } = input;
   const { actor, receiver, restHeight, attachHit, recordedHit } = anchors;
+  if ((kind === "projectileHit" || kind === "projectileDefended") && data.path === "first" && data.position) {
+    // A straight missile stops at the first collision along its ray.
+    // A receiver's centre can be well beyond that point.
+    const item = scene.instances.get("shot/" + data.projectile);
+    if (item) {
+      const sign = scene.seat ? -1 : 1;
+      item.position.x = sign * (data.position.x - frame.map.width / 2);
+      item.position.z = sign * (data.position.y - frame.map.height / 2);
+      item.cutoff = Math.max(0, (event.tick - item.start) / ticksPerSecond);
+    }
+  }
   if (kind === "fired" || kind === "attackReleased") {
     // Normal muzzle effects use the firing socket saved with the shot. A blind
     // release owns its flash but cannot create a projectile or point-blank hit.
@@ -56,18 +67,29 @@ export function applyAttackCue(
       return;
     }
     const [owner, target, projectile] = kind === "attackReleased" ? [data.source, data.target, 0] : data;
-    const u = actor(owner);
+    const u = event.effectSource ?? actor(owner);
     if (u?.kind === "jinx") {
       const launch = launches.get(projectile);
-      const gun = release?.attack?.form ?? launch?.form ?? jinxShotForm(frame, projectile, u.alternateForm);
+      const gun = release?.attack?.form ?? launch?.form ?? jinxShotForm(frame, projectile, event.effectSource?.form ?? actor(owner)?.alternateForm);
       const enemy = actor(target);
-      const direction = enemy ? { x: enemy.x - u.x, y: enemy.y - u.y } : u.facing;
+      const end = receiver ?? enemy;
+      const direction = end ? { x: end.x - u.x, y: end.y - u.y } : u.facing;
       const weapon = jinxWeapon(gun);
       const sign = scene.seat ? -1 : 1;
-      const origin = launch?.world ?? socket?.(owner, weapon.socket)?.getWorldPosition(new Vector3()) ??
+      // A blinded shot has no projectile or Launch. Use the release
+      // pose for the flash's fixed axis, even after the weapon moves.
+      const caster = actor(owner) ?? frame.presentation.motion?.[owner]?.death?.[1];
+      const at = (event.tick - (caster?.deployStart ?? 0)) / ticksPerSecond;
+      const muzzle = input.idleTrails?.get(owner)?.get(weapon.socket)?.find(p => p.age === at);
+      const origin = launch?.world ?? muzzle?.position ?? socket?.(owner, weapon.socket)?.getWorldPosition(new Vector3()) ??
         new Vector3(sign * (u.x - frame.map.width / 2), u.radius, sign * (u.y - frame.map.height / 2));
       const aim = enemy ? pointAt(enemy, "center", new Vector3()) :
         scene.delta.set(sign * direction.x, 0, sign * direction.y).add(origin);
+      if (receiver) {
+        aim.x = sign * (receiver.x - frame.map.width / 2);
+        aim.z = sign * (receiver.y - frame.map.height / 2);
+        if (!enemy) aim.y = input.modelPoint?.(target, "center", scene.delta)?.y ?? restHeight!;
+      }
       const cast = gun ? jinxMinigunCast(release ? 0 : origin.distanceTo(aim)) : jinxRocket.cast;
       const flash = scene.place("muzzle/" + event.seq, cast, event.tick, jinxParticleScale,
         u, direction, frame, u.radius, false, true);
@@ -79,9 +101,10 @@ export function applyAttackCue(
         flash.followSocket = { id: owner, name: weapon.socket };
       }
       // A point-blank missile may already have hit before its first snapshot.
-      if (gun && !release && !frame.shots.some(s => s.id === projectile) &&
-        frame.cues?.some(e => e.fact.kind === "projectileHit" && e.tick === event.tick &&
-          (e.fact.data as { projectile: number }).projectile === projectile)) {
+      const sameStep = (e: BattleEvent) => e.fact.kind === "projectileHit" && e.tick === event.tick &&
+        (e.fact.data as { projectile: number }).projectile === projectile;
+      if (gun && !release && input.tick < event.tick + 1 && !frame.shots.some(s => s.id === projectile) &&
+        (frame.cues?.some(sameStep) || frame.presentation.contactTails?.some(sameStep))) {
         const bullet = scene.place("shot/" + projectile, weapon.flight, event.tick, jinxParticleScale,
           u, direction, frame, u.radius, false, false, true);
         if (bullet) {
@@ -97,7 +120,19 @@ export function applyAttackCue(
     // Freeze the emitter at its last visible point. Do not snap to the
     // recipient or run any impact handlers. Detached particles may fade.
     const item = scene.instances.get("shot/" + (kind === "projectileDefended" ? data.projectile : data));
-    if (item) item.cutoff = Math.max(0, (event.tick - item.start) / ticksPerSecond);
+    if (item) {
+      // A shield or dodge still has a confirmed contact. Do not leave
+      // the homing tail at whichever fraction was painted last.
+      if (kind === "projectileDefended" && item.homing) {
+        const target = actor(data.target);
+        if (target) pointAt(target, "center", item.position);
+        const end = receiver ?? data.position;
+        const sign = scene.seat ? -1 : 1;
+        item.position.x = sign * (end.x - frame.map.width / 2);
+        item.position.z = sign * (end.y - frame.map.height / 2);
+      }
+      item.cutoff = Math.max(0, (event.tick - item.start) / ticksPerSecond);
+    }
   } else if (kind === "projectileHit") {
     const d = data;
     if (d.path === "ground") return; // the landing phase owns the single burst
@@ -118,6 +153,13 @@ export function applyAttackCue(
     }
     if (flight?.homing && target) {
       pointAt(target, "center", flight.position);
+      // The first paint may already show the next part of the walk. The
+      // detached tail belongs to the body at the recorded impact.
+      if (receiver) {
+        const sign = scene.seat ? -1 : 1;
+        flight.position.x += sign * (receiver.x - target.x);
+        flight.position.z += sign * (receiver.y - target.y);
+      }
       flight.cutoff = (event.tick - flight.start) / ticksPerSecond;
     }
     if (firstContactBlast(d)) {
@@ -174,7 +216,7 @@ export function applyAttackCue(
         event.tick,
         worldPerParticleUnit,
         d.position,
-        direction ?? (sys === nativeHit ? scene.facing(team) : scene.facing(target?.team ?? 0)),
+        direction ?? (sys === nativeHit ? scene.facing(team) : scene.facing(target?.team ?? 1 - team)),
         frame,
         Math.max(10, restHeight ?? target?.radius ?? 16),
       );
@@ -182,7 +224,8 @@ export function applyAttackCue(
         // Older single-target cannon recordings used the receiver for their offset channels.
         if (sys === "baron/siege_hit") hit.sizePolicy = "targetLayers";
         attachHit(hit, target, d.target);
-        if (flight && impactAnchor(sys) === "world") hit.position.y = flight.position.y;
+        if (impactAnchor(sys) === "world")
+          hit.position.y = flight?.position.y ?? launches.get(d.projectile)?.world.y ?? hit.position.y;
       }
     }
   } else if (kind === "damage") {
@@ -191,8 +234,8 @@ export function applyAttackCue(
       target = actor(d.target);
     const hit = d.contact;
     const point = d.position ?? target;
-    let system = u && !missiles[u.kind] ? impacts[u.kind] : undefined;
     const owner = d.source_kind ?? u?.kind;
+    let system = owner && !missiles[owner] ? impacts[owner] : undefined;
     const nativeHit = owner && hit && attackImpact(owner, hit, viewTeam(d.sourceTeam ?? u?.team ?? 0, scene.seat),
       receiver?.structure ?? target?.structure, d.secondary);
     if (nativeHit === "soul_tentacle/hit") {
@@ -208,20 +251,24 @@ export function applyAttackCue(
       return;
     }
     if (nativeHit) system = nativeHit;
-    if (owner === "azir" && hit && u && target) {
+    // Azir can die between the strike and the beam's first visible sample.
+    // His public death pose still has the staff socket for the short beam.
+    const caster = u ?? frame.presentation.motion?.[d.source]?.death?.[1];
+    if (owner === "azir" && hit && caster && point) {
       const beam = scene.place(
         "azir-beam/" + event.seq,
         "azir/beam",
         event.tick,
         worldPerParticleUnit,
-        u,
-        u.facing,
+        caster,
+        caster.facing,
         frame,
-        u.radius,
+        caster.radius,
       );
       if (beam) {
-        beam.beamFrom = u.id;
-        beam.beamTo = target.id;
+        beam.sizeOwner = d.source;
+        beam.beamFrom = d.source;
+        beam.beamTo = d.target;
       }
     }
     if (system && point && d.contact) {

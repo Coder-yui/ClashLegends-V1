@@ -126,7 +126,6 @@ export function attackImpact(
   // Use the attack's recorded buff even if the caster has changed size or died in flight.
   const special = specialHits[owner];
   if (special?.buffOnly) return hit.buff ? special.system : undefined;
-  if (owner === "daisy" && hit.cycle && hit.cycle % 3 === 0) return "ivern/slam";
   if (owner === "jayce" && hit.first) return hit.form ? jayceFirstHits.hammer : jayceFirstHits.cannon;
   if (hit.baron) return baronImpact(owner, team);
   const segment = hit.segment ?? 0;
@@ -146,8 +145,8 @@ export function attackImpact(
   );
 }
 
-// Ground slams and directional bursts retain their event position.
-const world = new Set(["ivern/slam", "darius/execute_hit", "twistedfate/wild_cards_hit"]);
+// Directional bursts retain their event position.
+const world = new Set(["darius/execute_hit", "twistedfate/wild_cards_hit"]);
 export function impactAnchor(system: string) {
   if (world.has(system)) return "world";
   return system === "teemo/blind_hit" ? "head" : "center";

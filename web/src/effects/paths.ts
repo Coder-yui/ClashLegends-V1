@@ -11,6 +11,8 @@ import { Vector3, type Object3D } from "three";
 import {
   arrivalIndicators, arrivalScale, diveTick, indicatorSeconds, shockTick, spearLaunchTick, spearTick, sweepDistance, sweepTick,
 } from "../bindings/pantheon-arrival";
+import { placeFist } from "./bindings/rocket-fist";
+import { scatterFlight } from "./special/weapon-flights";
 import { apexDeathPath } from "./special/apex-artillery";
 import { wardDeath, wardDeathPath } from "./special/gold-ward";
 import { arrivalFlight, arrivalHandoff, arrivalSampleAge, plantedSpearLayers } from "./special/pantheon-arrival";
@@ -20,8 +22,9 @@ import type { Point } from "../battle/presentation";
 import { animationClipEffects } from "./bindings/animation-effects";
 import { systems } from "./particles/index";
 import { ticksPerSecond } from "../battle/time";
-import type { EffectFrame } from "./frame";
+import { socketPath, type EffectFrame } from "./frame";
 import { EffectScene, up } from "./scene";
+import { unitEffectSockets } from "./bindings/units";
 
 export function renderPath(scene: EffectScene,
   path: EffectPath,
@@ -29,6 +32,8 @@ export function renderPath(scene: EffectScene,
   frame: Frame,
   socket?: (id: number, name: string) => Object3D | undefined,
   deathClip?: EffectFrame["deathClip"],
+  trails?: EffectFrame["idleTrails"],
+  input?: Pick<EffectFrame, "launches" | "modelPoint">,
 ) {
   const { start, impact, end } = path,
     from = path.path[0],
@@ -38,23 +43,19 @@ export function renderPath(scene: EffectScene,
   const dir = scene.facing(team),
     sign = scene.seat ? -1 : 1;
   if (path.kind === "scatter") {
-    // A deterministic, visual-only tracer. Replay seeks sample the entire
-    // recorded segment, including the history needed by unbound trails.
+    const launch = input?.launches.get(path.owner);
+    if (!launch && frame.scatterReleases?.length) return; // Still loading the weapon marker.
     const face = { x: to.x - from.x, y: to.y - from.y };
     const item = scene.place("scatter/" + path.owner, "graves/missile", start,
       artScales.graves * 40, from, face, frame, 48, true, true, true);
     if (!item) return;
     if (!item.flight) {
-      const origin = item.position.clone(), rotation = item.rotation.clone();
-      const delta = new Vector3(sign * face.x, 0, sign * face.y);
-      item.flight = {
-        seconds: 0.1,
-        closeWakeAtHost: true,
-        pose(age, position, orientation) {
-          position.copy(origin).addScaledVector(delta, Math.max(0, Math.min(1, age / this.seconds)));
-          orientation.copy(rotation);
-        },
-      };
+      const origin = launch?.world ?? item.position.clone();
+      const height = launch?.contact === undefined ? origin.y :
+        input?.modelPoint?.(launch.contact, "center", scene.delta)?.y ?? 48;
+      const ray = new Vector3(sign * face.x, 0, sign * face.y);
+      const end = item.position.clone().add(ray).setY(height);
+      item.flight = scatterFlight(origin, end, ray);
     }
     item.flight.pose((tick - start) / ticksPerSecond, item.position, item.rotation);
     item.cutoff = item.flight.seconds;
@@ -258,8 +259,9 @@ export function renderPath(scene: EffectScene,
       }
     }
   } else if (path.kind === "hook") {
+    const bone = unitEffectSockets["blitzcrank/qcas"];
     const origin =
-      socket?.(path.owner, "R_hand")?.getWorldPosition(new Vector3()) ??
+      socket?.(path.owner, bone)?.getWorldPosition(new Vector3()) ??
       new Vector3(
         sign * (from.x - frame.map.width / 2),
         25.5,
@@ -273,10 +275,13 @@ export function renderPath(scene: EffectScene,
     );
     const f = returning ? (end - tick) / Math.max(1, end - impact) : progress;
     const scale = artScales.blitzcrank * 40;
+    const handPath = trails?.get(path.owner)?.get(bone);
+    const body = frame.units.find(u => u.id === path.owner) ?? frame.presentation.motion?.[path.owner]?.death?.[1];
     const hand = add("blitzcrank/qcas", start, scale, from);
     if (hand) {
       hand.owner = path.owner;
       hand.position.copy(origin);
+      if (body) hand.trailStart = socketPath(handPath, body, start, hand.rotation);
     }
     const face = { x: to.x - from.x, y: to.y - from.y };
     const fist = add(
@@ -289,24 +294,26 @@ export function renderPath(scene: EffectScene,
     );
     if (fist) {
       fist.sizeOwner = path.owner;
-      const head = origin.clone().lerp(tip, f);
-      fist.position.copy(head);
-      if (!returning)
-        fist.position.sub(
-          new Vector3(10, 60, -60)
-            .multiplyScalar(scale)
-            .applyQuaternion(fist.rotation),
-        );
-      fist.cableStart = origin
-        .clone()
-        .sub(fist.position)
-        .applyQuaternion(fist.rotation.clone().invert())
-        .divideScalar(scale);
+      placeFist(fist.position, fist.rotation, origin, tip, f, returning, scale, fist);
       fist.beamWorldLength = 0;
-      fist.cableEnd = head
-        .sub(fist.position)
-        .applyQuaternion(fist.rotation.clone().invert())
-        .divideScalar(scale);
+      // The wake follows the outbound fist. Dust and sparks detach from
+      // the returning fist, so both legs need each whole-step pose.
+      if (handPath) {
+        const born = returning ? impact : start;
+        fist.trailStart = [];
+        for (const p of handPath) {
+          const at = (body?.deployStart ?? 0) + Math.round(p.age * ticksPerSecond);
+          if (at < born || at >= tick) continue;
+          const aim = returning ? to : path.path[1 + at - start] ?? to;
+          const orientation = fist.rotation.clone().setFromAxisAngle(up,
+            Math.atan2(sign * (aim.x - from.x), sign * (aim.y - from.y)));
+          const position = new Vector3();
+          const target = new Vector3(sign * (aim.x - frame.map.width / 2), 0, sign * (aim.y - frame.map.height / 2));
+          const progress = returning ? (end - at) / Math.max(1, end - impact) : (at - start) / Math.max(1, impact - start);
+          placeFist(position, orientation, p.position, target, progress, returning, scale);
+          fist.trailStart.push({ age: (at - born) / ticksPerSecond, position, orientation });
+        }
+      }
     }
   }
 }
@@ -317,6 +324,7 @@ export function updatePaths(scene: EffectScene, input: EffectFrame) {
   const mirrors = new Set<number>();
   for (const path of frame.effectPaths ?? []) {
     if (tick < path.start || tick >= path.end || !path.path.length) continue;
+    if (path.kind === "forge") continue; // Travels on the same overlay as the permanent mark.
     if (path.kind === "apex_beam_tail") continue; // Rebuilt alongside live shots.
     if (path.kind === "mirror") {
       // Audio tails keep the path alive longer than the last visible shard.
@@ -343,7 +351,7 @@ export function updatePaths(scene: EffectScene, input: EffectFrame) {
       scene.metrics.particles += effect.drawn;
       continue;
     }
-    renderPath(scene, path, tick, frame, socket, input.deathClip);
+    renderPath(scene, path, tick, frame, socket, input.deathClip, input.idleTrails, input);
     if (path.kind === "reksai" && path.burrowHit && tick >= path.impact) {
       burrows.add(path.owner);
       scene.rocks.show(path, tick, frame, scene.seat, scene.tracks.get("reksai/knockup"));

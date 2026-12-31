@@ -7,8 +7,10 @@ import { tombstoneAssets } from "../../bindings/tombstone";
 import { nestTeamGlow } from "../../bindings/reksai";
 import { standardTeamGlow } from "../../bindings/demacian-standard";
 import rules from "../../../../content/battle_rules.json" with { type: "json" };
+import idleBindings from "../../../../content/skin_idle_effects.json" with { type: "json" };
 
 export const glacialStorm = rules.anivia.active_skills[0];
+export const undyingRageSeconds = rules.tryndamere.active_skills[0].duration;
 export const isStorm = (name: string) => name === "anivia/storm" || name === "anivia/storm_red";
 // The two native indicators already animate from half to full size.
 export function stormScale() {
@@ -113,6 +115,10 @@ export const nativeAreaRadius = {
   darkMatter: sourceSize.darkMatter.value,
   zap: sourceSize.zap.value,
 };
+// RoundSteps spawns at local Y -60. Both crab wards use the same river
+// mesh, whose lowest rim is -0.408268 before the 0.5–0.8 birth scale.
+// Seat the wake just above the flat battlefield while preserving that offset.
+export const crabWakeHeight = 60.40827;
 export const nativeLuxBeamWidth = sourceSize.luxWidth.value;
 
 // Both Calamity variants use teamring_circle3. The first 60 Hz particle
@@ -201,11 +207,8 @@ const loops: Record<string, readonly [number, number, number]> = {
   "anivia/missile": [0, 0.05, 1.8],
   "gwen_tristana/missile": [0, 0.025, 2.9],
   "demacian_standard/flag": [0, 1, 8],
-  "kassadin/idle_blade": [0, 2, 10],
   "reksai/buff": [5, 1, 4],
-  "samira/ready": [8, 4, 4],
   "sona/heal_self": [4, 2, 2],
-  "ziggs/passive": [5, 1, 4],
 };
 const holds: Record<string, number> = {
   "soul_tentacle/avatar": 1,
@@ -214,9 +217,23 @@ const holds: Record<string, number> = {
   "missfortune_w/right": 3,
   "thorn_spitter/buff": 6,
 };
+export function chargedWeapon(name: string) {
+  return name === "blitzcrank/ebuf" || name === "yorick/rites";
+}
+// These Skin0 idles contain unlimited emitters or persistent single
+// particles. Wrapping at the preview length would erase their socket path.
+const sustained = new Set([
+  ...(["azir", "blitzcrank", "ekko", "graves", "hecarim", "jax", "kassadin",
+    "lulu", "ornn", "twitch", "yorick", "ziggs"] as const)
+    .flatMap(kind => idleBindings[kind].map(binding => binding.system)),
+  "ekko/r-TimeDevice_Active", "ekko/r-TrailEnd", "ekko/r-TrailEnd_Red",
+  "ekko/r-RewindIndicator", "ekko/r-RewindIndicator_Red",
+  "kassadin/idle_blade", "samira/ready", "sett/full_body", "ziggs/passive",
+]);
+
 // These attachments emit throughout their owning state, beyond the preview window.
 export function continuousEmission(name: string) {
-  return name === "fiddlesticks/hand_sparks" ||
+  return sustained.has(name) || chargedWeapon(name) || name === "tryndamere/rage" || name === "fiddlesticks/hand_sparks" ||
     name === "nocturne/idle_trail" || name === "nocturne/idle_trail_head_01" ||
     name === "nocturne/idle_trail_eye_01" || name === "aurelionsol_q/end" ||
     name === "soul_tentacle/base_active" || name === tentacleEnemy || nestTeamGlow.includes(name) ||
@@ -231,6 +248,7 @@ export function continuousEmission(name: string) {
 }
 
 export function effectPhase(name: string, age: number, duration: number) {
+  if (name === "kassadin/idle_blade") return age + 2;
   if (continuousEmission(name)) return age;
   // Quiet Temp_Avatar scrolls V at 0.4/s. One tile fits inside its full-alpha plateau.
   if (name === "stasis/native/body") return 0.2 + age % 2.5;
@@ -299,11 +317,17 @@ export function emissionTail(name: string) {
   if (name === "voidmite/death") return 2; // The groundfroth emitted at 0.05 s outlives the death pose.
   if (name === "mega_inferno_bomb/missile") return 2;
   if (name === "tidal_wave/wave") return 2.025;
-  if (name === "jinx/passive_buff") return 1;
+  if (name === "yorick/rites") return 1.04; // weaponDarkUpFlames, 0.8 s × 1.3, before linger cap.
+  if (name === "jinx/passive_buff") return 0.6; // Streaks, 0.3 s × at most 2.
   if (name === "gnar/boomerang") return 0.2; // Unbound mesh afterimages outlive the missile.
+  if (name === "sivir/blade" || name === "sivir/return") return .3; // Bladetrail2 outlasts bladespark.
   if (name === "graves/missile") return 0.2; // Allow the recorded scatter trails to fade at the endpoint.
   if (retireOnHit.has(name)) return 0;
   if (name.startsWith("jayce/stance_")) return 1.5;
+  // Only loose sparks and trails survive landing. Bound grenades and glows
+  // vanish immediately. Sparks1 and Sparks peak at 0.8 s and 1 s respectively.
+  if (name === "ziggs/basic") return .8;
+  if (name.startsWith("ziggs/missile")) return 1;
   if (name.startsWith("ziggs/") || name === "void_gate/spawn") return Infinity;
   if (name === "sona/wave") return 1.5;
   if (name === "reksai/travel") return 1.8;

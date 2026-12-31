@@ -11,7 +11,7 @@ import { rules, spellRadii } from "../battle/deployment-preview";
 import { spellLayers, type Spell } from "../effects/bindings/spells";
 import {
   electrocute, fixedEffectScale, ruleEffectScale, ruleEffectDimensions,
-  nativeAreaRadius, isStorm, glacialStorm,
+  crabWakeHeight, nativeAreaRadius, isStorm, glacialStorm,
   nativeShockwaveRadius,
   nativeLuxBeamWidth,
   phaseScales,
@@ -27,6 +27,7 @@ export type EffectRange = {
   notes?: string[];
   contours?: Contour[];
   flight?: PreviewFlight;
+  rays?: PreviewFlight[];
   arc?: { kind: ArcSpell; seconds: number; scale: number; distance: number };
   radius?: number;
   centerZ?: number; // Guide center relative to the displayed effect, in source units.
@@ -167,7 +168,9 @@ export function workbenchEffectRange(
     const r = system.includes("void_")
       ? data.void_scuttle_crab.death_heal_radius
       : data.scuttle_crab.death_heal_radius;
-    return circle(r, nativeAreaRadius.crabShrine);
+    const range = circle(r, nativeAreaRadius.crabShrine);
+    if (system.endsWith("_ward_antenna_wake")) range.height = crabWakeHeight;
+    return range;
   }
   const r = rule.active_skills?.[0]?.radius;
   if (r) {

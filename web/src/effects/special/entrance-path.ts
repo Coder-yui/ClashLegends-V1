@@ -4,12 +4,21 @@ import type { FlightPath } from "../particles/index";
 // Detached particles and strips need the earlier socket positions even on
 // their first paint. Evaluate only the joint chain, never the live mixer.
 export function entrancePath(clip: AnimationClip, root: Object3D, socket: Object3D,
-  placement: (progress: number, matrix: Matrix4) => void): FlightPath {
+  placement: (progress: number, matrix: Matrix4) => void, loopingBody?: AnimationClip): FlightPath {
   const tracks = new Map(clip.tracks.map(t => [t.name, t]));
+  const body = loopingBody && new Map(loopingBody.tracks.map(t => [t.name, t]));
   const chain: ((time: number) => Matrix4)[] = [];
   for (let node: Object3D | null = socket; node && node !== root; node = node.parent) {
     const prefix = node.name + ".";
-    const curve = (key: string) => tracks.get(prefix + key)?.InterpolantFactoryMethodLinear();
+    const curve = (key: string) => {
+      const name = prefix + key;
+      const primary = tracks.get(name);
+      const sampler = (primary ?? body?.get(name))?.InterpolantFactoryMethodLinear();
+      if (!sampler || !loopingBody) return sampler;
+      // The disc tip and its parent Root loop on independent clips.
+      const period = primary ? clip.duration : loopingBody.duration;
+      return { evaluate: (time: number) => sampler.evaluate(time % period) };
+    };
     const p = curve("position"), q = curve("quaternion"), s = curve("scale");
     const xyz = node.position.clone(), rotation = node.quaternion.clone(), scale = node.scale.clone();
     const matrix = new Matrix4();
@@ -24,7 +33,7 @@ export function entrancePath(clip: AnimationClip, root: Object3D, socket: Object
   return {
     seconds: clip.duration,
     pose(age, position, orientation) {
-      const time = Math.min(age, clip.duration);
+      const time = loopingBody ? age : Math.min(age, clip.duration);
       placement(time / clip.duration, world);
       for (const joint of chain) world.multiply(joint(time));
       world.decompose(position, orientation, size);

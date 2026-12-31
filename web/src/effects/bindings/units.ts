@@ -20,7 +20,8 @@ import skinIdleData from "../../../../content/skin_idle_effects.json" with { typ
 import type { BodyAnchor } from "../../geometry/anchors";
 import type { Frame } from "../../battle/frame";
 import { viewTeam } from "../../battle/projection";
-import { jinxParticleScale, jinxRocket, jinxWeapon } from "./jinx-effects";
+import { jinxMinigun, jinxParticleScale, jinxRocket, jinxWeapon } from "./jinx-effects";
+import type { Vector3 } from "three";
 
 const {
   demacian_standard: standardRule,
@@ -31,7 +32,12 @@ const {
   voidfish_ranged,
 } = battleRules;
 
+// Cleave follows the rider's facing and horizontal position. Only the
+// vertical component comes from the animated root joint.
+export const cleaveHeightBone = "root";
 export const unitEffectSockets: Record<string, string> = {
+  "blitzcrank/qcas": "R_hand",
+  "ekko/r-TimeDevice_Active": "Weapon_Back_Base",
   [nestTeamGlow[0]]: nestGlowMount.bone,
   [nestTeamGlow[1]]: nestGlowMount.bone,
   "fiddlesticks/awaken": "Chest",
@@ -39,6 +45,8 @@ export const unitEffectSockets: Record<string, string> = {
   "fiddlesticks/channel": "Buffbone_Glb_Ground_Loc",
   "sun_disc/cast": "joint2",
   "xin_dash/buff": "Weapon_Main",
+  "blitzcrank/ebuf": "R_hand",
+  "yorick/rites": "Weapon",
   "aatrox/empowered": "C_Buffbone_Glb_Center_Loc",
   "aatrox/passive_ready": "Weapon_Heart",
   "gwen_tristana/rapid": "Buffbone_Glb_Weapon_1",
@@ -131,8 +139,10 @@ export const cardAttachments: Readonly<Partial<Record<string, CardAttachments>>>
   },
 };
 
-type Binding = { system: string; scale: number; trigger?: "swing" | "area" | "buff" };
-type SkinIdle = { system: string; bone: string; targetBone?: string };
+type Binding = { system: string; scale: number; trigger?: "swing" | "area" | "buff" | "casting" };
+// A missing bone follows the unit's position and facing. "Root" is a
+// separate animated joint and may lift well above the feet.
+type SkinIdle = { system: string; bone?: string; targetBone?: string };
 const skinIdles: Record<string, SkinIdle[]> = skinIdleData;
 export function skinIdleEffects(kind: string) {
   if (kind === "voidfish_ranged_single" || kind === "voidfish_ranged_army") return skinIdles.voidfish_ranged;
@@ -181,6 +191,7 @@ export const missiles: Record<string, Binding> = {
 const alternateShots = {
   apex_turret: ["heimerdinger/charged"],
   teemo: ["teemo/blind"],
+  sivir: ["sivir/return"],
   twitch: ["twitch/pierce"],
   twisted_fate: ["twistedfate/fan", "twistedfate/red", "twistedfate/blue"],
   corki: corkiRockets.map(r => r.flight),
@@ -193,10 +204,42 @@ export const projectileScales: Readonly<Record<string, number>> = Object.fromEnt
   ].map(name => [name, shot.scale])),
 );
 
-// Crescendo remains offset by the instrument. Other straight shots
-// converge on the simulation's centreline over their first two ticks.
-export function muzzleWeight(kind: string, volley: boolean, ageTicks: number) {
-  return kind === "sona" && volley ? 1 : Math.max(0, 1 - ageTicks / 2);
+export const zForwardShots = new Set([
+  "gnar", "ziggs", "voidfish_ranged", "voidfish_ranged_army", "voidfish_ranged_single", "kayle", "kayle_ranged",
+]);
+
+// A close shot may only have one snapshot in flight. Advance the emitter
+// to its first visible update without advancing the projectile or its trail.
+const firstUpdateAtRelease = new Set([
+  "ashe/arrow", "ashe/volley", "ivern/basic", "lulu/bolt", "lulu/pix", "missfortune/bullet",
+  "teemo/blind", "teemo/bolt", "twitch/bolt",
+  "sivir/blade", "sivir/return",
+  "ziggs/basic", "ziggs/missile", "ziggs/missile2", "ziggs/missile3",
+  "twistedfate/card", "twistedfate/fan", "twistedfate/red", "twistedfate/blue",
+]);
+export function missileWarmup(name: string, liveHz: number, shot: boolean) {
+  if (name === "jack_in_the_box/missile") return 1 / 60;
+  if (name === "graves/missile") return 1 / liveHz;
+  if (name === "blitzcrank/qmis" || name === "blitzcrank/qreturn") return 1 / liveHz;
+  if (!shot) return 0;
+  if (name === "sun_disc/bolt" || name === jinxRocket.flight || name === jinxMinigun.flight || name === "jayce/bullet")
+    return 1 / 30;
+  return firstUpdateAtRelease.has(name) ? 1 / liveHz : 0;
+}
+
+// The host already applied the launch offset and first movement. Fan rays
+// leave one bow or hand. Crescendo keeps its offset from the instrument.
+export function alignStraightShot(position: Vector3, muzzle: Vector3, kind: string,
+  volley: boolean, ageTicks: number, origin?: Vector3) {
+  const fan = kind === "ashe" || (kind === "twisted_fate" && volley);
+  const blend = Math.max(0, 1 - ageTicks / 2);
+  if (!fan) {
+    const weight = kind === "sona" && volley ? 1 : blend;
+    position.x += (muzzle.x - (origin?.x ?? 0)) * weight;
+    position.z += (muzzle.z - (origin?.z ?? 0)) * weight;
+  }
+  if (!volley || fan || kind === "jinx") position.lerp(muzzle, blend);
+  return position;
 }
 
 export function missile(
@@ -237,17 +280,17 @@ export function missile(
 
 export const castEffects: Record<string, Binding[]> = {
   "sona.crescendo": [{ system: "sona/cast", scale: 0.4 }],
-  "hecarim.spirit-of-dread": [{ system: "hecarim/cas", scale: 0.4 }],
+  "hecarim.spirit-of-dread": [{ system: "hecarim/cas", scale: 0.4, trigger: "buff" }],
   "samira.inferno-trigger": [{ system: "samira/cas", scale: 0.3 }],
   "sion.soul-furnace": [{ system: "sion_w/Cas", scale: 0.4 }],
-  "graves.quickdraw": [{ system: "graves/dash", scale: artScales.graves * 40 }],
+  "graves.quickdraw": [{ system: "graves/dash", trigger: "casting", scale: artScales.graves * 40 }],
   "ekko.chronobreak": [{ system: "ekko/r-ChargeUp", scale: 0.4 }],
   "demacian_standard.golden-aegis": [
     { system: "demacian_standard/nova", scale: (standardRule.radius + standardRule.active_skills[0].radius) / (153.06227423519815 * 3) },
   ],
   "jax.counter-strike": [{ system: "jax/buf", scale: 0.4 }],
   "belveth.void-surge": [{ system: "belveth/dash", scale: 0.4 }],
-  "blitzcrank.power-fist": [{ system: "blitzcrank/ebuf", scale: 0.4 }],
+  "blitzcrank.power-fist": [{ system: "blitzcrank/ebuf", scale: artScales.blitzcrank * 40, trigger: "buff" }],
   "darius.noxian-guillotine": [{ system: "darius/execute", scale: 0.4, trigger: "swing" }],
   "garen.decisive-strike": [{ system: "garen/strike", scale: 0.4 }],
   "garen.judgment": [{ system: "garen/spin", scale: 0.4 }],
@@ -265,7 +308,7 @@ export const castEffects: Record<string, Binding[]> = {
   "tristana.rapid-fire": [{ system: "gwen_tristana/rapid", scale: 0.4 }],
   "tryndamere.undying-rage": [{ system: "tryndamere/rage", scale: 0.4 }],
   "vine_lasher.grasping-roots": [{ system: "thorn_spitter/buff", scale: 0.4 }],
-  "yorick.last-rites": [{ system: "yorick/rites", scale: 0.4 }],
+  "yorick.last-rites": [{ system: "yorick/rites", scale: artScales.yorick * 40, trigger: "buff" }],
   "soul_tentacle.faith-beyond-bounds": [{ system: "soul_tentacle/activation", scale: 0.4 }],
   "kayle.celestial-blessing": [{ system: "kayle/blessing", scale: 0.4 }],
   "gnar.rage-burst": [
@@ -274,8 +317,8 @@ export const castEffects: Record<string, Binding[]> = {
   ],
   "sun_disc.solar-aegis": [{ system: "locket", scale: ruleEffectScale.locket }],
   "xin.crescent-guard": [{ system: "xinzhao/crescent", scale: 0.4 }, { system: "xinzhao/guard", scale: artScales.xin * 40 }],
-  "ornn.searing-charge": [{ system: "ornn/charge", scale: 0.4 }],
-  "kayn.reaping-slash": [{ system: "kayn/dash", scale: artScales.kayn * 40 }],
+  "ornn.searing-charge": [{ system: "ornn/charge", trigger: "casting", scale: 0.4 }],
+  "kayn.reaping-slash": [{ system: "kayn/dash", trigger: "casting", scale: artScales.kayn * 40 }],
   "twitch.spray-and-pray": [{ system: "twitch/spray", scale: 0.4 }],
 };
 export const buffEffects: Record<string, string> = {
@@ -332,8 +375,8 @@ export const controlEffects: Record<string, string> = {
 };
 
 // Additional independent effects use a public, position-bearing combat phase.
-const assassinDash = [{ system: "kayn/assassin_dash", scale: artScales.kayn_assassin * 40 }];
-const slayerDash = [{ system: "kayn/dash", scale: artScales.kayn_slayer * 40 }];
+const assassinDash: Binding[] = [{ system: "kayn/assassin_dash", trigger: "casting", scale: artScales.kayn_assassin * 40 }];
+const slayerDash: Binding[] = [{ system: "kayn/dash", trigger: "casting", scale: artScales.kayn_slayer * 40 }];
 export function castBindings(skill: string, kind?: string): Binding[] {
   if (skill === "kayn.reaping-slash") {
     if (kind === "kayn_assassin") return assassinDash;
@@ -374,7 +417,6 @@ export const phaseEffects: Record<string, Record<string, string>> = {
   stellar_convergence: { "spell:execute": "stellar_convergence/execute" },
   ornn: { "charge:impact": "ornn/impact" },
   sion: {
-    "explosive_shield:break": "sion_w/Nova",
     "shield:explode": "sion_w/Nova",
   },
   malphite: {
@@ -422,7 +464,7 @@ export const receiverHitSystems = new Set([
   "explosive_cask/hit", "mega_inferno_bomb/hit", "severing_bolt/hit", "severing_bolt/passive_hit", "sivir/shield_impact",
   "final_spark/hit", "powder_keg/hit",
   ...reservedHitSystems,
-  "aurelionsol_q/end", "hecarim/qtar", "ivern/slam", jinxRocket.ground, "void_spawn/burst",
+  "aurelionsol_q/end", "hecarim/qtar", jinxRocket.ground, "void_spawn/burst",
   ...towerHitSystems,
 ]);
 
@@ -468,7 +510,6 @@ export const stagedSystems: Record<string, string[]> = {
   fiddlesticks: ["fiddlesticks/channel", "fiddlesticks/drain_target"],
   void_spawn: voidSpawnEffects,
   void_spawn_single: voidSpawnEffects,
-  daisy: ["ivern/slam"],
   demacian_standard: [
     "demacian_standard/fall",
     "demacian_standard/fall_red",
@@ -598,6 +639,7 @@ const passiveStages: Record<string, readonly string[]> = {
   pantheon: stagedSystems.pantheon,
   reksai: ["reksai/travel", "reksai/knockup", "reksai/emerge_cast", phaseEffects.reksai["deploy:hit"]],
   scuttle_crab: stagedSystems.scuttle_crab,
+  sivir: alternateShots.sivir,
   soul_tentacle: stagedSystems.soul_tentacle,
   anivia: revivalSystems,
   tombstone: stagedSystems.tombstone,
@@ -649,7 +691,10 @@ function unitSystems(kind: string, skills: readonly string[], scope: "equipped" 
     ...(ambientEffects[kind] ?? []),
     ...structureSystems(kind),
     ...(skinIdleEffects(kind) ?? []).map(binding => binding.system),
-    ...(catalog ? stagedSystems[kind] ?? [] : passiveStages[kind] ?? []),
+    // The catalog also includes live passive stages. A returning projectile
+    // can be independent of a skill shared by several units (Sivir / Nocturne).
+    ...(catalog ? stagedSystems[kind] ?? [] : []),
+    ...(passiveStages[kind] ?? []),
     ...(unitPresentation[kind]?.baseEffects ?? []),
     ...attackImpactSystems(kind, skills),
     ...animationEffectSystems(kind, skills),

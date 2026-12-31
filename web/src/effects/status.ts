@@ -14,8 +14,10 @@ export function updateStatus(scene: EffectScene, input: EffectFrame) {
   const { frame, tick, units, unitBodies, pointAt } = input;
   const visible = (u: Unit | undefined): u is Unit => !!u && u.hp > 0 &&
     bodyHudVisible(u, tick);
-  if (scene.restoreSlow) {
-    scene.restoreSlow = false;
+  const gap = scene.slowTick === undefined || frame.tick > scene.slowTick + 1 || frame.tick < scene.slowTick;
+  scene.slowTick = frame.tick;
+  if (gap && frame.presentation.slowStrips?.length) {
+    scene.slowPaths.clear();
     restoreSlowStrips(frame, scene.slowPaths, (id, path, end) => {
       if (end.tick === frame.tick) return; // attached in the unit pass below
       const key = "unit/" + id + "/" + slowSystem + "/" + path.start;
@@ -82,16 +84,21 @@ export function updateStatus(scene: EffectScene, input: EffectFrame) {
     if (status === "slow") {
       let path = scene.slowPaths.get(u.id);
       if (!path) scene.slowPaths.set(u.id, path = new WalkPath("slow"));
-      path.sample(u, tick, frame.cues);
-      if (path.points.length < 2) continue;
+      const points = path.slowPoints(u, tick, frame);
+      if (points.length < 2) continue;
+      const end = points.at(-1)!;
       // A new walk can start while the previous footprint is drying.
       // Pin the strip to the arena plane, including under airborne models.
       // The original emitOffset provides its own clearance above the floor.
       const key = "unit/" + u.id + "/" + slowSystem + "/" + path.start;
       // Each knot uses the heading of its path at birth. Keep the parent in
       // the same arena space as a restored strip, even if the walker turns.
-      const trail = scene.place(key, slowSystem, path.start, worldPerParticleUnit, u, scene.facing(0), frame, 0, true, true);
-      if (trail) trail.walk = path.points;
+      const trail = scene.place(key, slowSystem, path.start, worldPerParticleUnit,
+        { ...end, id: u.id }, scene.facing(0), frame, 0, true, true);
+      if (trail) {
+        trail.walk = points;
+        trail.cutoff = end.tick < tick ? (end.tick - path.start) / ticksPerSecond : undefined;
+      }
       continue;
     }
     let effect = scene.haste.get(u.id)?.effect;

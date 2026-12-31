@@ -79,7 +79,7 @@ const cardGroups: Record<string, Record<string, RegExp>> = {
   azir: { "普攻": /\/beam$/, "召唤物 · 黄沙士兵": /^(sand_soldier\/|azir\/shield)/ },
   belveth: { "召唤物 · 虚空鱼": /^voidfish/ },
   blitzcrank: { "机械飞爪": /\/q/ },
-  daisy: { "部署": /\/ready_flash$/ },
+  daisy: { "部署": /\/ready_flash$/, "普攻": /^ivern\/slam$/ },
   demacian_standard: { "部署": /\/(fall|landing)/, "常驻": /\/(flag|haste_aura|buf_green|buf_red)$/ },
   ekko: { "被动": /\/anim_p_/ },
   enraged_reksai: { "普攻": /\/buff$/ },
@@ -87,7 +87,7 @@ const cardGroups: Record<string, Record<string, RegExp>> = {
     "换形 · 巫骇草人": /\/(awaken|eye_flash)$/ },
   garen: { "公共控制 · 沉默": /^garen\/silence$/ },
   gnar: { "变形": /\/(grow|revert|transform)$/ },
-  hecarim: { "普攻": /\/q/ },
+  hecarim: { "普攻": /\/q/, "移动": /\/anim_hoof$/, "动作 · 口焰": /\/anim_mouth$/ },
   inhibitor: { "召唤物 · 小兵": /^(minion|sru_)/ },
   ivern: { "召唤物 · 小菊": /^(daisy\/|ivern\/slam)/ },
   jayce: { "形态切换": /\/swap_/, "常驻": /\/stance_/, "被动 · 首击": /\/(ready|first_hit)_/ },
@@ -97,6 +97,7 @@ const cardGroups: Record<string, Record<string, RegExp>> = {
   malzahar: { "召唤物 · 虚灵": /^(voidling\/|malzahar\/(spawn|portal_|voidling_))/ },
   medium_lightning: { "建筑命中": /\/(tower_|disabled)/ },
   nexus: { "召唤物 · 小兵": /^minion\// },
+  ornn: { "被动 · 锻造": /\/forge_/ },
   pillar_of_ice: { "部署 · 光环与冰封领域": /\/pillar$/ },
   powder_keg: { "常驻 · 爆炸范围": /\/warning_/, "死亡 · 爆炸": /\/explosion$/ },
   pool_of_reflection: { "护盾": /\/(shield|break)$/ },
@@ -108,10 +109,13 @@ const cardGroups: Record<string, Record<string, RegExp>> = {
   sett: { "部署": /\/gleam$/ },
   scarecrow: { "部署": /\/respawn_soul$/, "移动 · 远古恐惧": /\/hand_sparks$/, "普攻": /\/(channel|tether|tendrils|healing_sparks)$/ },
   scuttle_crab: { "死亡": /\/(normal_ward|shrine)/, "虚空迅捷蟹": /\/void_/ },
+  sion: { "被动 · 重生": /\/anim_passive_ax$/ },
+  sivir: { "普攻": /\/(blade|return)$/ },
   sona: { "被动 · 治疗": /\/heal_self$/ },
   soul_tentacle: { "常驻": /\/(base_active|avatar|enemy)$/, "普攻": /\/(indicator_|slam)/ },
   stasis: { "凝滞": /\/body$/ },
   tibbers: { "常驻": /\/(aura|body|arm|hand|leg|foot)$/, "技能 · 焚怒降临": /^tibbers\/hit$/ },
+  tryndamere: { "移动": /\/anim_run$/ },
   twitch: { "被动 · 隐身": /\/stealth_/ },
   void_gate: { "召唤物 · 虚空兽": /^void_spawn\//, "召唤": /\/spit$/ },
   void_scuttle_crab: { "死亡": /\/void_/ },
@@ -130,7 +134,8 @@ function baseGroup(kind: string, system: string) {
     if (match.test(system)) return name;
   if ((rules as Record<string, {type?: string}>)[kind]?.type === "spell") return "法术";
   if (/\/(spawn|spawn_override|hatch|blue_birth|red_birth)$/.test(system)) return "部署";
-  if (system === "kayle/dissolve" || /\/(death|(?:blue_|red_)?explosion)$/.test(system)) return "死亡";
+  if (system === "kayle/dissolve" || /\/(death(?:_.*)?|(?:blue_|red_)?explosion)$/.test(system)) return "死亡";
+  if (system === "ivern/idle_ground" || system === "yorick/idle_fog") return "待机";
   if (skinIdleHost(system) || /\/(?:blue_|red_)?idle|\/foot$/.test(system)) return "常驻";
   if (/\/passive/.test(system)) return "被动";
   if (system === "kayle/native/wave") return "普攻";

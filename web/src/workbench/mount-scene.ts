@@ -77,7 +77,7 @@ export function mountIsStructure(kind: string, alternateForm?: boolean) {
   return kind === "princess_tower" || kind === "nexus" || (form?.type ?? rule?.type) === "building";
 }
 
-function previewUnit(o: MountOptions, profile: ModelProfile): Unit {
+function previewUnit(o: Pick<MountOptions, "kind" | "team" | "alternateForm" | "enabled" | "growth" | "clip">, profile: ModelProfile): Unit {
   const { kind, team, alternateForm, enabled } = o;
   const rule = stats[kind];
   const form = alternateForm ? rule?.transformed_stats : undefined;
@@ -99,6 +99,31 @@ function previewUnit(o: MountOptions, profile: ModelProfile): Unit {
     visual: { blind: enabled.has("blind"), moveSlow: slow },
     bar: { shieldCapacity: 220, bleedStacks: enabled.has("bleed") ? 3 : 0, wounds: enabled.has("wounds"),
       forged: enabled.has("forged"), rounds: null, recoveryTicks: 0, resource: null, untargetable: enabled.has("untargetable") },
+  };
+}
+
+function previewBar(rig: ActorModel, u: Unit, camera: OrthographicCamera, centerHeight: number) {
+  return rig.head(u, projection) + centerHeight * (camera.matrixWorld.elements[5] - vertical) / projection;
+}
+
+function placeSilence(out: Vector3, camera: OrthographicCamera, bar: number, row: ReturnType<typeof controlRow>, v: Vector3) {
+  out.setFromMatrixColumn(camera.matrixWorld, 1).multiplyScalar(bar * projection + row.lift);
+  out.addScaledVector(v.setFromMatrixColumn(camera.matrixWorld, 0), row.silenceX);
+}
+
+// The single-effect inspector and the combined mount view share the same
+// clearance above the projected bar, including when the camera is tilted.
+export function silencePreview(rig: ActorModel, kind: string, team: number) {
+  const u = previewUnit({ kind, team, alternateForm: false, clip: rig.profile.idle,
+    growth: 1, enabled: new Set([controlEffects.Silence]) }, rig.profile);
+  const row = controlRow(u), v = new Vector3();
+  return {
+    top: (rig.head(u, projection) * projection + row.lift + 16) / vertical,
+    place(camera: OrthographicCamera, out: Vector3) {
+      camera.updateMatrixWorld();
+      const bar = previewBar(rig, u, camera, rig.bodyPoint("center", v).y);
+      placeSilence(out, camera, bar, row, v);
+    },
   };
 }
 
@@ -287,7 +312,7 @@ export function mountScene(profile: ModelProfile, canvas: HTMLCanvasElement, hud
       camera.updateMatrixWorld();
       // Keep the battle head clearance as the inspection camera tilts around the model.
       const centerHeight = rig.bodyPoint("center", v).y;
-      const bar = rig.head(u, projection) + centerHeight * (camera.matrixWorld.elements[5] - vertical) / projection;
+      const bar = previewBar(rig, u, camera, centerHeight);
       const bodyHeight = rig.effectBody.height;
       heal.root.visible = !stasis && enabled.has("heal") && age < restorationDuration;
       fatigue.root.visible = !stasis && enabled.has("attackSlow");
@@ -361,10 +386,7 @@ export function mountScene(profile: ModelProfile, canvas: HTMLCanvasElement, hud
         actor.boundHeight = dimensions.boundHeight;
         if (control) {
           root.position.copy(body.position);
-          if (name === controlEffects.Silence) {
-            root.position.setFromMatrixColumn(camera.matrixWorld, 1).multiplyScalar(bar * projection + row.lift);
-            root.position.addScaledVector(v.setFromMatrixColumn(camera.matrixWorld, 0), row.silenceX);
-          }
+          if (name === controlEffects.Silence) placeSilence(root.position, camera, bar, row, v);
         } else if (socket.bone) {
           const node = rig.socket(socket.bone);
           if (!node) { root.visible = false; continue; }

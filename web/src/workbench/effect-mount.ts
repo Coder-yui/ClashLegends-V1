@@ -1,6 +1,11 @@
+import { systems } from "../effects/particles/format";
+import type { HookPreview } from "./hook-preview";
+import { axeHeads } from "../effects/bindings/olaf";
 import { tombstoneBirth } from "../bindings/tombstone";
 import { walkerPreviews } from "./walker-previews";
 import { nativeDeployment } from "../motion/deployment";
+import { hookReleaseMarker } from "../motion/cast";
+import { attackReleasePoses } from "../motion/profiles";
 import { clawBones, frenzyClaws, nestGlowMount, nestTeamGlow } from "../bindings/reksai";
 import { standardAuraSystem, standardTeamGlow } from "../bindings/demacian-standard";
 import { voidBirth, voidEmpowerment, voidImpact } from "../bindings/void-spawn";
@@ -8,7 +13,9 @@ import { voidlingBirth } from "../effects/bindings/voidling";
 import { wardDeath } from "../effects/special/gold-ward";
 import { tapRange } from "../effects/bindings/pantheon";
 import { tentacleAreas, tentacleEnemy } from "../effects/bindings/tentacle";
-import { ticksAt } from "../battle/time";
+import { secondsAt, ticksAt, ticksPerSecond } from "../battle/time";
+import { bladeTurnTicks } from "../effects/special/returning-blade";
+import { scatterSeconds } from "../effects/special/weapon-flights";
 import { jinxMinigun, jinxMinigunSystems, jinxPassive, jinxRocket } from "../effects/bindings/jinx-effects";
 import { sourceSize } from "../effects/size/spell-references";
 import rules from "../../../content/battle_rules.json" with { type: "json" };
@@ -19,12 +26,12 @@ import { attackClipMarker, profileFor, type Motion, type ModelProfile } from "..
 import { rigFor } from "../motion/rig";
 import {
   type TargetAttachment, ambientEffects, baronMount, effectSkill, missile, receiverHitSystems, bearFireBones, buffEffects, cardAttachments, castBindings, siegeCharge, skinIdleEffects, skinIdleHost,
-  channelSockets, channelSystems, contactAnchor, jayceEffectSockets, stagedSystems, strutBones, unitEffectSockets, wallopSwing,
+  channelSockets, channelSystems, cleaveHeightBone, contactAnchor, jayceEffectSockets, stagedSystems, strutBones, unitEffectSockets, wallopSwing,
 } from "../effects/bindings/units";
 import {
   fixedEffectScale,
   phaseScales,
-  ruleEffectScale,
+  emissionTail, ruleEffectScale,
   haymakerNearEdge,
   haymakerScale,
 } from "../effects/size/calibration";
@@ -35,14 +42,20 @@ import { stageScale } from "./effect-size";
 
 type Socket = Partial<TargetAttachment> & {
   ground?: boolean; x?: number; z?: number; bone?: string; targetBone?: string; yaw?: number; scaleTime?: boolean;
-  beamDistance?: number; localOffset?: [number, number, number]; useModelRotation?: boolean;
+  beamDistance?: number; localOffset?: [number, number, number]; useModelRotation?: boolean; heightOnly?: boolean;
+  ray?: { x: number; z: number; angle: number };
 };
 type PreviewMount = {
   kind: string; team: number; profile: ModelProfile; radius: number; growth: number;
-  review?: boolean;
-  flight?: { distance: number; seconds: number; volleyOffset?: number };
+  review?: boolean; clipSocket?: boolean; hook?: HookPreview;
+  flight?: {
+    distance: number; seconds: number; spawnOffset?: number;
+    bomb?: { start: number; step: number };
+    scatter?: boolean;
+    blade?: "out" | "back";
+  };
   motion?: Motion; label?: string; alternateForm?: boolean; duration?: number;
-  continuation?: { clip: string; at: number };
+  continuation?: { clip: string; at: number; duration?: number };
   onlyLayers?: ReadonlySet<string>; scale: number; sockets: Socket[]; clip?: string; skill?: string; start?: number;
 };
 const unitRules: Record<string, { type?: string; deploy_time?: number; radius?: number; transformed_stats?: { radius?: number }; range?: number; projectile_speed?: number; name?: string; active_skills?: {id?: string; kind?: string; body_scale_multiplier?: number}[] }> = rules;
@@ -54,7 +67,7 @@ const socketStages: Record<string, string[]> = {
   "kassadin/idle_blade": ["BUFFBONE_GLB_WEAPON_1"],
   "olaf/r_buff_weap": ["R_BUFFBONE_GLB_HAND_LOC", "L_BUFFBONE_GLB_HAND_LOC"],
   "olaf/cas": ["R_BUFFBONE_GLB_HAND_LOC", "L_BUFFBONE_GLB_HAND_LOC"],
-  "olaf/buf_glow": ["R_weapon", "L_weapon"],
+  "olaf/buf_glow": Object.keys(axeHeads),
   ...bearFireBones,
   "demacian_standard/flag": ["root"],
   "pix/siphon": ["spine"], "ziggs/passive": ["Bomb"],
@@ -64,14 +77,13 @@ for (const [side, bone] of Object.entries(strutBones)) {
   socketStages["missfortune_w/" + side] = socketStages["missfortune_w/end_" + side] = [bone];
 }
 
-const freeMotion = new Set([...stagedSystems.pantheon, "azir/beam", "fiddlesticks/tether",
-  "blitzcrank/qmis", "blitzcrank/qreturn", "reksai/travel", "aurelionsol_r/wave", "aurelionsol_r/wave_enemy",
-  "twistedfate/fan", "twistedfate/blue", "twistedfate/red", "teemo/blind", "twitch/pierce",
-  "gwen_tristana/missile", "kayle/native/wave", "kayle/native/sword", "ziggs/basic",
-  "ziggs/missile", "ziggs/missile2", "ziggs/missile3", "aurelionsol_r/missile", "aurelionsol_r/strong_missile"]);
+const freeMotion = new Set([...stagedSystems.pantheon, "fiddlesticks/tether",
+  "reksai/travel", "aurelionsol_r/wave", "aurelionsol_r/wave_enemy",
+  "gwen_tristana/missile", "kayle/native/wave", "kayle/native/sword", "aurelionsol_r/missile", "aurelionsol_r/strong_missile"]);
 
 // Summons and transformations may be listed under their parent card.
 export function stageHost(kind: string, name: string) {
+  if (name === "garen/silence") return "super_minion";
   if (name === "anivia/egg_timer") return "anivia_egg";
   if (name === "anivia/rebirth") return "anivia";
   if (name.startsWith("tombstone/")) return "tombstone";
@@ -351,16 +363,105 @@ export function effectMounts(kind: string, members: string[], name: string) {
       choices.push({...base, skill: alternateForm ? "aatrox.world-ender" : undefined, clip: swing[0], start: swing[1].time, sockets: [{bone: "C_Buffbone_GLB_Layout_Loc"}]});
       continue;
     }
+    if (host === "azir" && name === "azir/beam") {
+      const interval = ticksAt(rules.azir.interval);
+      const windup = Math.ceil(interval * attackTiming.azir.base.attack[0] / 1e6) - 1;
+      for (const [i, { clip, start }] of attackReleasePoses(profile).entries()) {
+        choices.push({ ...base, clip, label: rules.azir.name + " · 普攻 " + (i + 1),
+          sockets: [{ bone: profile.hands![0], beamDistance: rules.azir.range }],
+          duration: systems[name].duration,
+          motion: { key: "attack:hit", clip, clipStart: start, clipEnd: profile.timing?.attack_hit_clip_ranges?.[i]?.[1],
+            start: 0, end: interval - windup } });
+      }
+      continue;
+    }
+    if (host === "blitzcrank" && (name === "blitzcrank/qmis" || name === "blitzcrank/qreturn")) {
+      const { auto_pull_range: distance, auto_pull_flight: out, auto_pull_duration: back } = rules.blitzcrank;
+      const clip = profile.actions!.auto_pull.clips[0];
+      const returning = name === "blitzcrank/qreturn";
+      const release = returning ? -ticksAt(out) : 0;
+      const seconds = returning ? back : out;
+      choices.push({ ...base, clip, duration: seconds, hook: { distance, seconds, returning },
+        sockets: [{ bone: unitEffectSockets["blitzcrank/qcas"] }],
+        motion: { key: "auto_pull", clip, start: release, release, marker: hookReleaseMarker,
+          end: release + ticksAt(out + back) } });
+      continue;
+    }
+    if (host === "sivir" && (name === "sivir/blade" || name === "sivir/return")) {
+      const back = name === "sivir/return";
+      const seconds = secondsAt(bladeTurnTicks + Number(back));
+      const pose = attackReleasePoses(profile)[0];
+      const start = (pose.start ?? 0) + (back ? secondsAt(bladeTurnTicks) : 0);
+      const catchCue = back && profile.actions?.["attack:return"];
+      choices.push({ ...base, ...pose, start,
+        continuation: catchCue ? { clip: catchCue.clips[0], at: start + seconds, duration: catchCue.durations?.[0] } : undefined,
+        sockets: [{ bone: profile.hands![0] }], scale: missile({ sourceKind: host })!.scale,
+        flight: { distance: rules.sivir.returning_attack_distance, seconds, blade: back ? "back" : "out" },
+        duration: seconds + emissionTail(name) });
+      continue;
+    }
+    if (host === "graves" && name === "graves/missile") {
+      const { attack_pellets: count, attack_pellet_arc: arc, attack_pellet_distance: distance } = rules.graves;
+      const sockets = Array.from({ length: count }, (_, i) => ({
+        bone: profile.hands![0], ray: { x: 0, z: 0, angle: (.5 - i / (count - 1)) * arc * Math.PI / 180 },
+      }));
+      choices.push({ ...base, ...attackReleasePoses(profile)[0], sockets,
+        scale: missile({ sourceKind: host })!.scale,
+        flight: { distance, seconds: scatterSeconds, scatter: true },
+        duration: scatterSeconds + emissionTail(name) });
+      continue;
+    }
+    if (host === "ziggs" && (name === "ziggs/basic" || name.startsWith("ziggs/missile"))) {
+      // Use a stationary target at attack range. Subsequent emitters start
+      // at their own contact, never at the caster or the moving Bomb joint.
+      const { range, projectile_speed, active_skills: [skill] } = rules.ziggs;
+      const empowered = name !== "ziggs/basic";
+      const bounce = name.endsWith("3") ? 2 : name.endsWith("2") ? 1 : 0;
+      const step = projectile_speed / ticksPerSecond;
+      const first = Math.ceil(range / step) - 1;
+      const hop = Math.ceil(skill.bounce_distance / step);
+      const start = bounce ? range + (bounce - 1) * skill.bounce_distance : 0;
+      const delay = bounce ? first + (bounce - 1) * hop : 0;
+      const seconds = secondsAt(bounce ? hop : first);
+      const poses = attackReleasePoses(profile, empowered ? "empowered_attack" : "attack");
+      for (const [i, pose] of poses.entries()) {
+        choices.push({ ...base, clip: pose.clip, start: pose.start! + secondsAt(delay),
+          skill: empowered ? skill.id : undefined, sockets: [{ ground: true }],
+          label: empowered ? undefined : rules.ziggs.name + " · 普攻 " + (i + 1),
+          scale: missile({ sourceKind: host, empowered, bounce })!.scale,
+          flight: { distance: range + bounce * skill.bounce_distance, seconds, bomb: { start, step } },
+          duration: seconds + emissionTail(name) });
+      }
+      continue;
+    }
     const volley = rigFor(profile.asset).volley;
     if (volley && range?.flight && range.scale) {
       const cast = profile.casts?.[volley.skill];
-      if (cast?.marker !== undefined) {
-        const { distance, seconds, z } = range.flight;
-        choices.push({ ...base, skill: volley.skill, clip: cast.clip, start: cast.marker,
-          sockets: [{ bone: volley.socket }], scale: range.scale,
-          flight: { distance: distance * range.scale, seconds, volleyOffset: z * range.scale } });
+      if (cast) {
+        const { distance, seconds } = range.flight;
+        const scale = range.scale;
+        const sockets = (range.rays ?? [range.flight]).map(({x, z, angle}) =>
+          ({ bone: volley.socket, ray: {x: x * scale, z: z * scale, angle} }));
+        choices.push({ ...base, skill: volley.skill, clip: cast.clip, start: cast.marker, sockets, scale,
+          flight: { distance: distance * scale, seconds } });
         continue;
       }
+    }
+    const blind = host === "teemo" && name === "teemo/blind";
+    const pierce = host === "twitch" && name === "twitch/pierce";
+    if (blind || pierce) {
+      const role = blind ? "empowered_attack" : "active_buff_attack";
+      const pose = attackReleasePoses(profile, role)[0];
+      const skill = (blind ? rules.teemo : rules.twitch).active_skills[0].id;
+      const spray = rules.twitch.active_skills[0];
+      const distance = blind ? rules.teemo.range : spray.piercing_distance;
+      const speed = blind ? rules.teemo.projectile_speed : rules.twitch.projectile_speed * spray.projectile_speed_multiplier;
+      const spawnOffset = pierce ? rules.twitch.radius + rules.twitch.projectile_spawn_offset : undefined;
+      const shot = missile({sourceKind: host, empowered: blind, direction: pierce ? {x: 0, y: 1} : undefined});
+      if (shot?.system === name && pose?.start !== undefined)
+        choices.push({ ...base, ...pose, skill, sockets: [{bone: profile.hands![0]}], scale: shot.scale,
+          flight: { distance, seconds: distance / speed, spawnOffset } });
+      continue;
     }
     // Ordinary projectiles leave the sampled launch bone once. A projectile
     // with no release marker stays in the standalone motion viewer.
@@ -370,11 +471,12 @@ export function effectMounts(kind: string, members: string[], name: string) {
       const hands = profile.hands ?? (profile.hand ? [profile.hand] : []);
       if (stats?.range && stats.projectile_speed) {
         const flight = { distance: stats.range, seconds: stats.range / stats.projectile_speed };
+        const releases = attackReleasePoses(profile);
         for (const [i, bone] of hands.entries()) {
           if (hands.indexOf(bone) !== i) continue;
-          const clip = profile.attacks[i]?.clip;
-          const start = clip && attackClipMarker(profile, clip);
-          if (typeof start !== "number") continue;
+          const pose = releases[i];
+          if (pose?.start === undefined) continue;
+          const { clip, start } = pose;
           const label = new Set(hands).size > 1 ? (unitRules[host]?.name ?? host) + " · 普攻 " + (i + 1) : undefined;
           const launch = {...base, clip, start, flight, label, scale: shot.scale, sockets: [{bone}],
             skill: host === "jinx" && alternateForm ? "jinx.switcheroo" : undefined};
@@ -414,7 +516,7 @@ export function effectMounts(kind: string, members: string[], name: string) {
       const action = name === "gnar/revert" ? "revert" : "transform";
       choices.push({...base, clip: profile.actions?.[action]?.clips[0], sockets: [{ground: true}]});
     } else if (name === "sun_disc/cast") {
-      choices.push({...base, clip: profile.attacks[0].clip, sockets: [{bone: unitEffectSockets[name]}]});
+      choices.push({...base, clip: profile.attacks[0].clip, clipSocket: true, sockets: [{bone: unitEffectSockets[name]}]});
     } else if (profile.deploy && name === "sun_disc/spawn") {
       choices.push({...base, clip: profile.deploy, sockets: [{ground: true}],
         motion: {key: "deploy", clip: profile.deploy, start: 0, end: ticksAt(rules.sun_disc.deploy_time)}});
@@ -427,33 +529,42 @@ export function effectMounts(kind: string, members: string[], name: string) {
       const { clip, ticks, clipEnd } = profile.death;
       choices.push({...base, clip, sockets: [{ground: true}],
         motion: {key: "death", clip, start: 0, end: ticks, clipEnd}});
+    } else if (name === "blitzcrank/qcas") {
+      const clip = profile.actions!.auto_pull.clips[0];
+      const end = ticksAt(rules.blitzcrank.auto_pull_flight + rules.blitzcrank.auto_pull_duration);
+      choices.push({ ...base, clip, sockets: [{ bone: unitEffectSockets[name], yaw: 0 }],
+        motion: { key: "auto_pull", clip, start: 0, release: 0, marker: hookReleaseMarker, end } });
+    } else if (name === "hecarim/qcas" || name === "hecarim/qbuf") {
+      choices.push({ ...base, clip: profile.attacks[0].clip, clipSocket: true,
+        sockets: [{ bone: cleaveHeightBone, heightOnly: true }] });
     } else if (minigunCast || name === jinxRocket.cast) {
       const clip = profile.attacks[0].clip;
       // Use a level shot along model forward in the isolated viewer.
       const bone = minigunCast ? jinxMinigun.socket : jinxRocket.socket;
-      choices.push({...base, clip, skill: minigunCast ? "jinx.switcheroo" : undefined,
+      choices.push({...base, clip, clipSocket: true, skill: minigunCast ? "jinx.switcheroo" : undefined,
         start: attackClipMarker(profile, clip), sockets: [{bone, yaw: minigunCast ? Math.PI : 0}]});
     } else if (name === jinxPassive.streaks) {
       choices.push({...base, sockets: [{anchor: "modelBase"}]});
     } else if (name === jinxPassive.burst) {
-      choices.push({...base, sockets: [{bone: jinxPassive.socket, yaw: 0}]});
+      choices.push({...base, clipSocket: true, sockets: [{bone: jinxPassive.socket, yaw: 0}]});
     } else if (name === structure) {
       choices.push({...base, scale: effectBody(profile.asset, 0, profile.scale).nativeScale ?? base.scale, sockets:
         [{bone: host === "princess_tower" ? "joint2" : host === "inhibitor" ? "Root" : undefined}]});
     } else if (name === "voidfish_ranged/regeneration") {
       choices.push({...base, duration: rules.voidfish_ranged_single.active_skills[0].duration,
         sockets: [{bone: unitEffectSockets[name], yaw: 0}]});
-    } else if (idle?.length) choices.push({...base, scale: worldPerParticleUnit, sockets: idle});
+    } else if (idle?.length) choices.push({...base, clipSocket: true, scale: worldPerParticleUnit,
+      sockets: idle.map(slot => slot.bone ? slot : { ...slot, useModelRotation: true })});
     else if (action) {
       if (action.clip === profile.death.clip) {
-        const { clip, ticks } = profile.death;
+        const { clip, ticks, clipEnd } = profile.death;
         choices.push({ ...base, clip, sockets: action.sockets, scale: worldPerParticleUnit,
-          motion: { key: "death", clip, start: 0, end: ticks } });
+          motion: { key: "death", clip, start: 0, end: ticks, clipEnd } });
         continue;
       }
       const skill = Object.keys(profile.packs ?? profile.casts ?? {}).find(id => effectSkill(host, id) === action.skill);
       const onSpawn = action.sockets[0].scaleTime && action.clip === (profile.roles?.deploy?.[0] ?? profile.deploy);
-      choices.push({...base, scale: worldPerParticleUnit, sockets: action.sockets, clip: action.clip,
+      choices.push({...base, clipSocket: true, scale: worldPerParticleUnit, sockets: action.sockets, clip: action.clip,
         motion: onSpawn ? { key: "deploy", clip: action.clip, start: 0, end: ticksAt(rule?.deploy_time ?? 1) } : undefined,
         skill: skill ?? action.skill, start: action.start, continuation: action.continuation});
     // Personal shields without a bone start at the wearer’s model origin.
@@ -464,8 +575,8 @@ export function effectMounts(kind: string, members: string[], name: string) {
     else if (socketStages[name] || unitEffectSockets[name] || buffEffects[host] === name || ambientEffects[host]?.includes(name) || cast ||
         ["body", "surface"].includes(sizePolicy(name))) {
       const bones = socketStages[name] ?? [unitEffectSockets[name]];
-      choices.push({...base,
-        sockets: bones.map(bone => bone ? {bone} : groundSocket(name))});
+      choices.push({...base, clipSocket: bones.some(Boolean),
+        sockets: bones.map(bone => bone ? {bone, targetBone: name === "olaf/buf_glow" ? axeHeads[bone] : undefined} : groundSocket(name))});
     } else if (name.startsWith("minion/") ? name === (team ? "minion/red_birth" : "minion/blue_birth") :
         !/^(turret|inhibitor|nexus|sru_.*minion.*)\//.test(name)) {
       // World-space stages use the unit as a scale reference at their origin.

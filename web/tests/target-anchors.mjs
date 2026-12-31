@@ -582,7 +582,15 @@ async function inspect(BattleModels, drawHealthBar, roster, rules, map, seat, fl
   ];
   frame.cues = impacts.map(fact => ({seq: ++seq, tick: 165, fact}));
   const bursts = frame.cues.map(e => (e.fact.kind === "spellContact" ? "skill-hit/" : "phase/") + e.seq);
-  await draw(166, () => bursts.every(key => fx(key)?.actor));
+  // Depleting the furnace has a break sound, but only a detonation produces the damaging nova.
+  const [broken, exploded] = ["explosive_shield:break", "shield:explode"].map(phase => {
+    frame.cues.push({ seq: ++seq, tick: 165, fact: {kind: "actionPhase",
+      data: {source: {kind: "sion", team: "Blue"}, phase, position: sivir}}});
+    return "phase/" + seq;
+  });
+  await draw(166, () => fx(exploded)?.actor && bursts.every(key => fx(key)?.actor));
+  if (fx(broken) || fx(exploded).name !== "sion_w/Nova")
+    throw Error("Sion's early shield break and detonation must remain distinct");
   for (const key of bursts) {
     const contact = fx(key);
     const point = contact.name === "xin_dash/hit" ? parked.clone().setY(0) : parked;
@@ -840,6 +848,41 @@ async function inspect(BattleModels, drawHealthBar, roster, rules, map, seat, fl
     } else if (muzzle.name !== "jinx/rocket_cast") throw Error("missing rocket muzzle");
     if ([...view.effects.instances.values()].some(i=>i.shot || i.name==="jinx/rocket_hit"))
       throw Error("fake projectile on blind");
+  }
+
+  // A point-blank kill has no flying shot in the frame. The owner starts
+  // turning immediately. The first paint may skip the exact release step.
+  {
+    const source = { ...unit("jinx", 51), x: 300, y: 740, facing: {x: 0, y: -1},
+      alternateForm: true, equippedSkill: "jinx.switcheroo" };
+    const receiver = { x: 300, y: 700, facing: {x: 0, y: 1}, radius: 18, structure: true };
+    const cues = [
+      {seq: 953, tick: 219, effectSource: {...source, segment: 1, form: true}, receiver,
+        fact: {kind: "fired", data: [51, 52, 808]}},
+      {seq: 954, tick: 219, receiver, fact: {kind: "projectileHit", data: {
+        source_kind: "jinx", target: 52, projectile: 808, form: true, path: "homing", position: receiver}}},
+    ];
+    const release = { ...source, activity: "Recover", since: 219, attack: {
+      role: "attack", cycle: 2, segment: 1, start: 216, release: 219, phaseTick: 219, end: 235,
+      released: true, progress: 1000, structureTarget: true,
+    }};
+    view.reset();
+    frame.units = [release];
+    frame.cues = [];
+    await draw(219);
+    const origin = view.actors.get(51).socket("Cstm_Buffbone_Minigun").getWorldPosition(v.clone());
+    frame.units = [{...release, x: 299, y: 739, facing: {x: -.2, y: -Math.sqrt(.96)}}];
+    frame.cues = cues;
+    view.render(frame, 219.25);
+    near(fx("shot/808").position.distanceTo(origin), 0, "point-blank shot on first fractional paint");
+    const direction = fx("muzzle/953").rotation.clone();
+    view.reset(954);
+    frame.cues = [];
+    frame.presentation.contactTails = cues;
+    view.render(frame, 219.25);
+    near(fx("shot/808").position.distanceTo(origin), 0, "point-blank release on seek");
+    near(fx("muzzle/953").rotation.angleTo(direction), 0, "point-blank muzzle direction on seek");
+    delete frame.presentation.contactTails;
   }
 
   // Preparing a skill doesn't swing the axe or create an area at the old location.
@@ -1294,6 +1337,68 @@ async function inspect(BattleModels, drawHealthBar, roster, rules, map, seat, fl
     delete frame.presentation.contactTails;
     boxSamples.push({radiusFactor, before, launch, after, errors});
   }
+  // Only the owner lets go. A seek into flight, a catch and the next
+  // windup must agree even if the shield was opened on the catch tick.
+  {
+    view.reset();
+    const owner = { ...unit("sivir", 391), x: 300, y: 980, team: 0, activity: "Recover", since: 370,
+      attack: {cycle: 1, role: "attack", start: 368, release: 370, end: 389, released: true} };
+    const other = { ...unit("sivir", 392), x: 300, y: 820, team: 1 };
+    frame.units = [owner, other];
+    frame.cues = [];
+    const blade = {id: 393, sourceKind: owner.kind, team: 0, owner: owner.id, target: other.id,
+      born: 370, cycle: 1, releaseFacing: {x: 0, y: -1}, direction: {x: 0, y: -1},
+      origin: {x: 300, y: 980}, position: {x: 300, y: 960}};
+    frame.shots = [blade];
+    const held = id => view.actors.get(id).root.getObjectByName("ReturningWeapon").visible;
+    const centre = key => {
+      const batch = fx(key)?.actor?.batches.get(0);
+      return batch?.mesh.visible && batch.mesh.localToWorld(v.clone().fromArray(batch.data.array, 1));
+    };
+    const outbound = "shot/" + blade.id, inbound = outbound + "/return";
+    for (const t of [370, 376, 379, 387]) {
+      view.reset();
+      blade.direction.y = t > 379 ? 1 : -1;
+      blade.position.y = 780 + 20 * Math.abs(t - 379);
+      await draw(t, () => fx(t < 379 ? outbound : inbound)?.actor);
+      if (held(owner.id) || !held(other.id)) throw Error("wrong blade owner");
+      const out = centre(outbound), back = centre(inbound);
+      if (!!out !== (t < 379) || !!back !== (t >= 379)) throw Error("incorrect blade at turn " + t);
+      const p = out || back, grip = view.launches.get(blade.id).world;
+      if (t === blade.born) near(p.distanceTo(grip), 0, "blade centre at release");
+      else {
+        near(p.z, sign * (blade.position.y - map.height / 2), "blade centre along flight");
+        near(p.y, grip.y, "blade height at turn");
+      }
+    }
+    const window = frame.presentation;
+    frame.units = [other];
+    const released = { activity: owner.activity, since: 370, attack: owner.attack, controls: [], movementRate: 1000,
+      visual: {}, castStart: 0, castEnd: 0, impactTick: 0 };
+    frame.presentation = {cursor: seq, events: [], motion: {[owner.id]: {keys: [[370, released]], death: [376, owner]}}};
+    for (const t of [377, 379, 382]) {
+      view.reset(seq, frame.presentation.motion);
+      blade.direction.y = t > 379 ? 1 : -1;
+      blade.position.y = 780 + 20 * Math.abs(t - 379);
+      await draw(t, () => fx(t < 379 ? outbound : inbound)?.actor, 2);
+      if (held(owner.id) || !held(other.id) || !(centre(outbound) || centre(inbound)))
+        throw Error("death duplicated or dropped the thrown blade " + t);
+    }
+    frame.presentation = window;
+    frame.units = [owner, other];
+    view.reset();
+    frame.shots = [];
+    owner.attack = null;
+    owner.visual = {action: ["attack:return", 389, 393], buff: true};
+    await draw(389);
+    const clip = () => view.actors.get(owner.id).playing(true).clip;
+    if (!held(owner.id) || clip() !== "Spell1_Catch") throw Error("missing blade catch");
+    owner.since = 390;
+    owner.activity = "Windup";
+    owner.attack = {cycle: 2, role: "attack", start: 390, release: 392, end: 411, released: false};
+    await draw(390);
+    if (clip() !== "Spell1") throw Error("catch suppressed next throw");
+  }
   // The disc fires from a masked attack on top of a moving idle. A seek
   // must recover that exact pose even after the source has been destroyed.
   const discSamples = [];
@@ -1490,6 +1595,646 @@ async function inspect(BattleModels, drawHealthBar, roster, rules, map, seat, fl
     }
     if (covered < 1000 || changed > covered * .005 || (tinted > covered * .25) !== (tick === 651))
       throw Error("pillar hit changed pose or lost flash " + [seat, tick, covered, changed, tinted]);
+  }
+  // A Haymaker owns both a fixed cone and a short flash on the caster.
+  // Stasis hides only the flash, even on the first frame after a reset.
+  for (const enhanced of [false, true]) {
+    view.reset(seq);
+    const sett = { ...unit("sett", 505), x: map.width / 2, y: map.height / 2 };
+    frame.units = [sett];
+    const t = enhanced ? 730 : 670;
+    frame.cues = [{ seq: ++seq, tick: t, fact: { kind: "skillImpact", data: {
+      caster: sett.id, skill: "sett.haymaker", enhanced, position: {x: sett.x, y: sett.y}, direction: sett.facing,
+    } } }];
+    const punch = () => fx("punch/" + seq)?.actor;
+    const flash = () => [...punch().overlays.values()].some(g => g.meshes.some(m => m.visible));
+    await draw(t + 3, () => punch()?.drawn);
+    if (!flash() || punch().name !== (enhanced ? "sett/max" : "sett/min")) throw Error("missing Haymaker skin");
+    const origin = punch().root.position.clone();
+    frame.cues = [];
+    sett.x += 20;
+    sett.controls = ["Stasis"];
+    await draw(t + 4);
+    if (flash() || !punch().drawn) throw Error("stasis must leave Haymaker on the ground");
+    near(punch().root.position.distanceTo(origin), 0, "Haymaker moved with caster");
+  }
+  view.reset();
+  const horse = { ...unit("hecarim", 506), castStart: 800, castEnd: 809, visual: { buff: true, skillBuffStart: 800 } };
+  const king = { ...unit("tryndamere", 507), castStart: 800, castEnd: 800, visual: { buff: true } };
+  frame.units = [horse, king];
+  const opening = () => fx("unit/506/hecarim/cas")?.actor;
+  const rage = () => fx("unit/507/tryndamere/rage")?.actor;
+  const ending = () => [...rage().overlays.entries()].some(([slot, group]) =>
+    rage().track.layers[Number(slot.split("/")[0])].name === "End" && group.meshes.some(m => m.visible));
+  await draw(812, () => opening()?.drawn && rage()?.drawn);
+  if (!opening().drawsLayer("CIRCLE1") || ending()) throw Error("buff opening after cast unlock");
+  await draw(875);
+  if (ending()) throw Error("early rage flash");
+  await draw(878);
+  if (!ending()) throw Error("missing rage flash in last 0.2 s");
+  horse.visual = king.visual = {};
+  await draw(880);
+  if (opening() || rage()) throw Error("expired buff kept drawing");
+
+  // Collision can move a frozen body. Keep the clip fixed while recovering
+  // the head trail at the actual ground position of every birth.
+  {
+    const idle = {activity:"Idle", since:881, movementRate:1000, controls:[], visual:{}};
+    const held = {...idle, frozenAt:884, controls:["Freeze"]};
+    const origin = {x:300, y:700};
+    const roots = [[881,origin], [885,{x:312,y:700}], [887,{x:312,y:695}]]
+      .map(([t,p]) => [t,p,horse.facing,horse.radius,null]);
+    frame.units = [{...horse, ...idle, x:312, y:695, frozen:true, controls:["Freeze"],
+      deployStart:881, readyTick:881, frozenPose:{...idle,tick:884}}];
+    view.reset(0, {[horse.id]: {keys:[[881,idle], [884,held]], idleTrail:roots}});
+    const smoke = () => fx("unit/506/hecarim/idle_head_trail/BUFFBONE_CSTM_HEAD/0")?.actor;
+    await draw(890, () => smoke()?.drawn);
+    const head = tick => smoke().path.find(p => Math.abs(p.age - (tick - 881) / 20) < 1e-6)?.position;
+    if (![884,885,886,887].every(t => head(t))) throw Error("missing frozen head samples");
+    near(head(885).x - head(884).x, 12 * sign, "held clip lost first root adjustment");
+    near(head(886).distanceTo(head(885)), 0, "held clip advanced without a step");
+    near(head(887).z - head(886).z, -5 * sign, "held clip lost second root adjustment");
+  }
+
+  // An omitted Skin0 bone follows world placement. Kassadin's animated
+  // Root floats and tilts, even when the caster's feet stand still.
+  view.reset();
+  const walker = { ...unit("kassadin", 507), x: map.width / 2, y: map.height / 2, deployStart: 881, readyTick: 901 };
+  frame.units = [walker];
+  const lines = () => fx("unit/507/kassadin/idle_lines/0");
+  for (const tick of [888, 905, 888]) {
+    if (tick === 888) view.reset();
+    await draw(tick, () => lines()?.actor?.drawn);
+    const caster = view.actors.get(507);
+    near(lines().position.distanceTo(caster.root.position), 0, "ambient unit origin");
+    if (caster.socket("Root").getWorldPosition(v).distanceTo(lines().position) < 10)
+      throw Error("Kassadin fixture must distinguish the animated Root");
+  }
+
+  // A windup interrupted on the next step lives for 50 ms. Its first
+  // particle is born between snapshots. Pauses and extra paints must
+  // neither shorten that interval nor change which particles survive.
+  const slash = {activity: "Windup", since: 905, controls: [], visual: {}, movementRate: 1000,
+    attack: {cycle: 4, end: 930, phaseTick: 905, progress: 0, release: 908, released: false,
+      role: "attack", segment: 3, start: 905}};
+  const cancel = {activity: "Idle", since: 906, controls: [], visual: {}, movementRate: 1000};
+  const blade = () => [...view.effects.instances.values()].find(i => i.name === "kassadin/anim_ba_trail02");
+  let detachedSlash;
+  for (const extra of [[], [.25, .5, .75], null]) {
+    if (extra) {
+      view.reset();
+      frame.units = [{...walker, ...slash}];
+      await draw(905, () => blade()?.actor);
+      for (const delta of extra) view.render(frame, 905 + delta);
+    } else {
+      view.reset(0, {507: {keys: [[905, slash], [906, cancel]]}});
+    }
+    frame.units = [{...walker, ...cancel}];
+    await draw(906);
+    near(blade()?.cutoff, .05, "interrupted blade stop time");
+    near(blade()?.actor?.drawn, 1, "interrupted blade tail");
+    // A later blink is not an interpolation endpoint for the cancelled
+    // swing. A seek needs the old world point, including the last 1/60 s.
+    const moved = {...walker, ...cancel, y: walker.y - 160};
+    if (!extra) {
+      const roots = [[905, walker], [911, moved]].map(([t, u]) =>
+        [t, {x: u.x, y: u.y}, u.facing, u.radius, null]);
+      view.reset(0, {507: {keys: [[905, slash], [906, cancel]], idleTrail: roots}});
+    }
+    frame.units = [moved];
+    await draw(914);
+    const actor = blade().actor;
+    near(actor.drawn, 1, "interrupted blade after blink");
+    const point = v.fromArray(actor.batches.get(0).data.array, 1).applyMatrix4(actor.root.matrixWorld);
+    detachedSlash ??= point.clone();
+    near(point.distanceTo(detachedSlash), 0, "interrupted blade world position after blink");
+  }
+
+  // A late hit can still use the victim's size coefficients after its
+  // model has gone. Restore the same per-layer values without a new actor.
+  view.reset();
+  const oldWindow = frame.presentation;
+  const victim = {...unit("melee_minion", 512), radius: rules.melee_minion.radius,
+    x: map.width / 2, y: map.height / 2};
+  const contactHit = {seq: ++seq, tick: 920, receiver: victim, fact: {kind: "damage", data: {
+    source: 511, source_kind: "jax", sourceTeam: 0, sourceFacing: {x: 0, y: -1}, target: victim.id,
+    lost: 85, killed: true, contact: {cycle: 2, segment: 1, buff: true}, position: {x: victim.x, y: victim.y},
+  }}};
+  const weaponHit = () => fx("contact/" + contactHit.seq)?.actor;
+  frame.units = [victim];
+  frame.cues = [contactHit];
+  await draw(921, () => weaponHit()?.drawn);
+  const heightAtHit = weaponHit().boundHeight;
+  if (!heightAtHit || !weaponHit().birthSizes[2]) throw Error("missing hit size calibration");
+  const sparkSize = weaponHit().birthSizes[2];
+  const {id: victimId, ...lastBody} = victim;
+  frame.units = [];
+  frame.cues = [];
+  frame.presentation = {cursor: seq, events: [], contactTails: [contactHit],
+    motion: {[victimId]: {keys: [], death: [920, lastBody]}}};
+  view.reset(seq, frame.presentation.motion);
+  await draw(930, () => weaponHit()?.drawn);
+  near(weaponHit().boundHeight, heightAtHit, "expired body height");
+  near(weaponHit().birthSizes[2], sparkSize, "expired body spark scale");
+  // Pix has no corpse. A lethal dart must retain the head height from
+  // the public body even after lastUnits has been cleared by a seek.
+  view.reset();
+  const pixVictim = { ...unit("pix_single", 612), x: map.width / 2, y: map.height / 2,
+    air: true, radius: rules.pix_single.radius };
+  frame.units = [pixVictim];
+  frame.presentation = { cursor: seq, events: [] };
+  await draw(931);
+  const pixRig = view.actors.get(pixVictim.id);
+  const { min, max } = pixRig.bounds;
+  const headY = pixRig.root.position.y + pixRig.root.scale.y * (min.y + .85 * (max.y - min.y));
+  const lethalDart = { seq: ++seq, tick: 932, receiver: pixVictim, fact: { kind: "projectileHit", data: {
+    source_kind: "teemo", empowered: true, team: "Blue", path: "homing",
+    target: pixVictim.id, projectile: 613, position: {x: pixVictim.x, y: pixVictim.y},
+  } } };
+  const deadPix = { seq: ++seq, tick: 932, fact: {kind: "died", data: pixVictim.id} };
+  const dartFlash = () => fx("hit/" + lethalDart.seq);
+  frame.units = [];
+  frame.cues = [lethalDart, deadPix];
+  frame.presentation = { cursor: seq, events: [], motion: { [pixVictim.id]: { keys: [], death: [932, pixVictim] } } };
+  await draw(933, () => dartFlash()?.actor?.drawn);
+  near(dartFlash().position.y, headY, "lethal dart over vanished Pix");
+  frame.cues = [];
+  frame.presentation.contactTails = [lethalDart];
+  view.reset(seq, frame.presentation.motion);
+  await draw(933, () => dartFlash()?.actor?.drawn);
+  near(dartFlash().position.y, headY, "restored dart over vanished Pix");
+  frame.presentation = oldWindow;
+
+  // The preview lasts eight seconds. A long-lived weapon keeps its
+  // original emission clock through that point, including a direct seek.
+  const lamp = {...unit("jax", 513), x: map.width / 2, y: map.height / 2, deployStart: 940, readyTick: 960};
+  frame.units = [lamp];
+  const flame = () => fx("unit/513/jax/idle_weapon_vfx/Weapon_Head_Stretch2/0")?.actor;
+  for (const ticks of [[1099, 1100, 1101, 1105], [1105]]) {
+    view.reset();
+    for (const tick of ticks) {
+      await draw(tick, () => flame()?.drawn);
+      near(flame().lastAge, (tick - lamp.deployStart) / 20, "Jax persistent idle");
+    }
+    const {rows, offsets} = flame().live;
+    if (!Array.from({length: offsets[1]}, (_, i) => rows[40 * i + 38]).some(b => b > 8))
+      throw Error("weapon flame stopped emitting after preview");
+  }
+
+  // On a seek the initial cast may be long gone. Show the charge at
+  // the current weapon and stop emission on the actual consumption step.
+  for (const [kind, system, skill, bone, tail] of [
+    ["blitzcrank", "blitzcrank/ebuf", "blitzcrank.power-fist", "R_hand", 0],
+    ["yorick", "yorick/rites", "yorick.last-rites", "Weapon", 21],
+  ]) {
+    view.reset();
+    const wielder = { ...unit(kind, 508), x: map.width / 2, y: map.height / 2,
+      radius: rules[kind].radius, skill, visual: { empowered: true, empoweredStart: 900 } };
+    frame.units = [wielder];
+    const charge = () => fx("unit/508/" + system + "/" + bone);
+    await draw(985, () => charge()?.actor?.drawn);
+    const socket = view.actors.get(508).socket(bone);
+    near(charge().start, 900, system + " start");
+    near(charge().position.distanceTo(socket.getWorldPosition(v)), 0, system + " hand");
+    if (tail) {
+      wielder.visual = { empoweredStart: 900, empoweredEnd: 986 };
+      view.reset();
+      await draw(987, () => charge()?.actor?.drawn);
+      near(charge().cutoff, 86 / 20, system + " stop");
+    }
+    wielder.visual = {};
+    await draw(986 + tail);
+    if (charge()) throw Error(system + " survived its last spark");
+  }
+  // RoundSteps has a native -60 offset. Test its actual vertices against
+  // the field in both wards, not just the presence of a renderer batch.
+  for (const kind of ["scuttle_crab", "void_scuttle_crab"]) {
+    view.reset();
+    frame.units = [];
+    const radius = rules[kind].death_heal_radius;
+    frame.areas = [{ id: 80, born: 1050, team: "Blue", source_kind: kind, effect: "",
+      shape: { Circle: { radius } }, position: { x: map.width / 2, y: map.height / 2 },
+      direction: { x: 0, y: -1 } }];
+    const landing = 1050 + Math.round(rules[kind].death_shrine_delay * 20);
+    await draw(landing - .25);
+    if (fx("antenna/80") || fx("area/80")) throw Error(kind + " water before landing");
+    await draw(landing + 10, () => fx("antenna/80")?.actor?.drawn && fx("area/80")?.actor?.drawn);
+    const wake = fx("antenna/80"), ring = fx("area/80");
+    near(wake.start, landing, kind + " water at shrine cue");
+    near(ring.start, landing, kind + " ring at shrine cue");
+    near(wake.scale, ring.scale, kind + " radius");
+    near(ring.position.y, 0, kind + " ring lifted with water");
+    const b = wake.actor.batches.get(0);
+    b.mesh.geometry.computeBoundingBox();
+    const floor = wake.position.y + wake.scale * (b.data.array[2] +
+      b.mesh.geometry.boundingBox.min.y * b.data.array[5]);
+    if (!(floor > 0 && floor < .4)) throw Error(kind + " submerged or floating wake " + floor);
+  }
+  // A Herald summon may enter its run just one step after birth. Its
+  // HEAD event must still have time to draw, with no added gameplay lock.
+  view.reset();
+  frame.areas = [];
+  const mite = { ...unit("voidmite", 510), radius: rules.voidmite.radius,
+    x: map.width / 2, y: map.height / 2, deployStart: 1120, readyTick: 0,
+    since: 1120, movementRate: 1000, visual: { action: ["scatter_birth", 1120, 1121] } };
+  frame.units = [mite];
+  const hatch = () => fx("unit/510/voidmite/hatch/HEAD/scatter/1120");
+  await draw(1120, () => hatch()?.actor);
+  await draw(1120.5);
+  near(view.actors.get(510).playing().time, .025, "Hatch substep at native speed");
+  Object.assign(mite, { activity: "March", since: 1121, visual: { walked: true } });
+  for (let tick = 1121; tick <= 1126; tick++) {
+    mite.y += 3;
+    await draw(tick);
+  }
+  const insect = view.actors.get(510);
+  if (insect.playing().clip !== "Ranged_Run" || !hatch()?.actor?.drawn)
+    throw Error("Hatch lost its trail on the first stride");
+  near(hatch().position.distanceTo(insect.socket("HEAD").getWorldPosition(v)), 0, "Hatch socket");
+  near(hatch().sampleAge, .3, "Hatch did not restart");
+  for (let tick = 1127; tick <= 1147; tick++) {
+    mite.y += 3;
+    await draw(tick);
+  }
+  // The emitter stops at 40/30 s. Step 27 supplies the right endpoint
+  // for the last velocity sample before it enters the history buffer.
+  near(hatch().cutoff, 40 / 30, "Hatch emission stop");
+  const lastHead = hatch().actor.path.at(-1);
+  near(lastHead.age, 27 / 20, "Hatch final stride");
+  near(lastHead.position.distanceTo(insect.socket("HEAD").getWorldPosition(v)), 0, "Hatch final HEAD");
+  for (let tick = 1148; tick <= 1160; tick++) await draw(tick);
+  if (hatch()) throw Error("Hatch survived its natural tail");
+  // With one step of flight the only snapshot containing the carrier is
+  // the release. A detached shooter and a seek must still draw its body.
+  const shortShots = [
+    ["ashe", "ashe/arrow"], ["ivern", "ivern/basic"], ["lulu", "lulu/bolt"],
+    ["pix", "lulu/pix"], ["pix_single", "lulu/pix"],
+    ["missfortune", "missfortune/bullet"], ["teemo", "teemo/bolt"],
+    ["teemo", "teemo/blind", true], ["twisted_fate", "twistedfate/card"], ["twitch", "twitch/bolt"],
+  ];
+  frame.units = [target];
+  target.visual = {};
+  frame.shots = shortShots.map(([sourceKind, , empowered = false], i) => {
+    const origin = { x: target.x + 28, y: target.y + 28 };
+    return { id: 1100 + i, owner: 600 + i, team: 0, target: target.id, sourceKind,
+      origin, position: origin, born: 1170, empowered, releaseRadius: rules[sourceKind].radius };
+  });
+  for (const seek of [false, true]) {
+    if (seek) view.reset();
+    await draw(1170, () => frame.shots.every(s => fx("shot/" + s.id)?.actor));
+    frame.shots.forEach((s, i) => {
+      const instance = fx("shot/" + s.id);
+      if (instance.name !== shortShots[i][1] || !instance.actor.drawn)
+        throw Error(shortShots[i][1] + " invisible on release, seek=" + seek);
+      near(instance.start, s.born, "short flight release time");
+    });
+  }
+  // All rays share the cast socket. The simulation already moved them by
+  // one step and applied the launch offset in this first snapshot.
+  frame.units = [];
+  frame.shots = [];
+  for (const [sourceKind, count, angle] of [["ashe", 8, 66.24], ["twisted_fate", 3, 55.2]]) {
+    const group = sourceKind === "ashe" ? 1200 : 1210;
+    for (let i = 0; i < count; i++) {
+      const yaw = (i / (count - 1) - .5) * angle * Math.PI / 180;
+      const direction = { x: Math.sin(yaw), y: -Math.cos(yaw) };
+      const origin = { x: map.width / 2, y: map.height / 2 };
+      frame.shots.push({ id: group + i, group, owner: group - 1, team: 0, sourceKind,
+        origin, position: { x: origin.x + direction.x * 20, y: origin.y - 20 + direction.y * 20 },
+        direction, born: 1180, volley: true, releaseRadius: rules[sourceKind].radius,
+        releaseFacing: { x: 0, y: -1 }, segment: 0, target: 0 });
+    }
+  }
+  for (const seek of [false, true]) {
+    if (seek) view.reset();
+    await draw(1180, () => frame.shots.every(s => view.launches.has(s.id) && fx("shot/" + s.id)?.actor));
+    for (const s of frame.shots) {
+      const missile = fx("shot/" + s.id);
+      near(missile.position.distanceTo(view.launches.get(s.group).world), 0, missile.name + " fan origin");
+      if (!missile.actor.drawn) throw Error(missile.name + " fan missing on release");
+    }
+  }
+  // The outbound hook starts on a moving hand. The first paint on a
+  // seek can be three quarters of a tick after the release.
+  const robot = { ...unit("blitzcrank", 702), x: 300, y: 980, team: 0, facing: { x: 0, y: -1 },
+    activity: "Channeling", since: 1185, deployStart: 1165, readyTick: 1185, movementRate: 1000,
+    visual: { action: ["auto_pull", 1185, 1217] },
+    radius: rules.blitzcrank.radius };
+  const hook = { kind: "hook", start: 1205, impact: 1211, end: 1217, owner: robot.id, team: "Blue",
+    path: [{ x: 300, y: 980 }, { x: 300, y: 820 }] };
+  frame.shots = [];
+  frame.units = [robot];
+  frame.effectPaths = [hook];
+  const fist = () => fx("travel/702/1205/blitzcrank/qmis")?.actor;
+  const grab = () => view.actors.get(robot.id).socket("R_hand_grab");
+  await draw(hook.start, () => fist());
+  if (!fist().drawsLayer("fist_open")) throw Error("outgoing fist absent at launch");
+  near(grab().matrix.determinant(), 0, "duplicate hand at launch");
+  const wake = () => {
+    const batch = fist()?.batches.get(5);
+    if (!batch?.mesh.visible) throw Error("missing hook wake");
+    const { attributes, drawRange } = batch.mesh.geometry;
+    const n = 2 * (1 + drawRange.count / 6);
+    return Array.from({ length: n }, (_, i) =>
+      [attributes.uv.getX(i), ...v.fromBufferAttribute(attributes.position, i).toArray()]);
+  };
+  const trail = (first, next) => {
+    view.reset();
+    frame.tick = hook.start;
+    for (const t of first) view.render(frame, hook.start + t);
+    if (next) {
+      frame.tick++;
+      view.render(frame, frame.tick + .75);
+    }
+    return wake();
+  };
+  const compareWake = (live, seek) => {
+    near(seek.length, live.length, "hook knot count");
+    if (!live.some(([u]) => u > 0)) throw Error("stationary hook wake");
+    live.forEach((row, i) => row.forEach((value, j) => near(seek[i][j], value, "hook U and edges")));
+  };
+  for (const next of [false, true]) compareWake(trail([0, .25, .75], next), trail([.75], next));
+  // Each knot keeps the target position and orientation from its own step.
+  view.reset();
+  const idleTrail = [];
+  for (let t = 1200; t <= 1210; t++) {
+    frame.tick = t;
+    frame.effectPaths = t < hook.start ? [] : [hook];
+    if (t > hook.start) hook.path.push({ x: 300 + 5 * (t - hook.start), y: 820 });
+    idleTrail.push([t, { x: robot.x, y: robot.y }, robot.facing, robot.radius, null]);
+    view.render(frame, t + .75);
+  }
+  const moving = wake();
+  view.reset(0, { [robot.id]: { keys: [[1185, robot]], idleTrail } });
+  view.render(frame, frame.tick + .75);
+  compareWake(moving, wake());
+  await draw(hook.impact, () => fx("travel/702/1205/blitzcrank/qreturn")?.actor);
+  if (!fx("travel/702/1205/blitzcrank/qreturn").actor.drawsLayer("fist"))
+    throw Error("returning fist absent on contact");
+  near(grab().matrix.determinant(), 0, "duplicate hand at contact");
+  const dust = () => {
+    const layer = fx("travel/702/1205/blitzcrank/qreturn").actor.batches.get(3);
+    if (!layer.mesh.visible || !layer.mesh.geometry.instanceCount) throw Error("missing return dust");
+    return Array.from({length: layer.mesh.geometry.instanceCount}, (_, i) =>
+      Array.from(layer.data.array.slice(i * 40 + 1, i * 40 + 4)));
+  };
+  for (let t = hook.impact; t <= hook.end - 2; t++) {
+    frame.tick = t;
+    idleTrail.push([t, { x: robot.x, y: robot.y }, robot.facing, robot.radius, null]);
+    if (t !== hook.impact) view.render(frame, t + .25);
+    view.render(frame, t + .75);
+  }
+  const detached = dust();
+  view.reset(0, { [robot.id]: { keys: [[1185, robot]], idleTrail } });
+  view.render(frame, frame.tick + .75);
+  const restored = dust();
+  near(restored.length, detached.length, "return dust count");
+  detached.forEach((row, i) => row.forEach((value, j) =>
+    near(restored[i][j], value, "return dust after seek")));
+  frame.effectPaths = [];
+  await draw(hook.end);
+  if (Math.abs(grab().matrix.determinant()) < .01) throw Error("missing fist after catch");
+  // The W beam follows the current axe, independent of the shield,
+  // the wearer's growth and the other hand's pose.
+  for (const kind of ["olaf", "olaf_single"]) {
+    view.reset();
+    const axe = { ...unit(kind, 704), x: map.width / 2, y: map.height / 2,
+      radius: rules[kind].radius, skill: "olaf.vicious-strikes", shield: 180,
+      visual: {buff: true, skillBuffStart: 1220} };
+    frame.units = [axe];
+    const glow = side => fx("unit/704/olaf/buf_glow/" + side + "_weapon")?.actor;
+    for (const [tick, growth] of [[1228, 1], [1237, 1.3], [1241, .75]]) {
+      axe.radius = rules[kind].radius * growth;
+      axe.shield = tick === 1228 ? 180 : 0;
+      axe.facing = tick === 1237 ? {x: 1, y: 0} : {x: 0, y: -1};
+      await draw(tick, () => glow("R")?.drawn && glow("L")?.drawn);
+      const model = view.actors.get(axe.id);
+      for (const [side, blade] of [["R", 1], ["L", 5]]) {
+        const a = glow(side);
+        const origin = model.socket(side + "_weapon").getWorldPosition(v.clone());
+        const end = model.socket("BUFFBONE_CSTM_WEAPON_" + blade).getWorldPosition(v.clone());
+        near(a.root.localToWorld(a.cableStart.clone()).distanceTo(origin), 0, kind + " grip");
+        near(a.root.localToWorld(a.cableEnd.clone()).distanceTo(end), 0, kind + " axe head");
+        near(a.root.scale.x, .2, kind + " W scale");
+        if (a.cableEnd.clone().normalize().y < .995) throw Error(kind + " W glow along wrong axis");
+      }
+    }
+  }
+  // Instant rays have no projectile snapshots or live shooter on a seek.
+  // The first hit can even be behind the muzzle on an overlapping target.
+  {
+    view.reset();
+    frame.units = [target];
+    frame.cues = [];
+    frame.shots = [];
+    frame.presentation = { cursor: 0, events: [] };
+    const origin = {x: map.width / 2, y: map.height / 2};
+    const rays = Array.from({length: 6}, (_, i) => [1300 + i, i === 1 ? target.id : null]);
+    frame.scatterReleases = [{ owner: 900, team: 0, tick: 1250, origin,
+      facing: {x: 0, y: 1}, radius: rules.graves.radius, rays }];
+    frame.effectPaths = rays.map(([owner], i) => ({ owner, kind: "scatter", team: "Blue",
+      start: 1250, impact: 1250, end: 1256, path: [origin, {x: origin.x + 4 * i, y: origin.y + (i ? 110 : 12)}] }));
+    const trace = i => fx("scatter/" + (1300 + i));
+    const ready = () => rays.every((_, i) => trace(i)?.actor);
+    await draw(1250, ready);
+    const muzzle = view.launches.get(1300).world;
+    if (muzzle.y < 50 || muzzle.z * sign < 20) throw Error("scatter release lost its weapon pose");
+    for (let i = 0; i < rays.length; i++) {
+      near(trace(i).position.distanceTo(muzzle), 0, "shared muzzle");
+      if (!trace(i).actor.drawn) throw Error("empty scatter release " + i);
+    }
+    await draw(1252, ready);
+    near(trace(0).position.distanceTo(muzzle), 0, "no reversed pellet");
+    near(trace(1).position.y, view.actors.get(target.id).bodyPoint("center", v).y, "air intercept");
+    near(trace(1).position.z, sign * 110, "scatter endpoint");
+    near(trace(2).position.y, muzzle.y, "unobstructed ray");
+    view.reset();
+    await draw(1251, ready);
+    near(trace(1).position.z, (muzzle.z + sign * 110) / 2, "mid-tracer seek");
+    delete frame.scatterReleases;
+    frame.effectPaths = [];
+  }
+  {
+    view.reset();
+    frame.units = [];
+    const origin = {x: map.width / 2, y: map.height / 2};
+    const carrier = {id: 1310, owner: 904, team: 0, sourceKind: "ziggs", target: 905, empowered: true,
+      born: 1260, origin, direction: {x: 0, y: 1},
+      groundArc: { first: {x: origin.x, y: origin.y + 160}, step: 18, impact: 1268, hopDistance: 60, hopTicks: 4 } };
+    const arc = i => fx("shot/1310" + (i ? "/" + i : ""));
+    const fly = async (tick, bounce, distance) => {
+      frame.shots = [{ ...carrier, bounce, position: {x: origin.x, y: origin.y + distance} }];
+      await draw(tick, () => arc(bounce)?.actor);
+      near(arc(bounce).position.z, sign * distance, "bomb horizontal position");
+      if (!arc(bounce).actor.drawn) throw Error("empty bomb at " + tick);
+    };
+    await fly(1260, 0, 18);
+    near(arc(0).position.y, 28 * (1 - 18/160) + 42 * Math.sin(Math.PI * 18/160), "throw height");
+    await fly(1268, 1, 160);
+    near(arc(1).position.y, 0, "touch down");
+    near(arc(0).cutoff, .4, "independent first leg");
+    if (!arc(0).actor.drawn || arc(0).actor.drawsLayer("Grenade")) throw Error("old grenade or missing smoke");
+    await fly(1269, 1, 178);
+    near(arc(1).position.y, 42 * Math.sin(Math.PI * 18/60), "rebound height");
+    const position = arc(1).position.clone();
+    view.reset();
+    await fly(1269, 1, 178);
+    near(arc(1).position.distanceTo(position), 0, "mid-bounce seek");
+    if (!arc(0)?.actor?.drawn) throw Error("first arc lost on seek");
+    await fly(1274, 2, 256);
+    frame.shots = [];
+    await draw(1277);
+    near(arc(2).cutoff, .2, "final flight stops on skipped landing");
+    near(arc(2).position.z, sign * 280, "third contact");
+    near(arc(2).position.y, 0, "landed");
+    await draw(1296);
+    if (arc(0) || arc(1) || arc(2)) throw Error("expired bomb tail");
+  }
+  // Daisy starts well outside a close-up of the landing site. The first
+  // cached mesh bounds must not hide her body or flowers after she lands.
+  view.reset();
+  view.effects.quality = "off";
+  const daisy = { ...unit("daisy", 703), team: 0, radius: rules.daisy.radius,
+    x: map.width / 2, y: map.height / 2, facing: { x: 1, y: 0 }, activity: "Deploying",
+    since: 1300, deployStart: 1300, readyTick: 1326 };
+  frame.units = [daisy];
+  frame.effectPaths = [];
+  frame.presentation = { cursor: 0, events: [] };
+  await draw(1300);
+  const petCamera = view.camera.clone();
+  petCamera.zoom = (petCamera.right - petCamera.left) / 330;
+  petCamera.updateProjectionMatrix();
+  petCamera.layers.set(24);
+  const pet = view.actors.get(daisy.id);
+  const coverage = () => {
+    view.renderer.render(view.scene, petCamera);
+    const rgba = new Uint8Array(canvas.width * canvas.height * 4);
+    gl.readPixels(0, 0, canvas.width, canvas.height, gl.RGBA, gl.UNSIGNED_BYTE, rgba);
+    let count = 0;
+    for (let i = 3; i < rgba.length; i += 4) if (rgba[i] > 127) count++;
+    return count;
+  };
+  for (let tick = 1301; tick <= 1326; tick++) {
+    if (tick === 1326) Object.assign(daisy, { activity: "Idle", since: tick });
+    await draw(tick);
+  }
+  for (const mesh of pet.skinMeshes()) {
+    mesh.layers.enable(24);
+    const first = coverage();
+    mesh.computeBoundingSphere();
+    const fresh = coverage();
+    mesh.layers.disable(24);
+    if (fresh < 100 || first !== fresh)
+      throw Error("Daisy lost " + mesh.name + " after deployment: " + first + "/" + fresh);
+  }
+  // Freeze between the first and last Clumps births. Seeking past thaw
+  // must not expire the fitted effect or drag it toward the next pose.
+  view.effects.quality = "high";
+  const deploying = {activity: "Deploying", since: 1300, controls: [], visual: {}, movementRate: 1000,
+    castStart: 0, castEnd: 0, impactTick: 0};
+  const thawed = {...deploying, activity: "Idle", since: 1370};
+  const roots = [[1300, {x: daisy.x, y: daisy.y}, daisy.facing, daisy.radius, null]];
+  Object.assign(daisy, thawed);
+  const landing = () => [...view.effects.instances.values()].find(item => item.name === "ivern/spawn");
+  view.reset(0, {[daisy.id]: {keys: [
+    [1300, deploying], [1321, {...deploying, frozenAt: 1321}], [1370, thawed],
+  ], idleTrail: roots}});
+  await draw(1374);
+  const groundSlam = landing();
+  if (!groundSlam?.actor?.drawn || !groundSlam.actor.path.length) throw Error("lost GroundSlam after thaw");
+  near(groundSlam.sampleAge, 11 / 30 + 4 * (40 / 30) / 26, "GroundSlam fitted tail");
+  near(groundSlam.actor.path.at(-1).age, 21 * (40 / 30) / 26 - 29 / 30, "Clumps last landing socket");
+  await draw(1400);
+  if (landing()?.actor?.drawn) throw Error("GroundSlam drawing beyond particle lifetime");
+  // The published system's five-second window outlives the visible layer.
+  await draw(1470);
+  if (landing()) throw Error("stale GroundSlam");
+
+  {
+    // Replay the same contact with a moved receiver. Kayn's third splash
+    // stays bound, but neither the first splash nor either flash can move.
+    const contact = async (kind, segment, dx, path, closed = false) => {
+      view.reset();
+      const victim = { ...unit("training_unit_dummy", 801), x: 300 + dx, y: 800 };
+      const center = { x: 300, y: 800 };
+      frame.units = [victim];
+      frame.cues = [];
+      const tick = 1500;
+      frame.presentation.contactTails = [{ seq: 801, tick,
+        receiver: { ...center, radius: victim.radius, facing: victim.facing, path,
+          through: path ? tick + 4 : undefined, closed },
+        fact: { kind: "damage", data: { source: 802, source_kind: kind,
+          target: victim.id, contact: { segment, empowered: kind === "blitzcrank" },
+          position: center, sourceFacing: { x: 0, y: -1 } } } }];
+      const hit = () => fx("contact/801")?.actor;
+      await draw(tick + (path ? 4 : 1), () => hit()?.drawn);
+      const actor = hit();
+      return index => {
+        const batch = actor.batches.get(index);
+        if (!batch?.mesh.visible) throw Error("missing impact " + kind + "/" + index);
+        return Array.from({ length: batch.mesh.geometry.instanceCount }, (_, j) =>
+          actor.root.localToWorld(v.clone().fromArray(batch.data.array, j * 40 + 1)).x);
+      };
+    };
+    for (const segment of [0, 2]) {
+      const resting = await contact("kayn", segment, 0);
+      const splash = resting(0), flash = resting(1);
+      const moved = await contact("kayn", segment, 60);
+      const displacement = segment === 2 ? 60 * (seat ? -1 : 1) : 0;
+      moved(0).forEach((x, i) => near(x - splash[i], displacement, "splash binding " + segment));
+      moved(1).forEach((x, i) => near(x, flash[i], "flash birth " + segment));
+    }
+    // The fist has an emitter that keeps shedding sparks until 0.2 s.
+    // Equal endpoints with a different middle must yield different births.
+    const trail = [1, 2, 3, 4].map(i => [1500 + i, 300, 800, 18]);
+    const fixed = (await contact("blitzcrank", 0, 0, trail))(5);
+    const bent = (await contact("blitzcrank", 0, 0, trail.map(([t,x,y,r]) =>
+      [t, t === 1502 ? 360 : x, y, r])))(5);
+    if (!bent.some((x, i) => Math.abs(x - fixed[i]) > 10)) throw Error("lost intermediate spark origins");
+    const hidden = (await contact("blitzcrank", 0, 60, trail.slice(0, 1), true))(5);
+    hidden.forEach((x, i) => near(x, fixed[i], "spark crossed a hidden interval"));
+    // Both Ashe rings have a linear 0.1 s bind curve. Start at rest at
+    // 1/60 s, turn 60 units at 3/60 s, return at 6/60 s. The five
+    // weighted 60 Hz strides (+30,+30,-20,-20,-20) leave 25 units.
+    const arrowRings = async (volley, bend) => {
+      view.reset();
+      const target = { ...unit("training_unit_dummy", 804), x: 300, y: 800 };
+      frame.units = [target];
+      const path = [[1501, 300 + bend, 800, target.radius], [1502, 300, 800, target.radius]];
+      frame.presentation.contactTails = [{ seq: 804, tick: 1500,
+        receiver: { x: 300, y: 800, radius: target.radius, facing: target.facing, path, through: 1503 },
+        fact: { kind: "projectileHit", data: { source_kind: "ashe", team: "Blue", projectile: 805,
+          target: target.id, position: { x: 300, y: 800 }, volley, trigger: "recipient", path: "homing" } } }];
+      const hit = () => fx("hit/804")?.actor;
+      await draw(1502, () => hit()?.drawn);
+      const actor = hit(), rings = actor.batches.get(2);
+      if (!rings?.mesh.visible || rings.mesh.geometry.instanceCount !== 2)
+        throw Error("missing arrow rings");
+      return [0, 1].map(i => actor.root.localToWorld(v.clone().fromArray(rings.data.array, 40 * i + 1)).x);
+    };
+    for (const volley of [false, true]) {
+      const fixed = await arrowRings(volley, 0);
+      const bent = await arrowRings(volley, 60);
+      bent.forEach((x, i) => near(x - fixed[i], seat ? -25 : 25, "Ashe weighted ring " + volley));
+    }
+    // A committed dash stopped on its first step is not an instant cast.
+    // The Cast event alone must not leave a stationary copy of a wake.
+    for (const [kind, skill, system] of [
+      ["graves", "graves.quickdraw", "graves/dash"],
+      ["ornn", "ornn.searing-charge", "ornn/charge"],
+      ["kayn_assassin", "kayn.reaping-slash", "kayn/assassin_dash"],
+      ["kayn_slayer", "kayn.reaping-slash", "kayn/dash"],
+    ]) {
+      view.reset();
+      const owner = { ...unit(kind, 803), x: 300, y: 800, castStart: 1550, castEnd: 1550, controls: ["Root"] };
+      frame.units = [owner];
+      frame.presentation = { cursor: 1, events: [] };
+      frame.cues = [{seq: 1, tick: 1550, fact: { kind: "cast",
+        data: { caster: owner.id, skill, origin: owner, direction: owner.facing } }}];
+      await draw(1551);
+      if ([...view.effects.instances.values()].some(e => e.name === system))
+        throw Error("cancelled dash replayed via Cast " + kind);
+    }
   }
   view.dispose();
   canvas.remove();

@@ -1,6 +1,8 @@
+import { soldierCastSound } from "../../bindings/sand-soldier";
 import { tombstoneBirth, wallGlow, wallGlowScroll, wallGround } from "../../bindings/tombstone";
 import { sweep as arrivalSweep } from "../../bindings/pantheon-arrival";
 import { HitOcclusion, sharedUniformMaterial } from "./hit-occlusion";
+import { socketRibbons } from "../bindings/animation-effects";
 import { slowSystem, type WalkPath } from "../../battle/status-effects";
 import { ticksPerSecond } from "../../battle/time";
 import { sourceSize, warningCenterReference } from "../size/spell-references";
@@ -8,6 +10,7 @@ import type { LiveParticles } from "../../generated/ltk-particles";
 import * as T from "three";
 import {
   apexBeamHeadOffset,
+  chargedWeapon,
   continuousEmission,
   isStorm,
   phaseScales,
@@ -15,6 +18,7 @@ import {
   pillarLayerScale,
   stormsurge,
   stormsurgeRayScale,
+  undyingRageSeconds,
   wallopWarning,
 } from "../size/calibration";
 import {
@@ -53,6 +57,8 @@ interface Batch {
 type Pose = { age: number; distance: number; position: T.Vector3; orientation: T.Quaternion };
 export type FlightPath = {
   seconds: number;
+  /** Repeat the socket motion while a continuous attachment keeps emitting. */
+  loop?: boolean;
   /** Join a flat WAKE to the missile tip between emissions and at impact. */
   closeWakeAtHost?: boolean;
   pose(age: number, position: T.Vector3, orientation: T.Quaternion): void;
@@ -137,6 +143,8 @@ export class ParticleActor {
   enemyTint = false;
   innerFraction?: number;
   lingerAtRest = false;
+  projectile = false;
+  socketStopped = false;
   fieldRadius?: number;
   deathAge?: number;
   tentacleSkin?: { age: number; fade?: BodyFade };
@@ -156,9 +164,14 @@ export class ParticleActor {
       this.batches.get(i)?.mesh.visible ? [layer.name] : []);
   }
   private path: Pose[] = [];
+  private pathPeriod = 0;
   private knownPath = false;
+  private readonly socketWake: boolean;
+  private provisionalSpeed = false;
   private lastAge = -1;
   private birthPosition = new T.Vector3();
+  private drift = new T.Vector3();
+  private later = new T.Vector3();
   private birthRotation = new T.Quaternion();
   private rotationInverse = new T.Quaternion();
   private relativeRotation = new T.Quaternion();
@@ -167,21 +180,28 @@ export class ParticleActor {
   readonly viewDirection = new T.Vector3(0, -0.809, -0.588);
   private cameraLocal = new T.Vector3();
   private oldest = 0;
+  get hasBindingCurves() {
+    return !!this.live.binding;
+  }
   emissionFrom = -Infinity;
   inputs = 0;
   cableStart?: T.Vector3;
   cableEnd?: T.Vector3;
-  beamLength = 3410;
+  beamLength = 0;
   drawn = 0;
   constructor(
     readonly name: string,
     readonly track: Track,
     eventKey?: string,
   ) {
+    if (name === "final_spark/beam") this.beamLength = sourceSize.luxLength.value;
     let seed = 79;
     for (const char of eventKey ?? "") seed = Math.imul(seed ^ char.charCodeAt(0), 16777619);
     this.seed = seed >>> 0;
-    this.live = track.createLive(this.seed);
+    this.socketWake = socketRibbons.has(name);
+    const createLive = track.createSocketLive?.(time =>
+      this.path.length ? this.birthPose(time) / this.root.scale.x : 0) ?? track.createLive;
+    this.live = createLive(this.seed);
     this.rows = this.live.rows;
     this.birthPositions = this.live.birthPositions;
     this.sizeRules = particleSizeRules(name);
@@ -215,14 +235,20 @@ export class ParticleActor {
   seedTrail(points: Omit<Pose, "distance">[], warmup: number) {
     for (const p of points) {
       const last = this.path.at(-1);
-      if (last?.age === p.age + warmup) continue;
+      if (last && p.age + warmup <= last.age) continue;
+      // A rateByVelocity burst can stop between host samples. While its
+      // last socket was held, the live simulation advanced at zero speed.
+      // Recompute those births once the missing endpoint is available.
+      if (last && this.track.createSocketLive && this.lastAge > last.age + 1e-6)
+        this.provisionalSpeed = true;
       const distance = last ? last.distance + last.position.distanceTo(p.position) : 0;
       this.path.push({ ...p, age: p.age + warmup, distance });
     }
     this.oldest = this.path[0].age;
   }
-  setFlightPath(flight: FlightPath) {
+  setFlightPath(flight: FlightPath, warmup = 0) {
     this.closeWakeAtHost = !!flight.closeWakeAtHost;
+    this.pathPeriod = flight.loop ? flight.seconds : 0;
     // Particle births can precede the first displayed frame (seek, late load).
     // Include half steps so cumulative distance also follows the turning arc.
     const steps = Math.max(1, Math.ceil(flight.seconds * this.track.liveHz * 2));
@@ -232,7 +258,7 @@ export class ParticleActor {
       flight.pose(age, position, orientation);
       const last = this.path.at(-1);
       const distance = last ? last.distance + last.position.distanceTo(position) : 0;
-      this.path.push({ age, position, orientation, distance });
+      this.path.push({ age: age + warmup, position, orientation, distance });
     }
     this.knownPath = true;
     this.oldest = 0;
@@ -457,7 +483,7 @@ export class ParticleActor {
         material.defines.BODY_FADE = 1;
         Object.assign(material.uniforms, this.tentacleSkin.fade);
       }
-      if (this.name === "tidal_wave/haste" && this.track.layers[layer].name === "GhostImages1") {
+      if (this.live.binding?.weights[layer]) {
         material.defines.SKIN_DRIFT = 1;
         material.uniforms.skinDrift = { value: new T.Vector3() };
       }
@@ -529,9 +555,9 @@ export class ParticleActor {
       group.material.uniforms.p8.value.x +=
         0.1 * Math.max(0, this.tentacleSkin.age - 1);
     const drift = group.material.uniforms.skinDrift;
-    // Nami GhostImages1 already follows the skinned host. Subtract the
+    // Attached meshes already follow the skinned host. Subtract the
     // missing share after skinning, outside the inverse bind transform.
-    if (drift) this.linearBindDrift(drift.value, this.rows[row + 38], this.track.layers[layer].bind, .23);
+    if (drift) this.bindDrift(drift.value, layer, row, this.rows[row + 38]);
     group.meshes.forEach((mesh, j) => {
       const host = group.hosts[j], source = host.source;
       source.updateWorldMatrix(true, false);
@@ -548,23 +574,35 @@ export class ParticleActor {
       this.drawn++;
     }
   }
-  // Integrate the unbound share of each movement in world space when
-  // bindWeight falls linearly from its initial value to zero.
-  private linearBindDrift(out: T.Vector3, birth: number, initial: number, lifetime: number) {
+  // bindWeight is sampled at the end of each movement, in particle time.
+  // The current root already supplies the entire displacement. Remove the
+  // unfollowed part on each segment, including a fractional last step.
+  private bindDrift(out: T.Vector3, layer: number, row: number, birth: number) {
     out.set(0, 0, 0);
     if (this.path.length < 2) return;
+    const binding = this.live.binding!;
+    const weight = binding.weights[layer]!;
+    const lifetime = binding.lifetimes[row / this.track.width];
     const hz = this.track.liveHz;
-    const later = this.axis.copy(this.root.position);
-    for (let end = this.lastAge; end > birth + 1e-6;) {
-      const start = Math.max(birth, (Math.ceil(end * hz - 1e-6) - 1) / hz);
+    const later = this.later.copy(this.root.position);
+    const from = Math.max(birth, this.path[0].age);
+    for (let end = this.lastAge; end > from + 1e-6;) {
+      const start = Math.max(from, (Math.ceil(end * hz - 1e-6) - 1) / hz);
       this.birthPose(start);
-      const weight = initial * Math.max(0, 1 - (end - birth) / lifetime);
-      out.addScaledVector(later.sub(this.birthPosition), weight - 1);
+      const progress = lifetime > 0 ? Math.min(1, (end - birth) / lifetime) : 1;
+      out.addScaledVector(later.sub(this.birthPosition), weight(progress) - 1);
       later.copy(this.birthPosition);
       end = start;
     }
   }
   private birthPose(age: number) {
+    // A late seek can span several idle cycles. Keep the distance monotone
+    // across the loop so a ribbon does not restart its texture at frame zero.
+    let distance = 0;
+    if (this.pathPeriod && age >= this.pathPeriod) {
+      distance = Math.floor(age / this.pathPeriod) * this.path[this.path.length - 1].distance;
+      age %= this.pathPeriod;
+    }
     let hi = this.path.length - 1,
       lo = 0;
     while (lo < hi) {
@@ -580,7 +618,7 @@ export class ParticleActor {
         : 1;
     this.birthPosition.lerpVectors(a.position, b.position, t);
     this.birthRotation.slerpQuaternions(a.orientation, b.orientation, t);
-    return T.MathUtils.lerp(a.distance, b.distance, t);
+    return distance + T.MathUtils.lerp(a.distance, b.distance, t);
   }
   private localPoint(
     row: number,
@@ -602,8 +640,14 @@ export class ParticleActor {
     // Keep the root (including its motion history) on the receiver. Rebase
     // only drawable points, never the simulation, velocities or skin matrices.
     out.y -= this.impactY;
+    const birth = poseAge ?? a[row + 38];
+    const curve = moving && this.live.binding?.weights[socketLayer] && this.name !== "sivir/shield";
+    if (curve) {
+      this.bindDrift(this.drift, socketLayer, row, birth);
+      this.drift.applyQuaternion(this.rotationInverse).divideScalar(this.root.scale.x);
+    }
     if (moving && bind < 1) {
-      this.birthPose(poseAge ?? a[row + 38]);
+      this.birthPose(birth);
       this.birthPosition
         .sub(this.root.position)
         .applyQuaternion(this.rotationInverse)
@@ -622,10 +666,10 @@ export class ParticleActor {
           out.sub(this.axis).add(this.axis.applyQuaternion(this.relativeRotation));
         }
       }
-      out
-        .applyQuaternion(this.blendedRotation)
-        .addScaledVector(this.birthPosition, 1 - bind);
+      out.applyQuaternion(this.blendedRotation);
+      if (!curve) out.addScaledVector(this.birthPosition, 1 - bind);
     }
+    if (curve) out.add(this.drift);
     return out;
   }
   sample(
@@ -664,6 +708,12 @@ export class ParticleActor {
     // Avatar is the visible body. Its three single-particle overlays must
     // already exist on the first pose, including a seek to deployment.
     if (this.name === "soul_tentacle/avatar") age = Math.max(age, 1 / t.liveHz);
+    // Sett's two hit clips start 0.2 s swipes at frame 0. Ziggs crosses
+    // Death F83 only 0.012 s before its last sample. Show the first native
+    // update on that step without stretching either effect beyond its clip.
+    if (!preview && age >= 0 && (this.name === "ziggs/death" ||
+        this.name === "sett/anim_ba_swipe_01" || this.name === "sett/anim_ba_swipe_02"))
+      age = Math.max(age, 1 / t.liveHz);
     // Advance the first native update on the cast and on FlashOn's own
     // 0.2s marker, without displaying the eye before its delay.
     if (this.name === "fiddlesticks/awaken") age = Math.max(age, 1 / t.liveHz);
@@ -682,15 +732,25 @@ export class ParticleActor {
       this.oldest = age;
     }
     const lastPose = this.path.at(-1);
-    const appendPose = moving && !this.knownPath && lastPose?.age !== age;
+    // Reconstruct the last flight segment up to contact, even if the
+    // first displayed frame is already well into the fading wake.
+    const poseAge = t.hostDrivenWake || this.projectile ? Math.min(age, cutoff) : age;
+    // The recorded contact can already cover the first particle update.
+    // Inserting the render at age zero after that sample breaks the binary
+    // search and drags detached sparks along with a fast-moving receiver.
+    // A stopped swing can leave unbound particles born between its last
+    // two paints. Never interpolate them toward the next cast or death pose.
+    const appendPose = moving && !this.knownPath && (!lastPose || (!this.socketStopped && poseAge > lastPose.age));
     if (appendPose) {
       this.path.push({
-        age,
+        age: poseAge,
         distance: lastPose ? lastPose.distance + lastPose.position.distanceTo(this.root.position) : 0,
         position: this.root.position.clone(),
         orientation: this.root.quaternion.clone(),
       });
-      while (this.path.length > 2 && this.path[1].age < age - 4)
+      // Trail_Pulse1 lives 7.8 seconds, longer than the echoed body.
+      const retain = this.name.startsWith("ekko/r-RewindIndicator") ? 8 : 4;
+      while (this.path.length > 2 && this.path[1].age < age - retain)
         this.path.shift();
       if (!lastPose) this.oldest = age;
     }
@@ -705,12 +765,16 @@ export class ParticleActor {
     const endTime = wake || continuousEmission(this.name) ? Infinity : t.duration + preRoll;
     // The trench emitters have zero native linger. Clip new vertices by
     // birth time below and let the old strips live for their full lifetime.
-    const stopEmission = wake || this.name === "soul_tentacle/base_active" || this.name === "pantheon/spear_flight" ||
+    const stopEmission = wake || chargedWeapon(this.name) || this.name === "soul_tentacle/base_active" || this.name === "pantheon/spear_flight" ||
       this.name === "pantheon/comet" || this.name === "pantheon/damage";
     // Closing the portal stops new births. Existing particles keep their native linger.
     const stopAt = this.name === "malzahar/portal_start" ? voidlingBirth.portalSeconds :
       (storm || stopEmission) && Number.isFinite(cutoff) ? cutoff : undefined;
+    // A fractional joint pose is provisional. Reintegrate the short
+    // velocity-driven burst when its next authoritative endpoint arrives.
+    if (this.provisionalSpeed) this.live.advanceTo(0);
     this.live.advanceTo(Math.min(age, endTime), stopAt);
+    this.provisionalSpeed = !!t.createSocketLive && temporaryPose && appendPose;
     const point = new T.Vector3(),
       prev = new T.Vector3(),
       side = new T.Vector3(),
@@ -737,12 +801,16 @@ export class ParticleActor {
           run.advanceTo(Math.min(time, t.duration));
         }
       }
-      // Volibear R's 5.9 s EndFlash_A is authored for a six-second disable.
-      // The card uses two seconds. Keep the other seven emitter clocks intact.
-      if (towerDisable && layer.name === "EndFlash_A" && age >= towerDisableSeconds - 0.1) {
+      // Move only the closing flash. Volibear's EndFlash_A starts at 5.9
+      // of six seconds, Tryndamere's End at 4.8 of five. Their sustained
+      // layers stay on the original clock through the card's shorter buff.
+      const stormEnd = towerDisable && layer.name === "EndFlash_A" && age >= towerDisableSeconds - 0.1;
+      const rageEnd = !preview && this.name === "tryndamere/rage" &&
+        layer.name === "End" && age >= undyingRageSeconds - 0.2;
+      if (stormEnd || rageEnd) {
         let flash = this.timedRuns.get("endFlash");
         if (!flash) this.timedRuns.set("endFlash", flash = t.createLive(this.seed));
-        flash.advanceTo(age + 6 - towerDisableSeconds);
+        flash.advanceTo(age + (stormEnd ? 6 - towerDisableSeconds : 5 - undyingRageSeconds));
         run = flash;
       }
       const { offsets, rows } = run;
@@ -761,6 +829,7 @@ export class ParticleActor {
         // An empty VfxPrimitiveMesh keeps its particle clock, but has no
         // geometry to submit. Never substitute the default textured quad.
         (layer.quadType === 3 && !layer.meshFile) ||
+        (layer.name === "empty" && soldierCastSound(this.name)) ||
         // These replace the host wing materials, with no billboard of their own.
         (this.name === "kayle/dissolve" && layer.name.startsWith("Override")) ||
         quality === "off" ||
@@ -777,11 +846,12 @@ export class ParticleActor {
           this.overlay(i, 0, 0, age / layer.skinTransition.seconds);
         continue;
       }
-      if (
-        end === start ||
-        (Number.isFinite(cutoff) && !this.lingerAtRest && layer.bind >= 1 && !trail && !this.name.startsWith("jayce/stance_"))
-      )
-        continue;
+      // Lulu and Pix both have a nominal weight of one on a trail layer
+      // whose keyed weight falls to zero. Retire the attached head, but
+      // let particles already released from it finish at their own ages.
+      const attached = layer.bind >= 1 && (!run.binding?.weights[i] || this.name === "sivir/shield");
+      if (end === start || (Number.isFinite(cutoff) && !this.lingerAtRest && attached &&
+          !trail && !this.name.startsWith("jayce/stance_"))) continue;
       if (layer.quadType === 11) {
         for (let p = start; p < end; p++)
           if (rows[p * t.width + 38] <= cutoff)
@@ -855,7 +925,7 @@ export class ParticleActor {
           for (let j = extend ? -1 : 0; j < end - start; j += stride) {
             const row = (reverse ? end - 1 - Math.max(j, 0) : start + j) * t.width;
             const born = j < 0 ? tip : rows[row + 38];
-            this.localPoint(row, 0, moving, point, offsetDelta, born);
+            this.localPoint(row, 0, moving, point, offsetDelta, born, i);
             const smoothing = layer.trail?.smoothing ?? 0;
             if (smoothing && count > base && j + stride < end - start) {
               const center = reverse ? end - 1 - j : start + j;
@@ -863,7 +933,7 @@ export class ParticleActor {
               const first = Math.max(start, center - 3),
                 last = Math.min(end - 1, center + 3);
               for (let k = first; k <= last; k++)
-                point.add(this.localPoint(k * t.width, 0, moving, this.axis, offsetDelta));
+                point.add(this.localPoint(k * t.width, 0, moving, this.axis, offsetDelta, undefined, i));
               point.divideScalar(last - first + 1);
             }
             if (count > base) distance += prev.distanceTo(point);
@@ -872,8 +942,10 @@ export class ParticleActor {
             let odometer = rows[row + 39];
             if (moving) {
               const travelled = this.birthPose(born);
-              // Convert the actual battle path back to native texture-tiling units.
-              if (hostTrail) odometer = travelled / this.root.scale.x;
+              // A stationary simulation cannot see the hand or weapon's
+              // displacement. Keep each knot at its birth distance, even
+              // while the emitter turns or the oldest knot fades away.
+              if (hostTrail || this.socketWake) odometer = travelled / this.root.scale.x;
               side
                 .applyQuaternion(this.birthRotation)
                 .applyQuaternion(this.rotationInverse);
@@ -892,7 +964,7 @@ export class ParticleActor {
                       ),
                     );
               if (hostTrail && count > base) this.axis.subVectors(point, prev);
-              else this.localPoint(other * t.width, 0, moving, this.axis, offsetDelta).sub(point);
+              else this.localPoint(other * t.width, 0, moving, this.axis, offsetDelta, undefined, i).sub(point);
               if (this.axis.lengthSq() > 0.000001) {
                 side.crossVectors(this.axis, this.cameraLocal).normalize();
                 if (count > base && side.dot(previousSide) < 0) side.negate();
@@ -938,26 +1010,28 @@ export class ParticleActor {
           geo.index!.needsUpdate = true;
         } else indexCount = Math.max(0, (count / 2 - 1) * 6);
         geo.setDrawRange(0, indexCount);
+        // Three also uses the sphere centre for transparent sorting with
+        // culling off. A cached sphere includes unused capacity and old
+        // knots after a seek, changing the order of overlapping tracers.
+        if (count) {
+          const bounds = (geo.boundingBox ??= new T.Box3()).makeEmpty();
+          for (let k = 0; k < count; k++)
+            bounds.expandByPoint(point.fromBufferAttribute(geo.attributes.position, k));
+          bounds.getBoundingSphere(geo.boundingSphere ??= new T.Sphere());
+        }
         geo.attributes.position.needsUpdate = true;
         geo.attributes.uv.needsUpdate = true;
       } else {
         // Single bursts share one emitter transform. Fractional within-step
         // spawn times must not smear the five flashes across a recoiling rig.
-        const burstAge = this.name === "fiddlesticks/awaken" ? 0 : this.name !== "apex_turret/death" ? undefined :
+        const burstAge = this.name === "fiddlesticks/awaken" ||
+          (this.name === "apex_turret/beam_hit" && layer.name === "flash") ? 0 : this.name !== "apex_turret/death" ? undefined :
           layer.name === "Sparks_01" ? .1 : layer.name === "Flash" || layer.name === "bubble" ? 0 : undefined;
-        // Only the two lower quads of Charged_Tar lose their attachment.
-        // They share one burst and one bindWeight curve over 0.30 s.
-        const beamFlash = moving && this.name === "apex_turret/beam_hit" && layer.name === "flash";
-        if (beamFlash) {
-          this.linearBindDrift(prev, 0, layer.bind, .3);
-          prev.applyQuaternion(this.rotationInverse).divideScalar(this.root.scale.x);
-        }
         const stride = quality === "low" && end - start > 8 ? 2 : 1;
         for (let j = start; j < end; j += stride) {
           const row = j * t.width, born = rows[row + 38];
           if (born < this.emissionFrom || born > emissionEnd) continue;
           this.localPoint(row, this.name === "sivir/shield" ? 1 : layer.bind, moving, point, offsetDelta, burstAge, i);
-          if (beamFlash) point.add(prev);
           batch.data.array.set(rows.subarray(row, row + 38), count * 40);
           const offset = count++ * 40;
           // Only touch the submitted instance. Opposing spells share materials

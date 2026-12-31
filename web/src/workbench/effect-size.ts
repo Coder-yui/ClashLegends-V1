@@ -40,6 +40,7 @@ import {
   aatroxParticleScale,
   effectTuning,
   isStaffCrystalGlow,
+  referenceHeight,
   worldPerParticleUnit,
   type LayerSizeRule,
 } from "../effects/size/dimensions";
@@ -49,6 +50,8 @@ import { sourceSize, warningCenterReference } from "../effects/size/spell-refere
 import { formatScale, scaleRatio, type EffectRange } from "./effect-range";
 
 const casts = Object.values(castEffects).flat();
+export const axeGlowSpan = 100;
+export const linkPreviewSpan = 2 * referenceHeight;
 
 export function fishBirthAsset(kind: string) {
   return kind.startsWith("voidfish_ranged") ? "voidfish_ranged" : "voidfish";
@@ -128,6 +131,14 @@ export function layerSizeNote(system: string, emitter: string, rule?: LayerSizeR
 
 export function workbenchSizeNotes(kind: string, members: string[], name: string, normal?: EffectRange, enhanced?: EffectRange) {
   const policy = sizePolicy(name);
+  if (name === "olaf/buf_glow") return [
+    ...rigBasis(name, kind, members),
+    "挂载时两把斧子分别从握柄连到斧头，端点随骨骼移动。原版连线端点待验证。",
+    `单播沿武器发光层的本地 Y 轴展示，两个发光点相距 ${axeGlowSpan}。`,
+  ];
+  if (name === "azir/beam") return [
+    `单播示意长度 ${linkPreviewSpan}。实战从武器连到本次攻击目标的身体中心。`,
+  ];
   if (name.startsWith("tombstone/")) {
     const note = name === "tombstone/pass" ? "预留 · 穿墙时的雾气，仅供预览。" :
       name === "tombstone/damage" ? "亡者集结 · 施放时在墓碑本体播放一次，持续 0.5 秒。普通受击和自动出兵不触发。" :
@@ -272,7 +283,10 @@ export function workbenchSizeNotes(kind: string, members: string[], name: string
   if (name === "jayce/field") return [scaleRatio(data.jayce.active_skills[0].radius, "jayceField")];
   if (name === "kayle/native/sword") return [`基础形态弹体绑定 ${missiles.kayle.scale}，远程形态 ${missiles.kayle_ranged.scale}`];
   if (name === "kayle/native/wave") return ["本次剑浪宽度 ÷ 360"];
-  if (name === "blitzcrank/qmis") return [`抓取弹道和返回缆绳取机器人 A × 40 = ${formatScale(missiles.blitzcrank.scale)}`];
+  if (name === "blitzcrank/qmis" || name === "blitzcrank/qreturn") return [
+    `抓取弹道和返回缆绳取机器人 A × 40 = ${formatScale(missiles.blitzcrank.scale)}`,
+    `单播示意长度 ${linkPreviewSpan}。实战按手臂和飞爪的实时位置连接。`,
+  ];
   if (name === electrocute) return [`整组高度 ${electrocuteHeight} ÷ 1500 = ${formatScale(phaseScales[name])}`];
   if (name === stormsurge) return [...(normal?.notes ?? []), `四层空中雷光高度 ${stormsurgeBoltHeight} ÷ 1500 = ${formatScale(stormsurgeBoltHeight / 1500)}`];
   if (name.startsWith("medium_lightning/") && policy === "structure") return [`受击建筑的碰撞半径 ÷ ${sourceSize.skySplitter.value}`];

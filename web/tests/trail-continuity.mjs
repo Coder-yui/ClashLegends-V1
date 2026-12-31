@@ -33,7 +33,8 @@ for (const [name, asset] of Object.entries(catalog.systems)) {
   layers += trails.length;
   // Sett's two swipe trails emit by speed. Supply synthetic travel only in
   // this fixture so they can produce adjacent knots without an animated rig.
-  const motion = name === "sett/anim_w_max_swipe" ? { ...h, missileSpeed: 100 } : h;
+  const motion = name === "sett/anim_w_max_swipe" || name === "sett/anim_w_min_swipe"
+    ? { ...h, missileSpeed: 100 } : h;
   const makeLive = prepareLive(h.definition, h.layers, motion, asset.sizeLayers);
   const live = makeLive(345);
   if (name === "status/move_slow") {

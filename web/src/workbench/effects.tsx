@@ -1,4 +1,5 @@
 import { tombstoneBirth, wallGlow, wallGroundAge } from "../bindings/tombstone";
+import { hookPreview, setWristPath } from "./hook-preview";
 import { walkerPreviews } from "./walker-previews";
 import { standardAuraSystem, standardFlagScale, standardLandingSeconds } from "../bindings/demacian-standard";
 import { QueenNestSigns, nestSignLayers, nestSignSeconds } from "../effects/special/queen-nest";
@@ -7,18 +8,25 @@ import { nestTeamGlow } from "../bindings/reksai";
 import { StandardAura, auraLayers } from "../effects/special/standard-aura";
 import { MirrorPreview } from "./mirror-preview";
 import { impactCenters } from "../effects/bindings/attack-impact";
-import { muzzleWeight } from "../effects/bindings/units";
+import { alignStraightShot, missileWarmup, zForwardShots } from "../effects/bindings/units";
+import { bindAxeGlow } from "../effects/bindings/olaf";
 import { plantedSpearLayers, arrivalFlight, arrivalHandoff, arrivalSampleAge } from "../effects/special/pantheon-arrival";
 import {
   arrivalIndicators, diveDistance, indicatorRadius, indicatorSeconds, spearDistance, spearHold, sweep, sweepDistance,
 } from "../bindings/pantheon-arrival";
 import { tapRange } from "../effects/bindings/pantheon";
 import { tentacleAreas } from "../effects/bindings/tentacle";
+import { soldierCastSound } from "../bindings/sand-soldier";
 import { secondsAt, ticksAt } from "../battle/time";
+import { bladeFlight, bladeTurnTicks } from "../effects/special/returning-blade";
+import { bombFlight, scatterFlight } from "../effects/special/weapon-flights";
 import { discDeathRate, discShieldRate, discShieldSeconds, discSpawnSeconds } from "../bindings/sun-disc";
 import { voidBirth, voidEmpowerment, voidImpact, voidSplatOffsets } from "../bindings/void-spawn";
 import { entrancePath } from "../effects/special/entrance-path";
+import { effectClipPath } from "./effect-clip-path";
+import { silencePreview } from "./mount-scene";
 import { deathTracks } from "../effects/special/death-clip";
+import { anchorBone } from "../geometry/anchors";
 import { groundElevation } from "../geometry/model-height";
 import { memo, useEffect, useMemo, useRef, useState } from "react";
 import {
@@ -51,7 +59,8 @@ import {
 
 import { type EffectRange, previewEmissionEnd, workbenchEffectRange } from "./effect-range";
 import { rigProfile } from "./effect-rig";
-import { fishBirthAsset, layerSizeNote, previewScale, workbenchSizeNotes } from "./effect-size";
+import { axeGlowSpan, fishBirthAsset, layerSizeNote, linkPreviewSpan, previewScale, workbenchSizeNotes } from "./effect-size";
+import { mountedFrames, sourceFrames, type PreviewFrame } from "./effect-framing";
 import { GroundIntersection } from "../terrain/ground-intersection";
 import { previewFloor } from "../terrain/terrain";
 import { sizeDescription, sizePolicy } from "../effects/size/policy";
@@ -86,7 +95,9 @@ import {
 import { effectMounts, mountLabel, stageHost } from "./effect-mount";
 import { modelSurfaces } from "../models/surfaces";
 import { ActorModel, discBodyClip, ModelResources } from "../models/index";
+import { stationaryLayers } from "../models/cue-layers";
 import { attackClipMarker, castPack, clipTime, profileFor } from "../motion/index";
+import { volleyReleaseTime } from "../motion/cast";
 import recipes from "../../../content/effect_recipes.json" with { type: "json" };
 import maps from "../../../content/maps.json" with { type: "json" };
 import { receiverHitSystems, siegeCharge, wallopSwing } from "../effects/bindings/units";
@@ -380,8 +391,24 @@ export function EffectInspector({
     orbit.minZoom = minZoom;
     orbit.maxZoom = maxZoom;
     orbit.target.set(0, focusHeight, center);
-    orbit.update();
-    orbit.saveState();
+    function saveView(bounds?: PreviewFrame) {
+      orbit.update();
+      if (bounds) {
+        const [width, below, above, right = 0] = bounds;
+        halfWidth = Math.max(halfWidth, width);
+        halfHeight = Math.max(halfHeight, (above + below) / 2);
+        // The mounted view is oblique. Move the focus and camera in the
+        // same plane so the angle, grid and emitter transforms stay fixed.
+        const shift = new Vector3(right, (above - below) / 2, 0).applyQuaternion(camera.quaternion);
+        camera.position.add(shift);
+        orbit.target.add(shift);
+        orbit.update();
+      }
+      orbit.saveState();
+      // A mount can finish loading while the previous preview is zoomed.
+      orbit.zoom0 = 1;
+    }
+    saveView(mount ? undefined : sourceFrames[name]);
     camera.zoom = zoom;
     camera.updateProjectionMatrix();
     const syncZoom = () => setZoom(camera.zoom);
@@ -391,9 +418,11 @@ export function EffectInspector({
     renderer.setPixelRatio(Math.min(devicePixelRatio, 2));
     const grid = new GridHelper(mapTile * 100, 100, 0x566671, 0x34414a);
     const sourceSpace = new Group();
-    let surfaceScale: number | undefined;
     const intersection = new GroundIntersection(0.4);
     const floor = previewFloor();
+    // VecGlow is authored below the shoulder joint. In isolation its local
+    // origin is on the grid, where the depth plane would hide the entire glow.
+    if (!mount && name === "azir/idle_right_shoulder_glow") floor.visible = false;
     intersection.bind(floor.material);
     // The guides and the depth floor share Y=0. Paint guides as background
     // before models and particles so coplanar depth tests cannot break the lines.
@@ -448,7 +477,7 @@ export function EffectInspector({
         const opt = options.current;
         // Mounted actors already use battlefield units. Isolated particles and
         // their range guides use source units; keep the ground ruler square.
-        const scale = mount ? 1 : opt.range?.scale ?? surfaceScale ?? opt.baseScale;
+        const scale = mount ? 1 : opt.range?.scale ?? opt.baseScale;
         grid.scale.setScalar(1 / scale);
         sourceSpace.scale.x = mount ? 1 : (opt.range?.scaleX ?? scale) / scale;
         sourceSpace.scale.y = mount ? 1 : (opt.range?.scaleY ?? scale) / scale;
@@ -625,6 +654,8 @@ export function EffectInspector({
         if (tentacleAttack) body.rotation.y = mount.sockets[0].yaw ?? 0;
         const clips = [...asset.animations, ...extraClips];
         const clip = clips.find(c => c.name === mount.clip) ?? clips.find(c => c.name === mount.profile.idle);
+        const clipStart = mount.sockets[0].ray && mount.skill && clip
+          ? volleyReleaseTime(mount.profile, mount.skill, clip.duration) ?? 0 : mount.start ?? 0;
         const timed = mount.motion?.playback && mount.motion;
         const action = clip && !timed ? model.mixer.clipAction(clip).play() : undefined;
         const wallBirth = tombstoneBirth.includes(name);
@@ -632,7 +663,16 @@ export function EffectInspector({
           ? mount.motion.end : undefined;
         const follow = spawnEnd !== undefined
           ? { clip: mount.profile.idle, at: secondsAt(spawnEnd) } : mount.continuation;
-        const second = follow && model.mixer.clipAction(clips.find(c => c.name === follow.clip)!).play();
+        const nextClip = follow && clips.find(c => c.name === follow.clip);
+        const continuationLayers = nextClip && stationaryLayers(mount.profile.asset, nextClip,
+          clips.find(c => c.name === mount.profile.idle));
+        const second = nextClip && model.mixer.clipAction(continuationLayers?.cue ?? nextClip).play();
+        const secondBody = continuationLayers && model.mixer.clipAction(continuationLayers.body).play();
+        // Do not mix the catch or hit into the launch socket snapshot.
+        // The preview clock enables the continuation at its own marker.
+        if (second) second.enabled = false;
+        if (secondBody) secondBody.enabled = false;
+        if (second && follow?.duration) second.timeScale = second.getClip().duration / follow.duration;
         const gateSpit = name === "void_gate/spit";
         const leap = name === "void_spawn/energy" || name === "void_spawn/glow";
         const burst = name === "void_spawn/burst";
@@ -647,10 +687,9 @@ export function EffectInspector({
         const spawnOffset = spawnEnd ? (mount.start ?? 0) / spawnRate : 0;
         const ordinaryDeath = name === "void_spawn/death";
         if (gateSpit) model.mixer.clipAction(clips.find(c => c.name === mount.profile.idle)!).play();
-        if (clip && mount.profile.asset === "sun_disc" && mount.profile.attacks.some(a => a.clip === clip.name)) {
-          const idle = clips.find(c => c.name === mount.profile.idle)!;
-          model.mixer.clipAction(discBodyClip(idle, clip)).play();
-        }
+        const discBody = clip && mount.profile.asset === "sun_disc" && mount.profile.attacks.some(a => a.clip === clip.name)
+          ? discBodyClip(clips.find(c => c.name === mount.profile.idle)!, clip) : undefined;
+        if (discBody) model.mixer.clipAction(discBody).play();
         const effects = new Group();
         // The avatar replaces the opaque source mesh. Keep its layers separate
         // from the selected system's layer toggles and particle count.
@@ -668,17 +707,39 @@ export function EffectInspector({
         scene.add(body, effects, new HemisphereLight(0xffffff, 0xaec6db, 1.6));
         if (standardAura) return showStandardAura(model);
         const extent = asset.bounds.getSize(new Vector3()).multiplyScalar(body.scale.y);
-        const mountedPolicy = name === "demacian_standard/shield" && mount.kind === "demacian_standard" ? "rig" : sizePolicy(name);
-        const dimensions = particleDimensions(mountedPolicy, name, mount.scale, model.effectBody);
+        const mountedPolicy = name === "demacian_standard/shield" && mount.kind === "demacian_standard" ? "rig" : policy;
+        // The hand-drawn shell and blast have no native particle definition.
+        const dimensions = custom ? {scale: mount.scale, boundHeight: referenceHeight}
+          : particleDimensions(mountedPolicy, name, mount.scale, model.effectBody);
         // Frame both warnings and the slam identically despite their different decal pivots.
         const reach = tentacleAttack ? battleRules.soul_tentacle.fixed_attack_length :
           Math.max(...[normalRange, enhancedRange].map(r => r ?
             Math.max(extentOf(r), r.length ?? 0, ...points.map(([x, z]) => Math.hypot(x, z))) * (r.scale ?? mount.scale) : 0));
-        const channelDistance = mount.sockets[0].beamDistance;
+        const channelDistance = mount.hook?.distance ?? mount.sockets[0].beamDistance;
         const distance = mount.flight?.distance ?? channelDistance ?? (custom ? mount.sockets[0].z ?? 0 : 0);
         halfHeight = Math.max(28, extent.length() * .61, laser ? 0 : reach * 1.14, distance * .8);
         if (walkerSize) halfHeight = Math.max(halfHeight, walkerSize * mount.scale);
         const focus = asset.bounds.getCenter(new Vector3()).multiplyScalar(body.scale.y).add(body.position);
+        const silence = name === "garen/silence" ? silencePreview(model, mount.kind, mount.team) : undefined;
+        if (silence) {
+          focus.y = silence.top / 2;
+          halfHeight = Math.max(halfHeight, silence.top * .58);
+        }
+        // The high five and the airborne Hatch start well above idle.
+        // Fit the gesturing hand / falling head as well as the resting body.
+        if ((name === "ivern/anim_r_cas_highfive" || name === "voidmite/hatch") && clip) {
+          const node = model.socket(mount.sockets[0].bone!)!;
+          const path = effectClipPath(model.root, node, clip, mount.start ?? 0, clip.duration, false);
+          const point = new Vector3(), rotation = node.quaternion.clone();
+          let top = focus.y + halfHeight;
+          for (let i = 0; i <= 30; ++i) {
+            path.pose(i * clip.duration / 30, point, rotation);
+            top = Math.max(top, point.y + extent.y * .35);
+          }
+          const padding = (top - focus.y - halfHeight) / 2;
+          focus.y += padding;
+          halfHeight += padding;
+        }
         if (eggTimer) {
           focus.set(0, focusHeight * dimensions.scale, 0);
           halfHeight = Math.max(halfHeight, sourceHalfHeight * dimensions.scale);
@@ -710,10 +771,13 @@ export function EffectInspector({
           if (nestView) body.rotation.y = mount.team * Math.PI;
           camera.position.copy(focus).add(new Vector3(0, 4000 * Math.sin(elevation), 4000 * Math.cos(elevation)));
         } else camera.position.copy(focus).add(new Vector3(1800, 1400, 2700));
-        orbit.update();
-        orbit.saveState();
+        saveView(mountedFrames[name]);
         if (mount.flight || custom || splat || burst || ordinaryDeath || entrance) {
-          model.mixer.setTime(mount.start ?? 0);
+          // The return starts later, at the outbound throw's release height.
+          const releaseTime = mount.flight?.blade === "back" ? clipStart - secondsAt(bladeTurnTicks) : clipStart;
+          model.mixer.setTime(releaseTime);
+          // Entering the firing clip releases Samira's idle holster snap.
+          if (mount.flight && clip) model.applyClipVisibility(clip.name, releaseTime);
           model.root.updateMatrixWorld(true);
         }
         if (nest) return showNestSign(nest);
@@ -749,10 +813,12 @@ export function EffectInspector({
         const dying = mount.motion?.key === "death";
         // Wall debris follows Spawn. The team glow and collapse use world seconds.
         const wall = mount.kind === "tombstone";
-        const deaths = dying && !wall && clip
-          ? deathTracks(mount.profile.asset, clip, model.root, bone => model.socket(bone))
+        const deathClips = dying && !wall && clip
+          ? deathTracks(mount.profile.asset, clip, model.root, bone => model.socket(bone),
+              mount.profile.death.ticks, mount.profile.death.clipEnd)
           : undefined;
-        const deathRate = deaths && clip ? clip.duration / secondsAt(mount.profile.death.ticks) : 0;
+        const deaths = deathClips?.tracks;
+        const deathRate = deathClips?.rate ?? 0;
         // Isolated playback shows the original six seconds. Mounting shows
         // the extended light and ground from the battle, with the same toggles.
         const glow = wallBirth && spawnEnd !== undefined ? new ParticleActor(name, track) : undefined;
@@ -765,6 +831,7 @@ export function EffectInspector({
           effects.add(glow.root);
           mountedActors.push(glow);
         }
+        const up = new Vector3(0, 1, 0);
         const bindings = mount.sockets.map(binding => {
           const node = binding.bone ? model.socket(binding.bone) : undefined;
           if (binding.bone && !node) throw new Error("模型缺少挂骨 " + binding.bone);
@@ -796,6 +863,24 @@ export function EffectInspector({
           }
           if (name === "fiddlesticks/awaken" && node)
             native.seedTrail([{ age: 0, position: node.getWorldPosition(new Vector3()), orientation: node.quaternion.clone().identity() }], 0);
+          const head = binding.anchor === "head" && anchorBone("head", bone => model.socket(bone));
+          const historyNode = head || (mount.clipSocket && node);
+          if (historyNode && clip && (native.hasBindingCurves ||
+            track.layers.some(l => l.bind < 1 || l.quadType === 4 || l.quadType === 5))) {
+            const next = follow && second ? {
+              clip: second.getClip(), at: follow.at * spawnRate, rate: spawnRate,
+            } : undefined;
+            const path = effectClipPath(model.root, historyNode, clip,
+              mount.start ?? 0, track.duration, continuous, next, discBody);
+            const fixedYaw = head || binding.heightOnly ? 0 : binding.yaw;
+            native.setFlightPath(fixedYaw !== undefined ? {
+              ...path, pose(age, p, q) {
+                path.pose(age, p, q);
+                if (binding.heightOnly) p.set(0, p.y, 0);
+                q.setFromAxisAngle(up, fixedYaw);
+              },
+            } : path);
+          }
           if ((entrance || name === "fiddlesticks/hand_sparks") && clip && node) {
             const placement = model.root.matrixWorld.clone();
             const path = entrancePath(clip, model.root, node, (_, matrix) => matrix.copy(placement));
@@ -804,20 +889,37 @@ export function EffectInspector({
               pose: (age, p, q) => path.pose(age % clip.duration, p, q),
             });
           }
-          const flight = release && mount.flight ? { ...mount.flight, angle: 0, x: release.x, y: release.y, z: release.z } : undefined;
           const ray = laser && release ? apexBeamFlight(release, new Vector3(0, release.y, 0),
             new Vector3(0, 0, 1), missileOrientation) : undefined;
-          const volley: FlightPath | undefined = flight && flight.volleyOffset !== undefined ? {
-            seconds: flight.seconds,
+          const route = mount.flight;
+          const warmup = route ? effectPhase(name, 0, track.duration) + missileWarmup(name, track.liveHz, true) : 0;
+          const aim = binding.ray;
+          const scatter = route?.scatter && aim && new Vector3(Math.sin(aim.angle), 0, Math.cos(aim.angle))
+            .multiplyScalar(route.distance);
+          const flight: FlightPath | undefined = route?.blade && release
+            ? bladeFlight(new Vector3(), release, new Vector3(0, 0, 1), route.blade === "back")
+            : route?.bomb
+            ? bombFlight(new Vector3(0, 0, route.bomb.start), new Vector3(0, 0, route.distance),
+                ticksAt(route.seconds), route.bomb.step, !route.bomb.start)
+            : scatter && release ? scatterFlight(release, scatter.clone().setY(release.y), scatter)
+            : route && release && !ray ? {
+            seconds: route.seconds,
             pose(age, position, rotation) {
-              const weight = muzzleWeight(mount.kind, true, ticksAt(age));
-              // The release frame has already advanced the swept disc one step.
-              const travel = flight.distance * Math.min(1, (age + secondsAt(1)) / flight.seconds);
-              position.set(flight.x * weight, flight.y, flight.z * weight + flight.volleyOffset! + travel);
-              rotation.copy(missileOrientation);
+              if (aim || route.spawnOffset !== undefined) {
+                const travel = route.distance * Math.min(1, (age + secondsAt(1)) / route.seconds);
+                const angle = aim?.angle ?? 0;
+                position.set((aim?.x ?? 0) + travel * Math.sin(angle), release.y,
+                  (aim?.z ?? route.spawnOffset ?? 0) + travel * Math.cos(angle));
+                alignStraightShot(position, release, mount.kind, !!aim, ticksAt(age));
+              } else {
+                position.copy(release);
+                position.z += route.distance * Math.min(1, age / route.seconds);
+              }
+              rotation.setFromAxisAngle(up, aim?.angle ?? 0);
+              if (!zForwardShots.has(mount.kind)) rotation.multiply(missileOrientation);
             },
           } : undefined;
-          if (volley) native.setFlightPath(volley);
+          if (flight) native.setFlightPath(flight, warmup);
           if (ray) native.setFlightPath(ray);
           if (name === wardDeath.system && clip && node)
             native.setFlightPath(wardDeathPath(clip, secondsAt(mount.profile.death.ticks), node));
@@ -825,9 +927,13 @@ export function EffectInspector({
             model.root.scale.y, model.root.position.clone(), model.root.quaternion.clone()));
           const death = deaths?.find(e => e.mark.system === name && e.mark.bone === binding.bone);
           if (death) native.setFlightPath(death.flight);
-          return { binding, native, node, target, flight, ray, volley, detached, death };
+          if (name === "blitzcrank/qcas" && node && clip && mount.motion)
+            setWristPath(mount.motion, clip, model, node, native, secondsAt(mount.motion.end!));
+          const hook = mount.hook && node && clip && mount.motion
+            ? hookPreview(mount.hook, mount.motion, clip, model, node, native, dimensions.scale) : undefined;
+          return { binding, native, node, target, flight, ray, warmup, detached, death, hook };
         });
-        const offset = new Vector3(), up = new Vector3(0, 1, 0), zero = new Vector3(), aim = new Matrix4();
+        const offset = new Vector3(), zero = new Vector3(), aim = new Matrix4();
         const tuning = effectTuning[name]?.offset;
         setSkinName(mount.profile.asset);
         list(layerNames.filter(n => !mountedLayers || mountedLayers.has(n)));
@@ -855,27 +961,30 @@ export function EffectInspector({
           } else {
             const clipAge = leap ? time.current / duration * voidImpact.seconds : mount.motion && clip
               ? clipTime(mount.motion, tick + ticksAt(spawnOffset), clip.duration)
-              : time.current * (trail || splat ? spawnRate : 1) + (mount.start ?? 0);
+              : time.current * (trail || splat ? spawnRate : 1) + clipStart;
             // Seeking to the last frame must not loop a one-shot back to its first pose.
             if (gateSpit && action && clip) action.enabled = clipAge < clip.duration;
-            const hold = build || dying || laser || tentacleAttack || tapRange[name] || name === "imp/ghoul_activate" || name === "gnar/wallop_cracks" ||
+            const hold = build || dying || mount.flight || tentacleAttack || tapRange[name] || name === "imp/ghoul_activate" || name === "gnar/wallop_cracks" ||
               ordinaryDeath || splat || entrance || name === "void_gate/death";
             if (action && follow && second) {
               // A single swipe spans the lead-in and contact. Sample the two
               // clips from the same marker, including on a backward scrub.
               const clock = spawnEnd === undefined ? clipAge : time.current + spawnOffset;
               second.enabled = clock >= follow.at;
+              if (secondBody) secondBody.enabled = second.enabled;
               action.enabled = !second.enabled;
               const live = second.enabled ? second : action;
               const age = second.enabled ? clock - follow.at : clipAge;
               model.mixer.setTime(second.enabled && spawnEnd !== undefined
-                ? age : Math.min(age, live.getClip().duration - 1e-6));
+                ? age : Math.min(age, (live.getClip().duration - 1e-6) / live.timeScale));
               model.applyClipVisibility(live.getClip().name, live.time);
             } else {
               model.mixer.setTime(hold && clip ? Math.min(clipAge, clip.duration - 1e-6) : clipAge);
               if (clip) model.applyClipVisibility(clip.name, action?.time ?? 0);
             }
           }
+          if (mount.flight?.blade && model.returningWeapon)
+            model.returningWeapon.visible = mount.flight.blade === "back" && time.current >= mount.flight.seconds;
           if (dying || ordinaryDeath) model.root.visible = tick < mount.profile.death.ticks;
           if (burst) model.root.visible = false;
           const poseTime = action?.time ?? 0;
@@ -890,7 +999,7 @@ export function EffectInspector({
             model.useTentacleAvatar(avatar.drawn > 0);
             inputs |= avatar.inputs;
           }
-          for (const {binding, native, node, target, flight, ray, volley, detached, death} of bindings) {
+          for (const {binding, native, node, target, flight, ray, warmup, detached, death, hook} of bindings) {
             const root = native.root;
             let particleTime = leap ? poseTime : build ? time.current * discSpawnSeconds / duration :
               name === "sun_disc/shield" ? time.current * discShieldRate : destruction ? time.current * discDeathRate : sampleTime();
@@ -916,28 +1025,35 @@ export function EffectInspector({
               if (name === "kayle/dissolve")
                 model.kayleWings?.dissolve(root.visible && opt.quality !== "off", opt.muted);
               if (!root.visible) continue;
-              particleTime = local - death.first;
+              particleTime = (local - death.first) / death.clipPerParticle;
               death.flight.pose(particleTime, root.position, root.quaternion);
               if (name === "aurelionsol/death") model.showDragonBody(false);
+            } else if (hook) {
+              particleTime = hook.update(particleTime);
             } else if (ray) {
               particleTime += beamWarmup;
               ray.pose(particleTime, root.position, root.quaternion);
-            } else if (volley) volley.pose(particleTime, root.position, root.quaternion);
-            else if (flight) native.previewMotion(particleTime, flight);
-            else {
+            } else if (flight) {
+              flight.pose(particleTime, root.position, root.quaternion);
+              particleTime += warmup;
+            } else {
               if (detached) root.position.copy(detached.position);
-              else if (binding.ground) root.position.set(binding.x ?? 0, 0, binding.z ?? 0);
+              else if (silence) silence.place(camera, root.position);
+              else if (binding.ground) root.position.set(binding.x ?? 0, (opt.range?.height ?? 0) * root.scale.y, binding.z ?? 0);
+              else if (node && binding.heightOnly) root.position.set(0, node.getWorldPosition(offset).y, 0);
               else if (node && binding.localOffset) node.localToWorld(root.position.set(...binding.localOffset));
               else if (node) node.getWorldPosition(root.position);
               else if (binding.anchor) model.bodyPoint(binding.anchor, root.position);
               else root.position.copy(model.root.position);
-              if (binding.useModelRotation) model.root.getWorldQuaternion(root.quaternion);
+              if (binding.useModelRotation || binding.heightOnly) model.root.getWorldQuaternion(root.quaternion);
               else if (binding.yaw !== undefined) root.rotation.set(0, binding.yaw, 0);
               else if (detached) root.quaternion.copy(detached.rotation);
               else if (node) node.getWorldQuaternion(root.quaternion).normalize();
               root.position.y -= attachmentHeight(binding, dimensions);
             }
-            if (target || binding.beamDistance !== undefined) {
+            if (target && name === "olaf/buf_glow") {
+              bindAxeGlow(native, root.position, root.quaternion, target, dimensions.scale);
+            } else if (target || binding.beamDistance !== undefined) {
               if (target) target.getWorldPosition(offset);
               else offset.set(0, referenceHeight * worldPerParticleUnit / 2, binding.beamDistance!);
               offset.sub(root.position);
@@ -953,12 +1069,18 @@ export function EffectInspector({
               drawn += glow.drawn;
               particleTime = wallGroundAge(particleTime, secondsAt(spawnEnd));
             }
+            // A fixed stage origin has no travel history. Treating it as a
+            // moving socket would drop all earlier knots on a backward seek.
+            const moving = !!flight || !binding.ground || !!death || collapse;
             native.sample(particleTime, opt.quality, opt.muted,
-              !glow && name !== "demacian_standard/flag",
+              moving && !glow && name !== "demacian_standard/flag",
               trail ? voidBirth.duration :
               name === "void_gate/spawn" ? battleRules.void_gate.deploy_time :
+              flight && (mount.flight?.scatter || mount.flight?.bomb || mount.flight?.blade) && particleTime >= flight.seconds + warmup
+                ? flight.seconds + warmup :
               ray && particleTime >= ray.seconds ? ray.seconds :
               isStorm(name) && previewStop !== undefined && particleTime >= previewStop ? previewStop : Infinity);
+            hook?.visibility();
             if (name === avatarName) model.useTentacleAvatar(native.drawn > 0);
             if (name === "aurelionsol/death" && !native.drawn) model.showDragonBody(true);
             inputs |= native.inputs;
@@ -978,6 +1100,14 @@ export function EffectInspector({
       }
       if (!track) return;
       const native = new ParticleActor(name, track);
+      // Isolated beams have no recipient. Use the two authored glow
+      // centres for the axe, or a two-body example for a targetable link.
+      if (name === "olaf/buf_glow") {
+        native.cableStart = new Vector3();
+        native.cableEnd = new Vector3(0, axeGlowSpan, 0);
+      } else if (!native.beamLength && track.layers.some(layer => layer.beam)) {
+        native.beamLength = linkPreviewSpan;
+      }
       if (track.layers.some(l => l.quadType === 11)) {
         const useRecipient = receiverHitSystems.has(name) || name === "tidal_wave/haste";
         const profile =
@@ -986,17 +1116,16 @@ export function EffectInspector({
         const model = await models.body(profile);
         if (!alive) return;
         body = model.scene;
-        if (sizePolicy(name) === "surface") surfaceScale = profile.scale;
         if (profile.asset === "pantheon") modelSurfaces(body, profile)?.(profile.idle, 0);
-        if (useRecipient || profile.asset === "pantheon") {
-          // In the isolated preview the particle group supplies the outer scale.
-          const host = new Group();
-          host.scale.setScalar(profile.scale / baseScale);
-          host.position.y = groundElevation(profile) / baseScale;
-          host.add(body);
-          sourceSpace.add(host);
+        // Every skinned layer uses the host's posed vertices. Convert GLB
+        // units to the same native units as the isolated particles and grid.
+        const host = new Group();
+        host.scale.setScalar(profile.scale / baseScale);
+        host.position.y = groundElevation(profile) / baseScale;
+        host.add(body);
+        sourceSpace.add(host);
+        if (useRecipient || profile.asset === "pantheon")
           native.boundHeight = particleDimensions(policy, name, baseScale, effectBody(profile.asset, 0, 1)).boundHeight;
-        } else sourceSpace.add(body);
         setSkinName(profile.asset);
         mixer = new AnimationMixer(body);
         const idle = model.animations.find((c) => c.name === profile.idle);
@@ -1058,6 +1187,7 @@ export function EffectInspector({
 
       animate(laser ? beamTravelTime + 1 : collapse ? .95 : indicator ? indicatorSeconds : perfectTiming ? stasisSeconds : timer ?? track.duration, () => {
         mixer?.setTime(time.current);
+        if (body) sourceSpace.updateMatrixWorld(true);
         const opt = options.current;
         camera.getWorldDirection(native.viewDirection);
         const moving = !!flight || !!opt.range?.flight || name === "sona/wave" || previewSpeed !== undefined;
@@ -1176,6 +1306,11 @@ export function EffectInspector({
           `带系数的发射器按${policy === "targetLayers" ? "目标" : "施法者"}${usesNativeBoundSize(name) ? "的原生绑定尺寸" : "身高"}调整${follows}` :
           "各层使用固定尺寸和偏移") : sizeDescription[policy]}</p>
         <div className="wb-size-basis" aria-label="实战缩放依据">
+          {soldierCastSound(name) && <p>沙兵普攻用这一层触发音效。原皮只放了一张加色黑图，画面为空。</p>}
+          {mount?.hook && <p>按抓取上限 {mount.hook.distance} 演示{mount.hook.returning ? "回收" : "出拳"}。实战中缆绳随右手和目标移动。</p>}
+          {mount && name === "azir/beam" && <p>从法杖尖端连到射程末端的示例身体中心，实战按本次目标取高。</p>}
+          {mount?.flight?.scatter && <p>六发霰弹同一步命中。这里展示无遮挡的完整射程，实战中每发停在自己的首碰点。</p>}
+          {mount?.flight?.bomb && <p>以射程末端为首次落点，逐段展示飞行和落地后的烟尾。</p>}
           {name === "evolution_turret/cast" && <p>两式普攻都在第 8 帧从 Rocket 喷焰，第 12.775 帧出弹。</p>}
           {name === "evolution_turret/missile" && <p>从 Rocket 追踪目标。挂载时整组沿局部 Z 上移 52，弹速 {battleRules.evolution_turret.projectile_speed}。</p>}
           {name === "evolution_turret/spawn" && <p>仅在海克斯修复时播放，部署和唤醒时不播放。</p>}

@@ -132,6 +132,7 @@ export function unitSkillRange(
     if (!skill.id) continue;
     const cast = castBindings(skill.id, kind).find((b) => b.system === system);
     let shot;
+    const selected = new Set<number>();
     if (skill.kind === "frontal" && skill.projectile_flight_duration) {
       for (let i = 0; i < (skill.projectile_count ?? 1); i++) {
         const binding = missile({
@@ -142,8 +143,8 @@ export function unitSkillRange(
           group: 0,
         });
         if (binding?.system === system) {
-          shot = { ...binding, index: i };
-          break;
+          shot = binding;
+          selected.add(i);
         }
       }
     }
@@ -175,7 +176,7 @@ export function unitSkillRange(
     const width = skill.near_width ?? skill.width ?? 0;
     const contours: Contour[] = [];
     let label: string;
-    let flight: PreviewFlight | undefined;
+    const rays: PreviewFlight[] = [];
     if (length && skill.projectile_flight_duration) {
       // impact.rs creates independent swept discs; the space between arrows is safe.
       const count = skill.projectile_count ?? 1;
@@ -202,14 +203,14 @@ export function unitSkillRange(
             sz - px * sin + pz * cos,
           ]),
         });
-        if (shot?.index === i)
-          flight = {
+        if (selected.has(i))
+          rays.push({
             x: sx / scale,
             z: sz / scale,
             angle,
             distance: length / scale,
             seconds: skill.projectile_flight_duration,
-          };
+          });
       }
       label = `${count} 道弹道 · 宽 ${2 * radius} · 射程 ${length}`;
     } else if (
@@ -277,6 +278,6 @@ export function unitSkillRange(
         forward * (z + pz / scaleZ),
       ]);
     }
-    return { label, scale, scaleX, scaleY: tap?.scaleY, contours, flight };
+    return { label, scale, scaleX, scaleY: tap?.scaleY, contours, flight: rays[0], rays };
   }
 }

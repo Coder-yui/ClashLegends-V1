@@ -61,12 +61,16 @@ export interface Instance {
   position: Vector3;
   rotation: Quaternion;
   muzzle?: Vector3;
+  birthPose?: Pick<TrailPose, "position" | "orientation">;
   trailStart?: TrailPose[];
+  contact?: { seq: number; through: number };
+  lastStep?: TrailPose;
   homing?: boolean;
   followAnchor?: { id: number; slot: BodyAnchor | "ground" };
   attachment?: TargetAttachment;
   attachmentFallback?: number;
   sizeOwner?: number;
+  skinOwner?: number;
   hitReceiver?: number;
   sizeBody?: EffectBody;
   sizePolicy: SizePolicy;
@@ -89,7 +93,7 @@ export interface Instance {
   sampleAge?: number;
   sampleRate?: number;
   walk?: WalkPath["points"];
-  animation?: { lastTick: number; finish: boolean | "natural"; bone?: string; swing?: number };
+  animation?: { lastTick: number; endAge?: number; endTick?: number; finish: boolean | "natural"; bone?: string; swing?: number };
   innerFraction?: number;
   lingerAtRest?: boolean;
   fieldRadius?: number;
@@ -120,7 +124,7 @@ export class EffectScene {
   readonly attackSlow = new Map<number, { start: number; effect: AttackSlow }>();
   readonly haste = new Map<number, { start: number; effect: HasteWind }>();
   readonly slowPaths = new Map<number, WalkPath>();
-  restoreSlow = true;
+  slowTick?: number;
   readonly mirrors = new Map<number, { start: number; system: string; effect: MirrorCast }>();
   readonly nests = new Map<number, QueenNestSigns>();
   readonly restoration = new Map<number, { start: number; pulse: RestorationHeal }>();
@@ -415,7 +419,7 @@ export class EffectScene {
   reset(cursor: number) {
     this.contactCursor = 0;
     this.slowPaths.clear();
-    this.restoreSlow = true;
+    this.slowTick = undefined;
     for (const { effect } of this.mirrors.values()) effect.dispose();
     this.mirrors.clear();
     for (const entries of [this.attackSlow, this.haste]) {
