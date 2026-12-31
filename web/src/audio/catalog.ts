@@ -43,6 +43,7 @@ interface Profile {
   empowered_swing_by_segment?: number[][];
   attack_hit_once_by_segment?: boolean[];
   attack_launch_until_impact?: boolean;
+  attack_options?: Partial<Record<string, Omit<ClipEvent, "pool">[]>>;
   attack_shuffle_avoid?: number;
   attack_containers?: Partial<Record<string, number[]>>;
   attack_swing_delays?: number[];
@@ -76,11 +77,13 @@ export interface Selection {
   spec: ClipEvent;
 }
 function attackSpec(profile: Profile, name: string, index: number, pool: number[], volume_db: number): ClipEvent {
+  const options = profile.attack_options?.[name];
   const containers = profile.attack_containers?.[name];
   const delays = name === "attack_swing" && profile.attack_swing_delays;
   return { pool, volume_db, shuffle_avoid: profile.attack_shuffle_avoid,
     ...(containers?.length && { container: containers[index % containers.length] }),
-    ...(delays && delays.length && { delay: delays[index % delays.length] }) };
+    ...(delays && delays.length && { delay: delays[index % delays.length] }),
+    ...(options?.length && options[index % options.length]) };
 }
 
 export function soundEvents(s: BattleSound, viewer = 0): Selection[] {
@@ -120,6 +123,8 @@ export function soundEvents(s: BattleSound, viewer = 0): Selection[] {
       if (s.deploy !== false) {
         add("deploy:start");
         add("deploy:rise");
+        add("deploy:roar");
+        add("deploy:echo");
         add("deploy:voice");
       }
       break;
@@ -135,6 +140,7 @@ export function soundEvents(s: BattleSound, viewer = 0): Selection[] {
       break;
     case "windup":
     case "windup2":
+      if (s.kind === "daisy" && index % 3 === 2) add("slam:roar");
       if (s.baron && events["baron:cast"]) add("baron:cast");
       else if (s.empowered && segment(profile.empowered_swing_by_segment))
         pool(
@@ -163,7 +169,9 @@ export function soundEvents(s: BattleSound, viewer = 0): Selection[] {
       }
       if (s.first && events["first_strike:missile_cast"])
         add("first_strike:missile_cast");
-      else add("attack_missile_cast");
+      // Samira's two sword slots have no missile or missile-creation sound.
+      else if (s.kind !== "samira" || segment(profile.attack_launch_by_segment)?.length)
+        add("attack_missile_cast");
       if (profile.attack_launch_until_impact) break;
       if (s.empowered && events.empowered_launch) add("empowered_launch");
       else if (s.first && events["first_strike:missile_launch"])

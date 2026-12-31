@@ -1,6 +1,7 @@
 import { AudioBanks, type DeploymentAudio } from "./banks";
 import deployments from "../../../content/deployment_frames.json" with { type: "json" };
 import { deploymentContinues, interruptibleDeployments } from "../motion/deployment";
+import { AnimationSounds, type SoundPoses, waitingForFist } from "./animation";
 import { ClipSelection } from "./clip-selection";
 import { nexusResultDelay, secondsAt, tickMs, ticksPerSecond } from "../battle/time";
 export type { DeploymentAudio } from "./banks";
@@ -31,7 +32,7 @@ import type { BattleEvent, BattleSound, Point } from "../battle/presentation";
 const deploymentFade = .15;
 
 function deploymentAction({ sound, selection }: PendingSound) {
-  return sound.phase === "spawn" && selection.name === "deploy:start";
+  return sound.phase === "spawn" && ["deploy:start", "deploy:roar", "deploy:echo"].includes(selection.name);
 }
 
 function entranceSound(item: PendingSound) {
@@ -179,6 +180,7 @@ function unitOwns(name: string, spec: ClipEvent) {
 // Fetch/decode may fill the cache, but only the
 // presentation clock can start a voice, including after reconnect or suspension.
 export class BattleAudio {
+  private readonly animation = new AnimationSounds();
   private mixer?: ReturnType<typeof getMixer>;
   private readonly banks: AudioBanks;
   private readonly clips: ClipSelection;
@@ -258,6 +260,8 @@ export class BattleAudio {
   }
   reset(cursor: number) {
     this.cursor = cursor;
+    this.clips.resetFlights();
+    this.animation.reset();
     this.playedGroups.clear();
     this.familyBuses.clear();
     this.heardLive = false;
@@ -317,6 +321,7 @@ export class BattleAudio {
     latestCursor: number,
     visualTick = shown,
     fragmentPosition?: FragmentPosition,
+    soundPoses?: SoundPoses,
   ) {
     const enabled =
       live &&
@@ -432,6 +437,16 @@ export class BattleAudio {
         }
       }
     }
+    if (soundPoses) this.animation.sample(frame.units, shown, soundPoses, sound => {
+      for (const selection of soundEvents(sound, this.me))
+        this.pending.push({ selection, sound, family: soundFamily(selection), seq: this.cursor,
+          tick: shown, deadline: Infinity });
+    }, retired => {
+      // The exact marker may still be waiting for its bank. A new event
+      // with the same owner and phase can already be active this frame.
+      this.pending = this.pending.filter(item => item.sound !== retired);
+      for (const voice of this.voices) if (voice.sound === retired) this.stop(voice);
+    });
     for (const [id, tick] of this.playedGroups)
       if (tick + 200 < shown) this.playedGroups.delete(id);
     // Walking can take over without a sound cue. Fade only the playing
@@ -457,6 +472,23 @@ export class BattleAudio {
           item.sound = { ...item.sound, release: attack.release };
           item.deadline = Infinity;
         }
+      }
+      // Keep the original Play delay, bounded by the actual release. A
+      // shortened windup must not start its swing after the missile leaves.
+      if (item.sound.phase === "windup" && item.selection.name === "attack_swing" &&
+          item.selection.spec.delay && item.deadline === Infinity) {
+        const { owner, key, release } = item.sound;
+        const attack = frame.units.find(u => u.id === owner)?.attack;
+        const end = attack?.start === key ? attack.release : release;
+        if (end !== undefined)
+          item.tick = Math.min(end, key + item.selection.spec.delay * ticksPerSecond);
+      }
+      if (item.sound.kind === "daisy" && item.selection.name === "attack_swing" &&
+          (item.sound.segment ?? 0) % 3 !== 2 && item.deadline === Infinity) {
+        const attack = frame.units.find(u => u.id === item.sound.owner)?.attack;
+        if (!attack || attack.start !== item.sound.key) return false;
+        if (waitingForFist(attack, shown)) return true;
+        item.tick = Math.min(shown, attack.release);
       }
       if (item.tick > shown) return true;
       // Allow one extra tick for these scene changes without clipping speech or the cast.
@@ -671,7 +703,9 @@ export class BattleAudio {
       if (!selection) continue;
       const spec = selection.spec;
       const peak = spec.release_peak;
-      const start = peak === undefined || sound.release === undefined ? sound.key : sound.release - peak * ticksPerSecond;
+      const start = peak === undefined || sound.release === undefined
+        ? sound.key + (spec.delay ?? 0) * ticksPerSecond
+        : sound.release - peak * ticksPerSecond;
       const id = [
         sound.owner,
         sound.kind,
@@ -702,7 +736,7 @@ export class BattleAudio {
         current.voice.source.playbackRate.value = rate;
         continue;
       }
-      if (peak !== undefined && shown < start) continue;
+      if (shown < start) continue;
       starts.push({ id, sound, selection, start });
     }
     for (const { id, sound, selection, start } of starts) {
@@ -713,10 +747,13 @@ export class BattleAudio {
       // A missing bank is retried only if the next snapshot still owns this layer.
       if (!clip) continue;
       const loop = sound.loop && !spec.natural_tail;
-      if (!loop && elapsed >= clip.duration) continue;
+      // Web Audio advances by rate * 2^(detune/1200). The presentation
+      // clock already includes playback rate. Convert age to source seconds
+      // before testing the end or taking the remainder of the loop.
+      const head = elapsed * 2 ** (clip.detune / 1200) + clip.seek;
+      if (!loop && head >= clip.duration) continue;
       const loopStart = spec.loop_samples ? spec.loop_samples[0] / 44100 : 0;
       const loopEnd = spec.loop_samples ? spec.loop_samples[1] / 44100 : clip.duration;
-      const head = elapsed + clip.seek;
       const offset = loop && head >= loopEnd
         ? loopStart + (head - loopStart) % (loopEnd - loopStart) : head;
       const voice = this.voice(sound, clip, frame.map.width, rate, soundFamily(selection));

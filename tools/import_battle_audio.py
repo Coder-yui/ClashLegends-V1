@@ -14,6 +14,7 @@ import wave
 from collections import defaultdict
 from audio_provenance import add_gain_evidence, build_provenance
 from air_audio import ClipEdit, air_audio, anivia_audio
+from ground_audio import ground_audio, ground_playback
 
 ROOT = Path(__file__).resolve().parents[1]
 SOURCE = ROOT.parent / "ClashLegends"
@@ -185,11 +186,29 @@ def skill_banks(variants, profiles, clips):
     return result
 
 
+def separate_turret_entrance(variants, profiles, sources, provenance):
+    # Repair and wake use the same three WEMs at normal speed.
+    copies = {}
+    for name, index in variants.items():
+        if not name.startswith("evolution_turret/"):
+            continue
+        spec = profiles[index]["events"]["deploy:start"]
+        if "source_pool" in spec:
+            continue
+        spec["source_pool"] = spec["pool"]
+        for clip in spec["source_pool"]:
+            if clip not in copies:
+                copies[clip] = len(sources)
+                sources.append(sources[clip])
+                provenance.append(provenance[clip].copy())
+        spec["pool"] = [copies[i] for i in spec["source_pool"]]
+
+
 def deployment_tempos(variants, profiles, sources, provenance):
     # Only complete one-shots with a linked SFX. Sun Disc handles its own
     # leading silence above. Dialogue, ambient loops and skill sounds stay native.
     timing = json.loads((ROOT / "content/deployment_frames.json").read_text())
-    tempos, copies = {}, {}
+    tempos = {}
     for name, index in variants.items():
         kind = name.split("/")[0]
         body = "void_spawn" if kind == "void_spawn_single" else kind
@@ -210,50 +229,52 @@ def deployment_tempos(variants, profiles, sources, provenance):
         elif not 1 < rate < 2:
             raise ValueError(f"Review deployment tempo for {kind}: {rate}")
         events = profiles[index]["events"]
-        for phase in ("deploy:start", "deploy:land") if body == "void_spawn" else ("deploy:start",):
+        phases = ["deploy:start"]
+        if body == "void_spawn":
+            phases.append("deploy:land")
+        if body == "rift_herald":
+            # Spawn f10 and f30. The second action of spawn_vox adds
+            # 2000 ms on the original clock, inside the same tempo change.
+            phases.extend(("deploy:roar", "deploy:echo"))
+            for phase, frame in zip(phases, (10, 30, 30 + timing["fps"] * 2), strict=True):
+                events[phase]["delay"] = seconds * frame / frames
+        for phase in phases:
             spec = events[phase]
             if spec["bus"] != "Combat":
                 raise ValueError(f"Review deployment sound for {kind}: {phase}")
             if kind == "daisy":
                 # IvernMinion Spawn starts DaisySpawn_cast on frame 1.
                 spec["delay"] = seconds / frames
-            # Repair and wake reuse the same three source clips at normal speed.
-            if kind == "evolution_turret" and "source_pool" not in spec:
-                spec["source_pool"] = spec["pool"]
-                for clip in spec["source_pool"]:
-                    if clip not in copies:
-                        copies[clip] = len(sources)
-                        sources.append(sources[clip])
-                        provenance.append(provenance[clip].copy())
-                spec["pool"] = [copies[i] for i in spec["source_pool"]]
             for clip in spec["pool"]:
                 if tempos.setdefault(clip, rate) != rate:
                     raise ValueError(f"Conflicting deployment tempos: {sources[clip]}")
                 provenance[clip]["edit"] = f"部署动作同步，保留音高，{rate:.4f} 倍速，保留完整尾音"
     for profile in profiles:
         for phase, spec in profile.get("events", {}).items():
-            if phase not in ("deploy:start", "deploy:land") and tempos.keys() & set(spec["pool"]):
+            if phase not in ("deploy:start", "deploy:land", "deploy:roar", "deploy:echo") and tempos.keys() & set(spec["pool"]):
                 raise ValueError(f"Deployment edit reused by {phase}")
     return tempos
 
 
-def deployment_slices(variants, profiles, sources, provenance, cuts, tempos, native_source):
-    # Both Respawn sounds start at frame zero. Take the intersection with the
-    # animation window before stretching. Samira's WEM ends before the pose does.
+def deployment_slices(variants, profiles, sources, provenance, cuts, tempos, sounds):
+    # The original sounds start at frame zero. Intersect with the selected
+    # pose before changing speed. Samira's WEM ends before the pose does.
     timing = json.loads((ROOT / "content/deployment_frames.json").read_text())
-    for champ, wem, gain in (("Azir", 353653098, -12), ("Samira", 776199022, -20)):
-        kind = champ.lower()
+    for kind, clip_name, event, stem, wem in sounds:
         region = timing["cuts"][kind]
         first, last = region["startFrame"], region["endFrame"]
         rate = (last - first) / timing["fps"] / RULES[kind].get("deploy_time", 1)
-        file = f"units/{kind}/{champ}_Respawn3D_{wem}.flac"
+        file = f"units/{kind.split('_')[0]}/{stem}_{wem}.flac"
         path = ROOT / "content/audio" / file
         channels, pcm = read_pcm(path)
-        start = round(first * RATE / timing["fps"])
-        end = min(len(pcm) // (2 * channels), round(last * RATE / timing["fps"]))
-        if region["clip"] != "Respawn" or start >= end or rate <= 1:
+        # Idle1_In_Assassin posts at F0. Its Play action 913697658
+        # starts the raw WEM 200 ms later. Keep the delay on the original clock.
+        delay = round(.2 * RATE) if kind == "kayn_assassin" else 0
+        start = round(first * RATE / timing["fps"]) - delay
+        end = min(len(pcm) // (2 * channels), round(last * RATE / timing["fps"]) - delay)
+        if region["clip"] != clip_name or start < 0 or start >= end or rate < 1:
             raise ValueError(f"Review deployment sound for {kind}")
-        source = native_source(file, f"Play_sfx_{champ}_Respawn3D_buffactivate", f"WEM {wem} · 动作声", gain)
+        source = {"file": file, "wwise": f"Play_sfx_{event} · WEM {wem} · 动作声 · 原片完整事件增益"}
         source["edit"] = (
             f"部署原片 f{first}–f{last}，取样本 {start}–{end}，保留音高，{rate:.4f} 倍速，截口淡化 5 毫秒"
         )
@@ -262,7 +283,7 @@ def deployment_slices(variants, profiles, sources, provenance, cuts, tempos, nat
         provenance.append(source)
         cuts[clip] = ClipEdit(start, end - start)
         tempos[clip] = rate
-        # TXTP already includes the -4 dB shared bus. Keep dialogue independent.
+        # TXTP already includes the shared bus. Keep dialogue independent.
         for index in {idx for name, idx in variants.items() if name.split("/")[0] == kind}:
             events = profiles[index]["events"]
             if "deploy:start" in events:
@@ -308,7 +329,8 @@ def clip_pcm(path, cut, tempo):
         if tempo:
             # De-click only the newly exposed edges, after time stretching.
             frames = round(count / tempo)
-            pcm = tempo_pcm(pcm, channels, tempo)[:frames * stride]
+            if tempo != 1:
+                pcm = tempo_pcm(pcm, channels, tempo)[:frames * stride]
             samples = array("h", pcm)
             if sys.byteorder != "little":
                 samples.byteswap()
@@ -817,14 +839,26 @@ def main():
             unique[signature] = len(profiles)
             profiles.append(data)
         variants[name] = unique[signature]
-    tempos = deployment_tempos(variants, profiles, sources, provenance)
-    deployment_slices(variants, profiles, sources, provenance, cuts, tempos, native_source)
+    separate_turret_entrance(variants, profiles, sources, provenance)
+    tempos = {}
+    deployment_slices(variants, profiles, sources, provenance, cuts, tempos, (
+        ("azir", "Respawn", "Azir_Respawn3D_buffactivate", "Azir_Respawn3D", 353653098),
+        ("samira", "Respawn", "Samira_Respawn3D_buffactivate", "Samira_Respawn3D", 776199022),
+    ))
     interruptible_audio(variants, profiles, sources, provenance)
     # Append new media after existing clips. Their indices seed random containers.
     anivia_audio(variants, profiles, sources, provenance, local_audio, native_source)
+    deployment_slices(variants, profiles, sources, provenance, cuts, tempos, (
+        ("gwen", "Respawn", "Gwen_Respawn3D_buffactivate", "Gwen_Respawn3D_buffactivate", 623068303),
+        ("kayn_assassin", "Idle1_In_Assassin", "Kayn_Idle1_buffactivate_Assassin",
+         "Kayn_Idle1_buffactivate_Assassin", 942132746),
+    ))
+    ground_audio(variants, profiles, sources, provenance, local_audio)
+    tempos.update(deployment_tempos(variants, profiles, sources, provenance))
+    add_gain_evidence(provenance, sources)
+    ground_playback(variants, profiles, provenance)
     events = event_index(variants, profiles)
     events_file = ROOT / "content/audio_events.json"
-    add_gain_evidence(provenance, sources)
     if args.verify:
         if old.get("variants") != variants or old.get("profiles") != json.loads(json.dumps(profiles)):
             raise ValueError("Web profiles differ from the reference configuration")

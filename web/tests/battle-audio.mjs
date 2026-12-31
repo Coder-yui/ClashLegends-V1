@@ -308,26 +308,33 @@ async function lab() {
       window.rendered?.actors > 0,
   );
   await record(p);
-  // Interrupt on the authority's next tick. The displayed windup is buffered
-  // by two ticks, which is also the duration of this archer's short windup.
+  // The bow swing has a 100 ms Play delay. Freeze the first attack while
+  // queued, then the next one a step after the sample starts. Slow only
+  // these windows so the browser can present the intervening tick.
+  const speed = async (label, value) => {
+    await p.getByRole("combobox", { name: "战斗速度" }).click();
+    await p.getByRole("option", { name: label, exact: true }).click();
+    await p.waitForFunction((n) => window.frame?.lab.speed === n, value);
+  };
+  await speed("0.5×", 2);
   await p.evaluate(() => {
+    window.interrupted = [];
     const freeze = () => {
       const f = window.frame;
       const u = f.units.find(
         (u) => u.kind === "ashe" && u.attack && !u.attack.released,
       );
-      if (!u || f.tick !== u.attack.start + 1) return;
-      window.interrupted = { tick: u.attack.start, sound: { owner: u.id } };
-      window.ws.removeEventListener("message", freeze);
+      if (!u || f.tick !== u.attack.start + (window.interrupted.length ? 3 : 1)) return;
+      window.interrupted.push({ tick: u.attack.start, owner: u.id });
+      if (window.interrupted.length === 2) window.ws.removeEventListener("message", freeze);
       window.ws.send(JSON.stringify({ action: "control", kind: "freeze" }));
     };
     window.ws.addEventListener("message", freeze);
   });
   await button("继续战斗").click();
-  await wait(
-    p,
-    () => window.interrupted && window.trace.some((e) => e.action === "cancel"),
-  );
+  await wait(p, () => window.interrupted.length === 2 &&
+    window.trace.filter((e) => e.action === "cancel").length >= 2);
+  await speed("1×", 4);
   await wait(p, () =>
     window.trace.some(
       (e) =>
@@ -362,34 +369,23 @@ async function lab() {
       hit.visual,
       "arrow impact and target hit flash share a rendered frame",
     );
-  const cut = await p.evaluate(() => window.interrupted);
-  const windup = events.find(
-    (e) =>
-      e.sound.owner === cut.sound.owner &&
-      e.sound.phase === "windup" &&
-      e.tick === cut.tick,
-  );
-  assert.ok(
-    windup &&
-      (await p.evaluate((seq) => window.stoppedSeq.includes(seq), windup.seq)),
-    "cancellation stops the Web Audio source of this exact windup",
-  );
-  assert.ok(
-    !events.some(
-      (e) =>
-        e.sound.owner === cut.sound.owner &&
-        e.sound.phase === "release" &&
-        e.sound.key === cut.tick,
-    ),
-  );
-  const cancelled = await p.evaluate(() =>
-    window.trace
-      .filter((e) => e.action === "cancel")
+  const { cuts, stopped, cancelled } = await p.evaluate(() => ({
+    cuts: window.interrupted,
+    stopped: window.stoppedSeq,
+    cancelled: window.trace.filter((e) => e.action === "cancel")
       .map((e) => window.facts.get(e.seq).fact.data),
-  );
-  assert.ok(
-    cancelled.some((e) => e.id === cut.sound.owner && e.start === cut.tick),
-  );
+  }));
+  const played = (cut, phase) => events.filter((e) => e.sound.owner === cut.owner &&
+    e.sound.key === cut.tick && e.sound.phase === phase);
+  for (const cut of cuts) {
+    assert(cancelled.some((e) => e.id === cut.owner && e.start === cut.tick));
+    assert.equal(played(cut, "release").length, 0);
+  }
+  assert.equal(played(cuts[0], "windup").length, 0, "queued bow swing must never start");
+  const windup = played(cuts[1], "windup");
+  assert.equal(windup.length, 1);
+  assert.equal(windup[0].tick, cuts[1].tick + 2, "preserve the original 100 ms Play delay");
+  assert(stopped.includes(windup[0].seq), "stop the already playing bow swing");
   const markers = await p.evaluate(() => window.visualLaunches);
   const releases = events.filter((e) => e.sound.phase === "release");
   assert.ok(

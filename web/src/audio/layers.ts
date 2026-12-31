@@ -69,6 +69,12 @@ export function frameLayerSounds(
         phase: "activation", key: path.start, position: path.path[0], loop: false });
   }
   for (const sound of frame.soundLayers ?? []) {
+    // Dash_Windup calls the combined preparation sound on frame 11.
+    if (sound.kind === "rift_herald" && sound.phase === "rush_prepare:sustain") {
+      const key = sound.key + 11 * ticksPerSecond / 30;
+      if (shown >= key) requested.push({ ...sound, key });
+      continue;
+    }
     if (sound.kind === "reksai" && sound.phase === "pre_deploy:sustain") {
       const path = frame.effectPaths?.find(p => p.kind === "reksai" && p.owner === sound.owner);
       if (path?.path.length) {
@@ -105,6 +111,7 @@ export function frameLayerSounds(
         kind: shot.sourceKind,
         form: shot.form,
         cycle: shot.cycle,
+        flightPrefix: shot.flightPrefix,
         team: shot.team,
         owner: shot.id,
         phase: laser ? "laser:release" : "projectileFlight",

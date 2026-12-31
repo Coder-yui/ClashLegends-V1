@@ -631,9 +631,43 @@ try {
     frame(3302, [blade]);
     frame(3305, [{...blade, hitIndex:1}]);
     const defense = heard(traces).map(t=>[t.tick,t.sound.owner,t.sound.phase]);
+    // mIsKillEvent follows the event instance. A change of locomotion
+    // within a sheath preserves it. An attack, death or freeze ends it.
+    audio.reset(seq);
+    audio.prepare(base, ["samira", "ivern", "daisy", "rift_herald"]);
+    while (audio.preparing) await wait(10);
+    traces.length = 0;
+    const gestureUnits = ["samira", "samira", "ivern", "daisy", "rift_herald"].map((kind, i) =>
+      ({ kind, id: i + 1, team: 0, hp: 1, x: i * 20 + 10, y: 2 }));
+    const poses = ["Run_Gun", "Run_Gun", "Idle1_Base", "Run", "Idle_Base"].map((clip, i) =>
+      ({ clip, time: [1, 1, 6.95, .35, .75][i], cycle: 0, motionStart: 3400 }));
+    const gestureFrame = t => audio.render({ ...base, units: gestureUnits, tick: t, cues: [] },
+      t, 1, true, seq, t, undefined, id => poses[id - 1]);
+    const playing = () => [...audio.voices].map(v => v.sound.owner).sort();
+    gestureFrame(3539);
+    for (const p of poses.slice(0, 2))
+      Object.assign(p, {clip: "Sheath_Gun_Run_anm", motionStart: 3540, time: 0});
+    for (const p of poses.slice(2)) p.time += .05;
+    gestureFrame(3540);
+    const gestures = [playing()];
+    const cut = [];
+    for (const voice of audio.voices) {
+      const stop = voice.source.stop.bind(voice.source);
+      voice.source.stop = at => { cut.push(voice.sound.owner); stop(at); };
+    }
+    poses[0].clip = "Sheath_Gun_Idle_anm";
+    poses[1].clip = "Attack1_Gun_Start_anm";
+    gestureUnits[2].hp = 0;
+    poses[3].clip = "Attack1";
+    gestureUnits[4].frozenPose = {};
+    gestureFrame(3541);
+    gestures.push(playing());
+    poses[0].clip = "Run_Gun";
+    gestureFrame(3542);
+    gestures.push(playing(), cut.slice().sort());
     audio.dispose();
     return {
-      defense,
+      defense, gestures,
       preloaded, finished, admitted, swapped, evolution, trap,
       solar, ward, barrel, queen, blades, sword, deployments, interruptionFades, lateEntrances, births, pantheon, arrival,
       one,
@@ -879,6 +913,7 @@ try {
   assert.notEqual(result.tidalWaves[0], result.tidalWaves[1]);
   assert.equal(result.tidalWaves[2], result.tidalWaves[0]);
   assert.equal(result.emptyWaveShots, 0);
+  assert.deepEqual(result.gestures, [[1, 2, 3, 4, 5], [1, 4], [4], [1, 2, 3, 5]]);
   assert.deepEqual(result.apex, [
     ["layerStart", "laser:release", 22, 384, 0.2],
     ["layerEnd", "laser:release", 22, 387, 0],

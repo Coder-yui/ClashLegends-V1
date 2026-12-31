@@ -343,9 +343,45 @@ try {
   assert.equal(sounds.length, 2);
   assert.equal(sounds[0], ward.readyTick + 100);
   assert.ok(sounds[1] > sounds[0]);
+  // The flying hammer is released before the permanent bar mark. A dead
+  // blacksmith must not clear an already released delivery or its sound.
+  await edit({action: "clear"});
+  await page.waitForFunction(() => frame.lab.paused && frame.tick === 0);
+  await field.evaluate(canvas => {
+    window.forge = {flight: [], marks: 0, sounds: []};
+    const ctx = canvas.getContext("2d");
+    const fill = ctx.fillRect;
+    ctx.fillRect = function(x, y, w, h) {
+      if (this.fillStyle === "#ff820f" && h === 5) {
+        if (w === 9) forge.flight.push(this.getTransform().e);
+        if (w === 12) forge.marks++;
+      }
+      fill.call(this, x, y, w, h);
+    };
+    canvas.addEventListener("battle-audio", ({detail: d}) => {
+      if (d.action === "play" && d.sound?.kind === "ornn" && d.sound.phase?.startsWith("forge:"))
+        forge.sounds.push([d.sound.phase, d.tick]);
+    });
+  });
+  await edit({action: "deploy", card: "ornn", team: 0, x: 300, y: 980});
+  await edit({action: "deploy", card: "malphite", team: 0, x: 580, y: 900});
+  await clock(false);
+  await page.waitForFunction(() => frame.tick >= 90);
+  await edit({action: "clock", paused: false, speed: 1});
+  await page.waitForFunction(() => frame.effectPaths?.some(p => p.kind === "forge") && forge.flight.length);
+  const hammer = await page.evaluate(() => frame.effectPaths.find(p => p.kind === "forge"));
+  assert.equal(await page.evaluate(() => forge.marks), 0);
+  await edit({action: "select", id: hammer.owner});
+  await edit({action: "kill", id: hammer.owner});
+  await page.waitForFunction(() => forge.marks > 0 && forge.sounds.length >= 2);
+  await clock(true);
+  const result = await page.evaluate(() => window.forge);
+  assert.ok(Math.max(...result.flight) - Math.min(...result.flight) > 200);
+  assert.deepEqual(result.sounds, [["forge:strike", hammer.start], ["forge:arrive", hammer.impact]]);
+  assert.ok(await page.evaluate(id => frame.units.find(u => u.id === id)?.bar.forged, hammer.target));
   assert.deepEqual(errors, []);
   console.log(
-    "Six objective anchors, full-health hiding, shield compression and expiry, excess HP with shield and ward income passed.",
+    "Objective anchors, full-health hiding, shield compression and expiry, excess HP, ward income and detached forge delivery passed.",
     shielded,
   );
 } finally {

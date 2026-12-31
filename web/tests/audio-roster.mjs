@@ -5,6 +5,7 @@ import catalog from "../../content/catalog.json" with { type: "json" };
 import fitted from "../../content/deployment_frames.json" with { type: "json" };
 import rules from "../../content/battle_rules.json" with { type: "json" };
 import sources from "../src/workbench-audio-sources.json" with { type: "json" };
+import models from "../src/roster-models.json" with { type: "json" };
 import { build } from "esbuild";
 import { readFile, mkdtemp, rm } from "node:fs/promises";
 import { tmpdir } from "node:os";
@@ -33,7 +34,7 @@ try {
   const evidence = JSON.parse(await readFile(path));
   const built = await build({
     stdin: {
-      contents: 'export * from "./audio/catalog"; export { AudioBanks } from "./audio/banks"; export { ClipSelection } from "./audio/clip-selection"; export { cardSources } from "./bindings/loadout"; export { frameLayerSounds } from "./audio/layers";',
+      contents: 'export * from "./audio/catalog"; export { AnimationSounds, waitingForFist } from "./audio/animation"; export { AudioBanks } from "./audio/banks"; export { ClipSelection } from "./audio/clip-selection"; export { cardSources } from "./bindings/loadout"; export { frameLayerSounds } from "./audio/layers";',
       resolveDir: fileURLToPath(new URL("../src/", import.meta.url)),
     },
     bundle: true,
@@ -42,7 +43,7 @@ try {
   });
   const {
     audioCatalog: c,
-    AudioBanks, ClipSelection, cardSources, profileBanks, profileForSound,
+    AnimationSounds, waitingForFist, AudioBanks, ClipSelection, cardSources, profileBanks, profileForSound,
     frameLayerSounds,
     soundEvents,
     profileSelections,
@@ -127,18 +128,81 @@ try {
     }
     for (const [kind, { startFrame, endFrame }] of Object.entries(fitted.cuts)) {
       const action = profileForSound(kind, team).events["deploy:start"];
-      if (kind === "kayn_assassin" || kind === "gwen") {
-        assert.equal(action, undefined, kind);
-        continue;
-      }
       const rate = (endFrame - startFrame) / fitted.fps / (rules[kind].deploy_time ?? 1);
       assert.equal(action.bus, "Combat", kind);
       assert.equal(action.pool.length, 1, kind);
       const source = sources[action.pool[0]];
-      assert.deepEqual(source.native.events, [kind === "azir" ? 4004657837 : 2599440358]);
+      const entrance = { azir: 4004657837, samira: 2599440358, gwen: 1492751692, kayn_assassin: 1503584552 };
+      assert.deepEqual(source.native.events, [entrance[kind]]);
+      if (rate === 1) assert.equal(c.clips[action.pool[0]][2], 44100, kind + " / exact original second");
+      if (kind === "kayn_assassin") assert.match(source.edit, /35280–79380/);
       assert(source.edit.includes("f" + startFrame + "–f" + endFrame), kind);
       assert(source.edit.includes(rate.toFixed(4) + " 倍速"), kind);
     }
+    for (const kind of ["gwen", "ornn", "sett", "teemo", "tristana", "twitch", "xin"]) {
+      const death = soundEvents({ kind, team, phase: "death" });
+      const expected = [["death", "Combat"]];
+      if (kind === "tristana") expected.push(["death:layer", "Combat"]);
+      expected.push(["death:voice", "Voice"]);
+      assert.deepEqual(death.map(x => [x.name, x.spec.bus]), expected, kind);
+    }
+    const eventIds = s => [...new Set(s.spec.pool.flatMap(i => sources[i].native.events))];
+    const [rewindDeath] = soundEvents({kind: "ekko", team, phase: "death"});
+    assert.deepEqual(eventIds(rewindDeath), [3260466868]);
+    const death = models.ekko[0].death;
+    assert.equal(rewindDeath.spec.delay, 5 / (30 * death.clipEnd) * (death.ticks / 20));
+    const gun = soundEvents({ kind: "tristana", team, phase: "death" });
+    assert.deepEqual(gun.slice(0, 2).map(eventIds), [[1350896335], [1178767775]]);
+    for (const kind of ["shurima_guard", "sand_soldier"]) {
+      const swings = [0, 1, 2].map(segment => soundEvents({ kind, team, phase: "windup", segment })[0]);
+      assert.deepEqual(swings.map(eventIds), [[2971562542], [2971562541], [2971562540]]);
+      assert.deepEqual(swings.map(x => x.spec.container), [76917991, 293222672, 853000767]);
+      assert.equal(swings[2].spec.pitch_cents, -200);
+    }
+    for (const segment of [0, 1, 2, 3]) {
+      const fire = soundEvents({ kind: "samira", team, phase: "release", segment });
+      assert.deepEqual(fire.map(eventIds), segment < 2 ? [[3795201775], [666363130]] : []);
+    }
+    assert.deepEqual(soundEvents({ kind: "sett", team, phase: "resource_full" }).map(eventIds), [[6662977]]);
+    const forge = soundEvents({ kind: "ornn", team, phase: "ornn_forge:voice" });
+    assert.deepEqual(forge.map(eventIds), [[2209826170]]);
+    assert.equal(forge[0].spec.bus, "Voice");
+    assert.deepEqual(forge[0].spec.pool.map(i => c.clips[i][2]), [21527, 23964]);
+    // Same container across shots, even across owners. Enter a round at each
+    // possible position and seek past two unheard launches into the next one.
+    for (const sourceKind of ["sun_disc", "jack_in_the_box"]) {
+      const ids = sourceKind === "sun_disc" ? [9, 10, 11, 12] : [81, 83, 84, 86];
+      const draws = ids.map((id, i) => [id, sourceKind === "sun_disc" ? 66 + 30 * i : 3203 + (i >> 1)]);
+      const clips = (indices, continuous = false) => {
+        const picker = new ClipSelection({ get: () => ({}) });
+        return indices.map((i, step) => {
+          if (!continuous && step && indices[step - 1] + 1 !== i) picker.resetFlights();
+          const [id, born] = draws[i];
+          const shot = { sourceKind, team, id, born, owner: 7 + i % 2, position: { x: 1, y: 2 },
+            flightPrefix: draws.slice(i - i % 3, i) };
+          const [sound] = frameLayerSounds({ shots: [shot], areas: [], spells: [] }, born + 1);
+          const [{ spec }] = soundEvents(sound);
+          assert.equal(spec.shuffle_avoid, 0);
+          assert.equal(spec.pool.length, 3);
+          const clip = picker.select(sound, spec);
+          clip.remember?.();
+          return clip.id;
+        });
+      };
+      const order = [0, 1, 2, 3];
+      const sequence = clips(order);
+      assert.equal(new Set(sequence.slice(0, 3)).size, 3);
+      for (const i of order) assert.deepEqual(clips(order.slice(i)), sequence.slice(i));
+      const jumps = [0, 0, 3, 1, 2, 0, 3];
+      assert.deepEqual(clips(jumps), jumps.map(i => sequence[i]));
+      // In continuous playback, absent or dropped layers have no claim on a take.
+      const partial = clips([0, 3], true);
+      assert.notEqual(partial[0], partial[1]);
+    }
+    const heraldSpawn = soundEvents({ kind: "rift_herald", team, phase: "spawn" });
+    assert.deepEqual(heraldSpawn.map(x => x.name), ["deploy:start", "deploy:roar", "deploy:echo"]);
+    for (const [i, frame] of [10, 30, 90].entries())
+      assert(Math.abs(heraldSpawn[i].spec.delay - frame * 3 / 109) < 1e-9);
     const melee = profileForSound("kayle", team).events, ranged = profileForSound("kayle_ranged", team).events;
     assert.deepEqual(melee["deploy:start"].pool, ranged["deploy:start"].pool);
     assert(melee["deploy:voice"].pool.every(id => !ranged["deploy:voice"].pool.includes(id)));
@@ -306,6 +370,127 @@ try {
   for (const segment of [0, 1])
     assert.ok(evidence.sounds.some(s => s.kind === "rift_herald" && s.phase === "hit" && s.segment === segment),
       "Missing Rift Herald basic attack segment " + segment);
+  // Clip-only gestures have no host fact. Exercise the same sampler and
+  // selector as the battle scene, including a second paint of each pose.
+  const marked = [];
+  for (const team of [0, 1]) {
+    const sampler = new AnimationSounds();
+    const sample = (kind, clip, time, cycle = 0, frozenPose, motionStart, shown = 20 + time * 20) => {
+      const unit = { id: 7, team, kind, x: 340, y: 800, hp: 1, frozenPose };
+      const from = marked.length;
+      for (let i = 0; i < 2; ++i)
+        sampler.sample([unit], shown, () => ({ clip, time, cycle, motionStart }), s => marked.push(s));
+      return marked.slice(from).map(s => s.phase);
+    };
+    assert.deepEqual(sample("daisy", "Run", .9), []); // baseline
+    assert.deepEqual(sample("daisy", "Run", 1), ["footstep"]);
+    assert.deepEqual(sample("daisy", "Run", .37, 1), []);
+    assert.deepEqual(sample("daisy", "Run", .375, 1), ["footstep"]);
+    assert.deepEqual(sample("daisy", "Run", .375, 1, {}), []);
+    assert.deepEqual(sample("daisy", "Run", .375, 1), []);
+    sampler.reset();
+    assert.deepEqual(sample("ivern", "Idle1_Base", 6.99), []);
+    assert.deepEqual(sample("ivern", "Idle1_Base", 7), ["idle:flourish"]);
+    assert.deepEqual(sample("ivern", "Idle1_Base", 0, 1), []);
+    assert.deepEqual(sample("ivern", "Idle1_Base", 7, 1), []); // mIsLoop=false
+    assert.deepEqual(sample("ivern", "Run", .1), []);
+    assert.deepEqual(sample("ivern", "Idle1_Base", 7, 0, undefined, 260), ["idle:flourish"]);
+    for (const kind of ["scuttle_crab", "void_scuttle_crab"]) {
+      const picker = new ClipSelection({ get: () => ({}) });
+      const spec = profileForSound(kind, team).events["mend:sustain"];
+      const count = spec.pool.length;
+      assert.equal(spec.shuffle_avoid, count - 1);
+      const draws = [];
+      for (let i = 0; i < 12; ++i) {
+        const sound = { kind, team, phase: "mend:sustain", owner: 7 + i % 2,
+          key: 28 + 32 * (i >> 1), danceOrder: [7, 28, i] };
+        const take = picker.select(sound, spec);
+        take.remember?.();
+        assert.deepEqual(new ClipSelection({ get: () => ({}) }).select(sound, spec).id, take.id);
+        assert.equal(picker.select(sound, spec).id, take.id);
+        draws.push(take.id);
+        if (i + 1 >= count) assert.equal(new Set(draws.slice(-count)).size, count);
+      }
+    }
+    for (const part of ["Gun", "Sword"]) for (const next of ["Idle", "Run"])
+      assert.deepEqual(sample("samira", "Sheath_" + part + "_" + next + "_anm", 0),
+        ["sheath:" + part.toLowerCase()]);
+    for (const part of ["Gun", "Sword"]) {
+      const play = (clip, origin, tick, frozen) =>
+        sample("samira", clip + "_anm", (tick - origin) / 20, 0, frozen, origin, tick);
+      const armed = "Run_" + part, run = "Sheath_" + part + "_Run", idle = "Sheath_" + part + "_Idle";
+      sampler.reset();
+      assert.deepEqual(play(armed, 38, 116.5), []);
+      assert.deepEqual(play(run, 117, 117.5), ["sheath:" + part.toLowerCase()]);
+      assert.deepEqual(play(idle, 117, 128), []);
+      assert.deepEqual(play(run, 137, 152), []); // No paints during a freeze.
+      assert.deepEqual(play(run, 137, 153, {}), []);
+      assert.deepEqual(play("Idle", 154, 174), []);
+      assert.deepEqual(play(idle, 157, 175), []); // Return from stun.
+      assert.deepEqual(play(armed, 200, 279), []);
+      assert.deepEqual(play(idle, 280, 280), ["sheath:" + part.toLowerCase()]);
+      sampler.reset();
+      assert.deepEqual(play(idle, 280, 281), []); // Seek into the transition.
+    }
+    const herald = (clip, frame) => sample("rift_herald", clip, frame / 30);
+    assert.deepEqual(herald("Run", 2), ["footstep"]);
+    assert.deepEqual(herald("Idle_Base", 23), ["idle:roar"]);
+    assert.deepEqual(herald("Dash_Windup", 5), ["rush:ground"]);
+    assert.deepEqual(herald("Dash_Windup", 74), ["rush:step"]);
+    assert.deepEqual(herald("Dash", 75), []);
+    assert.deepEqual(herald("Dash", 82), ["rush:step"]);
+    const [launch, end] = models.rift_herald[0].actions.rush_dash.clip_ranges[0];
+    const halfway = (launch + end) / 2;
+    assert.deepEqual(sample("rift_herald", "Dash", halfway - .00001), []);
+    assert.deepEqual(sample("rift_herald", "Dash", halfway), ["rush:step"]); // F89
+    assert.deepEqual(herald("Dash", 89), []);
+    assert.deepEqual(herald("Dash_Hit", 0), ["rush:roar"]);
+    assert.deepEqual(herald("Dash_Hit", 15), []);
+    sampler.reset();
+    assert.deepEqual(herald("Dash", 95), []);
+    assert.deepEqual(sample("rift_herald", "Dash", launch + .75 * (end - launch)), ["rush:step"]);
+    assert.deepEqual(herald("Dash", 96), []);
+    // A single paint crosses F74 and F82 in charge_half (T114 → T116).
+    // They must not produce two identical starts at the same sample.
+    sampler.reset();
+    assert.deepEqual(herald("Dash_Windup", 73.5), []);
+    assert.deepEqual(herald("Dash", 82), ["rush:step"]);
+    assert.deepEqual(herald("Dash", 89), ["rush:step"]);
+    sampler.reset();
+    assert.deepEqual(herald("Dash_Windup", 0), []);
+    assert.deepEqual(herald("Dash_Windup", 74), ["rush:ground", "rush:step"]);
+    sampler.reset();
+    const pair = [7, 8].map(id => ({ id, kind: "rift_herald", team, x: id * 10, y: 800, hp: 100 }));
+    const steps = [];
+    for (const [t, clip, frame] of [[114, "Dash_Windup", 73.5], [116, "Dash", 82], [116, "Dash", 82]])
+      sampler.sample(pair, t, () => ({ clip, time: frame / 30 }), s => steps.push([s.owner, s.phase]));
+    assert.deepEqual(steps, [[7, "rush:step"], [8, "rush:step"]]);
+    const layer = { owner: 7, kind: "rift_herald", team, phase: "rush_prepare:sustain", key: 65 };
+    const frame = { ...empty, soundLayers: [layer] };
+    assert.deepEqual(frameLayerSounds(frame, 72), []);
+    assert.equal(frameLayerSounds(frame, 73)[0].key, 65 + 11 * 20 / 30);
+    for (const segment of [0, 1, 2, 3, 4, 5])
+      assert.deepEqual(soundEvents({ kind: "daisy", phase: "windup", team, segment }).map(s => s.name),
+        segment % 3 === 2 ? ["slam:roar", "attack_swing"] : ["attack_swing"]);
+  }
+  const fist = { start: 31, release: 39 };
+  assert(waitingForFist(fist, 36));
+  assert(!waitingForFist(fist, 37));
+  const faster = { ...fist, phaseTick: 35, progress: 500, release: 37 };
+  assert(!waitingForFist(faster, 36));
+  // The native IDs belong to the selected branch, even for alternate
+  // segments with the same WEMs or references to different web slots.
+  const swing = (kind, segment) => soundEvents({ kind, phase: "windup", segment, team: 0 })
+    .find(x => x.name === "attack_swing").spec;
+  assert.deepEqual(["kayn", "kayn_assassin", "kayn_slayer"].map(k => swing(k, 2).container),
+    [446052739, 931855642, 454508820]);
+  assert.equal(swing("kayn_slayer", 2).pitch_cents, -180);
+  assert.match(sources[profileForSound("kayn_slayer", 0).events["deploy:voice"].pool[1]].wwise,
+    /2350895348=2491259115/);
+  const rock = [swing("malphite", 0), swing("malphite", 1)];
+  assert.deepEqual(rock.map(s => s.delay), [.1, .09]);
+  assert.equal(rock[0].container, rock[1].container);
+  assert.deepEqual(rock[1].source_pool, rock[0].pool);
   const rows = new Map();
   for (const [v, i] of Object.entries(c.variants)) {
     const [kind] = v.split("/");
@@ -328,7 +513,7 @@ try {
     }
   // Sample each distinct host input over its declared lifetime, including
   // fragment sounds scheduled after the last simulation tick.
-  const sounds = [...evidence.sounds, ...heard];
+  const sounds = [...evidence.sounds, ...heard, ...marked];
   for (const { start, end = start + 1, ...input } of evidence.frames) {
     const frame = { shots: [], areas: [], spells: [], ...input };
     for (let tick = start; tick < end; tick++)

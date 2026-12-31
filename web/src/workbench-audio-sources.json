@@ -1263,7 +1263,7 @@
         1245410782
       ]
     },
-    "layers": "事件 1245410782（-17 / -16 dB）"
+    "layers": "事件 1245410782（起音 -17 dB，200 毫秒后叠入 -16 dB）"
   },
   {
     "file": "units/azir/play_sfx_azir_base_death3d_cast.wav",
@@ -1962,7 +1962,7 @@
         842656198
       ]
     },
-    "layers": "事件 842656198（-11 / -4 dB）"
+    "layers": "事件 842656198（起音 -11 dB，300 毫秒后叠入 -4 dB）"
   },
   {
     "file": "units/daisy/play_sfx_ivern_ivernr_daisy_attack_into_r1.wav",
@@ -2036,7 +2036,8 @@
       "events": [
         427489169
       ]
-    }
+    },
+    "layers": "事件 427489169（两层均为 -9 dB，第二层延迟 1200 毫秒）"
   },
   {
     "file": "units/darius/play_sfx_darius_dariusbasicattack2_onhit_1559186049_1153642577_r1.wav",
@@ -3538,7 +3539,7 @@
         449467445
       ]
     },
-    "layers": "事件 449467445（-18 / -16 dB）"
+    "layers": "事件 449467445（起音 -16 dB，230 毫秒后叠入 -18 dB）"
   },
   {
     "file": "units/garen/play_sfx_garen_garene_onbuffdeactivate_r1.wav",
@@ -4580,7 +4581,7 @@
         4278009390
       ]
     },
-    "layers": "事件 4278009390（-14 / -9 dB）"
+    "layers": "事件 4278009390（-14 / -9 dB，同时起音）"
   },
   {
     "file": "units/gwen/gwen_q_active_0.wav",
@@ -4597,7 +4598,7 @@
         2146811922
       ]
     },
-    "layers": "事件 1117487748（-14 / -10 dB） · 事件 2146811922（-14 / -9 dB）"
+    "layers": "事件 1117487748（-14 / -10 dB） · 事件 2146811922（-14 / -9 dB），共 4 个声部"
   },
   {
     "file": "units/gwen/play_sfx_gwen_gwenqmiddle_hit_r1.wav",
@@ -4651,7 +4652,7 @@
         2146811922
       ]
     },
-    "layers": "事件 1117487748（-14 / -10 dB） · 事件 268254909（-14 dB） · 事件 2146811922（-14 / -9 dB）"
+    "layers": "事件 1117487748（-14 / -10 dB） · 事件 268254909（-14 dB，1 次） · 事件 2146811922（-14 / -9 dB），共 5 个声部"
   },
   {
     "file": "units/gwen/gwen_q_active_2.wav",
@@ -4669,7 +4670,7 @@
         2146811922
       ]
     },
-    "layers": "事件 1117487748（-14 / -10 dB） · 事件 268254909（-14 dB） · 事件 2146811922（-14 / -9 dB）"
+    "layers": "事件 1117487748（-14 / -10 dB） · 事件 268254909（-14 dB，2 次） · 事件 2146811922（-14 / -9 dB），共 6 个声部"
   },
   {
     "file": "units/gwen/gwen_q_active_3.wav",
@@ -4687,7 +4688,7 @@
         2146811922
       ]
     },
-    "layers": "事件 1117487748（-14 / -10 dB） · 事件 268254909（-14 dB） · 事件 2146811922（-14 / -9 dB）"
+    "layers": "事件 1117487748（-14 / -10 dB） · 事件 268254909（-14 dB，3 次） · 事件 2146811922（-14 / -9 dB），共 7 个声部"
   },
   {
     "file": "units/gwen/play_vo_gwen_death3d_r1_zh_cn.wav",
@@ -4867,7 +4868,7 @@
         3882395433
       ]
     },
-    "layers": "事件 3882395433（-22 / -12 dB）"
+    "layers": "事件 3882395433（起音 -12 dB，100 毫秒后叠入 -22 dB）"
   },
   {
     "file": "spells/heal/Redemption_cast_63915315.flac",
@@ -4972,7 +4973,8 @@
     }
   },
   {
-    "file": "units/hecarim/play_sfx_hecarim_hecarimrapidslash_oncast_r3.wav",
+    "file": "units/hecarim/Hecarim_HecarimRapidSlash_OnCast_174942357.flac",
+    "wwise": "Play_sfx_Hecarim_HecarimRapidSlash_OnCast · WEM 174942357 · 原版第 4 项",
     "native": {
       "stage": "file",
       "db": [
@@ -5664,7 +5666,7 @@
         3379570572
       ]
     },
-    "layers": "事件 3379570572（-20 / -12 dB）"
+    "layers": "事件 3379570572（-20 / -12 dB，同时起音）"
   },
   {
     "file": "units/jax/play_sfx_jax_jaxbasicattack2_onhit_1559186049_1153642577_r.wav",
@@ -5678,7 +5680,7 @@
         3955034836
       ]
     },
-    "layers": "事件 3955034836（-20 / -12 dB）"
+    "layers": "事件 3955034836（-20 / -12 dB，同时起音）"
   },
   {
     "file": "units/jax/play_sfx_jax_jaxbasicattack_oncast_r1_d.wav",
@@ -6615,7 +6617,7 @@
         3547261842
       ]
     },
-    "layers": "事件 3547261842（-13 / -12 dB）"
+    "layers": "事件 3547261842（-13 / -12 dB，同时起音）"
   },
   {
     "file": "units/jinx/to_rocket0.wav",
@@ -7610,14 +7612,15 @@
     }
   },
   {
-    "file": "units/kayn/kayn_slayer_deploy_voice_2.wav",
+    "file": "units/kayn/Kayn_Attack2DGeneral_208828642_zh_CN.flac",
+    "wwise": "Play_vo_Kayn_Attack2DGeneral · 2350895348=2491259115 · WEM 208828642 · 中文语音 -17 dB",
     "native": {
       "stage": "file",
-      "db": [
-        -14
-      ],
       "events": [
         866826860
+      ],
+      "db": [
+        -17
       ]
     }
   },
@@ -8373,7 +8376,8 @@
       "events": [
         2349492419
       ]
-    }
+    },
+    "layers": "事件 2349492419（同片两次，均为 -15 dB，第二次延迟 200 毫秒）"
   },
   {
     "file": "units/masteryi/play_sfx_masteryi_masteryibasicattack_oncast_r1.wav",
@@ -10077,7 +10081,7 @@
         2642792679
       ]
     },
-    "layers": "事件 2642792679（-14 / -13 dB）"
+    "layers": "事件 2642792679（起音 -13 dB，400 毫秒后叠入 -14 dB）"
   },
   {
     "file": "units/ornn/charge_knockup_1.wav",
@@ -10103,7 +10107,7 @@
         734260917
       ]
     },
-    "layers": "事件 734260917（-18 / -14 dB）"
+    "layers": "事件 734260917（起音 -18 dB，700 毫秒后叠入 -14 dB）"
   },
   {
     "file": "units/ornn/charge_step_1.wav",
@@ -11823,7 +11827,7 @@
         3188161369
       ]
     },
-    "layers": "事件 3188161369（-21 / -14 dB）"
+    "layers": "事件 3188161369（起音 -14 dB，5 毫秒后叠入 -21 dB）"
   },
   {
     "file": "units/rift_herald/attack_swing_2_1.wav",
@@ -11837,7 +11841,7 @@
         2954009891
       ]
     },
-    "layers": "事件 2954009891（-21 / -14 dB）"
+    "layers": "事件 2954009891（起音 -14 dB，230 毫秒后叠入 -21 dB）"
   },
   {
     "file": "units/rift_herald/death_1.wav",
@@ -11852,7 +11856,7 @@
         3133251585
       ]
     },
-    "layers": "事件 3133251585（-12 / -9 dB）"
+    "layers": "事件 3133251585（-12 / -9 dB，同时起音）"
   },
   {
     "file": "units/rift_herald/deploy_start_1.wav",
@@ -11963,7 +11967,7 @@
         3216828295
       ]
     },
-    "layers": "事件 3216828295（-14 / -12 dB）"
+    "layers": "事件 3216828295（起音 -12 dB，1100 毫秒后叠入 -14 dB）"
   },
   {
     "file": "units/rift_herald/spinning_punch_release_1.wav",
@@ -11987,7 +11991,8 @@
       "events": [
         610679339
       ]
-    }
+    },
+    "layers": "事件 610679339（两层均为 -14 dB，第二层延迟 20 毫秒）"
   },
   {
     "file": "units/samira/play_sfx_samira_samirabasicattack2_onhit_r1.wav",
@@ -12254,7 +12259,7 @@
         1355485853
       ]
     },
-    "layers": "事件 1355485853（-21 / -8 dB）"
+    "layers": "事件 1355485853（-21 / -8 dB，同时起音）"
   },
   {
     "file": "units/shurima_guard/play_sfx_azir_azirbasicattacksoldier_onhit_r1.wav",
@@ -15769,7 +15774,7 @@
         341370974
       ]
     },
-    "layers": "事件 341370974（-29 / -18 dB）"
+    "layers": "事件 341370974（起音 -18 dB，75 毫秒后叠入 -29 dB）"
   },
   {
     "file": "units/tristana/play_sfx_tristana_tristanaq_onbuffdeactivate.wav",
@@ -16472,7 +16477,7 @@
         546443887
       ]
     },
-    "layers": "事件 546443887（-22 / -16 dB）"
+    "layers": "事件 546443887（-22 / -16 dB，同时起音）"
   },
   {
     "file": "units/twisted_fate/play_sfx_twistedfate_sealfatemissile_onmissilelaunch_r1.wav",
@@ -17901,7 +17906,7 @@
         489959008
       ]
     },
-    "layers": "事件 489959008（-18 / -16 dB）"
+    "layers": "事件 489959008（起音 -16 dB，400 毫秒后叠入 -18 dB）"
   },
   {
     "file": "units/xin/play_vo_xinzhao_xinzhaor_cast3d_r1_zh_cn.wav",
@@ -18182,7 +18187,7 @@
         3615756372
       ]
     },
-    "layers": "事件 3615756372（-21 / -18 dB）"
+    "layers": "事件 3615756372（-21 / -18 dB，同时起音）"
   },
   {
     "file": "units/yorick/play_sfx_yorick_yorickbasicattack2_oncast_r.wav",
@@ -18196,7 +18201,7 @@
         1319618156
       ]
     },
-    "layers": "事件 1319618156（-21 / -18 dB）"
+    "layers": "事件 1319618156（-21 / -18 dB，同时起音）"
   },
   {
     "file": "units/yorick/play_sfx_yorick_yorickqattack_hit_1559186049_1153642577_r.wav",
@@ -18210,7 +18215,7 @@
         2655254146
       ]
     },
-    "layers": "事件 2655254146（-18 / -17 dB）"
+    "layers": "事件 2655254146（-18 / -17 dB，同时起音）"
   },
   {
     "file": "units/yorick/play_sfx_yorick_base_death_m.wav",
@@ -18223,7 +18228,8 @@
       "events": [
         3217202158
       ]
-    }
+    },
+    "layers": "事件 3217202158（循环层与单次声均为 -24 dB，第二层延迟 100 毫秒）"
   },
   {
     "file": "units/yorick/deploy.ogg",
@@ -18315,7 +18321,7 @@
         3155440993
       ]
     },
-    "layers": "事件 3155440993（-19 / -16 dB）"
+    "layers": "事件 3155440993（-19 / -16 dB，同时起音）"
   },
   {
     "file": "spells/zap/strike_r1.wav",
@@ -18507,7 +18513,8 @@
       "events": [
         1596400477
       ]
-    }
+    },
+    "layers": "事件 1596400477（两层均为 -16 dB，同时起音）"
   },
   {
     "file": "units/ziggs/play_sfx_ziggs_ziggsqspell3_onmissilelaunch_r_d.wav",
@@ -18519,7 +18526,8 @@
       "events": [
         478685880
       ]
-    }
+    },
+    "layers": "事件 478685880（两层均为 -20 dB，同时起音）"
   },
   {
     "file": "units/ziggs/play_sfx_ziggs_death3d_cast.wav",
@@ -19611,7 +19619,7 @@
   },
   {
     "file": "units/azir/Azir_Respawn3D_353653098.flac",
-    "wwise": "Play_sfx_Azir_Respawn3D_buffactivate · WEM 353653098 · 动作声 -12 dB · 共享总线 -4 dB",
+    "wwise": "Play_sfx_Azir_Respawn3D_buffactivate · WEM 353653098 · 动作声 · 原片完整事件增益",
     "edit": "部署原片 f0–f180，取样本 0–264600，保留音高，3.0000 倍速，截口淡化 5 毫秒",
     "native": {
       "stage": "file",
@@ -19625,7 +19633,7 @@
   },
   {
     "file": "units/samira/Samira_Respawn3D_776199022.flac",
-    "wwise": "Play_sfx_Samira_Respawn3D_buffactivate · WEM 776199022 · 动作声 -20 dB · 共享总线 -4 dB",
+    "wwise": "Play_sfx_Samira_Respawn3D_buffactivate · WEM 776199022 · 动作声 · 原片完整事件增益",
     "edit": "部署原片 f34–f94，取样本 49980–121316，保留音高，2.0000 倍速，截口淡化 5 毫秒",
     "native": {
       "stage": "file",
@@ -19686,6 +19694,546 @@
       ],
       "events": [
         484621663
+      ]
+    }
+  },
+  {
+    "file": "units/gwen/Gwen_Respawn3D_buffactivate_623068303.flac",
+    "wwise": "Play_sfx_Gwen_Respawn3D_buffactivate · WEM 623068303 · 动作声 · 原片完整事件增益",
+    "edit": "部署原片 f99–f129，取样本 145530–189630，保留音高，1.0000 倍速，截口淡化 5 毫秒",
+    "native": {
+      "stage": "file",
+      "db": [
+        -11
+      ],
+      "events": [
+        1492751692
+      ]
+    }
+  },
+  {
+    "file": "units/kayn/Kayn_Idle1_buffactivate_Assassin_942132746.flac",
+    "wwise": "Play_sfx_Kayn_Idle1_buffactivate_Assassin · WEM 942132746 · 动作声 · 原片完整事件增益",
+    "edit": "部署原片 f30–f60，取样本 35280–79380，保留音高，1.0000 倍速，截口淡化 5 毫秒",
+    "native": {
+      "stage": "file",
+      "db": [
+        -21
+      ],
+      "events": [
+        1503584552
+      ]
+    }
+  },
+  {
+    "file": "units/gwen/Gwen_Death3D_buffactivate_1004738873.flac",
+    "wwise": "Play_sfx_Gwen_Death3D_buffactivate · WEM 1004738873 · 原片完整事件增益",
+    "native": {
+      "stage": "file",
+      "db": [
+        -11
+      ],
+      "events": [
+        3984708102
+      ]
+    }
+  },
+  {
+    "file": "units/ornn/Ornn_Death3D_cast_592299272.flac",
+    "wwise": "Play_sfx_Ornn_Death3D_cast · WEM 592299272 · 原片完整事件增益",
+    "native": {
+      "stage": "file",
+      "db": [
+        -22
+      ],
+      "events": [
+        1234329647
+      ]
+    }
+  },
+  {
+    "file": "units/sett/Sett_Death3D_cast_935421806.flac",
+    "wwise": "Play_sfx_Sett_Death3D_cast · WEM 935421806 · 原片完整事件增益",
+    "native": {
+      "stage": "file",
+      "db": [
+        -6
+      ],
+      "events": [
+        1335682134
+      ]
+    }
+  },
+  {
+    "file": "units/teemo/Teemo_Death3D_cast_681817783.flac",
+    "wwise": "Play_sfx_Teemo_Death3D_cast · WEM 681817783 · 原片完整事件增益",
+    "native": {
+      "stage": "file",
+      "db": [
+        -16
+      ],
+      "events": [
+        2308793696
+      ]
+    }
+  },
+  {
+    "file": "units/tristana/Tristana_Base_Death3D_body_712423320.flac",
+    "wwise": "Play_sfx_Tristana_Base_Death3D_body · WEM 712423320 · 原片完整事件增益",
+    "native": {
+      "stage": "file",
+      "db": [
+        -15
+      ],
+      "events": [
+        1350896335
+      ]
+    }
+  },
+  {
+    "file": "units/twitch/Twitch_Death3D_cast_833497116.flac",
+    "wwise": "Play_sfx_Twitch_Death3D_cast · WEM 833497116 · 原片完整事件增益",
+    "native": {
+      "stage": "file",
+      "db": [
+        -16
+      ],
+      "events": [
+        3272214005
+      ]
+    }
+  },
+  {
+    "file": "units/xin/XinZhao_Death3D_cast_521769870.flac",
+    "wwise": "Play_sfx_XinZhao_Death3D_cast · WEM 521769870 · 原片完整事件增益",
+    "native": {
+      "stage": "file",
+      "db": [
+        -20
+      ],
+      "events": [
+        449531187
+      ]
+    }
+  },
+  {
+    "file": "units/tristana/Tristana_Base_Recall_winddown_561084431.flac",
+    "wwise": "Play_sfx_Tristana_Base_Recall_winddown · WEM 561084431 · 原片完整事件增益",
+    "edit": "部署动作同步，保留音高，1.4667 倍速，保留完整尾音",
+    "native": {
+      "stage": "file",
+      "db": [
+        -14
+      ],
+      "events": [
+        1644243671
+      ]
+    }
+  },
+  {
+    "file": "units/ivern/Ivern_Idle_buffactivate_348840574.flac",
+    "wwise": "Play_sfx_Ivern_Idle_buffactivate · WEM 348840574 · 原片完整事件增益",
+    "native": {
+      "stage": "file",
+      "db": [
+        -14
+      ],
+      "events": [
+        2240112760
+      ]
+    }
+  },
+  {
+    "file": "units/samira/Samira_SheathGun_buffactivate_319127300.flac",
+    "wwise": "Play_sfx_Samira_SheathGun_buffactivate · WEM 319127300 · 原片完整事件增益",
+    "native": {
+      "stage": "file",
+      "db": [
+        -28
+      ],
+      "events": [
+        1504550968
+      ]
+    }
+  },
+  {
+    "file": "units/samira/Samira_SheathSword_buffactivate_751038163.flac",
+    "wwise": "Play_sfx_Samira_SheathSword_buffactivate · WEM 751038163 · 原片完整事件增益",
+    "native": {
+      "stage": "file",
+      "db": [
+        -28
+      ],
+      "events": [
+        2314639403
+      ]
+    }
+  },
+  {
+    "file": "units/daisy/Ivern_IvernR_Daisy_FS_573589963.flac",
+    "wwise": "Play_sfx_Ivern_IvernR_Daisy_FS · WEM 573589963 · 原片完整事件增益",
+    "native": {
+      "stage": "file",
+      "db": [
+        -22
+      ],
+      "events": [
+        3287326294
+      ]
+    }
+  },
+  {
+    "file": "units/daisy/Ivern_IvernR_Daisy_FS_344496398.flac",
+    "wwise": "Play_sfx_Ivern_IvernR_Daisy_FS · WEM 344496398 · 原片完整事件增益",
+    "native": {
+      "stage": "file",
+      "db": [
+        -22
+      ],
+      "events": [
+        3287326294
+      ]
+    }
+  },
+  {
+    "file": "units/daisy/Ivern_IvernR_Daisy_FS_938086463.flac",
+    "wwise": "Play_sfx_Ivern_IvernR_Daisy_FS · WEM 938086463 · 原片完整事件增益",
+    "native": {
+      "stage": "file",
+      "db": [
+        -22
+      ],
+      "events": [
+        3287326294
+      ]
+    }
+  },
+  {
+    "file": "units/daisy/Ivern_IvernR_Daisy_Vox_Rage_643865156.flac",
+    "wwise": "Play_sfx_Ivern_IvernR_Daisy_Vox_Rage · WEM 643865156 · 原片完整事件增益",
+    "native": {
+      "stage": "file",
+      "db": [
+        -11
+      ],
+      "events": [
+        1279202386
+      ]
+    }
+  },
+  {
+    "file": "units/daisy/Ivern_IvernR_Daisy_Vox_Rage_522841271.flac",
+    "wwise": "Play_sfx_Ivern_IvernR_Daisy_Vox_Rage · WEM 522841271 · 原片完整事件增益",
+    "native": {
+      "stage": "file",
+      "db": [
+        -11
+      ],
+      "events": [
+        1279202386
+      ]
+    }
+  },
+  {
+    "file": "units/daisy/Ivern_IvernR_Daisy_Vox_Rage_156375641.flac",
+    "wwise": "Play_sfx_Ivern_IvernR_Daisy_Vox_Rage · WEM 156375641 · 原片完整事件增益",
+    "native": {
+      "stage": "file",
+      "db": [
+        -11
+      ],
+      "events": [
+        1279202386
+      ]
+    }
+  },
+  {
+    "file": "units/rift_herald/SRU_RiftHerald_FS_911826125.flac",
+    "wwise": "Play_sfx_SRU_RiftHerald_FS · WEM 911826125 · 原片完整事件增益",
+    "native": {
+      "stage": "file",
+      "db": [
+        -14
+      ],
+      "events": [
+        2300233464
+      ]
+    }
+  },
+  {
+    "file": "units/rift_herald/SRU_RiftHerald_FS_569908692.flac",
+    "wwise": "Play_sfx_SRU_RiftHerald_FS · WEM 569908692 · 原片完整事件增益",
+    "native": {
+      "stage": "file",
+      "db": [
+        -14
+      ],
+      "events": [
+        2300233464
+      ]
+    }
+  },
+  {
+    "file": "units/rift_herald/SRU_RiftHerald_FS_228438286.flac",
+    "wwise": "Play_sfx_SRU_RiftHerald_FS · WEM 228438286 · 原片完整事件增益",
+    "native": {
+      "stage": "file",
+      "db": [
+        -14
+      ],
+      "events": [
+        2300233464
+      ]
+    }
+  },
+  {
+    "file": "units/rift_herald/SRU_RiftHerald_dash_run_fs_468426812.flac",
+    "wwise": "Play_sfx_SRU_RiftHerald_dash_run_fs · WEM 468426812 · 原片完整事件增益",
+    "native": {
+      "stage": "file",
+      "db": [
+        -19
+      ],
+      "events": [
+        3162114167
+      ]
+    }
+  },
+  {
+    "file": "units/rift_herald/SRU_RiftHerald_dash_run_fs_106955380.flac",
+    "wwise": "Play_sfx_SRU_RiftHerald_dash_run_fs · WEM 106955380 · 原片完整事件增益",
+    "native": {
+      "stage": "file",
+      "db": [
+        -19
+      ],
+      "events": [
+        3162114167
+      ]
+    }
+  },
+  {
+    "file": "units/rift_herald/SRU_RiftHerald_dash_run_fs_40469899.flac",
+    "wwise": "Play_sfx_SRU_RiftHerald_dash_run_fs · WEM 40469899 · 原片完整事件增益",
+    "native": {
+      "stage": "file",
+      "db": [
+        -19
+      ],
+      "events": [
+        3162114167
+      ]
+    }
+  },
+  {
+    "file": "units/rift_herald/SRU_RiftHerald_idle_base_vox_432471772.flac",
+    "wwise": "Play_sfx_SRU_RiftHerald_idle_base_vox · WEM 432471772 · 原片完整事件增益",
+    "native": {
+      "stage": "file",
+      "db": [
+        -19
+      ],
+      "events": [
+        3252248923
+      ]
+    }
+  },
+  {
+    "file": "units/rift_herald/SRU_RiftHerald_idle_base_vox_22439503.flac",
+    "wwise": "Play_sfx_SRU_RiftHerald_idle_base_vox · WEM 22439503 · 原片完整事件增益",
+    "native": {
+      "stage": "file",
+      "db": [
+        -19
+      ],
+      "events": [
+        3252248923
+      ]
+    }
+  },
+  {
+    "file": "units/rift_herald/SRU_RiftHerald_idle_base_vox_484807569.flac",
+    "wwise": "Play_sfx_SRU_RiftHerald_idle_base_vox · WEM 484807569 · 原片完整事件增益",
+    "native": {
+      "stage": "file",
+      "db": [
+        -19
+      ],
+      "events": [
+        3252248923
+      ]
+    }
+  },
+  {
+    "file": "units/rift_herald/SRU_RiftHerald_dash_ground_hit_921041937.flac",
+    "wwise": "Play_sfx_SRU_RiftHerald_dash_ground_hit · WEM 921041937 · 原片完整事件增益",
+    "native": {
+      "stage": "file",
+      "db": [
+        -14
+      ],
+      "events": [
+        594081663
+      ]
+    }
+  },
+  {
+    "file": "units/rift_herald/SRU_RiftHerald_dash_hit_vox_643172817.flac",
+    "wwise": "Play_sfx_SRU_RiftHerald_dash_hit_vox · WEM 643172817 · 原片完整事件增益",
+    "native": {
+      "stage": "file",
+      "db": [
+        -14
+      ],
+      "events": [
+        3516245681
+      ]
+    }
+  },
+  {
+    "file": "units/rift_herald/SRU_RiftHerald_spawn_vox_495621595.flac",
+    "wwise": "Play_sfx_SRU_RiftHerald_spawn_vox · WEM 495621595 · 原片完整事件增益",
+    "edit": "部署动作同步，保留音高，1.2111 倍速，保留完整尾音",
+    "native": {
+      "stage": "file",
+      "db": [
+        -12
+      ],
+      "events": [
+        360547268
+      ]
+    }
+  },
+  {
+    "file": "units/rift_herald/SRU_RiftHerald_spawn_vox_592846879.flac",
+    "wwise": "Play_sfx_SRU_RiftHerald_spawn_vox · WEM 592846879 · 原片完整事件增益",
+    "edit": "部署动作同步，保留音高，1.2111 倍速，保留完整尾音",
+    "native": {
+      "stage": "file",
+      "db": [
+        -14
+      ],
+      "events": [
+        360547268
+      ]
+    }
+  },
+  {
+    "file": "units/shurima_guard/Azir_AzirBasicAttackSoldier_cast3_110252982.flac",
+    "wwise": "Play_sfx_Azir_AzirBasicAttackSoldier_cast3 · WEM 110252982 · 原片完整事件增益",
+    "native": {
+      "stage": "file",
+      "db": [
+        -18
+      ],
+      "events": [
+        2971562540
+      ]
+    }
+  },
+  {
+    "file": "units/shurima_guard/Azir_AzirBasicAttackSoldier_cast3_19012163.flac",
+    "wwise": "Play_sfx_Azir_AzirBasicAttackSoldier_cast3 · WEM 19012163 · 原片完整事件增益",
+    "native": {
+      "stage": "file",
+      "db": [
+        -18
+      ],
+      "events": [
+        2971562540
+      ]
+    }
+  },
+  {
+    "file": "units/samira/Samira_SamiraBasicAttack_missilecast_218166557.flac",
+    "wwise": "Play_sfx_Samira_SamiraBasicAttack_missilecast · WEM 218166557 · 原片完整事件增益",
+    "native": {
+      "stage": "file",
+      "db": [
+        -16
+      ],
+      "events": [
+        3795201775
+      ]
+    }
+  },
+  {
+    "file": "units/samira/Samira_SamiraBasicAttack_missilecast_529331082.flac",
+    "wwise": "Play_sfx_Samira_SamiraBasicAttack_missilecast · WEM 529331082 · 原片完整事件增益",
+    "native": {
+      "stage": "file",
+      "db": [
+        -16
+      ],
+      "events": [
+        3795201775
+      ]
+    }
+  },
+  {
+    "file": "units/samira/Samira_SamiraBasicAttack_missilecast_814243558.flac",
+    "wwise": "Play_sfx_Samira_SamiraBasicAttack_missilecast · WEM 814243558 · 原片完整事件增益",
+    "native": {
+      "stage": "file",
+      "db": [
+        -16
+      ],
+      "events": [
+        3795201775
+      ]
+    }
+  },
+  {
+    "file": "units/sett/Sett_SettW_maxed_oba_240374130.flac",
+    "wwise": "Play_sfx_Sett_SettW_maxed_oba · WEM 240374130 · 原片完整事件增益",
+    "native": {
+      "stage": "file",
+      "db": [
+        -12
+      ],
+      "events": [
+        6662977
+      ]
+    }
+  },
+  {
+    "file": "units/tristana/Tristana_Base_Death3D_gun_886022141.flac",
+    "wwise": "Play_sfx_Tristana_Base_Death3D_gun · WEM 886022141 · 原片完整事件增益",
+    "native": {
+      "stage": "file",
+      "db": [
+        -16
+      ],
+      "events": [
+        1178767775
+      ]
+    }
+  },
+  {
+    "file": "units/ornn/OrnnP_ForgeItem_humming_1265029368_zh_CN.flac",
+    "wwise": "Play_vo_OrnnP_ForgeItem_humming · WEM 1265029368 · 中文语音 −13 dB",
+    "edit": "从 Forge 第 93 帧（3.1 秒）取至片尾，首尾各淡变 220 个采样点",
+    "native": {
+      "stage": "file",
+      "events": [
+        2209826170
+      ],
+      "db": [
+        -13
+      ]
+    }
+  },
+  {
+    "file": "units/ornn/OrnnP_ForgeItem_humming_829971590_zh_CN.flac",
+    "wwise": "Play_vo_OrnnP_ForgeItem_humming · WEM 829971590 · 中文语音 −13 dB",
+    "edit": "从 Forge 第 93 帧（3.1 秒）取至片尾，首尾各淡变 220 个采样点",
+    "native": {
+      "stage": "file",
+      "events": [
+        2209826170
+      ],
+      "db": [
+        -13
       ]
     }
   }

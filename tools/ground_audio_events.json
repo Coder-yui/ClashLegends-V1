@@ -1,0 +1,325 @@
+{
+  "ashe": {
+    "219790332": {"container": 3419, "shuffle_avoid": 0, "pitch_range_cents": 400},
+    "1632532837": {"container": 1061035167, "shuffle_avoid": 1},
+    "1644862203": {"pitch_range_cents": 200},
+    "2544149430": {"container": 9299, "shuffle_avoid": 0, "pitch_range_cents": 300},
+    "2971874842": {"container": 567048269, "shuffle_avoid": 0, "pitch_range_cents": 300},
+    "3679250772": {"container": 3417, "shuffle_avoid": 0, "pitch_cents": 230, "pitch_range_cents": 300, "delay": 0.1},
+    "3896208514": {"container": 3418, "shuffle_avoid": 0, "pitch_range_cents": 300}
+  },
+  "azir": {
+    "2462287466": {"container": 123401511, "shuffle_avoid": 0, "pitch_cents": 100}
+  },
+  "blitzcrank": {
+    "981632910": {"container": 919, "shuffle_avoid": 0, "delay": 0.06},
+    "2808667354": {"container": 47072005, "shuffle_avoid": 0, "pitch_range_cents": 100},
+    "3628120362": {"container": 9719, "shuffle_avoid": 2}
+  },
+  "daisy": {
+    "3150817522": {"container": 1049581367, "shuffle_avoid": 2, "pitch_range_cents": 100},
+    "3392794628": {"container": 681246907, "random_avoid": 1}
+  },
+  "darius": {
+    "395094341": {"container": 488, "shuffle_avoid": 0},
+    "1148480006": {"container": 984583716, "shuffle_avoid": 0, "pitch_range_cents": 100},
+    "1231644270": {"container": 260747792, "shuffle_avoid": 0, "pitch_cents": 50},
+    "1319381383": {"container": 487, "shuffle_avoid": 0},
+    "2589246306": {"container": 477, "shuffle_avoid": 0, "delay": 0.196},
+    "3731418279": {"container": 489, "shuffle_avoid": 0},
+    "3997609961": {"container": 9834, "shuffle_avoid": 2},
+    "4041471767": {"pitch_cents": -150}
+  },
+  "ekko": {
+    "1519710781": {"container": 509479199, "shuffle_avoid": 0},
+    "1794721276": {"container": 859996772, "shuffle_avoid": 1},
+    "2131699254": {"container": 728156872, "shuffle_avoid": 0},
+    "2229581868": {"container": 1034890140, "shuffle_avoid": 0},
+    "2990224811": {"container": 508277274, "shuffle_avoid": 0, "pitch_range_cents": 150},
+    "3731574289": {"container": 173158591, "shuffle_avoid": 0, "pitch_cents": 400},
+    "3890539990": {"container": 717895533, "shuffle_avoid": 0}
+  },
+  "garen": {
+    "973509384": {"container": 842961681, "shuffle_avoid": 0},
+    "1000429542": {"container": 145634896, "shuffle_avoid": 0},
+    "1626520941": {"container": 375328873, "shuffle_avoid": 0},
+    "1863231484": {"container": 846009714, "shuffle_avoid": 0},
+    "2146347944": {"container": 3603, "shuffle_avoid": 0},
+    "2378836493": {"container": 892232961, "shuffle_avoid": 0},
+    "3594645705": {"container": 62560358, "shuffle_avoid": 0},
+    "3696094040": {"container": 3605, "shuffle_avoid": 0},
+    "4182934200": {"container": 6259, "shuffle_avoid": 0}
+  },
+  "graves": {
+    "244215342": {"container": 6499, "shuffle_avoid": 0, "pitch_range_cents": 100},
+    "348979587": {"container": 2992, "shuffle_avoid": 0},
+    "1816760090": {"container": 9580, "shuffle_avoid": 2},
+    "4245900836": {"container": 2973, "shuffle_avoid": 0}
+  },
+  "gwen": {
+    "48960016": {"container": 816439165, "shuffle_avoid": 1, "pitch_range_cents": 100},
+    "88848300": {"container": 978072136, "shuffle_avoid": 1},
+    "606706469": {"container": 356998434, "shuffle_avoid": 1},
+    "1022951862": {"container": 582871380, "shuffle_avoid": 2},
+    "1475155975": {"container": 706753397, "shuffle_avoid": 2},
+    "3057272456": {"container": 153263115, "shuffle_avoid": 1},
+    "3094126528": {"container": 565948551, "shuffle_avoid": 1},
+    "3236859832": {"container": 707298038, "shuffle_avoid": 1},
+    "3715259742": {"container": 149495040, "shuffle_avoid": 2, "pitch_range_cents": 100},
+    "3760145488": {"container": 112776161, "shuffle_avoid": 1, "pitch_range_cents": 100, "delay": 0.07},
+    "4188707306": {"container": 788732164, "shuffle_avoid": 2, "pitch_range_cents": 100}
+  },
+  "hecarim": {
+    "18257771": {"container": 1836, "shuffle_avoid": 0},
+    "784484952": {"container": 1821, "shuffle_avoid": 0},
+    "1013679048": {"container": 1820, "shuffle_avoid": 0},
+    "1937336912": {"container": 1826, "shuffle_avoid": 0, "delay": 0.01},
+    "2435684630": {"container": 1837, "shuffle_avoid": 0},
+    "3683086007": {"container": 1838, "shuffle_avoid": 0},
+    "3740404387": {"container": 1825, "shuffle_avoid": 0}
+  },
+  "ivern": {
+    "703288594": {"container": 961278459, "shuffle_avoid": 2, "delay": 0.2},
+    "1377358880": {"container": 204001916, "shuffle_avoid": 0},
+    "2502411040": {"container": 960193090, "shuffle_avoid": 2, "pitch_range_cents": 25}
+  },
+  "jax": {
+    "266163458": {"container": 251917123, "shuffle_avoid": 0},
+    "470767417": {"container": 608115911, "shuffle_avoid": 2},
+    "475429628": {"container": 73646594, "shuffle_avoid": 0},
+    "1990760336": {"container": 844436422, "shuffle_avoid": 0, "pitch_cents": 200},
+    "3253200769": {"container": 643966159, "shuffle_avoid": 0},
+    "3891765476": {"container": 73646594, "shuffle_avoid": 0}
+  },
+  "jinx": {
+    "902891381": {"container": 680315518, "shuffle_avoid": 0},
+    "1192051117": {"container": 711302867, "shuffle_avoid": 2},
+    "1925747938": {"container": 778222480, "shuffle_avoid": 0, "pitch_range_cents": 200},
+    "2919300194": {"container": 607840385, "shuffle_avoid": 0},
+    "3387701340": {"container": 130952624, "shuffle_avoid": 0, "pitch_range_cents": 100}
+  },
+  "kassadin": {
+    "919923950": {"container": 9466, "shuffle_avoid": 0, "pitch_range_cents": 300},
+    "3056257282": {"container": 1392, "shuffle_avoid": 0, "pitch_cents": -200, "pitch_range_cents": 300},
+    "3455635748": {"container": 9465, "shuffle_avoid": 0, "pitch_range_cents": 300},
+    "3492068262": {"container": 1391, "shuffle_avoid": 0, "pitch_range_cents": 300},
+    "3980458410": {"container": 1392, "shuffle_avoid": 0, "pitch_cents": -200, "pitch_range_cents": 300},
+    "4049121528": {"container": 10319, "shuffle_avoid": 2},
+    "4256686878": {"container": 1391, "shuffle_avoid": 0, "pitch_range_cents": 300}
+  },
+  "kayn": {
+    "638272415": {"container": 446052739, "shuffle_avoid": 1},
+    "1147546732": {"container": 584810793, "shuffle_avoid": 1},
+    "1538925380": {"container": 904528584, "shuffle_avoid": 1}
+  },
+  "kayn_assassin": {
+    "638272415": {"container": 931855642, "shuffle_avoid": 0},
+    "1147546732": {"container": 584810793, "shuffle_avoid": 1},
+    "1538925380": {"container": 837775733, "shuffle_avoid": 0}
+  },
+  "kayn_slayer": {
+    "638272415": {"container": 454508820, "shuffle_avoid": 0, "pitch_cents": -180},
+    "1147546732": {"container": 584810793, "shuffle_avoid": 1},
+    "1538925380": {"container": 354593533, "shuffle_avoid": 0, "pitch_cents": -180}
+  },
+  "lulu": {
+    "1807011906": {"container": 502691341, "shuffle_avoid": 0},
+    "3243859952": {"container": 793466369, "shuffle_avoid": 0},
+    "3863496358": {"container": 824642437, "shuffle_avoid": 0}
+  },
+  "malphite": {
+    "807091106": {"container": 11132, "shuffle_avoid": 2},
+    "1356816262": {"container": 819474072, "shuffle_avoid": 0, "pitch_range_cents": 300, "delay": 0.09},
+    "2462115198": {"container": 819474072, "shuffle_avoid": 0, "pitch_range_cents": 300, "delay": 0.1},
+    "2879616394": {"container": 82898658, "shuffle_avoid": 0, "pitch_range_cents": 200},
+    "3201553342": {"pitch_range_cents": 200},
+    "3729041762": {"container": 82898658, "shuffle_avoid": 0, "pitch_range_cents": 200}
+  },
+  "masteryi": {
+    "657081849": {"container": 3840, "shuffle_avoid": 0, "pitch_range_cents": 100},
+    "1424861522": {"container": 179580946, "shuffle_avoid": 0, "pitch_range_cents": 100, "delay": 0.055},
+    "1563071254": {"container": 301261920, "shuffle_avoid": 0},
+    "2382207730": {"container": 3831, "shuffle_avoid": 0, "pitch_range_cents": 100, "delay": 0.05}
+  },
+  "missfortune": {
+    "644705581": {"container": 179245551, "shuffle_avoid": 0, "pitch_cents": 100},
+    "1104188994": {"container": 1019060985, "shuffle_avoid": 0, "pitch_range_cents": 150},
+    "1154046355": {"container": 11167, "shuffle_avoid": 2},
+    "1341971386": {"container": 718633441, "shuffle_avoid": 0},
+    "1678124587": {"container": 175544312, "shuffle_avoid": 0},
+    "2962715415": {"container": 1043766253, "shuffle_avoid": 0, "pitch_cents": 150, "pitch_range_cents": 150},
+    "3038925665": {"container": 723926817, "shuffle_avoid": 0},
+    "3539532735": {"container": 156132276, "shuffle_avoid": 0, "pitch_cents": 200, "pitch_range_cents": 100},
+    "3721234945": {"container": 898224847, "shuffle_avoid": 0},
+    "3874678880": {"pitch_cents": -325, "pitch_range_cents": 75},
+    "4046706192": {"container": 429929897, "shuffle_avoid": 0},
+    "4094680492": {"container": 272220134, "shuffle_avoid": 0, "pitch_range_cents": 100},
+    "4095513532": {"container": 4957869, "shuffle_avoid": 0, "pitch_range_cents": 150}
+  },
+  "olaf": {
+    "690382890": {"container": 1986, "shuffle_avoid": 0},
+    "1028885150": {"container": 23374687, "shuffle_avoid": 0, "pitch_range_cents": 200},
+    "1064726616": {"container": 11330, "shuffle_avoid": 2},
+    "2994283758": {"container": 23374687, "shuffle_avoid": 0, "pitch_range_cents": 200},
+    "3814113594": {"container": 1986, "shuffle_avoid": 0}
+  },
+  "ornn": {
+    "285820816": {"container": 215065835, "shuffle_avoid": 2, "pitch_range_cents": 25},
+    "426097997": {"container": 662485182, "shuffle_avoid": 2},
+    "1813841178": {"container": 308764806, "random_avoid": 1, "pitch_cents": 100},
+    "2209826170": {"container": 928147700, "shuffle_avoid": 1},
+    "2578283728": {"container": 196793306, "shuffle_avoid": 0, "pitch_range_cents": 50},
+    "3731730283": {"container": 689293081, "shuffle_avoid": 2}
+  },
+  "rift_herald": {
+    "635121564": {"container": 180105242, "random_avoid": 1, "pitch_cents": 100, "pitch_range_cents": 300},
+    "1304078675": {"container": 894463667, "random_avoid": 2},
+    "1896027849": {"container": 865105499, "shuffle_avoid": 1},
+    "1941463203": {"container": 319498715, "shuffle_avoid": 1}
+  },
+  "samira": {
+    "369261092": {"container": 226899324, "shuffle_avoid": 2},
+    "666363130": {"container": 921748258, "shuffle_avoid": 1},
+    "2365822682": {"container": 382859290, "shuffle_avoid": 1},
+    "2624194997": {"delay": 0.1},
+    "2629864196": {"container": 355322827, "shuffle_avoid": 1},
+    "2903856526": {"container": 877141256, "shuffle_avoid": 1},
+    "3795201775": {"container": 768139478, "shuffle_avoid": 1},
+    "4149456748": {"container": 750518094, "shuffle_avoid": 1}
+  },
+  "sand_soldier": {
+    "1566333547": {"container": 435821803, "shuffle_avoid": 0},
+    "2971562540": {"container": 853000767, "shuffle_avoid": 0, "pitch_cents": -200},
+    "2971562541": {"container": 293222672, "shuffle_avoid": 0},
+    "2971562542": {"container": 76917991, "shuffle_avoid": 0},
+    "3352194442": {"container": 968128289, "shuffle_avoid": 0, "pitch_range_cents": 200}
+  },
+  "scuttle_crab": {
+    "1552912838": {"container": 396045373, "shuffle_avoid": 1, "pitch_range_cents": 50}
+  },
+  "sett": {
+    "190377994": {"container": 157050533, "random_avoid": 1},
+    "897359554": {"container": 718186570, "random_avoid": 1, "pitch_range_cents": 200},
+    "990329087": {"container": 605397836, "shuffle_avoid": 2, "pitch_range_cents": 100},
+    "1203426899": {"container": 999049665, "random_avoid": 1, "pitch_cents": 300},
+    "1307379398": {"container": 832009864, "shuffle_avoid": 2, "pitch_range_cents": 100},
+    "1470894139": {"container": 533034364, "random_avoid": 1},
+    "1507730249": {"container": 823003229, "shuffle_avoid": 1, "pitch_range_cents": 100},
+    "2346438840": {"container": 177832934, "shuffle_avoid": 2},
+    "3178282238": {"pitch_range_cents": 300},
+    "3589742249": {"container": 704927946, "shuffle_avoid": 1, "pitch_range_cents": 100},
+    "4260903270": {"container": 807913292, "random_avoid": 1, "pitch_range_cents": 200}
+  },
+  "shurima_guard": {
+    "1566333547": {"container": 435821803, "shuffle_avoid": 0},
+    "2971562540": {"container": 853000767, "shuffle_avoid": 0, "pitch_cents": -200},
+    "2971562541": {"container": 293222672, "shuffle_avoid": 0},
+    "2971562542": {"container": 76917991, "shuffle_avoid": 0},
+    "3352194442": {"container": 968128289, "shuffle_avoid": 0, "pitch_range_cents": 200}
+  },
+  "sion": {
+    "9268373": {"container": 328859994, "shuffle_avoid": 1},
+    "14502307": {"container": 437269697, "shuffle_avoid": 1},
+    "248714126": {"container": 44659957, "shuffle_avoid": 1},
+    "459260727": {"container": 941146925, "shuffle_avoid": 1},
+    "1324214353": {"container": 115505717, "shuffle_avoid": 1},
+    "1751847532": {"container": 626807338, "shuffle_avoid": 1, "pitch_range_cents": 1},
+    "2050194683": {"container": 909068668, "shuffle_avoid": 1},
+    "2586363060": {"container": 85906565, "shuffle_avoid": 1},
+    "3434442711": {"container": 911888951, "shuffle_avoid": 1},
+    "3696621329": {"container": 531605227, "shuffle_avoid": 2},
+    "3734748341": {"container": 816851551, "shuffle_avoid": 1},
+    "4079411179": {"container": 476602798, "shuffle_avoid": 1}
+  },
+  "sivir": {
+    "1419197874": {"container": 409788056, "shuffle_avoid": 0},
+    "1646723331": {"container": 692091188, "shuffle_avoid": 0},
+    "3385220941": {"container": 668391342, "shuffle_avoid": 0},
+    "4008136820": {"container": 463103476, "shuffle_avoid": 0},
+    "4051731619": {"delay": 0.13},
+    "4176229329": {"container": 644806128, "shuffle_avoid": 0}
+  },
+  "teemo": {
+    "1478120": {"container": 89113143, "shuffle_avoid": 0, "pitch_cents": 75, "pitch_range_cents": 125},
+    "277640722": {"container": 718581828, "shuffle_avoid": 2},
+    "1400011736": {"container": 1057056129, "shuffle_avoid": 0, "pitch_range_cents": 100},
+    "1713748153": {"pitch_range_cents": 50},
+    "1987439021": {"container": 931505895, "shuffle_avoid": 0, "pitch_range_cents": 50},
+    "2333251846": {"container": 683449793, "shuffle_avoid": 0, "pitch_cents": 50, "pitch_range_cents": 100},
+    "4091846019": {"container": 961990379, "shuffle_avoid": 0, "pitch_range_cents": 100}
+  },
+  "tristana": {
+    "395359436": {"container": 569297779, "shuffle_avoid": 2},
+    "2756918292": {"container": 615534280, "shuffle_avoid": 1, "pitch_cents": 200, "pitch_range_cents": 100},
+    "3496759791": {"container": 885498567, "shuffle_avoid": 1}
+  },
+  "tryndamere": {
+    "491167908": {"container": 524, "shuffle_avoid": 0, "pitch_range_cents": 300},
+    "494114908": {"container": 529, "shuffle_avoid": 0, "pitch_cents": -8},
+    "1935035980": {"container": 789074349, "shuffle_avoid": 0, "pitch_range_cents": 300},
+    "4210545159": {"container": 11809, "shuffle_avoid": 2},
+    "4215094580": {"container": 528, "shuffle_avoid": 0}
+  },
+  "twisted_fate": {
+    "306882109": {"container": 1043113145, "shuffle_avoid": 0},
+    "820718595": {"container": 9308, "shuffle_avoid": 0, "pitch_range_cents": 300},
+    "1032675330": {"container": 2850, "shuffle_avoid": 0},
+    "2077959696": {"container": 11838, "shuffle_avoid": 2},
+    "2078101449": {"container": 8947, "shuffle_avoid": 0},
+    "2472741441": {"container": 9482, "shuffle_avoid": 0, "pitch_range_cents": 400},
+    "2868187323": {"container": 8946, "shuffle_avoid": 0},
+    "2897896684": {"container": 2852, "shuffle_avoid": 0, "delay": 0.35},
+    "3315226659": {"container": 8948, "random_avoid": 1},
+    "3559288708": {"container": 2851, "shuffle_avoid": 0}
+  },
+  "twitch": {
+    "656121416": {"container": 9375, "shuffle_avoid": 0, "pitch_range_cents": 200},
+    "852699626": {"container": 9376, "shuffle_avoid": 0, "pitch_range_cents": 200},
+    "1551821890": {"container": 3586, "shuffle_avoid": 0, "pitch_range_cents": 200},
+    "2868823828": {"container": 3587, "shuffle_avoid": 0, "pitch_range_cents": 400, "delay": 0.1},
+    "3151149500": {"container": 856645876, "shuffle_avoid": 0, "pitch_range_cents": 200},
+    "3856451473": {"container": 11853, "shuffle_avoid": 2},
+    "4279476613": {"container": 638157243, "shuffle_avoid": 2}
+  },
+  "void_scuttle_crab": {
+    "3280711247": {"container": 8627, "shuffle_avoid": 0},
+    "3991417609": {"container": 355908443, "shuffle_avoid": 2, "pitch_range_cents": 50}
+  },
+  "voidmite": {
+    "777822187": {"container": 904830175, "random_avoid": 1},
+    "1060160016": {"container": 198960510, "random_avoid": 1},
+    "1836174592": {"container": 484229719, "random_avoid": 1},
+    "3172824448": {"container": 946050342, "random_avoid": 1}
+  },
+  "xin": {
+    "193554630": {"container": 316234214, "random_avoid": 1, "pitch_range_cents": 200, "delay": 0.2},
+    "266525040": {"container": 768548123, "shuffle_avoid": 0, "pitch_range_cents": 200},
+    "1470247456": {"container": 886040407, "shuffle_avoid": 0},
+    "1678827506": {"container": 28128216, "shuffle_avoid": 2},
+    "2385643030": {"container": 105370966, "shuffle_avoid": 0},
+    "2412064306": {"container": 443760775, "shuffle_avoid": 0},
+    "2462806474": {"delay": 0.3},
+    "3010709727": {"container": 732508359, "random_avoid": 1, "pitch_cents": -50, "pitch_range_cents": 150},
+    "3628370327": {"container": 16428264, "shuffle_avoid": 2},
+    "3887163085": {"container": 639221511, "random_avoid": 1},
+    "4200707504": {"container": 131370250, "shuffle_avoid": 0, "pitch_range_cents": 200}
+  },
+  "yorick": {
+    "752507132": {"container": 75454276, "shuffle_avoid": 0, "pitch_cents": 25, "pitch_range_cents": 177},
+    "2732642293": {"container": 402395774, "random_avoid": 1},
+    "3502408317": {"container": 807908588, "random_avoid": 1},
+    "3603331076": {"container": 75454276, "shuffle_avoid": 0, "pitch_cents": 25, "pitch_range_cents": 177}
+  },
+  "ziggs": {
+    "129532794": {"container": 1040815809, "shuffle_avoid": 0},
+    "478685880": {"pitch_cents": -400},
+    "1596400477": {"pitch_cents": -200},
+    "2031427176": {"container": 244079250, "shuffle_avoid": 0, "pitch_cents": 200},
+    "2738538268": {"container": 285347750, "shuffle_avoid": 0},
+    "2837276886": {"container": 578091032, "shuffle_avoid": 0, "pitch_cents": 200},
+    "3581065399": {"container": 889355631, "shuffle_avoid": 0},
+    "3653520777": {"container": 113539549, "shuffle_avoid": 0},
+    "3728150060": {"container": 335899369, "shuffle_avoid": 2},
+    "3908321912": {"container": 477707131, "shuffle_avoid": 0}
+  }
+}

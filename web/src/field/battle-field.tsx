@@ -24,6 +24,7 @@ import { goldRewards } from "./gold-rewards";
 import { drawCombatNotices } from "./combat-text";
 import { skillNotices } from "./skill-notices";
 import { fieldMargin, fieldPoint } from "../battle/projection";
+import { drawForgeFlights } from "../battle/forge-flight";
 import { drawSummonFlight } from "../battle/summon-flight";
 import { useLayoutEffect, useRef, type CSSProperties } from "react";
 import { drawHealthBar, loadDiscCrest } from "../models/health-bars";
@@ -401,6 +402,7 @@ function draw(
     ctx.stroke();
     ctx.restore();
   }
+  drawForgeFlights(ctx, frame, tick, x, y);
   for (const u of frame.units) {
     drawHealthBar(
       ctx,
@@ -607,7 +609,8 @@ export function Battlefield({
         playback > 0 && !free && !placement && !reducedMotion.matches);
       models?.render(shown, tick, visualTick, free, placement, offset);
       audio.render(shown, tick, playback, connected, frame.presentation.cursor, visualTick,
-        (owner, bone) => models?.fragmentPosition(owner, bone, shown.map));
+        (owner, bone) => models?.fragmentPosition(owner, bone, shown.map),
+        id => models?.soundPose(id));
       if (!free) {
         ctx!.resetTransform();
         ctx!.clearRect(0, 0, surface.width, surface.height);
