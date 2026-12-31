@@ -476,6 +476,44 @@ try {
     await seek(.12);
     assert(run.equals(await canvas.screenshot()));
   }
+  // A sampled emitter can still draw nothing if the GLB is at file scale,
+  // the floor occludes it, or the relevant joint is outside the idle bounds.
+  for (const [system, age, mounted] of [
+    ["azir/idle_right_shoulder_glow", 1.425, false],
+    ["ornn/charge", .09, false],
+    ["samira/anim_muzzle", .09, false],
+    ["hecarim/anim_weapon", .09, false],
+    ["scuttle_crab/normal_ward_antenna_wake", .25, true],
+    ["ivern/anim_r_cas_highfive", .09, true],
+    ["gwen/anim_ba_weapontrail01", .25, true],
+    ["yorick/anim_q1_swipe", .09, true],
+    ["voidmite/hatch", .65, true],
+    ["jax/idle_weapon_vfx", 6.2, true],
+  ]) {
+    const kind = system.split("/")[0];
+    await page.goto((process.env.LOBBY_URL ?? "http://127.0.0.1:4317") +
+      "/play/workbench?model=" + kind + "&view=effects&effect=" + system + (mounted ? "&mount=1" : ""));
+    const canvas = page.locator('canvas[data-system="' + system + '"]' + (mounted ? '[data-model]' : ':not([data-model])'));
+    await canvas.waitFor({ timeout: 8000 });
+    await seek(.03);
+    await seek(age);
+    const first = await canvas.screenshot();
+    await seek(age + .1);
+    await seek(age);
+    assert(first.equals(await canvas.screenshot()), system + " rewind changed the frame");
+    for (const layer of await page.locator(".wb-emitter-list input").all()) await layer.uncheck();
+    await page.waitForFunction(() => document.querySelector(".wb-fx canvas")?.dataset.particles === "0");
+    const changed = await page.evaluate(async images => {
+      const frames = await Promise.all(images.map(async data => {
+        const png = await createImageBitmap(await (await fetch("data:image/png;base64," + data)).blob());
+        const ctx = new OffscreenCanvas(png.width, png.height).getContext("2d");
+        ctx.drawImage(png, 0, 0);
+        return new Uint32Array(ctx.getImageData(0, 0, png.width, png.height).data.buffer);
+      }));
+      return frames[0].reduce((n, pixel, i) => n + Number(pixel !== frames[1][i]), 0);
+    }, [first, await canvas.screenshot()].map(b => b.toString("base64")));
+    assert(changed > 16, system + " only changed " + changed + " pixels");
+  }
   assert.deepEqual(errors, []);
   console.log("Gold ward death and stasis, standard aura, cloth and native W, apex fire, laser and impact, evolution turret muzzle, missile and repair, void gate and spawn, scarecrow, mounted minions, Jinx casts and flight, both Aatrox forms, Gnar releases and swings, Tibbers fire and swipes, voidfish lights and regeneration, and super minion receivers passed.");
 } finally {

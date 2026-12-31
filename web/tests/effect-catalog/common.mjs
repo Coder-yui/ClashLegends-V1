@@ -72,6 +72,8 @@ export function checkCommon(card, totals) {
     for (const name of squad) {
       assert.ok(systems[name], "Unpublished live system " + name);
       assert.ok(names.has(name), [kind, skill, name].join(" / "));
+      // A preview supplied by the file prefix can conceal a missing live binding.
+      assert.ok(associated.has(name), "Unbound system " + [kind, skill, name].join(" / "));
     }
     for (const name of reserved) {
       const key = [kind, skill, name].join(" / ");

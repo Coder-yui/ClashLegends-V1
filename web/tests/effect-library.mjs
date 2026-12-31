@@ -10,6 +10,13 @@ import { voidlingBirth } from "../src/effects/bindings/voidling.ts";
 import { chromium } from "playwright-core";
 import { inspectorGroups, members, rules, previewEmissionEnd, systems, workbenchEffectRange } from "./effect-hosts.mjs";
 
+// These two VFX are Wwise triggers. Their sole additive black quad must
+// stay invisible. audio-roster.mjs checks both attack slots on both units.
+const soundCarriers = new Map([
+  ["sand_soldier/anim_soldier_cast1_sound", "Play_sfx_Azir_AzirBasicAttackSoldier_cast1"],
+  ["sand_soldier/anim_soldier_cast2_sound", "Play_sfx_Azir_AzirBasicAttackSoldier_cast2"],
+]);
+
 const browser = await chromium.launch({ channel: "chrome" });
 try {
   const page = await browser.newPage({ viewport: { width: 900, height: 720 } });
@@ -66,7 +73,7 @@ try {
     slider = page.getByLabel("特效时间");
   let withPixels = 0,
     attachmentOnly = 0;
-  let checked = 0;
+  let checked = 0, soundOnly = 0;
   for (const [kind, names] of inspectorGroups()) {
     await page.evaluate((input) => window.inspect(input), { kind, names, members: members[kind] ?? [] });
     for (const id of names) {
@@ -127,7 +134,18 @@ try {
       }
       const speed = id === "anivia/egg_timer" ? h.duration / rules.anivia_egg.timed_revival_delay : 1;
       await slider.fill(String(Math.min(h.duration, (t + 0.5) / h.liveHz) / speed));
-      if (max) {
+      if (soundCarriers.has(id)) {
+        const sound = h.definition.root.fields.find(field => field.hash === "0xe0c375ae");
+        assert.equal(sound?.value.value, soundCarriers.get(id), id + " soundOnCreate");
+        assert.deepEqual(h.layers.map(l => [l.name, l.quadType, l.blendMode]), [["empty", 0, 0]]);
+        const emitter = h.definition.root.fields.find(field => field.hash === "0x868eb76a").value.items[0];
+        const black = "ASSETS/Shared/Particles/black.tex";
+        assert.deepEqual(emitter.fields.filter(f => f.value.type === "asset").map(f => f.value.path), [black, black]);
+        assert.ok(max > 0, id + " still has an active emitter clock");
+        await page.evaluate(() => new Promise(done => requestAnimationFrame(() => requestAnimationFrame(done))));
+        assert.equal(await page.locator(".wb-fx canvas").getAttribute("data-particles"), "0", id);
+        soundOnly++;
+      } else if (max) {
         try {
           await page.waitForFunction(
             () => Number(document.querySelector(".wb-fx canvas").dataset.particles) > 0,
@@ -151,11 +169,13 @@ try {
     }
   }
   assert.equal(checked, Object.keys(systems).length);
+  assert.equal(soundOnly, soundCarriers.size);
   console.log(
     JSON.stringify({
       systems: checked,
       withStandaloneGeometry: withPixels,
       attachmentOnly,
+      soundOnly,
       errors,
     }),
   );

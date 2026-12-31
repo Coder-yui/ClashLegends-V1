@@ -321,6 +321,12 @@ if (derivatives) {
     [[9, 55, "Attack1"], [23, 55, "Attack2"], [37, 55, "Attack3"]]);
 }
 if (attacks) {
+  const cuts = results["samira--Blue--0"].sequenceCuts ?? [];
+  for (const system of ["samira/anim_sword_1", "samira/anim_sword_2"]) {
+    const cut = cuts.find(c => c.system === system);
+    assert.ok(cut && cut.first < cut.tick && cut.offset === 8, system + " must continue into Hit");
+    assert.ok(Math.abs(cut.age - (cut.frame - 7) / 30) < 1e-6, system + " F7 on the 30 Hz sequence");
+  }
   // The attack fixture delays the cast. The same third swing pays at
   // windup, earns nothing on impact, and the next normal attack builds rage.
   const swings = results["tryndamere--Blue--0"].rageSwings;

@@ -120,6 +120,7 @@ window.replay = async (url) => {
   };
   const id = url.split("/").pop().split("--")[0];
   const rageSwings = [];
+  const sequenceStarts = new Map(), sequenceCuts = [];
   const summon = id === "tibbers" || id.startsWith("voidfish") ? { hits: 0, ids: new Set() } : undefined;
   const regeneration = {};
   const ranged = id.startsWith("voidfish_ranged");
@@ -301,6 +302,7 @@ window.replay = async (url) => {
     }
   }
   const minionShots = new Map();
+  const scatterSegments = new Map();
   let scatterSeek, sawScatter = false;
   const attacks = new URLSearchParams(location.search).has("attacks");
   const detached = new Map();
@@ -499,8 +501,22 @@ window.replay = async (url) => {
     for (const shot of f.shots) {
       if (shot.volley || shot.born !== tick) continue;
       const socket = m.launches.get(shot.id)?.world;
-      const point = fx.artillery.get("shot/" + shot.id)?.root.position ?? fx.instances.get("shot/" + shot.id)?.position;
-      if (socket) check(shot.sourceKind + " starts at its release socket",
+      const emitter = fx.instances.get("shot/" + shot.id);
+      const point = fx.artillery.get("shot/" + shot.id)?.root.position ?? emitter?.position;
+      if (shot.sourceKind === "sivir") {
+        // The mesh sits at local Y = -75. Compare the blade, not the
+        // emitter's pivot, to the release hand.
+        const center = emitter && new Vector3(0, -75 * art.sivir * 40, 0)
+          .applyQuaternion(emitter.rotation).add(point);
+        check("sivir starts at its release socket", socket && center && socket.distanceTo(center) < .001);
+      } else if (shot.sourceKind === "ziggs" && shot.groundArc) {
+        // The first snapshot already includes the host's initial stride.
+        const distance = p => Math.hypot(p.x - shot.origin.x, p.y - shot.origin.y);
+        const fraction = distance(shot.position) / distance(shot.groundArc.first);
+        const y = 28 * (1 - fraction) + 42 * Math.sin(Math.PI * fraction);
+        check("bomb starts on the first published step of its arc", point &&
+          almost(point.toArray(), world(shot.position, f, y)));
+      } else if (socket) check(shot.sourceKind + " starts at its release socket",
         point && socket.distanceTo(point) < .001);
       else if (shot.sourceKind === "ziggs") check("bomb starts at the published origin",
         point && almost(point.toArray(), world(shot.origin, f, 28)));
@@ -515,8 +531,25 @@ window.replay = async (url) => {
           const item = fx.instances.get("scatter/" + p.owner);
           check("recorded tracer loaded", item?.name === "graves/missile");
           const age = tick - p.start;
-          if (age === 0 || age === 2)
-            check("fixed release and contact points", item && almost(item.position.toArray(), world(p.path[age / 2], f, 48)));
+          if (age === 0) {
+            const release = m.launches.get(p.owner);
+            const group = f.scatterReleases?.find(g => g.rays.some(([ray]) => ray === p.owner));
+            const [, hit] = group?.rays.find(([ray]) => ray === p.owner) ?? [];
+            check("recorded ray uses the correct first intersection", group && release &&
+              release.tick === p.start && release.contact === (hit ?? undefined));
+            if (!release) continue;
+            const from = release.world.clone();
+            const center = m.actors.get(hit)?.bodyPoint("center", new Vector3());
+            const to = new Vector3(...world(p.path[1], f, hit == null ? from.y : center?.y ?? 48));
+            const ray = to.clone().sub(new Vector3(...world(p.path[0], f, to.y)));
+            if (ray.dot(to.clone().sub(from)) <= 0) to.copy(from);
+            scatterSegments.set(p.owner, { from, to });
+          }
+          if (age <= 2) {
+            const seg = scatterSegments.get(p.owner);
+            const pos = seg?.from.clone().lerp(seg.to, age / 2);
+            check("fixed release and contact points", item && pos && almost(item.position.toArray(), pos.toArray()));
+          }
           if (age === 1 && item?.actor?.drawn) scatterSeek ??= f;
         }
       }
@@ -754,7 +787,10 @@ window.replay = async (url) => {
           check("Charge never displays the Crescent Guard ring", !has("xinzhao/guard"));
           if (u.visual?.buff && m.actors.get(u.id)?.socket("Weapon_Main")) {
             const weapon = m.actors.get(u.id).socket("Weapon_Main");
-            check("Battle Cry uses the charge clock", glow?.start === u.castStart);
+            check("Battle Cry starts on arrival", u.visual.skillBuffStart !== undefined &&
+              glow?.start === u.visual.skillBuffStart && glow.start <= tick);
+            if (u.visual.action?.[0] === "charge_strike")
+              check("Battle Cry and the charge strike share a tick", glow?.start === u.visual.action[1]);
             check("Battle Cry follows the moving spear", glow &&
               weapon.getWorldPosition(new Vector3()).distanceTo(glow.position) < .01);
             check("Battle Cry rotates with the spear", glow &&
@@ -944,8 +980,25 @@ window.replay = async (url) => {
         const body = m.actors.get(item.owner), pose = body?.playing();
         const clip = pose && animationClipEffects(pose.profileAsset, pose.clip);
         const mark = clip?.events[Number(key.split("/").at(-1))];
+        // Sequencer markers belong to the whole swing. The second ANM
+        // starts its own local clock at zero, but the emitter continues.
+        const next = clip?.continuation;
+        const offset = next && pose.clip === next.clip ? next.frame : 0;
+        const frame = clip && pose.time * clip.fps + offset;
         check("particle follows its source animation frame", mark?.system === item.name &&
-          pose.time >= (mark.frame ?? 0) / clip.fps && (mark.endFrame == null || pose.time < mark.endFrame / clip.fps));
+          frame >= (mark.frame ?? 0) && (mark.endFrame == null || frame < mark.endFrame));
+        if (next && mark?.scaleTime) {
+          check("sequenced particle keeps its source age",
+            approach(item.sampleAge, (frame - (mark.frame ?? 0)) / clip.fps, 1e-6));
+          if (!offset && !sequenceStarts.has(key))
+            sequenceStarts.set(key, { item, start: item.start, first: tick });
+          if (offset && sequenceStarts.has(key)) {
+            const start = sequenceStarts.get(key);
+            check("sequenced particle survives the clip change", start.item === item && start.start === item.start);
+            sequenceCuts.push({ system: item.name, first: start.first, tick, offset, frame, age: item.sampleAge });
+            sequenceStarts.delete(key);
+          }
+        }
         if (!mark?.bone) continue;
         const joint = body.socket(mark.bone)?.getWorldPosition(new Vector3());
         check("particle spawns at its source bone", joint && almost(item.position.toArray(), joint.toArray()));
@@ -1461,8 +1514,8 @@ window.replay = async (url) => {
           const unit = f.units.find(u => u.id === item.owner);
           const binding = skinIdleEffects(unit?.kind)?.[Number(a.key.split("/").at(-1))];
           if (binding?.system === a.system) {
-            const owner = m.actors.get(item.owner), start = owner.socket(binding.bone);
-            check("skin idle stays on its source bone", !!start &&
+            const owner = m.actors.get(item.owner), start = binding.bone ? owner.socket(binding.bone) : owner.root;
+            check("skin idle stays on its authored origin", !!start &&
               almost(start.getWorldPosition(new Vector3()).toArray(), a.position));
             if (binding.targetBone) {
               const end = owner.socket(binding.targetBone).getWorldPosition(new Vector3());
@@ -2310,9 +2363,9 @@ window.replay = async (url) => {
     m.render({...f, cues: []}, f.tick);
     for (const p of f.effectPaths.filter(p => p.kind === "scatter")) {
       const item = fx.instances.get("scatter/" + p.owner);
-      const [a, b] = p.path;
-      check("six tracer midpoints survive a silent seek", item?.actor?.drawn &&
-        almost(item.position.toArray(), world({x: (a.x + b.x)/2, y: (a.y + b.y)/2}, f, 48)));
+      const seg = scatterSegments.get(p.owner);
+      check("six tracer midpoints survive a silent seek", item?.actor?.drawn && seg &&
+        almost(item.position.toArray(), seg.from.clone().lerp(seg.to, .5).toArray()));
     }
   }
   for (const sample of missileSeeks) {
@@ -2379,6 +2432,7 @@ window.replay = async (url) => {
     ...(swingMeshes && { swingMeshes }),
     ...(id.startsWith("voidfish") && { teeth, regeneration }),
     ...(rageSwings.length && { rageSwings }),
+    ...(sequenceCuts.length && { sequenceCuts }),
     ...(chargeFrames.length && {chargeFrames}),
     ...(minionShots.size && {minionShots: [...minionShots.values()]}),
     ...(baronScenario && {baronLayers: Object.fromEntries([...baronLayers].map(([name, layers]) => [name, [...layers]])),

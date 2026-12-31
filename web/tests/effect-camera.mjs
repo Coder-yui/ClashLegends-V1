@@ -109,6 +109,11 @@ try {
       await page.getByRole("combobox", { name: "原生特效" }).click();
       await page.getByRole("option").and(page.locator('[data-value="' + effect + '"]')).click();
       await page.waitForFunction(id => document.querySelector(".wb-fx canvas")?.dataset.system === id, effect);
+      // Selecting a card mounts a playing inspector. Filling zero when the
+      // thumb is already at zero is a no-op and leaves playback running.
+      const pause = page.getByRole("button", { name: "暂停特效" });
+      if (await pause.isVisible()) await pause.click();
+      await page.getByRole("button", { name: "播放特效" }).waitFor();
       assert.equal(await toggle.count(), hasRange ? 1 : 0, effect);
       await guideVisible(hasRange);
       if (!hasRange) assert.equal(await page.locator(".wb-fx-measure").count(), 0);
@@ -152,6 +157,194 @@ try {
         }
         await mount.click();
         await page.locator(`canvas[data-system="${effect}"]:not([data-model])`).waitFor();
+      }
+      // The idle bounds miss the entrance arc, the top of a leap and the
+      // airborne death burst. Check the submitted particles in clip space.
+      for (const [card, effect, age] of [
+        ["ivern", "daisy/spawn", 0.34],
+        ["garen", "garen/anim_q_jump_blur", 0.24],
+        ["teemo", "teemo/death_explosion", 0.91],
+      ]) {
+        await pick(card, effect, false);
+        await zoom.press("End");
+        await mount.click();
+        await page.locator(`canvas[data-system="${effect}"][data-model]`).waitFor();
+        await reset.click();
+        await page.waitForFunction(() => window.fxCamera.zoom === 1);
+        const before = await read();
+        await time.fill(String(age));
+        await page.waitForFunction(() => Number(document.querySelector(".wb-fx canvas").dataset.particles) > 0);
+        const [inside, total] = await page.evaluate(name => {
+          const root = window.fxScene.getObjectByName(name);
+          let inside = 0, total = 0;
+          root.traverseVisible(mesh => {
+            if (!mesh.geometry?.isInstancedBufferGeometry) return;
+            const p = mesh.geometry.getAttribute("p0");
+            for (let i = 0; i < mesh.geometry.instanceCount; i++) {
+              const v = mesh.position.clone().set(p.getY(i), p.getZ(i), p.getW(i));
+              mesh.localToWorld(v).project(window.fxCamera);
+              if (Math.abs(v.x) < .97 && Math.abs(v.y) < .97 && Math.abs(v.z) <= 1) inside++;
+              total++;
+            }
+          });
+          return [inside, total];
+        }, effect);
+        assert.ok(total > 0 && inside >= .9 * total, effect + " in view " + inside + "/" + total);
+        assert.deepEqual(await read(), before);
+        await mount.click();
+        await page.locator(`canvas[data-system="${effect}"]:not([data-model])`).waitFor();
+      }
+      // Inspect the posed bone as well as the root. A split hit clip can
+      // snap a weapon after mixing, and a fan has no centre ray to stand in
+      // for the other seven. Scrub back through release on the same actor.
+      for (const [card, system, bone, count, ready] of [
+        ["ashe", "ashe/volley", "Bow_01", 8, true],
+        ["graves", "graves/missile", "buffbone_cstm_weapona", 6, true],
+        ["twisted_fate", "twistedfate/blue", "R_Hand", 1, true],
+        ["teemo", "teemo/blind", "Blowgun1", 1, true],
+        ["samira", "samira/bullet", "Pistol_Muzzle", 1, false],
+        ["tristana", "gwen_tristana/missile", "Buffbone_Glb_Weapon_1", 1, true],
+      ]) {
+        await pick(card, system, card === "ashe" || card === "twisted_fate");
+        await mount.click();
+        await page.locator(`canvas[data-system="${system}"][data-model]`).waitFor();
+        const sample = async age => {
+          await time.fill(String(age));
+          return page.evaluate(async ([system, bone]) => {
+            await new Promise(done => requestAnimationFrame(() => requestAnimationFrame(done)));
+            const scene = window.fxScene;
+            const point = o => o.getWorldPosition(o.position.clone());
+            const socket = point(scene.getObjectByName(bone));
+            const roots = scene.getObjectsByProperty("name", system);
+            return { distances: roots.map(r => point(r).distanceTo(socket)), x: roots.map(r => point(r).x),
+              drawn: Number(document.querySelector(".wb-fx canvas").dataset.particles) };
+          }, [system, bone]);
+        };
+        const first = await sample(0);
+        assert.equal(first.distances.length, count, system);
+        assert.ok(first.distances.every(d => d < .001), system + " release joint " + first.distances);
+        assert.equal(first.drawn > 0, ready, system);
+        const later = await sample(.1);
+        assert.ok(later.drawn > 0, system + " in flight");
+        if (card === "ashe") {
+          assert.equal(new Set(later.x).size, 8);
+          assert.ok(Math.min(...later.x) < -38 && Math.max(...later.x) > 38);
+        }
+        if (card === "graves") {
+          assert.equal(new Set(later.x).size, 6);
+          assert.ok(Math.abs(Math.max(...later.x) - 220 * Math.sin(14 * Math.PI / 180)) < .001);
+        }
+        if (card === "twisted_fate") assert.ok(later.x[0] < -27, "blue card takes the left ray");
+        assert.deepEqual(await sample(0), first, system + " seek back to release");
+        await mount.click();
+        await page.locator(`canvas[data-system="${system}"]:not([data-model])`).waitFor();
+      }
+      for (const [system, start, end, seconds] of [
+        ["ziggs/basic", 18, 160, .4], ["ziggs/missile", 18, 160, .4],
+        ["ziggs/missile2", 160, 220, .2], ["ziggs/missile3", 220, 280, .2],
+      ]) {
+        await pick("ziggs", system, false);
+        await mount.click();
+        await page.locator(`canvas[data-system="${system}"][data-model]`).waitFor();
+        const sample = async t => {
+          await time.fill(String(t));
+          return page.evaluate(async name => {
+            await new Promise(done => requestAnimationFrame(() => requestAnimationFrame(done)));
+            const root = window.fxScene.getObjectByName(name);
+            return [...root.position.toArray(), Number(document.querySelector(".wb-fx canvas").dataset.particles)];
+          }, system);
+        };
+        const first = await sample(0);
+        assert.equal(first[2], start, system);
+        assert.ok(first[3] > 0 && (start === 18 ? first[1] > 28 : first[1] === 0));
+        const middle = await sample(.05);
+        assert.ok(middle[1] > first[1] && middle[2] > start);
+        const landing = await sample(seconds);
+        assert.ok(Math.abs(landing[1]) < .001 && Math.abs(landing[2] - end) < .001 && landing[3] > 0);
+        assert.deepEqual(await sample(0), first);
+        await mount.click();
+        await page.locator(`canvas[data-system="${system}"]:not([data-model])`).waitFor();
+      }
+      // Q offsets the blade by opposite amounts on the two legs. Measure
+      // the submitted blade, not just its moving particle system.
+      let throwHeight;
+      for (const system of ["sivir/blade", "sivir/return"]) {
+        await pick("sivir", system, false);
+        await mount.click();
+        await page.locator(`canvas[data-system="${system}"][data-model]`).waitFor();
+        const sample = async t => {
+          await time.fill(String(t));
+          return page.evaluate(async name => {
+            await new Promise(done => requestAnimationFrame(() => requestAnimationFrame(done)));
+            const scene = window.fxScene;
+            const root = scene.getObjectByName(name);
+            const mesh = root.getObjectByName("blade");
+            const held = scene.getObjectByName("ReturningWeapon").visible;
+            if (!mesh?.visible) return { held };
+            const p = mesh.geometry.getAttribute("p0");
+            const blade = mesh.localToWorld(mesh.position.clone().set(p.getY(0), p.getZ(0), p.getW(0)));
+            const joint = scene.getObjectByName("Buffbone_Glb_Channel_Loc");
+            return { held, y: blade.y, z: blade.z, gap: blade.distanceTo(joint.getWorldPosition(joint.position.clone())) };
+          }, system);
+        };
+        const first = await sample(0);
+        assert.equal(first.held, false);
+        if (system === "sivir/blade") {
+          assert.ok(first.gap < .001, "release at the original joint");
+          throwHeight = first.y;
+          assert.ok(Math.abs((await sample(.2)).z - 100) < .001);
+          assert.deepEqual(await sample(.45), { held: false });
+        } else {
+          assert.ok(Math.abs(first.y - throwHeight) < .001 && Math.abs(first.z - 200) < .001);
+          assert.ok(Math.abs((await sample(.25)).z - 100) < .001);
+          assert.deepEqual(await sample(.5), { held: true });
+        }
+        assert.deepEqual(await sample(0), first, system + " seek back");
+        await mount.click();
+        await page.locator(`canvas[data-system="${system}"]:not([data-model])`).waitFor();
+      }
+      // Read the uniforms submitted for the connection itself. The open
+      // missile's particle origin is offset from the end of the cable.
+      let turn;
+      for (const system of ["azir/beam", "blitzcrank/qmis", "blitzcrank/qreturn"]) {
+        const azir = system === "azir/beam";
+        await pick(azir ? "azir" : "blitzcrank", system, false);
+        await mount.click();
+        await page.locator(`canvas[data-system="${system}"][data-model]`).waitFor();
+        const sample = async t => {
+          await time.fill(String(t));
+          return page.evaluate(async ([name, beam]) => {
+            await new Promise(done => requestAnimationFrame(() => requestAnimationFrame(done)));
+            const scene = window.fxScene;
+            const root = scene.getObjectByName(name);
+            const socket = scene.getObjectByName(beam ? "Buffbone_Glb_Weapon_1" : "R_hand");
+            const start = socket.getWorldPosition(root.position.clone());
+            let link;
+            root.traverseVisible(o => {
+              const u = o.material?.uniforms;
+              if (beam ? u?.beamLength?.value > 0 : u?.cable?.value) link = u;
+            });
+            if (!link) throw Error(name + " missing beam");
+            const a = beam ? root.position.clone() : root.localToWorld(link.cableStart.value.clone());
+            const b = root.localToWorld(beam ? a.clone().set(0, 0, link.beamLength.value) : link.cableEnd.value.clone());
+            return { gap: a.distanceTo(start), tip: b.toArray(),
+              hidden: scene.getObjectByName("R_hand_grab")?.matrix.determinant() === 0 };
+          }, [system, azir]);
+        };
+        const mid = await sample(.15);
+        assert.ok(mid.gap < .001, system + " wrist");
+        if (azir) {
+          assert.ok(Math.abs(mid.tip[0]) < .001 && Math.abs(mid.tip[2] - 240) < .001);
+        } else {
+          assert.ok(mid.hidden, system + " duplicate hand");
+          const flip = await sample(system === "blitzcrank/qmis" ? .3 : 0);
+          assert.ok(flip.gap < .001 && flip.hidden && Math.abs(flip.tip[2] - 180) < .001);
+          if (turn) assert.ok(flip.tip.every((x, i) => Math.abs(x - turn[i]) < .001));
+          turn = flip.tip;
+          assert.deepEqual(await sample(.15), mid);
+        }
+        await mount.click();
+        await page.locator(`canvas[data-system="${system}"]:not([data-model])`).waitFor();
       }
       await pick("jayce", "jayce/field");
       assert.match(await basis.innerText(), /95 ÷ 250 = 0.38.*亮环实测/);

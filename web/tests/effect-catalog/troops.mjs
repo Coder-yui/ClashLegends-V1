@@ -102,6 +102,49 @@ export function troops(test) {
       assert.deepEqual(mountsFor(name).map(m => m.kind), ["voidling", "voidling"]);
   });
 
+  test(["ashe", "twisted_fate"], ({kind, mountsFor}) => {
+    const ashe = kind === "ashe";
+    const {projectile_count: count, arc_degrees, projectile_spawn_offset, length} = rules[kind].active_skills[0];
+    const systems = ashe ? ["ashe/volley"] : ["twistedfate/fan", "twistedfate/red", "twistedfate/blue"];
+    for (const team of [0, 1]) {
+      const rays = systems.flatMap(name => {
+        const mount = mountsFor(name).find(m => m.team === team);
+        assert.equal(mount.flight.distance, length);
+        assert.equal(mount.sockets.length, ashe ? count : 1);
+        return mount.sockets.map(s => {
+          assert.equal(s.bone, ashe ? "Bow_01" : "R_Hand");
+          return s.ray;
+        });
+      });
+      for (const [i, {x, z, angle}] of rays.entries()) {
+        assert.equal(x, 0);
+        assert.ok(Math.abs(z - projectile_spawn_offset) < .001);
+        assert.ok(Math.abs(angle * 180 / Math.PI - arc_degrees * (.5 - i / (count - 1))) < .001);
+      }
+    }
+  });
+
+  test(["teemo", "twitch", "samira"], ({kind, mountsFor}) => {
+    const releases = {
+      teemo: [["teemo/bolt", "Attack1_ToIdle"], ["teemo/blind", "Spell1_ToIdle"]],
+      twitch: [["twitch/bolt", "Attack1"], ["twitch/pierce", "Spell4"]],
+      samira: [["samira/bullet", "Attack1_Gun_Hit_anm"]],
+    };
+    for (const [name, clip] of releases[kind]) {
+      const mounts = mountsFor(name);
+      assert.deepEqual(mounts.map(m => m.team), [0, 1]);
+      for (const m of mounts) {
+        assert.equal(m.clip, clip);
+        if (kind === "twitch") assert.ok(m.start > 0);
+        else assert.equal(m.start, 0);
+        if (name === "twitch/pierce") {
+          assert.equal(m.flight.spawnOffset, 25.5);
+          assert.equal(m.flight.distance / m.flight.seconds, 1040);
+        }
+      }
+    }
+  });
+
   test(["corki", "sona"], ({ kind, mountsFor }) => {
     const rockets = kind === "corki";
     for (const name of rockets ? ["corki/rocket", "corki/big_rocket"] : ["sona/wave"]) {
@@ -111,8 +154,8 @@ export function troops(test) {
         assert.equal(m.clip, "Spell4");
         assert.equal(m.sockets[0].bone, rockets ? "C_BUFFBONE_GLB_CENTER_LOC" : "WEAPON");
         assert.equal(m.start, (rockets ? 5.17 : 8.5) / 30);
-        assert.deepEqual(m.flight, rockets ? {distance: 300, seconds: .6, volleyOffset: 20}
-          : {distance: 320, seconds: .5, volleyOffset: 24});
+        assert.deepEqual(m.flight, rockets ? {distance: 300, seconds: .6} : {distance: 320, seconds: .5});
+        assert.deepEqual(m.sockets.map(s => s.ray), [{x: 0, z: rockets ? 20 : 24, angle: 0}]);
       }
     }
     if (rockets) for (const [name, size] of [["corki/blast", 200], ["corki/big_blast", 300]]) {
@@ -230,7 +273,24 @@ export function troops(test) {
     assert.ok(byName["被动"].includes("jinx/passive_on_kill"));
   });
 
-  test(["sivir", "nocturne"], ({ kind, names, mountsFor }) => {
+  test(["sivir", "nocturne"], ({ kind, names, byName, mountsFor, loadouts }) => {
+    for (const [name, leg, seconds] of [["sivir/blade", "out", .45], ["sivir/return", "back", .5]]) {
+      assert.equal(names.has(name), kind === "sivir", name);
+      for (const { loaded, associated } of loadouts()) {
+        assert.equal(loaded.has(name), kind === "sivir", name);
+        assert.equal(associated.has(name), kind === "sivir", name);
+      }
+      if (kind !== "sivir") continue;
+      assert(byName["普攻"].includes(name));
+      const mounts = mountsFor(name);
+      assert.deepEqual(mounts.map(m => m.team), [0, 1]);
+      for (const m of mounts) {
+        assert.equal(m.clip, "Spell1");
+        assert.equal(m.sockets[0].bone, "Buffbone_Glb_Channel_Loc");
+        assert.deepEqual(m.flight, { distance: rules.sivir.returning_attack_distance, seconds, blade: leg });
+        assert.equal(m.continuation?.clip, leg === "back" ? "Spell1_Catch" : undefined);
+      }
+    }
     assert.equal(names.has("sivir/shield"), kind === "sivir");
     assert(names.has("sivir/shield_impact"));
     for (const name of ["sivir/shield", "sivir/shield_impact"]) {
