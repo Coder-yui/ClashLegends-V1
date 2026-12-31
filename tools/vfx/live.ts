@@ -11,6 +11,7 @@ import {
   erosionDrive,
   frameOf,
   particleBasisInto,
+  sampleScalar,
   spinOf,
   stretchOf,
   travelBasisInto,
@@ -91,6 +92,12 @@ export function prepareLive(
     return found[0];
   });
   const wave = motion === "sona-wave";
+  // Retain the actual per-particle lifetime (including the random draw).
+  // The battle renderer supplies the host's non-linear trajectory.
+  const weights = emitters.map(({ emitter: { bindWeight } }, i) =>
+    bindWeight.keys.some(key => key.values[0] !== layers[i].bind)
+      ? (age: number) => Math.max(0, sampleScalar(bindWeight, age)) : undefined);
+  const hasWeights = weights.some(Boolean);
   const surfaces = new Map<string, Map<number, EmitterSurfaces>>();
   for (const [layer, mesh] of emissionMeshes ?? []) {
     const { path, emitter } = emitters[layer];
@@ -113,7 +120,7 @@ export function prepareLive(
     stopAt: wave ? 0.5 : null,
   };
   const withOffsets = emitters.flatMap((d, i) =>
-    sizeRules?.[i]?.offset ? [{ ...d, layer: layers[i] }] : [],
+    sizeRules?.[i]?.offset ? [{ ...d, layer: layers[i], weight: weights[i] }] : [],
   );
   return (seed: number) => {
     let stopAt = rig.stopAt;
@@ -136,6 +143,7 @@ export function prepareLive(
       l.palette?.animated ? [...l.palette.shift] : undefined,
     );
     let rows = new Float32Array(32 * width);
+    const binding = hasWeights ? { weights, lifetimes: new Float32Array(32) } : undefined;
     // This socket turns through nearly 180 degrees. Preserve the world-space
     // part of drawnPlaceInto separately until the birth pose is known.
     const socketMotion = definition.name?.endsWith("_I_Ground_Scrape_Sparks") ? {
@@ -156,7 +164,7 @@ export function prepareLive(
     let writtenStep = -1;
     // Capture each offset before another simulation step moves its particle.
     function rememberBirths() {
-      for (const { path, emitter, layer } of withOffsets) {
+      for (const { path, emitter, layer, weight } of withOffsets) {
         for (const source of path ? driver.sources(path) : roots) {
           const pool = source.pool,
             ctx = frameOf(source, emitter);
@@ -172,8 +180,8 @@ export function prepareLive(
               localMissilePose(
                 position,
                 mirror,
-                distanceAt(pool.birthTime[i]) * (1 - bind) +
-                  distanceAt(source.time) * bind,
+                weight ? distanceAt(pool.birthTime[i]) + pool.bound[i * 3 + 2] :
+                  distanceAt(pool.birthTime[i]) * (1 - bind) + distanceAt(source.time) * bind,
                 hostDistance !== undefined || worldAligned,
               );
             }
@@ -185,6 +193,7 @@ export function prepareLive(
     rememberBirths();
     return {
       offsets,
+      binding,
       socketMotion,
       trailEnds,
       paletteShifts,
@@ -212,9 +221,13 @@ export function prepareLive(
           rememberBirths();
         }
         while (currentStep < step) {
+          // Emitters allocate before integration retires old particles.
+          // A full pool can therefore look one slot short after the step,
+          // losing births on a seek into a burst that grew the live pool.
+          const { count: active, born } = driver.pool;
           driver.advance(1 / hz);
           currentStep++;
-          if (driver.pool.count >= capacity && capacity < 32768) {
+          if (active + (driver.pool.born - born) >= capacity && capacity < 32768) {
             capacity *= 2;
             driver = start();
             roots = [driver];
@@ -255,6 +268,11 @@ export function prepareLive(
                 const next = new Float32Array(rows.length * 2);
                 next.set(rows);
                 rows = next;
+                if (binding) {
+                  const previous = binding.lifetimes;
+                  binding.lifetimes = new Float32Array(previous.length * 2);
+                  binding.lifetimes.set(previous);
+                }
                 if (socketMotion) {
                   const previous = socketMotion.displacement;
                   socketMotion.displacement = new Float32Array(previous.length * 2);
@@ -274,6 +292,7 @@ export function prepareLive(
                   count * 3,
                 );
               const at = count++ * width;
+              if (binding && weights[layer]) binding.lifetimes[count - 1] = pool.lifetime[i];
               const now = source.time,
                 birth = pool.birthTime[i],
                 life = age01(pool, i, now);
@@ -300,7 +319,9 @@ export function prepareLive(
               xyz[2] = pose.place[2];
               if (distanceAt) {
                 const { bind, worldAligned } = layers[layer];
-                const travelled =
+                // Remove the displacement already integrated on the straight
+                // simulation rig before carrying the particle along the host.
+                const travelled = weights[layer] ? distanceAt(birth) + pool.bound[i * 3 + 2] :
                   distanceAt(birth) * (1 - bind) + distanceAt(now) * bind;
                 localMissilePose(xyz, mirror, travelled, hostDistance !== undefined || worldAligned);
               }

@@ -651,6 +651,11 @@
     "seconds": 2,
     "wad": "Champions/Ivern.wad.client"
   },
+  "daisy/death": {
+    "entry": "Characters/IvernMinion/Skins/Skin0/Particles/IvernMinion_Base_Z_Blue_Death_GroundPoof",
+    "seconds": 3,
+    "wad": "Champions/Ivern.wad.client"
+  },
   "daisy/ready_flash": {
     "entry": "Characters/IvernMinion/Skins/Skin0/Particles/IvernMinion_Base_Z_Blue_Spawn_ReadyFlash",
     "seconds": 2,
@@ -1176,6 +1181,12 @@
     "seconds": 2,
     "wad": "Champions/Gwen.wad.client"
   },
+  "gwen/anim_q_decay": {
+    "entry": "Characters/Gwen/Skins/Skin0/Particles/Gwen_Base_Q_WeaponTrail_ATK01_Decay",
+    "seconds": 2,
+    "wad": "Champions/Gwen.wad.client",
+    "hostSubmeshes": true
+  },
   "gwen/anim_q_hand_trail": {
     "entry": "Characters/Gwen/Skins/Skin0/Particles/Gwen_Base_Q_Hand_Trail",
     "seconds": 2,
@@ -1190,6 +1201,12 @@
     "entry": "Characters/Gwen/Skins/Skin0/Particles/Gwen_Base_W_WeaponTrail_Generic",
     "seconds": 2,
     "wad": "Champions/Gwen.wad.client"
+  },
+  "gwen/death": {
+    "entry": "Characters/Gwen/Skins/Skin0/Particles/Gwen_Base_Emote_Death_OnRootVisual01",
+    "seconds": 3,
+    "wad": "Champions/Gwen.wad.client",
+    "hostSubmeshes": true
   },
   "gwen/snip": {
     "entry": "Characters/Gwen/Skins/Skin0/Particles/Gwen_Base_Q_ATK_Q1",
@@ -1275,6 +1292,22 @@
     "seconds": 2.6,
     "wad": "Global.wad.client"
   },
+  "hecarim/anim_hoof": {
+    "entry": "Characters/Hecarim/Skins/Skin0/Particles/Hecarim_Base_R_Hooves",
+    "seconds": 2,
+    "wad": "Champions/Hecarim.wad.client"
+  },
+  "hecarim/anim_mouth": {
+    "entry": "Characters/Hecarim/Skins/Skin0/Particles/Hecarim_Base_I_MouthIdle",
+    "seconds": 3,
+    "wad": "Champions/Hecarim.wad.client"
+  },
+  "hecarim/anim_weapon": {
+    "entry": "Characters/Hecarim/Skins/Skin0/Particles/Hecarim_Base_BA1_weapon",
+    "seconds": 2,
+    "wad": "Champions/Hecarim.wad.client",
+    "hostSubmeshes": true
+  },
   "hecarim/aoe": {
     "entry": "Characters/Hecarim/Skins/Skin0/Particles/Hecarim_Base_W_AoE",
     "seconds": 5,
@@ -1283,6 +1316,26 @@
   "hecarim/cas": {
     "entry": "Characters/Hecarim/Skins/Skin0/Particles/Hecarim_Base_W_cas",
     "seconds": 5,
+    "wad": "Champions/Hecarim.wad.client"
+  },
+  "hecarim/death_flash": {
+    "entry": "Characters/Hecarim/Skins/Skin0/Particles/Hecarim_Base_Death_Flash_01",
+    "seconds": 3,
+    "wad": "Champions/Hecarim.wad.client"
+  },
+  "hecarim/death_head": {
+    "entry": "Characters/Hecarim/Skins/Skin0/Particles/Hecarim_Base_Death_Head_01",
+    "seconds": 3,
+    "wad": "Champions/Hecarim.wad.client"
+  },
+  "hecarim/death_legs": {
+    "entry": "Characters/Hecarim/Skins/Skin0/Particles/Hecarim_Base_Death_Legs_01",
+    "seconds": 3,
+    "wad": "Champions/Hecarim.wad.client"
+  },
+  "hecarim/death_tail": {
+    "entry": "Characters/Hecarim/Skins/Skin0/Particles/Hecarim_Base_Death_Tail_01",
+    "seconds": 3,
     "wad": "Champions/Hecarim.wad.client"
   },
   "hecarim/idle_head_trail": {
@@ -1396,6 +1449,21 @@
     "hostDrivenWake": true,
     "entry": "Characters/Ivern/Skins/Skin0/Particles/Ivern_Base_BA_Mis",
     "seconds": 5,
+    "wad": "Champions/Ivern.wad.client"
+  },
+  "ivern/death_impact": {
+    "entry": "Characters/Ivern/Skins/Skin0/Particles/Ivern_Base_death_impact",
+    "seconds": 3,
+    "wad": "Champions/Ivern.wad.client"
+  },
+  "ivern/death_leaves": {
+    "entry": "Characters/Ivern/Skins/Skin0/Particles/Ivern_Base_death_leaves",
+    "seconds": 3,
+    "wad": "Champions/Ivern.wad.client"
+  },
+  "ivern/idle_ground": {
+    "entry": "Characters/Ivern/Skins/Skin0/Particles/Ivern_Base_Idle1_ground",
+    "seconds": 3,
     "wad": "Champions/Ivern.wad.client"
   },
   "ivern/slam": {
@@ -2185,7 +2253,8 @@
   "olaf/shield": {
     "entry": "Characters/Olaf/Skins/Skin0/Particles/Olaf_Base_W_shield",
     "seconds": 4.5,
-    "wad": "Champions/Olaf.wad.client"
+    "wad": "Champions/Olaf.wad.client",
+    "cameraFacingMeshes": true
   },
   "ornn/anim_e_feet_spin": {
     "entry": "Characters/Ornn/Skins/Skin0/Particles/Ornn_Base_E_feet_spin",
@@ -2197,6 +2266,22 @@
     "seconds": 2,
     "wad": "Champions/Ornn.wad.client",
     "liveHz": 30
+  },
+  "ornn/forge_glow": {
+    "entry": "Characters/Ornn/Skins/Skin0/Particles/Ornn_Base_P_glow",
+    "seconds": 3,
+    "wad": "Champions/Ornn.wad.client",
+    "hostSubmeshes": true
+  },
+  "ornn/forge_ore": {
+    "entry": "Characters/Ornn/Skins/Skin0/Particles/Ornn_Base_P_Ore",
+    "seconds": 3,
+    "wad": "Champions/Ornn.wad.client"
+  },
+  "ornn/forge_sparks": {
+    "entry": "Characters/Ornn/Skins/Skin0/Particles/Ornn_Base_P_Sparks",
+    "seconds": 3,
+    "wad": "Champions/Ornn.wad.client"
   },
   "ornn/hit": {
     "entry": "Characters/Ornn/Skins/Skin0/Particles/Ornn_Base_BA_Tar1",
@@ -2436,6 +2521,28 @@
     "seconds": 8,
     "wad": "Champions/RekSai.wad.client"
   },
+  "samira/anim_muzzle": {
+    "entry": "Characters/Samira/Skins/Skin0/Particles/Samira_Base_BasicAttack_Pistol_Muzzle_Flash",
+    "seconds": 2,
+    "wad": "Champions/Samira.wad.client",
+    "hostSubmeshes": true
+  },
+  "samira/anim_r_afterimage": {
+    "entry": "Characters/Samira/Skins/Skin0/Particles/Samira_Base_R_After_Images",
+    "seconds": 2,
+    "wad": "Champions/Samira.wad.client",
+    "hostSubmeshes": true
+  },
+  "samira/anim_sword_1": {
+    "entry": "Characters/Samira/Skins/Skin0/Particles/Samira_Base_BA_Melee_One",
+    "seconds": 2,
+    "wad": "Champions/Samira.wad.client"
+  },
+  "samira/anim_sword_2": {
+    "entry": "Characters/Samira/Skins/Skin0/Particles/Samira_Base_BA_Melee_Two",
+    "seconds": 2,
+    "wad": "Champions/Samira.wad.client"
+  },
   "samira/bullet": {
     "entry": "Characters/Samira/Skins/Skin0/Particles/Samira_Base_BA_Mis",
     "only": [
@@ -2450,6 +2557,17 @@
   "samira/cas": {
     "entry": "Characters/Samira/Skins/Skin0/Particles/Samira_Base_R_Cas",
     "seconds": 2.5,
+    "wad": "Champions/Samira.wad.client"
+  },
+  "samira/death_flash": {
+    "entry": "Characters/Samira/Skins/Skin0/Particles/Samira_Base_Emote_Death_Explosion",
+    "seconds": 3,
+    "wad": "Champions/Samira.wad.client",
+    "cameraFacingMeshes": true
+  },
+  "samira/death_sword": {
+    "entry": "Characters/Samira/Skins/Skin0/Particles/Samira_Base_Emote_Death_Sword_Impact",
+    "seconds": 3,
     "wad": "Champions/Samira.wad.client"
   },
   "samira/ranged_hit": {
@@ -2523,14 +2641,30 @@
     "seconds": 2,
     "wad": "Champions/Sett.wad.client"
   },
+  "sett/anim_ba_swipe_02": {
+    "entry": "Characters/Sett/Skins/Skin0/Particles/Sett_Base_BA_Swipe_02",
+    "seconds": 2,
+    "wad": "Champions/Sett.wad.client",
+    "hostSubmeshes": true
+  },
   "sett/anim_w_max_swipe": {
     "entry": "Characters/Sett/Skins/Skin0/Particles/Sett_Base_W_Max_Swipe",
+    "seconds": 2,
+    "wad": "Champions/Sett.wad.client"
+  },
+  "sett/anim_w_min_swipe": {
+    "entry": "Characters/Sett/Skins/Skin0/Particles/Sett_Base_W_Min_Swipe",
     "seconds": 2,
     "wad": "Champions/Sett.wad.client"
   },
   "sett/cast_body": {
     "entry": "Characters/Sett/Skins/Skin0/Particles/Sett_Base_W_Max_Warning_Avatar",
     "seconds": 2.0,
+    "wad": "Champions/Sett.wad.client"
+  },
+  "sett/death": {
+    "entry": "Characters/Sett/Skins/Skin0/Particles/Sett_Base_Emote_Death_Impact",
+    "seconds": 3,
     "wad": "Champions/Sett.wad.client"
   },
   "sett/full_body": {
@@ -2595,6 +2729,11 @@
     "seconds": 2,
     "wad": "Champions/Sion.wad.client"
   },
+  "sion/anim_passive_ax": {
+    "entry": "Characters/Sion/Skins/Skin0/Particles/Sion_Base_Passive_Ax",
+    "seconds": 3,
+    "wad": "Champions/Sion.wad.client"
+  },
   "sion/tower_hit": {
     "entry": "Characters/Sion/Skins/Skin0/Particles/Sion_Base_BA_Tower1",
     "seconds": 2,
@@ -2615,10 +2754,16 @@
     "wad": "Champions/Sion.wad.client"
   },
   "sivir/blade": {
-    "entry": "Characters/Sivir/Skins/Skin0/Particles/Sivir_Base_basicattack_mis",
+    "entry": "Characters/Sivir/Skins/Skin0/Particles/Sivir_Base_Q_mis",
     "seconds": 2,
     "wad": "Champions/Sivir.wad.client",
-    "liveHz": 30
+    "liveHz": 120
+  },
+  "sivir/return": {
+    "entry": "Characters/Sivir/Skins/Skin0/Particles/Sivir_Base_Q_mis_return",
+    "seconds": 2,
+    "wad": "Champions/Sivir.wad.client",
+    "liveHz": 120
   },
   "sivir/shield": {
     "entry": "Characters/Sivir/Skins/Skin0/Particles/Sivir_Base_E_shield",
@@ -2929,6 +3074,16 @@
     "wad": "Champions/Teemo.wad.client",
     "liveHz": 30
   },
+  "teemo/death_explosion": {
+    "entry": "Characters/Teemo/Skins/Skin0/Particles/Teemo_Base_Emote_Death_Explosion",
+    "seconds": 3,
+    "wad": "Champions/Teemo.wad.client"
+  },
+  "teemo/death_scorch": {
+    "entry": "Characters/Teemo/Skins/Skin0/Particles/Teemo_Base_Emote_Death_GroundScorch",
+    "seconds": 3,
+    "wad": "Champions/Teemo.wad.client"
+  },
   "teemo/hit": {
     "entry": "Characters/Teemo/Skins/Skin0/Particles/Teemo_Base_BA_tar",
     "seconds": 2,
@@ -3027,6 +3182,26 @@
     "entry": "Characters/Tristana/Skins/Skin0/Particles/Tristana_Base_BA_cas",
     "seconds": 2,
     "wad": "Champions/Tristana.wad.client"
+  },
+  "tryndamere/anim_ba_1": {
+    "entry": "Characters/Tryndamere/Skins/Skin0/Particles/Tryndamere_Base_BA_Weapontrail_01",
+    "seconds": 2,
+    "wad": "Champions/Tryndamere.wad.client"
+  },
+  "tryndamere/anim_ba_2": {
+    "entry": "Characters/Tryndamere/Skins/Skin0/Particles/Tryndamere_Base_BA_Weapontrail_02",
+    "seconds": 2,
+    "wad": "Champions/Tryndamere.wad.client"
+  },
+  "tryndamere/anim_crit": {
+    "entry": "Characters/Tryndamere/Skins/Skin0/Particles/Tryndamere_Base_BA_Weapontrail_03",
+    "seconds": 2,
+    "wad": "Champions/Tryndamere.wad.client"
+  },
+  "tryndamere/anim_run": {
+    "entry": "Characters/Tryndamere/Skins/Skin0/Particles/Tryndamere_Base_Run_Trail",
+    "seconds": 3,
+    "wad": "Champions/Tryndamere.wad.client"
   },
   "tryndamere/crit_hit": {
     "entry": "Characters/Tryndamere/Skins/Skin0/Particles/Tryndamere_Base_BA_Crit_tar_01",
@@ -3414,6 +3589,31 @@
     "seconds": 2,
     "wad": "Champions/Yorick.wad.client"
   },
+  "yorick/death_arm": {
+    "entry": "Characters/Yorick/Skins/Skin0/Particles/Yorick_Base_Death_ArmWisps",
+    "seconds": 3,
+    "wad": "Champions/Yorick.wad.client"
+  },
+  "yorick/death_fog": {
+    "entry": "Characters/Yorick/Skins/Skin0/Particles/Yorick_Base_Death_anime_capefog",
+    "seconds": 3,
+    "wad": "Champions/Yorick.wad.client"
+  },
+  "yorick/death_ground": {
+    "entry": "Characters/Yorick/Skins/Skin0/Particles/Yorick_Base_Death_GroundWhoosh",
+    "seconds": 3,
+    "wad": "Champions/Yorick.wad.client"
+  },
+  "yorick/death_handle": {
+    "entry": "Characters/Yorick/Skins/Skin0/Particles/Yorick_Base_Death_HandleDust",
+    "seconds": 3,
+    "wad": "Champions/Yorick.wad.client"
+  },
+  "yorick/death_head": {
+    "entry": "Characters/Yorick/Skins/Skin0/Particles/Yorick_Base_Death_HeadDust",
+    "seconds": 3,
+    "wad": "Champions/Yorick.wad.client"
+  },
   "yorick/ghoul_hit": {
     "entry": "Characters/Yorick/Skins/Skin0/Particles/Yorick_Base_P_Ghoul_tar_01",
     "seconds": 2,
@@ -3429,6 +3629,11 @@
     "seconds": 8,
     "wad": "Champions/Yorick.wad.client",
     "hostSubmeshes": true
+  },
+  "yorick/idle_fog": {
+    "entry": "Characters/Yorick/Skins/Skin0/Particles/Yorick_Base_idle_anime_capefog",
+    "seconds": 3,
+    "wad": "Champions/Yorick.wad.client"
   },
   "yorick/idle_mist": {
     "entry": "Characters/Yorick/Skins/Skin0/Particles/Yorick_Base_idle_mist",
@@ -3455,6 +3660,16 @@
   "ziggs/basic_hit": {
     "entry": "Characters/Ziggs/Skins/Skin0/Particles/Ziggs_Base_BA_tar",
     "seconds": 2,
+    "wad": "Champions/Ziggs.wad.client"
+  },
+  "ziggs/death": {
+    "entry": "Characters/Ziggs/Skins/Skin0/Particles/Ziggs_Base_death",
+    "seconds": 3,
+    "wad": "Champions/Ziggs.wad.client"
+  },
+  "ziggs/death_smoke": {
+    "entry": "Characters/Ziggs/Skins/Skin0/Particles/Ziggs_Base_deathSmoke",
+    "seconds": 3,
     "wad": "Champions/Ziggs.wad.client"
   },
   "ziggs/hit": {

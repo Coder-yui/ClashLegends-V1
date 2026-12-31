@@ -4901,6 +4901,8 @@ function prepareLive(definition, layers, {
     return found[0];
   });
   const wave = motion === "sona-wave";
+  const weights = emitters.map(({ emitter: { bindWeight } }, i) => bindWeight.keys.some((key) => key.values[0] !== layers[i].bind) ? (age) => Math.max(0, sampleScalar(bindWeight, age)) : void 0);
+  const hasWeights = weights.some(Boolean);
   const surfaces = /* @__PURE__ */ new Map();
   for (const [layer, mesh] of emissionMeshes ?? []) {
     const { path, emitter } = emitters[layer];
@@ -4916,7 +4918,7 @@ function prepareLive(definition, layers, {
     stopAt: wave ? 0.5 : null
   };
   const withOffsets = emitters.flatMap(
-    (d, i) => sizeRules?.[i]?.offset ? [{ ...d, layer: layers[i] }] : []
+    (d, i) => sizeRules?.[i]?.offset ? [{ ...d, layer: layers[i], weight: weights[i] }] : []
   );
   return (seed) => {
     let stopAt = rig.stopAt;
@@ -4937,6 +4939,7 @@ function prepareLive(definition, layers, {
       (l) => l.palette?.animated ? [...l.palette.shift] : void 0
     );
     let rows = new Float32Array(32 * width);
+    const binding = hasWeights ? { weights, lifetimes: new Float32Array(32) } : void 0;
     const socketMotion = definition.name?.endsWith("_I_Ground_Scrape_Sparks") ? {
       worldAxes: emitters.map(({ emitter }) => !emitter.localOrientation),
       displacement: new Float32Array(32 * 3)
@@ -4952,7 +4955,7 @@ function prepareLive(definition, layers, {
     let currentStep = 0;
     let writtenStep = -1;
     function rememberBirths() {
-      for (const { path, emitter, layer } of withOffsets) {
+      for (const { path, emitter, layer, weight } of withOffsets) {
         for (const source of path ? driver.sources(path) : roots) {
           const pool = source.pool, ctx = frameOf(source, emitter);
           let seen = births.get(source);
@@ -4967,7 +4970,7 @@ function prepareLive(definition, layers, {
               localMissilePose(
                 position,
                 mirror,
-                distanceAt(pool.birthTime[i]) * (1 - bind) + distanceAt(source.time) * bind,
+                weight ? distanceAt(pool.birthTime[i]) + pool.bound[i * 3 + 2] : distanceAt(pool.birthTime[i]) * (1 - bind) + distanceAt(source.time) * bind,
                 hostDistance !== void 0 || worldAligned
               );
             }
@@ -4979,6 +4982,7 @@ function prepareLive(definition, layers, {
     rememberBirths();
     return {
       offsets,
+      binding,
       socketMotion,
       trailEnds,
       paletteShifts,
@@ -5004,9 +5008,10 @@ function prepareLive(definition, layers, {
           rememberBirths();
         }
         while (currentStep < step) {
+          const { count: active, born } = driver.pool;
           driver.advance(1 / hz);
           currentStep++;
-          if (driver.pool.count >= capacity && capacity < 32768) {
+          if (active + (driver.pool.born - born) >= capacity && capacity < 32768) {
             capacity *= 2;
             driver = start();
             roots = [driver];
@@ -5044,6 +5049,11 @@ function prepareLive(definition, layers, {
                 const next = new Float32Array(rows.length * 2);
                 next.set(rows);
                 rows = next;
+                if (binding) {
+                  const previous = binding.lifetimes;
+                  binding.lifetimes = new Float32Array(previous.length * 2);
+                  binding.lifetimes.set(previous);
+                }
                 if (socketMotion) {
                   const previous = socketMotion.displacement;
                   socketMotion.displacement = new Float32Array(previous.length * 2);
@@ -5063,6 +5073,7 @@ function prepareLive(definition, layers, {
                   count * 3
                 );
               const at = count++ * width;
+              if (binding && weights[layer]) binding.lifetimes[count - 1] = pool.lifetime[i];
               const now = source.time, birth2 = pool.birthTime[i], life = age01(pool, i, now);
               appearance(pool, i, emitter, now, app);
               drawnPlaceInto(pool, i, ctx, pose);
@@ -5087,7 +5098,7 @@ function prepareLive(definition, layers, {
               xyz[2] = pose.place[2];
               if (distanceAt) {
                 const { bind, worldAligned } = layers[layer];
-                const travelled = distanceAt(birth2) * (1 - bind) + distanceAt(now) * bind;
+                const travelled = weights[layer] ? distanceAt(birth2) + pool.bound[i * 3 + 2] : distanceAt(birth2) * (1 - bind) + distanceAt(now) * bind;
                 localMissilePose(xyz, mirror, travelled, hostDistance !== void 0 || worldAligned);
               }
               rows.set(xyz, at + 1);

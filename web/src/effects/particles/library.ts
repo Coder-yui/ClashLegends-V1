@@ -19,6 +19,35 @@ declare module "three/examples/jsm/math/MeshSurfaceSampler.js" {
 }
 
 const base = "/play/media/vfx/";
+// Reviewed distortion_ps and distortion_mesh_ps paths. Both replace alpha
+// with normal.a * particleColor.a. A transparent colour sprite can refract.
+const nativeDistortion = new Set([
+  "aurelionsol_r/impact", "aurelionsol_r/strong_impact", "aurelionsol_r/strong_tell",
+  "aurelionsol_r/tell", "aurelionsol_r/tell_enemy",
+  "corki/big_blast", "corki/blast", "corki/death",
+  "ekko/end", "ekko/hit_3", "ekko/r-ChargeUp", "ekko/r-Tar", "ekko/r-Tar_Impact",
+  "garen/anim_q_jump", "garen/anim_q_jump_blur", "garen/anim_q_land",
+  "heal/impact", "heal/impact_red",
+  "hecarim/cas", "hecarim/death_flash",
+  "kassadin/vanish",
+  "kayn/assassin_sweep", "kayn/sweep",
+  "malphite/aoe",
+  "masteryi/rush",
+  "mega_inferno_bomb/impact", "mega_inferno_bomb/missile",
+  "nocturne/cleave",
+  "ornn/idle_horn_smoke",
+  "samira/anim_sword_1", "samira/anim_sword_2", "samira/death_flash",
+  "scuttle_crab/randuin",
+  "sett/max", "sett/min",
+  "severing_bolt/warning",
+  "sona/cast", "sona/heal_self",
+  "sun_disc/shield",
+  "teemo/blind", "teemo/death_explosion",
+  "tryndamere/rage",
+  "xinzhao/crescent", "xinzhao/guard",
+  "ziggs/hit",
+]);
+
 // The impact composition reads emitter names, spawn offsets and lifetime from the packed BIN.
 type PackedField<T> = { hash: string; value: T };
 type PackedValue = {
@@ -41,6 +70,24 @@ type PackedHeader = Header & {
 function complexEmitters(source: PackedHeader) {
   return source.definition.root.fields.find(f => f.hash === "0x868eb76a")?.value.items;
 }
+
+// A single connected texture spans several authored WAKE intervals.
+// DarkBG_Ribbon clamps at the far edge of the mask. It does not repeat.
+const wakeStrips: Record<string, readonly string[]> = {
+  "aurelionsol/death_star": ["CometTrail", "Trail1"],
+  "ekko/r-TimeDevice_Active": ["Trail_PlasmaAdd"],
+  "explosive_cask/flight": ["Trail_Boost", "Trail_Glow"],
+  "gwen/anim_ba_weapontrail01": ["MistTrail1_Add01", "DarkBG_Ribbon"],
+  "gwen/anim_q_hand_trail": ["Strands_Ribbon", "Energy_Ribbon", "Line_Ribbon1"],
+  "gwen/anim_q_weapontrail_atk01": ["MistTrail1_Add01", "DarkBG_Ribbon"],
+  "gwen/anim_w_weapontrail_generic": ["MistTrail", "Strands_Ribbon"],
+  [jinxMinigun.flight]: ["Trail_Darkness"],
+  "lulu/pix": ["Trail_Glow"],
+  "missfortune/bullet": ["SmokeTrail", "SmokeTrail1"],
+  "missfortune_w/trail": ["SmokeTrail1"],
+  "teemo/blind": ["MAIN_TRAIL"],
+  "teemo/bolt": ["MAIN_TRAIL"],
+};
 
 function uvInfo(uv: UV) {
   return new T.Vector4(
@@ -192,9 +239,7 @@ export class ParticleLibrary {
     // still needs to wrap within the selected frame.
     const continuousTrailU = l.trail?.mode === 1 && l.cell[0] < 1 && (
       system === "turret/blue_bolt" || system === "turret/red_bolt" ||
-      (system === "aurelionsol/death_star" && (l.name === "CometTrail" || l.name === "Trail1")) ||
-      (system === "explosive_cask/flight" && (l.name === "Trail_Boost" || l.name === "Trail_Glow")) ||
-      (system === jinxMinigun.flight && l.name === "Trail_Darkness") ||
+      wakeStrips[system]?.includes(l.name) ||
       (l.name === "SparklesTrail" && l.cell[0] === 1 / 24)
     );
     // The last column of W_Swipes_Leading_Edge has alpha up to 39/255.
@@ -278,7 +323,7 @@ export class ParticleLibrary {
             .fromArray(beam?.targetOffset ?? [0, 0, 0])
             .multiply(new T.Vector3(-1, 1, 1)),
         },
-        beamLength: { value: 3410 },
+        beamLength: { value: 0 },
         beamMeshZ: { value: new T.Vector2(-10, 10) },
         channelMeshLength: { value: 0 },
         directed: { value: Number(!!l.directionOriented) },
@@ -543,6 +588,11 @@ export class ParticleLibrary {
     }));
     const createLive = prepareLive(definition, h.layers, h, particleSizeRules(name), emissionMeshes,
       name === "pantheon/slide" ? trenchDistance : undefined);
+    // These three Skin0 systems use rateByVelocity on a moving joint.
+    // Each instance has its own posed path, even for simultaneous hatches.
+    const createSocketLive = name === "sett/anim_w_max_swipe" || name === "sett/anim_w_min_swipe" ||
+      name === "voidmite/hatch" ? (distance: (seconds: number) => number) =>
+        prepareLive(definition, h.layers, h, particleSizeRules(name), emissionMeshes, distance) : undefined;
     const createShards = name === "reksai/knockup"
       ? prepareLive(definition, [{ name: "rockShard_Spike", bind: 0 }], h) : undefined;
     // Tibbers' GLB retains the SKL's X axis. Both double-sided swipe meshes
@@ -559,13 +609,7 @@ export class ParticleLibrary {
         if (["Bolt", "Bolt1", "boltSmokeStag"].includes(layer.name))
           materials[i].defines.ELECTROCUTE_COLUMN = 1;
     }
-    if (name === "mega_inferno_bomb/missile" || name === "mega_inferno_bomb/impact" ||
-        name === "severing_bolt/warning" || name.startsWith("stasis/native/") ||
-        name === "heal/impact" || name === "heal/impact_red" ||
-        name === "sona/cast" || name === "sona/heal_self" || name === "nocturne/cleave" ||
-        name === "aurelionsol_r/impact" || name === "aurelionsol_r/strong_impact" ||
-        name === "aurelionsol_r/tell" || name === "aurelionsol_r/tell_enemy" || name === "aurelionsol_r/strong_tell" ||
-        name === "corki/blast" || name === "corki/big_blast" || name === "corki/death")
+    if (nativeDistortion.has(name) || name.startsWith("stasis/native/"))
       for (const [i, l] of h.layers.entries())
         if (l.distortion) {
           materials[i].defines.QUAD_DISTORTION = 1;
@@ -609,7 +653,7 @@ export class ParticleLibrary {
     if (name === "pantheon/slide")
       for (const [i, layer] of h.layers.entries())
         if (layer.name.startsWith("MakerTrench")) materials[i].defines.ARRIVAL_GROUND = 1;
-    return { ...h, createLive, createShards, definitionBytes: bytes, lateScreen: this.screen,
+    return { ...h, createLive, createSocketLive, createShards, definitionBytes: bytes, lateScreen: this.screen,
       lateScreenEncoded: this.screenEncoded, shapes, materials };
   }
   dispose() {

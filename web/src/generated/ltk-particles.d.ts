@@ -1,5 +1,9 @@
 export interface LiveParticles {
   readonly offsets: Uint32Array;
+  readonly binding?: {
+    weights: readonly (((age: number) => number) | undefined)[];
+    lifetimes: Float32Array;
+  };
   readonly socketMotion?: { worldAxes: boolean[]; displacement: Float32Array };
   /** Exclusive row ends per child trail, in the same coordinate system as offsets. */
   readonly trailEnds: readonly (readonly number[] | undefined)[];

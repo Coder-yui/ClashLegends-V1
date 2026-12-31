@@ -32,7 +32,9 @@
       {"system": "ivern/spawn", "frame": 29, "bone": "Root", "finish": true, "scaleTime": true, "fullEmission": true}
     ]},
     "Attack1": {"fps": 30.0, "events": [{"system": "daisy/anim_ba", "frame": 16, "bone": "BuffBone_Cstm_Attack", "finish": true}]},
-    "Attack2": {"fps": 30.0, "events": [{"system": "daisy/anim_ba", "frame": 16, "bone": "BuffBone_Cstm_Attack", "finish": true}]}
+    "Attack2": {"fps": 30.0, "events": [{"system": "daisy/anim_ba", "frame": 16, "bone": "BuffBone_Cstm_Attack", "finish": true}]},
+    "Attack3": {"fps": 30, "events": [{"system": "ivern/slam", "frame": 20, "bone": "BuffBone_Cstm_Attack", "finish": true}]},
+    "Death": {"fps": 30, "events": [{"system": "daisy/death", "frame": 23, "bone": "BUFFBONE_GLB_GROUND_LOC", "finish": true}]}
   },
   "ekko": {
     "Attack_P_1": {"fps": 30, "events": [{"system": "ekko/anim_p_trail_1", "frame": 2, "bone": "C_Buffbone_GLB_Layout_Loc", "finish": true}]},
@@ -54,10 +56,23 @@
     "Spell1_0": {"fps": 30, "events": [{"system": "gwen/anim_q_weapontrail_atk01", "bone": "Scissors_A", "scaleTime": true}, {"system": "gwen/anim_q_weapontrail_atk01", "bone": "Scissors_B", "scaleTime": true}, {"system": "gwen/anim_q_hand_trail", "bone": "l_buffbone_glb_hand_loc", "scaleTime": true}, {"system": "gwen/anim_q_hand_trail", "bone": "R_Buffbone_Glb_Hand_Loc", "scaleTime": true}], "skill": "gwen.snip-snip"},
     "Spell2": {"fps": 35.0, "events": [{"system": "gwen/anim_w_weapontrail_generic", "bone": "Buffbone_Scissors_A_Tip", "scaleTime": true}], "skill": "gwen.hallowed-mist"},
     "Attack3": {"fps": 30, "events": [{"system": "gwen/anim_ba_weapontrail01", "bone": "Scissors_A"}, {"system": "gwen/anim_ba_atk_swipe03", "bone": "Doll_Root", "scaleTime": true}]},
-    "Spell1_B": {"fps": 30, "events": [{"system": "gwen/anim_q_weapontrail_atk01", "bone": "Scissors_A", "scaleTime": true}, {"system": "gwen/anim_q_weapontrail_atk01", "bone": "Scissors_B", "scaleTime": true}], "skill": "gwen.snip-snip"}
+    "Spell1_B": {"fps": 30, "events": [{"system": "gwen/anim_q_weapontrail_atk01", "bone": "Scissors_A", "scaleTime": true}, {"system": "gwen/anim_q_weapontrail_atk01", "bone": "Scissors_B", "scaleTime": true}], "skill": "gwen.snip-snip"},
+    "Death": {"fps": 30, "events": [{"system": "gwen/death", "bone": "BUFFBONE_GLB_GROUND_LOC", "scaleTime": true}]},
+    "Spell1_C_anm": {"fps": 30, "events": [{"system": "gwen/anim_q_decay", "bone": "Scissors_B", "scaleTime": true}], "skill": "gwen.snip-snip"}
+  },
+  "hecarim": {
+    "Death": {"fps": 30, "events": [{"system": "hecarim/death_head", "bone": "HEAD"}, {"system": "hecarim/death_tail", "bone": "Tail"}, {"system": "hecarim/death_flash", "finish": true, "frame": 5, "bone": "Mouth"}, {"system": "hecarim/death_legs", "bone": "BUFFBONE_CSTM_THIGH_RF"}, {"system": "hecarim/death_legs", "bone": "BUFFBONE_CSTM_THIGH_LF"}, {"system": "hecarim/death_legs", "bone": "BUFFBONE_CSTM_THIGH_LB"}, {"system": "hecarim/death_legs", "bone": "BUFFBONE_CSTM_THIGH_RB"}, {"system": "hecarim/death_tail", "bone": "tail_c"}, {"system": "hecarim/death_tail", "bone": "Tail_b"}]},
+    "Hecarim_Spell1_anm": {"fps": 31, "events": [{"system": "hecarim/anim_weapon", "frame": 6, "endFrame": 15}, {"system": "hecarim/anim_mouth", "bone": "Mouth"}]},
+    "Hecarim_idle1_anm": {"fps": 30, "events": [{"system": "hecarim/anim_mouth", "bone": "Mouth"}]},
+    "Run": {"fps": 31, "events": [{"system": "hecarim/anim_mouth", "bone": "Mouth"}, {"system": "hecarim/anim_hoof", "frame": 6, "bone": "BUFFBONE_CSTM_HOOF_FL", "loop": true}, {"system": "hecarim/anim_hoof", "frame": 26, "bone": "BUFFBONE_CSTM_HOOF_FL", "loop": true}, {"system": "hecarim/anim_hoof", "frame": 45, "bone": "BUFFBONE_CSTM_HOOF_FL", "loop": true}, {"system": "hecarim/anim_hoof", "frame": 8, "bone": "BUFFBONE_CSTM_HOOF_FR", "loop": true}, {"system": "hecarim/anim_hoof", "frame": 28, "bone": "BUFFBONE_CSTM_HOOF_FR", "loop": true}, {"system": "hecarim/anim_hoof", "frame": 47, "bone": "BUFFBONE_CSTM_HOOF_FR", "loop": true}, {"system": "hecarim/anim_hoof", "frame": 5, "bone": "BUFFBONE_CSTM_HOOF_BR", "loop": true}, {"system": "hecarim/anim_hoof", "frame": 42, "bone": "BUFFBONE_CSTM_HOOF_BR", "loop": true}, {"system": "hecarim/anim_hoof", "bone": "BUFFBONE_CSTM_HOOF_BL", "loop": true}, {"system": "hecarim/anim_hoof", "frame": 20, "bone": "BUFFBONE_CSTM_HOOF_BL", "loop": true}, {"system": "hecarim/anim_hoof", "frame": 40, "bone": "BUFFBONE_CSTM_HOOF_BL", "loop": true}]},
+    "Spell3": {"fps": 30, "events": [{"system": "hecarim/anim_mouth", "bone": "Mouth"}]},
+    "Spell3run": {"fps": 30, "events": [{"system": "hecarim/anim_mouth", "bone": "Mouth"}]},
+    "Hecarim_Spell2_anm": {"fps": 30, "events": [{"system": "hecarim/anim_mouth", "bone": "Mouth"}], "skill": "hecarim.spirit-of-dread"}
   },
   "ivern": {
-    "Spell4": {"fps": 30, "events": [{"system": "ivern/anim_r_cas_highfive", "frame": 10, "bone": "R_Middle1"}], "skill": "ivern.daisy"}
+    "Spell4": {"fps": 30, "events": [{"system": "ivern/anim_r_cas_highfive", "frame": 10, "bone": "R_Middle1"}], "skill": "ivern.daisy"},
+    "Death": {"fps": 30, "events": [{"system": "ivern/death_leaves", "frame": 55, "bone": "HEAD"}, {"system": "ivern/death_impact", "frame": 83, "bone": "BUFFBONE_GLB_GROUND_LOC"}]},
+    "Idle1_Base": {"fps": 30, "events": [{"system": "ivern/idle_ground", "frame": 230, "bone": "C_Buffbone_GLB_Layout_Loc", "selfOnly": true, "atBirth": true, "loop": true}]}
   },
   "jayce": {
     "Attack1": {"fps": 30, "events": [{"system": "jayce/swipe_l", "frame": 7, "bone": "C_Buffbone_GLB_Layout_Loc", "finish": true}]},
@@ -101,7 +116,8 @@
     "Attack3": {"fps": 30.0, "events": [{"system": "olaf/anim_ba_swipe_3", "frame": 8, "bone": "Root", "scaleTime": true}], "skill": "olaf.ragnarok"}
   },
   "ornn": {
-    "Spell3_Dash": {"fps": 30, "events": [{"system": "ornn/anim_e_feet_spin", "bone": "C_Buffbone_GLB_Layout_Loc"}], "skill": "ornn.searing-charge"}
+    "Spell3_Dash": {"fps": 30, "events": [{"system": "ornn/anim_e_feet_spin", "bone": "C_Buffbone_GLB_Layout_Loc"}], "skill": "ornn.searing-charge"},
+    "Forge": {"fps": 30, "events": [{"system": "ornn/forge_sparks", "frame": 27, "bone": "C_Anvil_EndScale"}, {"system": "ornn/forge_glow"}, {"system": "ornn/forge_ore", "frame": 27, "bone": "C_Anvil_3"}]}
   },
   "pantheon": {
     "Attack1": {"fps": 30, "events": [{"system": "pantheon/anim_ba_1_swipe", "frame": 8, "bone": "Buffbone_Glb_Spear_Loc", "scaleTime": true}]},
@@ -114,6 +130,14 @@
   },
   "rift_herald": {
     "SRU_RiftHerald_spinningpunch_anm": {"fps": 30, "events": [{"system": "sru_riftherald/spin_hands", "bone": "l_buffbone_glb_hand_loc", "finish": true}, {"system": "sru_riftherald/spin_hands", "bone": "R_Buffbone_Glb_Hand_Loc", "finish": true}, {"system": "sru_riftherald/swipe", "bone": "BUFFBONE_GLB_GROUND_LOC", "finish": true}], "skill": "rift_herald.sweeping-strike"}
+  },
+  "samira": {
+    "Attack1_Gun_Start_anm": {"fps": 30, "events": [{"system": "samira/anim_muzzle", "frame": 4, "bone": "Pistol_Muzzle", "finish": true, "fullEmission": true}], "also": ["Attack2_Gun_Start_anm"]},
+    "Attack1_Sword_anm": {"fps": 30, "events": [{"system": "samira/anim_sword_1", "frame": 7, "bone": "BUFFBONE_GLB_GROUND_LOC", "scaleTime": true, "finish": true}], "continuation": {"clip": "Attack1_Sword_Hit_anm", "frame": 8}},
+    "Attack2_Sword_anm": {"fps": 30, "events": [{"system": "samira/anim_sword_2", "frame": 7, "bone": "BUFFBONE_GLB_GROUND_LOC", "scaleTime": true, "finish": true}], "continuation": {"clip": "Attack2_Sword_Hit_anm", "frame": 8}},
+    "Death": {"fps": 30, "events": [{"system": "samira/death_flash", "bone": "C_BUFFBONE_GLB_CHEST_LOC"}, {"system": "samira/death_sword", "frame": 22, "bone": "buffbone_glb_channel_loc"}]},
+    "Spell4": {"fps": 30, "events": [{"system": "samira/anim_r_afterimage", "bone": "BUFFBONE_GLB_GROUND_LOC", "finish": true}, {"system": "samira/anim_r_afterimage", "frame": 10, "bone": "BUFFBONE_GLB_GROUND_LOC", "finish": true}, {"system": "samira/anim_r_afterimage", "frame": 16, "bone": "BUFFBONE_GLB_GROUND_LOC"}, {"system": "samira/anim_r_afterimage", "frame": 25, "bone": "BUFFBONE_GLB_GROUND_LOC", "finish": true}, {"system": "samira/anim_r_afterimage", "frame": 35, "bone": "BUFFBONE_GLB_GROUND_LOC", "finish": true}], "skill": "samira.inferno-trigger"},
+    "Spell4_Start": {"fps": 30, "events": [{"system": "samira/anim_r_afterimage", "frame": 4, "bone": "BUFFBONE_GLB_GROUND_LOC", "finish": true}, {"system": "samira/anim_r_afterimage", "frame": 10, "bone": "BUFFBONE_GLB_GROUND_LOC"}, {"system": "samira/anim_r_afterimage", "frame": 16, "bone": "BUFFBONE_GLB_GROUND_LOC", "finish": true}, {"system": "samira/anim_r_afterimage", "frame": 21, "bone": "BUFFBONE_GLB_GROUND_LOC", "finish": true}], "skill": "samira.inferno-trigger"}
   },
   "sand_soldier": {
     "Attack1_BASE": {"fps": 60.0, "events": [{"system": "sand_soldier/anim_soldier_cast1_sound"}]},
@@ -132,10 +156,18 @@
     "Respawn": {"fps": 30, "events": [{"system": "sett/gleam", "frame": 51, "bone": "R_Buffbone_Glb_Hand_Loc", "finish": true, "fullEmission": true}]},
     "Attack2_Hit": {"fps": 30, "events": [{"system": "sett/anim_ba_swipe_01", "endFrame": 60.0, "bone": "Buffbone_Cstm_HealthBar", "scaleTime": true, "finish": true}]},
     "Attack1_Hit": {"fps": 30, "events": [{"system": "sett/anim_ba_swipe_01", "endFrame": 60.0, "bone": "Buffbone_Cstm_HealthBar", "scaleTime": true, "finish": true}]},
-    "Spell2_Strong": {"fps": 30, "events": [{"system": "sett/anim_w_max_swipe", "endFrame": 243.0, "bone": "R_Buffbone_Glb_Hand_Loc", "scaleTime": true}], "skill": "sett.haymaker"}
+    "Spell2_Strong": {"fps": 30, "events": [{"system": "sett/anim_w_max_swipe", "endFrame": 243.0, "bone": "R_Buffbone_Glb_Hand_Loc", "scaleTime": true}], "skill": "sett.haymaker"},
+    "Death": {"fps": 30, "events": [{"system": "sett/death", "frame": 30, "bone": "Buffbone_Cstm_HealthBar"}]},
+    "Sett_Attack1_Passive_anm": {"fps": 30, "events": [{"system": "sett/anim_ba_swipe_02", "endFrame": 60, "bone": "Buffbone_Cstm_HealthBar", "scaleTime": true, "finish": true}]},
+    "Sett_Attack2_Passive_anm": {"fps": 30, "events": [{"system": "sett/anim_ba_swipe_02", "endFrame": 60, "bone": "Buffbone_Cstm_HealthBar", "scaleTime": true, "finish": true}]},
+    "Sett_spell2_anm": {"fps": 30, "events": [{"system": "sett/anim_w_min_swipe", "endFrame": 60, "bone": "R_Buffbone_Glb_Hand_Loc", "scaleTime": true}], "skill": "sett.haymaker"}
   },
   "sion": {
-    "Attack_Tower2": {"fps": 30, "events": [{"system": "sion/anim_ba_trail4", "frame": 7, "bone": "C_Buffbone_GLB_Layout_Loc", "finish": true}]}
+    "Attack_Tower2": {"fps": 30, "events": [{"system": "sion/anim_ba_trail4", "frame": 7, "bone": "C_Buffbone_GLB_Layout_Loc", "finish": true}]},
+    "Passive_Death": {"fps": 30, "events": [{"system": "sion/anim_passive_ax", "frame": 20, "bone": "C_Buffbone_GLB_Layout_Loc", "finish": true}]}
+  },
+  "teemo": {
+    "Death": {"fps": 30, "events": [{"system": "teemo/death_scorch", "finish": true, "frame": 80, "bone": "BUFFBONE_GLB_GROUND_LOC"}, {"system": "teemo/death_explosion", "finish": true, "frame": 79.5, "bone": "BUFFBONE_GLB_GROUND_LOC"}]}
   },
   "tibbers": {
     "annietibbers_attack1": {"fps": 30, "events": [{"system": "airdrop_bear/swipe1", "frame": 9, "bone": "Root"}]},
@@ -144,6 +176,12 @@
   "tristana": {
     "Attack1": {"fps": 30, "events": [{"system": "tristana/anim_ba_cas", "frame": 5, "bone": "BUFFBONE_GLB_WEAPON_1", "finish": true}]},
     "Attack2": {"fps": 30, "events": [{"system": "tristana/anim_ba_cas", "frame": 5, "bone": "BUFFBONE_GLB_WEAPON_1", "finish": true}]}
+  },
+  "tryndamere": {
+    "HeldAttack1": {"fps": 30, "events": [{"system": "tryndamere/anim_ba_1", "frame": 11, "bone": "C_BUFFBONE_GLB_CHEST_LOC", "scaleTime": true, "finish": true}]},
+    "HeldAttack2": {"fps": 30, "events": [{"system": "tryndamere/anim_ba_2", "frame": 11, "bone": "C_BUFFBONE_GLB_CHEST_LOC", "scaleTime": true, "finish": true}]},
+    "HeldCrit": {"fps": 30, "events": [{"system": "tryndamere/anim_crit", "frame": 11, "bone": "C_BUFFBONE_GLB_CHEST_LOC", "scaleTime": true, "finish": true}]},
+    "Run": {"fps": 30, "events": [{"system": "tryndamere/anim_run", "bone": "BUFFBONE_CSTM_WEAPON_BLADE", "loop": true}]}
   },
   "twisted_fate": {
     "Attack1": {"fps": 30, "events": [{"system": "twisted_fate/anim_ba_slash_01", "frame": 6, "finish": true}]},
@@ -165,6 +203,11 @@
     "SRU_Horde_Mini_Death2_anm": {"fps": 30, "events": [{"system": "voidmite/death", "bone": "HEAD", "frame": 11, "detach": {"clipDuration": 1.33333337, "position": [0.52241379, 0.92259227, -1.61886697], "rotation": [-0.13247624, -0.59891510, 0.77971176, -0.12569983]}}]}
   },
   "yorick": {
-    "Spell1": {"fps": 30, "events": [{"system": "yorick/anim_q1_swipe", "bone": "BUFFBONE_GLB_GROUND_LOC", "finish": true}], "skill": "yorick.last-rites"}
+    "Spell1": {"fps": 30, "events": [{"system": "yorick/anim_q1_swipe", "bone": "BUFFBONE_GLB_GROUND_LOC", "finish": true}], "skill": "yorick.last-rites"},
+    "Death": {"fps": 30, "events": [{"system": "yorick/death_handle", "frame": 10, "bone": "L_Chime1_SKN", "finish": true}, {"system": "yorick/death_head", "frame": 13, "bone": "Weapon_Head", "finish": true}, {"system": "yorick/death_fog", "bone": "C_Buffbone_GLB_Layout_Loc", "finish": true}, {"system": "yorick/death_ground", "frame": 157, "bone": "BUFFBONE_GLB_GROUND_LOC", "finish": true}, {"system": "yorick/death_arm", "bone": "BUFFBONE_GLB_GROUND_LOC"}]},
+    "Idle1": {"fps": 30, "events": [{"system": "yorick/idle_fog", "bone": "C_Buffbone_GLB_Layout_Loc"}]}
+  },
+  "ziggs": {
+    "Death": {"fps": 30, "events": [{"system": "ziggs/death_smoke", "endFrame": 83, "bone": "BUFFBONE_CSTM_WICKB"}, {"system": "ziggs/death", "finish": true, "frame": 83, "bone": "buffbone_glb_channel_loc"}]}
   }
 }

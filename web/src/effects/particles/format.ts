@@ -114,6 +114,7 @@ export type Header = {
 };
 export interface Track extends Header {
   createLive: ReturnType<typeof prepareLive>;
+  createSocketLive?: (distance: (seconds: number) => number) => ReturnType<typeof prepareLive>;
   createShards?: ReturnType<typeof prepareLive>;
   definitionBytes: number;
   lateScreen: { value: T.Texture | null };

@@ -77,7 +77,9 @@ void main(){
  else if(flags.x==6.){
    vec3 start=cable>.5?cableStart:beamStart;vec3 end=cable>.5?cableEnd:beamEnd+vec3(0.,0.,beamLength), delta=end-start;
    vec3 eye=(inverse(modelMatrix)*vec4(cameraPosition,1.)).xyz;
-   vec3 side=normalize(cross(eye-start,delta));float t=position.y+0.5;
+   vec3 side=cross(eye-start,delta);float t=position.y+0.5;
+   if(dot(side,side)<1e-12) { gl_Position=vec4(2.,2.,2.,1.);return; }
+   side=normalize(side);
    if(flags.z>.5){
      float along=(beamMeshZ.y-position.z)/max(beamMeshZ.y-beamMeshZ.x,.00001);
      vec3 vertical=normalize(cross(delta,side));
@@ -194,7 +196,12 @@ void main(){
  #endif
  at2=sampleUV(coord,uv2Info,p7.x,p7.yz,vec2(p7.w,p8.x));
 
- tint=vec4(p1.w,p2.xyz)*color;
+ // distortion_mesh_vs takes position and UV, with colour from the particle.
+ #ifdef QUAD_DISTORTION
+   tint=vec4(p1.w,p2.xyz)*(flags.z>.5 ? vec4(1.) : color);
+ #else
+   tint=vec4(p1.w,p2.xyz)*color;
+ #endif
  lookup=vec2(p8.w,p9.x); erosion=p9.y;
 }
 `;
@@ -481,7 +488,7 @@ void main(){
    if(hasBackdrop<.5)discard;
    vec4 normal=sampleCell(normalMap,at,cells,frameUV.xy,address.x,beam);
    #ifdef QUAD_DISTORTION
-   // Original distortion_ps masks with normal alpha and the lifetime ramp.
+   // distortion_ps and distortion_mesh_ps mask with normal alpha and the lifetime ramp.
    // DX back-buffer UV points down; the WebGL render target points up.
    float coverage=normal.a*lifetimeColor.a;
    if(coverage<alphaRef || coverage<=0.)discard;
