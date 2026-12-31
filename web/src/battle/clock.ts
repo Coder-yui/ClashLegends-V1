@@ -74,13 +74,9 @@ export class BattleClock {
     if (!b || tick <= a.tick) return { frame: a, tick };
     const fraction = (tick - a.tick) / (b.tick - a.tick);
     const units = new Map(b.units.map((u) => [u.id, u]));
-    let drained: Set<number> | undefined;
-    for (const u of a.units) {
-      if (!u.visual?.drainTargets?.length) continue;
-      for (const id of u.visual.drainTargets) (drained ??= new Set()).add(id);
-    }
     const waves = new Map(b.waves?.map((w) => [w.caster + "/" + w.start, w]));
     const shots = new Map(b.shots.map((p) => [p.id, p]));
+    const origins = a.shots.length ? new Map(a.units.map(u => [u.id, u])) : undefined;
     // The hit snapshot has retired the carrier. Its collision point finishes
     // the last segment without publishing damage or sound ahead of the tick.
     const impacts = new Map<number, FlightContact & { tick: number }>();
@@ -118,7 +114,8 @@ export class BattleClock {
       if (
         current && next && !current.released &&
         current.start === next.start &&
-        current.progress !== undefined && next.progress !== undefined
+        current.progress !== undefined && next.progress !== undefined &&
+        (current.phaseTick !== next.phaseTick || current.progress !== next.progress)
       ) {
         attack = {
           ...current,
@@ -136,7 +133,10 @@ export class BattleClock {
       return {
         ...u,
         attack,
-        ...((u.kind === "fiddlesticks" || u.visual?.drainTargets?.length || drained?.has(u.id)) && { stepOrigin: u }),
+        // Any visible body can receive a socket-bound impact. Reference the
+        // confirmed sample so the first paint never invents a birth pose.
+        stepOrigin: u,
+        ...(u.visual?.moveSlow && { slowSegment: [u, v] as const }),
         // The interpolated displacement was resolved on the destination step.
         // Keep all buffs and action transitions on their original clock.
         ...(u.visual?.walked !== undefined && u.visual.walked !== v.visual?.walked &&
@@ -164,24 +164,28 @@ export class BattleClock {
         shots: a.shots.map((p) => {
           const q = shots.get(p.id);
           const impact = impacts.get(p.id);
+          const target = origins?.get(p.target);
+          const stepOrigin: [number, Point, Point] = [a.tick, p.position,
+            target ? { x: target.x, y: target.y } : p.origin];
           if (!q && impact && (!p.direction || impact.path === "first")) {
             const blend = Math.min(1, (tick - a.tick) / (impact.tick - a.tick));
-            const radius = units.get(impact.target)?.radius ?? a.units.find(u => u.id === impact.target)?.radius ?? 0;
+            const last = origins?.get(impact.target);
+            const radius = units.get(impact.target)?.radius ?? last?.radius ?? 0;
             const offset = contactOffset(impact, p.position, radius);
-            return { ...p, contact: { from: p.position, tick: a.tick, fraction: blend, ...(offset && { offset }) }, position: {
+            return { ...p, stepOrigin, contact: { from: p.position, tick: a.tick, fraction: blend, ...(offset && { offset }) }, position: {
               x: p.position.x + (impact.position.x + (offset?.x ?? 0) - p.position.x) * blend,
               y: p.position.y + (impact.position.y + (offset?.y ?? 0) - p.position.y) * blend,
             } };
           }
           return q
             ? {
-                ...p,
+                ...p, stepOrigin,
                 position: {
                   x: lerp(p.position.x, q.position.x),
                   y: lerp(p.position.y, q.position.y),
                 },
               }
-            : p;
+            : { ...p, stepOrigin, held: true };
         }),
       },
     };

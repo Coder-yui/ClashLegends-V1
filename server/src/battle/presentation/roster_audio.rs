@@ -34,10 +34,17 @@ fn observe(world: &mut Workbench, stream: &mut Stream, team: Team, witnessed: &m
         }
         let key = sig.to_string();
         if sound.get("loop").is_some() {
-            witnessed
-                .frames
-                .entry(key)
-                .or_insert_with(|| json!({"start":view.field.tick, "soundLayers":[sound]}));
+            // Retain the first uninterrupted lifetime of this layer. A
+            // delayed Play (Herald F11) cannot be tested at its first tick.
+            let sample = witnessed.frames.entry(key).or_insert_with(
+                || json!({"start":view.field.tick,"end":view.field.tick,"soundLayers":[sound]}),
+            );
+            if sample["end"] == view.field.tick
+                && sample["soundLayers"][0]["owner"] == sound["owner"]
+                && sample["soundLayers"][0]["key"] == sound["key"]
+            {
+                sample["end"] = json!(view.field.tick + 1);
+            }
         } else {
             witnessed.sounds.entry(key).or_insert(sig);
         }

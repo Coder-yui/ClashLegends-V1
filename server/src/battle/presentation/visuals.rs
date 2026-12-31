@@ -1,7 +1,7 @@
 //! Seat-visible effects that outlive their original event. Keep their start tick
 //! and projection inputs for seeking, before attaching any one-shot audio.
 use super::scene::{Pose, Scene};
-use clash_battle_core::{Control, Event, Fact, Id, Point, Snapshot};
+use clash_battle_core::{Control, Event, Fact, Id, Point, Snapshot, Trajectory};
 use serde_json::{json, Value};
 use std::collections::{BTreeMap, BTreeSet, VecDeque};
 use std::sync::Arc;
@@ -36,13 +36,17 @@ pub(super) struct ShotTail {
     shot: Value,
     #[serde(skip_serializing_if = "Option::is_none")]
     aim: Option<Value>,
+    #[serde(skip_serializing_if = "Option::is_none")]
+    defended: Option<Point>,
     #[serde(skip)]
     expires: u64,
 }
 
 struct Flight {
     release: Value,
+    bounce: u8,
     target: Option<Pose>,
+    defended: Option<Point>,
     linger: u64,
 }
 
@@ -63,6 +67,66 @@ impl SlowStrip {
     }
 }
 
+// Only contacts with delayed, detached particles or a changing bind
+// weight need more than the centre at impact. Keep only the steps that
+// bracket their last birth or the end of their motion contribution.
+fn receiver_steps(kind: &str, attack: &clash_battle_core::AttackContext) -> u64 {
+    match kind {
+        "blitzcrank" if attack.empowered => 4, // Sparks through 0.2 s
+        "darius" if !attack.empowered => 2,
+        "garen" => 2,
+        "twitch" if attack.buff => 3,
+        "blitzcrank" | "kassadin" | "xin" | "voidmite" => 1,
+        "sett" if attack.segment % 2 == 1 => 1,
+        // 1/60 s initial burst, then weight goes to zero at 50% of
+        // 0.25 s (Jax) or 10% of at most 0.65 s (Ornn).
+        // Ashe's two arrow rings fall from 1 to 0 over 0.1 s,
+        // starting within the first 1/60 s. Keep the turn in between.
+        "ashe" | "jax" => 3,
+        "ornn" => 2,
+        _ => 0,
+    }
+}
+
+pub(super) struct Contact {
+    expires: u64,
+    pub(super) event: Arc<Value>,
+    trace: Option<(Id, u64)>,
+}
+impl Contact {
+    fn sample(&mut self, tick: u64, scene: &Scene) {
+        let Some((id, until)) = self.trace else {
+            return;
+        };
+        if tick > until {
+            self.trace = None;
+            return;
+        }
+        if tick <= self.event["tick"].as_u64().unwrap() {
+            return;
+        }
+        // Death and concealment both end the public path. A later reveal
+        // must not fill the interval with the victim's new position.
+        let Some(body) = scene.units.get(&id) else {
+            Arc::make_mut(&mut self.event)["receiver"]["closed"] = json!(true);
+            self.trace = None;
+            return;
+        };
+        let receiver = &mut Arc::make_mut(&mut self.event)["receiver"];
+        let path = receiver
+            .as_object_mut()
+            .unwrap()
+            .entry("path")
+            .or_insert_with(|| json!([]))
+            .as_array_mut()
+            .unwrap();
+        if path.last().is_some_and(|last| last[0] == tick) {
+            path.pop();
+        }
+        path.push(json!([tick, body.point.x, body.point.y, body.radius]));
+    }
+}
+
 #[derive(Default)]
 pub(super) struct Visuals {
     pub(super) shot_paths: ShotPaths,
@@ -77,7 +141,7 @@ pub(super) struct Visuals {
     spell_tails: Vec<(u64, u64, Value)>,
     impact_tails: Vec<(u64, Value)>,
     // Frequent contacts are sent only on a baseline or a standalone lab frame.
-    pub(super) contacts: Vec<(u64, Arc<Value>)>,
+    pub(super) contacts: Vec<Contact>,
 }
 
 impl Visuals {
@@ -96,9 +160,16 @@ impl Visuals {
                 ..
             }
             | Fact::EffectBlocked(target)
+            | Fact::SpellContact {
+                key: "rewind_hit",
+                target,
+                ..
+            }
             | Fact::ActionPhase {
                 phase:
-                    "aftershock:hit"
+                    "counter_strike:hit"
+                    | "charge:hit"
+                    | "aftershock:hit"
                     | "fright:hit"
                     | "@wave_hit"
                     | "@zone_hit"
@@ -128,6 +199,86 @@ impl Visuals {
         // the cursor. Lifetimes are upper bounds in 20 Hz steps.
         let mut baseline_only = false;
         let lifetime = match event.fact {
+            // These are one-shot bindings. Rebuild them only on a baseline,
+            // with the original sequence and before sound selection. Keep the
+            // exact endpoint for non-looping particles (age <= duration).
+            Fact::Spawned(id)
+                if unit(id).is_some_and(|p| {
+                    matches!(p.kind, "sand_soldier" | "shurima_guard" | "xin")
+                }) =>
+            {
+                let birth = unit(id).unwrap();
+                item["effectSource"] = effect_source(id, birth);
+                baseline_only = true;
+                if birth.kind == "xin" {
+                    41
+                } else {
+                    36
+                }
+            }
+            Fact::Cast {
+                caster,
+                skill: Some("kayn.reaping-slash"),
+                ..
+            } => {
+                // Keep the visible cast for the same 24 ticks as the crystal
+                // badge. A hidden use has only the public skill ID. Never
+                // attach private hand progress or replay its sound or dash.
+                let Some(owner) = unit(caster) else { return };
+                item["fact"]["data"]["source_kind"] = json!(owner.kind);
+                item["fact"]["data"]["sourceTeam"] = json!(owner.team.index());
+                baseline_only = true;
+                24
+            }
+            Fact::Cast {
+                skill: Some(skill), ..
+            } if matches!(
+                skill,
+                "garen.decisive-strike"
+                    | "masteryi.highlander"
+                    | "scuttle_crab.humility"
+                    | "sion.soul-furnace"
+            ) =>
+            {
+                baseline_only = true;
+                match skill {
+                    "scuttle_crab.humility" => 61,
+                    "sion.soul-furnace" => 23,
+                    _ => 41,
+                }
+            }
+            Fact::Fired(owner, target, _)
+            | Fact::AttackReleased {
+                source: owner,
+                target,
+                missed: true,
+                ..
+            } if unit(owner).is_some_and(|u| u.kind == "jinx") => {
+                let shooter = unit(owner).unwrap();
+                let mut source = effect_source(owner, shooter);
+                source["form"] = json!(shooter.attack.form);
+                source["segment"] = json!(shooter.attack.segment);
+                item["effectSource"] = source;
+                if let Some(t) = unit(target) {
+                    item["receiver"] = json!({"x": t.point.x, "y": t.point.y, "radius": t.radius,
+                        "air": t.air, "structure": t.structure, "facing": t.facing});
+                }
+                baseline_only = true;
+                41
+            }
+            Fact::SkillImpact {
+                skill: "sett.haymaker",
+                ..
+            } => {
+                baseline_only = true;
+                61
+            }
+            Fact::SpellContact {
+                key: "rewind_hit", ..
+            } => {
+                baseline_only = true;
+                101
+            }
             Fact::Spawned(id) if unit(id).is_some_and(|p| matches!(p.kind, "imp" | "voidling")) => {
                 let birth = unit(id).unwrap();
                 item["effectSource"] = effect_source(id, birth);
@@ -259,9 +410,24 @@ impl Visuals {
                 path: clash_battle_core::ContactPath::Ground,
                 ..
             } => 0,
+            Fact::ProjectileDefended {
+                projectile,
+                path: clash_battle_core::ContactPath::Homing | clash_battle_core::ContactPath::First,
+                position,
+                ..
+            } => {
+                // Stop only an existing, visible trail. A defense is not a
+                // successful hit, so never replay the fact as a contact.
+                if let Some(flight) = self.flying.get_mut(&projectile) {
+                    flight.defended = Some(position);
+                }
+                0
+            }
             Fact::ProjectileHit { .. } | Fact::EffectBlocked(_) => {
                 baseline_only = true;
-                40
+                // The browser samples non-looping contacts through age 2.0
+                // inclusive. Teemo's smoke ring may still draw on step 40.
+                41
             }
             Fact::ActionPhase {
                 source,
@@ -336,7 +502,7 @@ impl Visuals {
             Fact::Cast {
                 skill: Some("sun_disc.solar-aegis"),
                 ..
-            } => 56,
+            } => 57, // Locket still draws its last motes at age 2.8 s.
             Fact::SkillImpact {
                 skill: "pantheon.comet-spear",
                 caster,
@@ -401,6 +567,20 @@ impl Visuals {
                 }
                 _ => 0,
             },
+            Fact::ActionPhase { source, phase, .. } if !source.spell => {
+                baseline_only = true;
+                match (source.kind, phase) {
+                    ("xin", "charge:hit") => 121,
+                    ("ekko", "active:land") => 101,
+                    ("kassadin", "active:land") => 61,
+                    ("jax", "counter_strike:explode" | "counter_strike:hit")
+                    | ("malphite", "active:impact" | "deployment_shield:break") => 81,
+                    ("kayn" | "kayn_slayer" | "kayn_assassin", "active:spin")
+                    | ("ornn", "charge:impact") => 41,
+                    ("sion", "shield:explode") => 27,
+                    _ => 0,
+                }
+            }
             _ => 0,
         };
         if let Fact::ActionPhase { source, phase, .. } = event.fact {
@@ -408,9 +588,33 @@ impl Visuals {
                 item["fact"]["data"]["phase"] = json!(source.phase_name(phase));
             }
         }
-        if baseline_only {
-            self.contacts
-                .push((event.tick + lifetime, Arc::new(item.clone())));
+        if baseline_only && lifetime > 0 {
+            let trace = match event.fact {
+                Fact::Damage {
+                    source,
+                    target,
+                    contact: Some(hit),
+                    ..
+                } => unit(source).map(|caster| (target, receiver_steps(caster.kind, &hit))),
+                Fact::ProjectileHit {
+                    source_kind,
+                    target,
+                    attack,
+                    ..
+                } => Some((target, receiver_steps(source_kind, &attack))),
+                _ => None,
+            }
+            .filter(|(_, steps)| *steps > 0 && receiver.is_some())
+            .map(|(target, steps)| {
+                let until = event.tick + steps;
+                item["receiver"]["through"] = json!(until);
+                (target, until)
+            });
+            self.contacts.push(Contact {
+                expires: event.tick + lifetime,
+                event: Arc::new(item.clone()),
+                trace,
+            });
         } else if lifetime > 0 {
             self.impact_tails
                 .push((event.tick + lifetime, item.clone()));
@@ -504,22 +708,46 @@ impl Visuals {
             let linger = match shot.source_kind {
                 "jack_in_the_box" | "anivia" => 0,
                 "sona" if shot.volley.is_some() => 30,
-                "sona" => 0,
+                // Hold the release height while Wild Cards' hit is visible,
+                // and the original weapon while Jinx's muzzle flash remains.
+                "twisted_fate" if shot.volley.is_some() => 41,
+                "jinx" => 41,
+                // All rebounds share one id. Sparks last at most one
+                // second after the last contact, independent of hit VFX.
+                "ziggs" => 20,
+                "sona" | "ivern" | "samira" | "tristana" | "twisted_fate" => 0,
+                "ashe" | "missfortune" | "sivir" | "sun_disc" | "teemo" | "twitch" => 9,
                 "corki" | "kayle_ranged" | "lulu" | "malzahar" | "pix" | "pix_single" => 9,
                 _ => continue,
             };
             let target = scene.units.get(&shot.target).copied();
-            if shot.target != 0 && target.is_none() {
-                continue; // No sampling beyond this seat's last visible target.
+            if shot.target != 0 && target.is_none() && matches!(shot.trajectory, Trajectory::Homing)
+            {
+                continue;
             }
+            // A public line or ground shot can outlive its initial target.
+            // Its own coordinates are sufficient. Never look up a hidden aim.
             let path = self.shot_paths.entry(shot.id).or_default();
+            let bounce = shot.trajectory.bounce_index();
+            // Each Ziggs bounce replaces the previous emitter with a new
+            // local clock. Never seed the new emitter with the old arc.
+            if self
+                .flying
+                .get(&shot.id)
+                .is_some_and(|f| f.bounce != bounce)
+            {
+                self.flying.remove(&shot.id);
+                path.clear();
+            }
             path.retain(|s| s.0 < field.tick && s.0 + 20 >= field.tick);
             let pose = scene
                 .units
                 .get(&shot.owner)
                 .filter(|_| field.tick == shot.born)
                 .and_then(|p| {
-                    let hit = motion.hit_start(shot.owner).filter(|t| shot.born < *t + 3);
+                    let hit = motion
+                        .release_hit(shot.owner)
+                        .filter(|t| shot.born < *t + 3);
                     (hit.is_some() || p.point != shot.origin).then_some((p.point, hit))
                 });
             path.push(ShotSample(
@@ -538,7 +766,9 @@ impl Visuals {
                     shot.id,
                     Flight {
                         release,
+                        bounce,
                         target,
+                        defended: None,
                         linger,
                     },
                 );
@@ -558,6 +788,7 @@ impl Visuals {
                 Arc::new(ShotTail {
                     shot,
                     aim,
+                    defended: flight.defended,
                     stop: field.tick,
                     expires: field.tick + flight.linger,
                 }),
@@ -577,7 +808,10 @@ impl Visuals {
         self.record_slow_strips(field);
         self.record_flights(field, scene, motion);
         self.tap_directions.clear();
-        self.contacts.retain(|(expires, _)| field.tick < *expires);
+        self.contacts.retain_mut(|contact| {
+            contact.sample(field.tick, scene);
+            field.tick < contact.expires
+        });
         // Shield loss is a visual state transition. Stasis can mute the sound
         // independently, so an audio edge is not sufficient to reconstruct it.
         let mut shields = BTreeSet::new();

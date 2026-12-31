@@ -78,7 +78,7 @@ pub(super) fn field_frame(
         "remaining": view.remaining_ticks, "overtime": view.overtime,
         "result": outcome(game),
         "units": view.field.units.iter().map(|u| unit(u,stream)).collect::<Vec<_>>(),
-        "shots": view.field.projectiles.iter().map(shot).collect::<Vec<_>>(),
+        "shots": view.field.projectiles.iter().map(|p| stream.shot(p)).collect::<Vec<_>>(),
         "effectPaths": view.field.effect_paths, "areas": view.field.areas, "waves": view.field.waves, "summons": view.field.summons,
         "spells": game.spell_views(&view.field).collect::<Vec<_>>(), "soundLayers": stream.layers(),
         "pending": game.pending_for(seat).collect::<Vec<_>>(), "ack": hand.acknowledged,
@@ -90,11 +90,22 @@ pub(super) fn field_frame(
             "locked":b.locked, "cooldownLeft":b.cooldown_left, "cooldownTotal":b.cooldown_total, "freeRecast":b.free_recast
         }))),
     });
+    if !stream.scatter_releases.is_empty() {
+        frame["scatterReleases"] = json!(stream.scatter_releases);
+    }
     if !stream.burrow_hits.is_empty() {
         for (index, path) in view.field.effect_paths.iter().enumerate() {
             if path.kind == "reksai" && stream.burrow_hits.contains(&path.owner) {
                 frame["effectPaths"][index]["burrowHit"] = json!(true);
             }
+        }
+    }
+    if let Some(growth) = hand.kayn_growth {
+        frame["kaynGrowth"] = json!(growth);
+        // A queued mirror has its own locked source. It may still offer
+        // the original Kayn when the next real deployment has upgraded.
+        if hand.next == "kayn" || (hand.next == "mirror" && hand.last == Some("kayn")) {
+            frame["nextForm"] = json!(hand.next_form);
         }
     }
     if !stream.skill_uses.is_empty() {
@@ -151,6 +162,9 @@ pub(super) fn shot(p: &clash_battle_core::Projectile) -> Value {
         "cycle":p.attack_context.cycle, "segment":p.attack_context.segment, "buff":p.attack_context.buff, "empowered":p.attack_context.empowered, "form":p.attack_context.form,
         "volley":p.volley.is_some(), "group":p.volley, "action":p.cast_action,
     });
+    if let Some(arc) = p.ground_arc() {
+        shot["groundArc"] = json!(arc);
+    }
     if p.attack_context.baron {
         shot["baron"] = Value::Bool(true);
     }
@@ -172,6 +186,16 @@ pub(super) fn shot(p: &clash_battle_core::Projectile) -> Value {
             | "pix"
             | "pix_single"
             | "sona"
+            | "ashe"
+            | "ivern"
+            | "jinx"
+            | "missfortune"
+            | "samira"
+            | "sivir"
+            | "teemo"
+            | "tristana"
+            | "twisted_fate"
+            | "twitch"
     ) {
         shot["releaseFacing"] = json!(p.release_facing);
     }

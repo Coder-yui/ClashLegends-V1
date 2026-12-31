@@ -1,6 +1,6 @@
 //! A bounded history allows each socket to skip frames without
 //! triggering an action twice. Cursors count only facts visible to this seat.
-use clash_battle_core::{Event, Fact, Id, Snapshot};
+use clash_battle_core::{Event, Fact, Id, Point, Snapshot};
 use serde_json::{json, Value};
 use std::collections::{BTreeMap, BTreeSet, VecDeque};
 use std::sync::Arc;
@@ -11,8 +11,80 @@ mod scene;
 mod sound;
 mod visuals;
 
+// Six instantaneous rays share one weapon pose. Keep it with the public
+// tracers, independent of the fired-event cursor and the current shooter.
+#[derive(serde::Serialize)]
+pub(super) struct ScatterRelease {
+    owner: Id,
+    team: usize,
+    tick: u64,
+    origin: Point,
+    facing: Point,
+    radius: f64,
+    #[serde(skip_serializing_if = "Option::is_none")]
+    hit: Option<u64>,
+    // Ray id and its first public contact, including a defended hit.
+    rays: Vec<(Id, Option<Id>)>,
+}
+
+impl ScatterRelease {
+    fn record(
+        groups: &mut Vec<Self>,
+        event: &Event,
+        current: &scene::Scene,
+        previous: &scene::Scene,
+    ) {
+        match event.fact {
+            Fact::Fired(owner, 0, ray) => {
+                let Some(pose) = current
+                    .units
+                    .get(&owner)
+                    .or_else(|| previous.units.get(&owner))
+                    .filter(|u| u.kind == "graves")
+                else {
+                    return;
+                };
+                if let Some(group) = groups
+                    .iter_mut()
+                    .find(|g| g.owner == owner && g.tick == event.tick)
+                {
+                    group.rays.push((ray, None));
+                } else {
+                    groups.push(ScatterRelease {
+                        owner,
+                        team: pose.team.index(),
+                        tick: event.tick,
+                        origin: pose.point,
+                        facing: pose.facing,
+                        radius: pose.radius,
+                        hit: None,
+                        rays: vec![(ray, None)],
+                    });
+                }
+            }
+            Fact::ProjectileHit {
+                projectile, target, ..
+            }
+            | Fact::ProjectileDefended {
+                projectile, target, ..
+            } => {
+                if let Some((_, contact)) = groups
+                    .iter_mut()
+                    .filter(|g| g.tick == event.tick)
+                    .flat_map(|g| g.rays.iter_mut())
+                    .find(|(id, _)| *id == projectile)
+                {
+                    *contact = Some(target);
+                }
+            }
+            _ => {}
+        }
+    }
+}
+
 #[derive(Default)]
 pub(super) struct Stream {
+    pub(super) scatter_releases: Vec<ScatterRelease>,
     motion: motion::MotionHistory,
     layers: layers::Layers,
     team: usize,
@@ -41,9 +113,18 @@ impl Stream {
         completed: &[(u64, Option<&str>)],
     ) {
         let current = scene::Scene::from_field(field);
+        let next = field
+            .units
+            .iter()
+            .filter_map(|u| {
+                u.attack
+                    .filter(|attack| !attack.released)
+                    .map(|attack| (u.id, attack.start))
+            })
+            .collect::<BTreeMap<_, _>>();
         let mut sound_step = sound::Step::default();
         let mut visibility = scene::Visibility::new(self.team, &current, &self.previous, facts);
-        let mut body_actions = BTreeMap::new();
+        let mut reactions = motion::Reactions::default();
         for event in facts {
             // One Cast per formation, one SpellPlayed per card. Only reveal
             // the skill and its side, even if the caster is hidden or gone.
@@ -71,29 +152,36 @@ impl Stream {
                 self.cursor += 1;
                 // Only a public contact can become a pose. Retain neither its
                 // partner nor the simulation-wide event sequence.
-                if let Some((id, action)) = motion::body_action(&event.fact) {
-                    body_actions.insert(id, (action, event.tick, self.cursor));
-                }
+                reactions.observe(event, self.cursor);
+                ScatterRelease::record(&mut self.scatter_releases, event, &current, &self.previous);
                 let mut item = json!({"tick":event.tick,"seq":self.cursor,"fact":event.fact});
                 self.visuals
                     .retain(event, &mut item, &current, &self.previous);
-                let sounds = sound_step.sounds(&current, &self.previous, &event.fact, event.tick);
-                if !sounds.is_empty() {
-                    item["sounds"] = Value::Array(sounds);
+                // A same-tick cast, control or death can replace the swing
+                // before its first pose. It never enters self.winding, so
+                // there will be no later cancellation. Keep instant releases.
+                let audible = match event.fact {
+                    Fact::AttackStarted(id, _) => {
+                        next.get(&id) == Some(&event.tick)
+                            || facts.iter().any(|f| {
+                                matches!(f.fact,
+                            Fact::AttackReleased { source, start, .. }
+                            if source == id && start == event.tick)
+                            })
+                    }
+                    _ => true,
+                };
+                if audible {
+                    let sounds =
+                        sound_step.sounds(&current, &self.previous, &event.fact, event.tick);
+                    if !sounds.is_empty() {
+                        item["sounds"] = Value::Array(sounds);
+                    }
                 }
                 self.events
                     .push_back((event.tick, self.cursor, Arc::new(item)));
             }
         }
-        let next = field
-            .units
-            .iter()
-            .filter_map(|u| {
-                u.attack
-                    .filter(|attack| !attack.released)
-                    .map(|attack| (u.id, attack.start))
-            })
-            .collect::<BTreeMap<_, _>>();
         for (&id, &start) in &self.winding {
             if visibility.unit(&id) && next.get(&id) != Some(&start) {
                 self.cursor += 1;
@@ -119,9 +207,20 @@ impl Stream {
             field,
             &visibility.dead,
             self.last_tick == Some(field.tick),
-            &body_actions,
+            &reactions,
             |id| current.units.contains_key(id),
+            |id| visibility.shrine(id),
         );
+        self.scatter_releases.retain_mut(|group| {
+            if group.tick == field.tick {
+                group.hit = self.motion.release_hit(group.owner);
+            }
+            field.effect_paths.iter().any(|p| {
+                p.kind == "scatter"
+                    && field.tick < p.end
+                    && group.rays.iter().any(|(ray, _)| *ray == p.owner)
+            })
+        });
         self.visuals
             .finish_step(field, self.cursor, &current, &self.motion);
         self.last_tick = Some(field.tick);
@@ -148,6 +247,13 @@ impl Stream {
     pub fn pose_fields(&self, id: Id, unit: &mut Value) {
         self.motion.pose_fields(id, unit)
     }
+    pub fn shot(&self, p: &clash_battle_core::Projectile) -> Value {
+        let mut shot = super::frame::shot(p);
+        if let Some(prefix) = self.layers.flight_prefix.get(&p.id) {
+            shot["flightPrefix"] = json!(prefix);
+        }
+        shot
+    }
     pub fn impact_tails(&self) -> impl Iterator<Item = &Value> {
         self.visuals.impact_tails()
     }
@@ -163,7 +269,7 @@ impl Stream {
                 .visuals
                 .contacts
                 .iter()
-                .map(|(_, v)| Arc::clone(v))
+                .map(|contact| Arc::clone(&contact.event))
                 .collect(),
             motion: self.motion.clone(),
             shot_paths: self.visuals.shot_paths.clone(),

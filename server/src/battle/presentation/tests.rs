@@ -2,6 +2,55 @@ use super::*;
 use clash_battle_core::{Arena, Battle, Control, Point, Team, UnitDef};
 
 #[test]
+fn only_a_visible_kayn_cast_can_supply_the_crystal_icon_on_a_seek() {
+    use clash_battle_core::classic::workbench::Workbench;
+    let skill = "kayn.reaping-slash";
+    for kind in ["kayn", "kayn_assassin", "kayn_slayer"] {
+        let mut world = Workbench::new();
+        let caster = world
+            .deploy(kind, Some(skill), Team::Red, Point::new(380., 420.))
+            .unwrap()
+            .unwrap();
+        let mut streams = [Stream::for_team(0), Stream::for_team(1)];
+        for tick in 0..=49 {
+            if tick == 25 {
+                world.cast(caster).unwrap();
+            }
+            if tick == 27 {
+                world.kill(caster).unwrap();
+            }
+            let facts = world.facts();
+            for (viewer, stream) in [Team::Blue, Team::Red].into_iter().zip(&mut streams) {
+                let mut field = world.game().view(viewer).field;
+                if viewer == Team::Blue {
+                    field.units.retain(|u| u.id != caster);
+                }
+                stream.advance(&field, &facts, &[]);
+                let badge = (25..49).contains(&tick);
+                assert_eq!(
+                    stream.skill_uses,
+                    if badge { vec![(25, 1, skill)] } else { vec![] }
+                );
+                let baseline = json!(stream.history().since(None));
+                let casts: Vec<_> = baseline["contactTails"]
+                    .as_array()
+                    .into_iter()
+                    .flatten()
+                    .filter(|e| e["fact"]["kind"] == "cast")
+                    .collect();
+                assert_eq!(casts.len(), usize::from(badge && viewer == Team::Red));
+                if let Some(e) = casts.first() {
+                    assert_eq!(e["fact"]["data"]["source_kind"], kind);
+                    assert_eq!(e["fact"]["data"]["sourceTeam"], 1);
+                    assert!(e.get("sounds").is_none());
+                }
+            }
+            world.step();
+        }
+    }
+}
+
+#[test]
 fn effigy_preserves_each_live_drain_path_and_only_the_first_transformation_pose() {
     let mut battle = Battle::new(Arena::classic()).unwrap();
     let id = battle

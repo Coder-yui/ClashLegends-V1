@@ -4,14 +4,16 @@ import type { SummonFlight } from "./summon-flight";
 import type { BattleEvent, BattleSound, EventWindow, Point } from "./presentation";
 export interface Unit {
   // Client only. Detached particles need the pose before interpolation.
-  stepOrigin?: Pick<Unit, "x" | "y" | "facing">;
+  stepOrigin?: Pick<Unit, "x" | "y" | "facing"> & Partial<Pick<Unit, "attack">>;
+  // Interpolation only. A wake can extend between two confirmed walking steps.
+  slowSegment?: readonly [Unit, Unit];
   dormant?: boolean;
   readyTick?: number;
   deployStart?: number;
   alternateForm?: boolean;
   visual?: {
     towerStage?: 0 | 1 | 2;
-    stance?: [segment: number, lastRecoveryTick: number];
+    stance?: [segment: number, stanceStart: number];
     swingPlayback?: {
       start: number;
       release: number;
@@ -29,6 +31,12 @@ export interface Unit {
     regenerationUntil?: number;
     lifestealStart?: number;
     skillBuffStart?: number;
+    skillBuffEnd?: number;
+    stealthStart?: number;
+    stealthPose?: [origin: Point, facing: Point];
+    stealthEnd?: number;
+    empoweredStart?: number;
+    empoweredEnd?: number;
     voidEmpowerStart?: number;
     revivalUntil?: number;
     voidBirthOrigin?: Point;
@@ -66,6 +74,8 @@ export interface Unit {
     full?: boolean;
     fullSince?: number;
     reload?: boolean;
+    reloadWindow?: [start: number, end: number];
+    slash?: [offset: number, rate: number, landing: number];
     strong?: boolean;
     castAction?: string;
     parallelCast?: boolean;
@@ -153,7 +163,7 @@ export interface EffectPath {
   burrowHit?: boolean;
   owner: number;
   team: "Blue" | "Red";
-  kind: "mirror" | "pantheon" | "reksai" | "sacrifice" | "hook" | "malphite" | "powder_keg" |
+  kind: "mirror" | "pantheon" | "reksai" | "sacrifice" | "hook" | "forge" | "malphite" | "powder_keg" |
     "sun_disc" | "minion_birth" | "inhibitor_reinforcements" | "gold_ward" | "inhibitor" | "nexus" | "princess_tower" | "tower_break_1" | "tower_break_2" | "apex_turret" | "apex_blast" | "apex_beam_tail" | "scatter" | "voidmite";
   pose?: { facing: Point; radius: number; cast_end: number };
   target?: number | null;
@@ -164,6 +174,10 @@ export interface EffectPath {
 }
 export interface Frame {
   effectPaths?: EffectPath[];
+  scatterReleases?: {
+    owner: number; team: number; tick: number; origin: Point; facing: Point; radius: number; hit?: number;
+    rays: [projectile: number, contact: number | null][];
+  }[];
   tick: number;
   started: boolean;
   remaining: number;
@@ -194,6 +208,10 @@ export interface Frame {
     born: number;
     releaseFacing?: Point;
     releaseReadyTick?: number;
+    flightPrefix?: [projectile: number, born: number][];
+    // Public sample at the start of an interpolated flight interval.
+    stepOrigin?: [tick: number, position: Point, target: Point];
+    held?: boolean;
     contact?: { from: Point; tick: number; fraction: number; offset?: Point };
     releaseRadius?: number;
     segment?: number;
@@ -201,6 +219,7 @@ export interface Frame {
     baron?: boolean;
     sourceKind: string;
     bounce?: number;
+    groundArc?: { first: Point; step: number; impact: number; hopDistance: number; hopTicks: number };
     cycle?: number;
     form?: boolean;
     volley?: boolean;
@@ -279,12 +298,14 @@ export interface Frame {
   pending: [number, number, number | null][];
   hand: string[];
   handForms?: (string | null)[];
+  kaynGrowth?: { ranged: number; melee: number; unlocked: [form: string, tick: number] | null };
   lastCard: string | null;
   activeCards: (string | null)[];
   costs: number[];
   spellOptions?: ({ slot: number; skill: string; cost: number } | null)[];
   next: string;
   nextCost?: number;
+  nextForm?: string | null;
   active: ({ caster: number; uses: number } | null)[];
   activeWait: number[];
   buttons?: ({
@@ -303,7 +324,7 @@ export interface Frame {
 
 export type PoseInput = Pick<Unit, "activity" | "since" | "movementRate" | "controls" |
   "rateSince" | "bodyAction" | "castStart" | "castEnd" | "impactTick" | "visual"> &
-  Partial<Pick<Unit, "hidden" | "dormant" | "inFlight" | "knockedBack" | "target" | "attack" | "skill">> &
+  Partial<Pick<Unit, "readyTick" | "alternateForm" | "hidden" | "dormant" | "inFlight" | "knockedBack" | "target" | "attack" | "skill">> &
   { frozenAt?: number };
 type LastBody = Pick<Unit, "kind" | "team" | "alternateForm" | "x" | "y" | "facing" |
   "radius" | "deployStart" | "readyTick">;
@@ -312,6 +333,8 @@ export interface MotionTrack {
   keys: [number, PoseInput][];
   scrape?: SocketSample[];
   idleTrail?: SocketSample[];
+  turn?: [tick: number, facing: Point];
+  streaks?: { start: number; from: number; points: [tick: number, origin: Point, facing: Point][] };
   drainSource?: SocketSample[];
   awaken?: SocketSample;
   drain?: [tick: number, position: Point][];

@@ -18,6 +18,121 @@ fn step(b: &mut Battle, stream: &mut Stream, inputs: &[(Team, Cast)]) -> Vec<Val
         .collect()
 }
 #[test]
+fn late_sparks_keep_only_the_visible_receiver_steps_without_replaying_the_hit() {
+    let mut battle = Battle::new(Arena::classic()).unwrap();
+    let source = battle
+        .spawn(Team::Blue, Point::new(200., 820.), UnitDef::melee())
+        .unwrap();
+    let target = battle
+        .spawn(Team::Red, Point::new(200., 760.), UnitDef::melee())
+        .unwrap();
+    for (kind, empowered, steps) in [
+        ("kayn", false, 0),
+        ("ashe", false, 3),
+        ("ashe", true, 3),
+        ("blitzcrank", false, 1),
+        ("blitzcrank", true, 4),
+        ("darius", false, 2),
+        ("darius", true, 0),
+        ("jax", false, 3),
+        ("ornn", false, 2),
+    ] {
+        let mut field = battle.snapshot();
+        field.units.retain(|u| u.id == source || u.id == target);
+        let attacker = field.units.iter_mut().find(|u| u.id == source).unwrap();
+        attacker.kind = kind;
+        attacker.audio_kind = kind;
+        let hit = Event {
+            tick: 10,
+            sequence: 1,
+            fact: if kind == "ashe" {
+                Fact::ProjectileHit {
+                    source_kind: kind,
+                    team: Team::Blue,
+                    trigger: clash_battle_core::ProjectileTrigger::Recipient,
+                    path: clash_battle_core::ContactPath::Homing,
+                    target,
+                    projectile: 77,
+                    position: Point::new(200., 760.),
+                    attack: Default::default(),
+                    action: None,
+                    direction: None,
+                    splash: None,
+                    volley: empowered,
+                }
+            } else {
+                Fact::Damage {
+                    source,
+                    target,
+                    contact: Some(clash_battle_core::AttackContext {
+                        empowered,
+                        ..Default::default()
+                    }),
+                    secondary: false,
+                    direction: None,
+                    requested: 5,
+                    absorbed: 0,
+                    lost: 5,
+                    killed: false,
+                }
+            },
+        };
+        let mut visible = Stream::for_team(0);
+        let mut obscured = Stream::for_team(1);
+        field.tick = hit.tick;
+        let mut facts = Vec::new();
+        if kind == "ashe" {
+            facts.push(Event {
+                tick: hit.tick,
+                sequence: 0,
+                fact: Fact::Fired(source, target, 77),
+            });
+        }
+        facts.push(hit);
+        for viewer in [&mut visible, &mut obscured] {
+            viewer.advance(&field, &facts, &[]);
+        }
+        let original = visible.history();
+        for tick in 11..=16 {
+            field.tick = tick;
+            field
+                .units
+                .iter_mut()
+                .find(|u| u.id == target)
+                .unwrap()
+                .position
+                .x = tick as f64;
+            visible.advance(&field, &[], &[]);
+            let mut other = field.clone();
+            if tick == 12 {
+                other.units.retain(|u| u.id != target);
+            }
+            obscured.advance(&other, &[], &[]);
+        }
+        assert!(json!(original.since(None))["contactTails"][0]["receiver"]["path"].is_null());
+        for (viewer, expected) in [(visible, steps), (obscured, steps.min(1))] {
+            let history = viewer.history();
+            let delta = json!(history.since(Some(original.cursor)));
+            assert!(delta.get("contactTails").is_none());
+            assert_eq!(delta["events"], json!([]));
+            let tail = &json!(history.since(None))["contactTails"][0];
+            assert_eq!(tail["receiver"]["x"], 200.);
+            assert!(tail.get("sounds").is_none());
+            assert_eq!(tail["receiver"].get("closed").is_some(), expected < steps);
+            let path = tail["receiver"]["path"]
+                .as_array()
+                .map(Vec::as_slice)
+                .unwrap_or_default();
+            assert_eq!(path.len(), expected, "{kind} charged={empowered}");
+            for (index, point) in path.iter().enumerate() {
+                assert_eq!(point[0], 11 + index);
+                assert_eq!(point[1], (11 + index) as f64);
+            }
+        }
+    }
+}
+
+#[test]
 fn a_baseline_with_an_arrow_in_flight_preserves_its_hit_after_the_archer_dies() {
     check_in_flight_death(false);
 }
@@ -520,6 +635,53 @@ fn baseline_rebuilds_a_released_wave_without_replaying_the_skill_or_extending_th
 }
 
 #[test]
+fn solar_aegis_restores_the_last_ring_sample_without_replaying_the_cast() {
+    use clash_battle_core::classic::workbench::Workbench;
+    let mut world = Workbench::new();
+    let id = world
+        .deploy(
+            "sun_disc",
+            Some("sun_disc.solar-aegis"),
+            Team::Blue,
+            Point::new(300., 980.),
+        )
+        .unwrap()
+        .unwrap();
+    world
+        .deploy(
+            "training_unit_dummy",
+            None,
+            Team::Blue,
+            Point::new(220., 940.),
+        )
+        .unwrap();
+    let mut streams = [Stream::for_team(0), Stream::for_team(1)];
+    let cast = 84;
+    for tick in 1..=cast + 57 {
+        world.step();
+        if tick == cast {
+            world.cast(id).unwrap();
+        }
+        let events = world.facts();
+        for (team, stream) in [Team::Blue, Team::Red].into_iter().zip(&mut streams) {
+            stream.advance(&world.game().view(team).field, &events, &[]);
+            let rings: Vec<_> = stream
+                .impact_tails()
+                .filter(|e| {
+                    e["fact"]["kind"] == "cast"
+                        && e["fact"]["data"]["skill"] == "sun_disc.solar-aegis"
+                })
+                .collect();
+            assert_eq!(rings.len(), usize::from((cast..=cast + 56).contains(&tick)));
+            for e in rings {
+                assert_eq!(e["tick"], cast);
+                assert!(e.get("sounds").is_none());
+            }
+        }
+    }
+}
+
+#[test]
 fn box_waves_and_trails_restore_silently_per_seat() {
     use clash_battle_core::classic::workbench::Workbench;
     let mut world = Workbench::new();
@@ -703,6 +865,28 @@ fn lethal_hit_uses_the_projectiles_attack_and_impact_point() {
     assert_eq!(hits[0]["position"], json!(position));
     assert_eq!(hits[0]["cycle"], 4);
     assert_eq!(hits[0]["owner"], tower);
+    // Non-looping projectile contacts (e.g. Teemo's blind) can still
+    // draw at age 2.0. A baseline restores the last sample without audio.
+    for offset in 1..=41 {
+        field.tick += 1;
+        stream.advance(&field, &[], &[]);
+        if offset < 40 {
+            continue;
+        }
+        let baseline = json!(stream.history().since(None));
+        let hit = baseline["contactTails"]
+            .as_array()
+            .into_iter()
+            .flatten()
+            .find(|e| {
+                e["fact"]["kind"] == "projectileHit" && e["fact"]["data"]["projectile"] == 99
+            });
+        assert_eq!(hit.is_some(), offset == 40);
+        if let Some(hit) = hit {
+            assert!(hit.get("sounds").is_none());
+            assert_eq!(hit["fact"]["data"]["position"], json!(position));
+        }
+    }
 }
 
 fn check_in_flight_death(kill_target: bool) {
@@ -987,6 +1171,10 @@ fn rocket_feedback_uses_the_actual_result_on_both_seats() {
                         assert!(!tails
                             .iter()
                             .any(|e| e["fact"]["data"]["projectile"] == shot));
+                        let flights = baseline["shotTails"].as_array().unwrap();
+                        let stopped = flights.iter().find(|s| s["shot"]["id"] == shot).unwrap();
+                        assert_eq!(stopped["defended"], fact["data"]["position"]);
+                        assert!(stopped.get("sounds").is_none());
                         if reason == "shield" {
                             assert!(sounds.iter().any(
                                 |s| s["owner"] == target && s["phase"] == "effect_shield:block"
@@ -1012,6 +1200,78 @@ fn rocket_feedback_uses_the_actual_result_on_both_seats() {
             }
         }
         assert_eq!(verified, 2, "{kind}/{reason}");
+    }
+}
+
+#[test]
+fn reload_cues_follow_the_magazine_on_both_seats() {
+    use clash_battle_core::classic::workbench::Workbench;
+    use clash_battle_core::Control;
+    let open = "reload:start";
+    let close = "reload:end";
+    for (case, expected) in [
+        ("quickdraw", vec![(29, open)]),
+        ("death", vec![(29, open)]),
+        ("freeze", vec![(29, open), (89, close)]),
+        ("last shot", vec![(29, open), (62, open), (102, close)]),
+    ] {
+        let mut world = Workbench::new();
+        for _ in 0..5 {
+            world.step();
+        }
+        let owner = world
+            .deploy(
+                "graves",
+                Some("graves.quickdraw"),
+                Team::Blue,
+                Point::new(300., 980.),
+            )
+            .unwrap()
+            .unwrap();
+        let dummy = |w: &mut Workbench, y| {
+            w.deploy("training_unit_dummy", None, Team::Red, Point::new(300., y))
+                .unwrap()
+                .unwrap()
+        };
+        let target = dummy(&mut world, 900.);
+        let mut streams = [Stream::for_team(0), Stream::for_team(1)];
+        let mut cues = [Vec::new(), Vec::new()];
+        for tick in 5..=103 {
+            match (tick, case) {
+                (28, _) => world.kill(target).unwrap(),
+                (44, "quickdraw") => world.cast(owner).unwrap(),
+                (49, "freeze") => world.control(owner, Control::Freeze).unwrap(),
+                (61, "last shot") => {
+                    dummy(&mut world, 876.);
+                }
+                (68, "death") => world.kill(owner).unwrap(),
+                _ => {}
+            }
+            let facts = world.facts();
+            for (team, stream) in [Team::Blue, Team::Red].into_iter().zip(&mut streams) {
+                let field = world.game().view(team).field;
+                stream.advance(&field, &facts, &[]);
+                let window = stream.window();
+                for event in window["events"].as_array().unwrap() {
+                    if event["tick"] != tick {
+                        continue;
+                    }
+                    for sound in event["sounds"].as_array().into_iter().flatten() {
+                        if sound["owner"] == owner {
+                            for cue in [open, close] {
+                                if sound["phase"] == cue {
+                                    cues[team.index()].push((tick, cue));
+                                }
+                            }
+                        }
+                    }
+                }
+            }
+            world.step();
+        }
+        for heard in cues {
+            assert_eq!(heard, expected, "{case}");
+        }
     }
 }
 
@@ -1065,6 +1325,20 @@ fn six_instant_paths_but_one_shield_flash_and_sound_on_both_seats() {
                 .filter(|p| p.kind == "scatter")
                 .collect::<Vec<_>>();
             assert_eq!(rays.len(), 6);
+            let [release] = stream.scatter_releases.as_slice() else {
+                panic!("expected one weapon pose");
+            };
+            assert_eq!(release.owner, source);
+            assert_eq!(release.tick, field.tick);
+            assert_eq!(
+                release.rays,
+                rays.iter()
+                    .map(|p| (p.owner, Some(victim)))
+                    .collect::<Vec<_>>()
+            );
+            let shooter = field.units.iter().find(|u| u.id == source).unwrap();
+            assert_eq!(release.origin, shooter.position);
+            assert_eq!(release.facing, shooter.facing);
             assert!(rays
                 .iter()
                 .all(|p| p.start == field.tick && p.impact == field.tick && p.path.len() == 2));
@@ -1096,10 +1370,12 @@ fn six_instant_paths_but_one_shield_flash_and_sound_on_both_seats() {
                 .filter(|e| e["fact"]["kind"] == "effectBlocked" && e["fact"]["data"] == victim)
                 .count();
             assert_eq!(flashes, 1);
-            assert!(!tails.iter().any(|e| e["fact"]["kind"] == "projectileHit"
-                && rays
-                    .iter()
-                    .any(|p| e["fact"]["data"]["projectile"] == p.owner)));
+            assert!(!tails.iter().any(|e| {
+                e["fact"]["kind"] == "projectileHit"
+                    && rays
+                        .iter()
+                        .any(|p| e["fact"]["data"]["projectile"] == p.owner)
+            }));
         }
         if shot {
             return;
@@ -1270,4 +1546,527 @@ fn a_first_contact_blast_is_not_attached_to_the_shielded_interceptor_on_either_s
         }
     }
     panic!("missing first-contact detonation");
+}
+
+#[test]
+fn bleeding_and_shrines_keep_only_their_visible_results_after_death() {
+    use clash_battle_core::classic::workbench::{fixtures::damage_structure, Workbench};
+
+    for kind in ["darius", "scuttle_crab", "void_scuttle_crab"] {
+        let mut world = Workbench::new();
+        let bleed = kind == "darius";
+        let owner = world
+            .deploy(kind, None, Team::Blue, Point::new(300., 980.))
+            .unwrap()
+            .unwrap();
+        let target = world
+            .deploy(
+                "training_unit_dummy",
+                None,
+                if bleed { Team::Red } else { Team::Blue },
+                Point::new(300., 940.),
+            )
+            .unwrap()
+            .unwrap();
+        if !bleed {
+            damage_structure(&mut world, target, 400);
+        }
+        let mut streams = [0, 1, 1, 1].map(Stream::for_team);
+        let mut counts = [0; 4];
+        let mut last = 0;
+        for tick in 1..=265 {
+            world.step();
+            if tick == 40 {
+                world.kill(owner).unwrap();
+            }
+            let facts = world.facts();
+            let expected = facts
+                .iter()
+                .filter(|e| {
+                    matches!(e.fact,
+                Fact::Damage { source, target: id, .. } | Fact::Health { source, target: id, .. }
+                if source == owner && id == target)
+                })
+                .count();
+            for (i, stream) in streams.iter_mut().enumerate() {
+                let mut field = world
+                    .game()
+                    .view(if i == 0 { Team::Blue } else { Team::Red })
+                    .field;
+                if i == 2 {
+                    field.areas.clear();
+                    // A different target's bleed cannot authorize this one.
+                    for entry in &mut field.detached_bleeds {
+                        entry.1 = owner;
+                    }
+                } else if i == 3 {
+                    field.units.retain(|u| u.id != target);
+                }
+                stream.advance(&field, &facts, &[]);
+                if tick <= 40 {
+                    continue;
+                }
+                if !bleed && i < 2 && matches!(tick, 137 | 256 | 257) {
+                    // The ordinary corpse has expired. The shrine still owns
+                    // its follow-up body through the very last healing pulse.
+                    let baseline = json!(stream.history().since(None));
+                    assert_eq!(
+                        baseline["motion"][owner.to_string()]["death"][0].as_u64(),
+                        (tick <= 256).then_some(40)
+                    );
+                }
+                let window = stream.window();
+                let delivered = window["events"]
+                    .as_array()
+                    .unwrap()
+                    .iter()
+                    .filter(|e| {
+                        e["tick"] == tick
+                            && matches!(e["fact"]["kind"].as_str(), Some("damage" | "health"))
+                            && e["fact"]["data"]["source"] == owner
+                            && e["fact"]["data"]["target"] == target
+                    })
+                    .count();
+                assert_eq!(
+                    delivered,
+                    if i < 2 { expected } else { 0 },
+                    "{kind} T{tick} stream {i}"
+                );
+                counts[i] += delivered;
+            }
+            if expected > 0 {
+                last = tick;
+            }
+        }
+        assert!(counts[0] > 0 && counts[0] == counts[1]);
+        if bleed {
+            assert!(last > 40 && last < 265);
+        } else {
+            assert_eq!((counts[0], last), (120, 256));
+        }
+    }
+}
+
+#[test]
+fn bouncing_bomb_keeps_only_the_current_public_arc_and_its_silent_tail() {
+    use clash_battle_core::classic::workbench::Workbench;
+
+    let mut world = Workbench::new();
+    let owner = world
+        .deploy(
+            "ziggs",
+            Some("ziggs.bouncing-bomb"),
+            Team::Blue,
+            Point::new(300., 980.),
+        )
+        .unwrap()
+        .unwrap();
+    let target = world
+        .deploy(
+            "training_unit_dummy",
+            None,
+            Team::Red,
+            Point::new(300., 820.),
+        )
+        .unwrap()
+        .unwrap();
+    let mut streams = [Stream::for_team(0), Stream::for_team(1)];
+    let mut shot = None;
+    let mut arcs = Vec::new();
+    let mut schedule = None;
+    let mut stop = None;
+    for tick in 1..=200 {
+        world.step();
+        if tick == 48 {
+            world.cast(owner).unwrap();
+        }
+        if shot.is_some() && arcs.len() == 1 && tick == arcs[0] + 2 {
+            world.kill(target).unwrap();
+        }
+        let facts = world.facts();
+        for (team, stream) in [Team::Blue, Team::Red].into_iter().zip(&mut streams) {
+            let field = world.game().view(team).field;
+            stream.advance(&field, &facts, &[]);
+            let flying = field
+                .projectiles
+                .iter()
+                .find(|p| p.owner == owner && p.born >= 48 && shot.is_none_or(|id| p.id == id));
+            if let Some(p) = flying {
+                shot = Some(p.id);
+                let arc = p.ground_arc().unwrap();
+                assert_eq!(arc.first, Point::new(300., 820.));
+                assert_eq!((arc.step, arc.hop_distance, arc.hop_ticks), (18., 60., 4));
+                assert_eq!(arc.impact, p.born + 8);
+                assert_eq!(schedule.get_or_insert_with(|| json!(arc)), &json!(arc));
+                if arcs.len() == usize::from(p.trajectory.bounce_index()) {
+                    arcs.push(tick);
+                }
+            }
+            let Some(id) = shot else { continue };
+            let baseline = json!(stream.history().since(None));
+            let path = &baseline["shotPaths"][id.to_string()];
+            let tail = baseline["shotTails"]
+                .as_array()
+                .into_iter()
+                .flatten()
+                .find(|t| t["shot"]["id"] == id);
+            assert_eq!(baseline["events"], json!([]));
+            if flying.is_some() {
+                assert!(tail.is_none());
+                assert_eq!(path[0][0], *arcs.last().unwrap());
+                assert_eq!(path.as_array().unwrap().last().unwrap()[0], tick);
+            } else {
+                let end = *stop.get_or_insert(tick);
+                if tick < end + 20 {
+                    let tail = tail.unwrap();
+                    assert_eq!(tail["shot"]["groundArc"], *schedule.as_ref().unwrap());
+                    assert_eq!(tail["shot"]["bounce"], 2);
+                    assert_eq!(tail["stop"], end);
+                    assert!(tail["aim"].is_null());
+                    assert_eq!(path[0][0], *arcs.last().unwrap());
+                } else {
+                    assert!(tail.is_none() && path.is_null());
+                }
+            }
+        }
+    }
+    assert_eq!(arcs.len(), 3);
+    assert_eq!(arcs, [arcs[0], arcs[0] + 8, arcs[0] + 12]);
+    assert_eq!(stop, Some(arcs[0] + 16));
+}
+
+#[test]
+fn same_step_cast_skips_an_unshown_swing_but_instant_shots_keep_their_start() {
+    use clash_battle_core::classic::workbench::Workbench;
+    for (kind, skill, interrupt) in [
+        ("gwen", Some("gwen.hallowed-mist"), true),
+        ("graves", Some("graves.quickdraw"), false),
+    ] {
+        let mut world = Workbench::new();
+        let id = world
+            .deploy(kind, skill, Team::Blue, Point::new(300., 980.))
+            .unwrap()
+            .unwrap();
+        world
+            .deploy(
+                "training_unit_dummy",
+                None,
+                Team::Red,
+                Point::new(300., 910.),
+            )
+            .unwrap();
+        let mut streams = [Stream::for_team(0), Stream::for_team(1)];
+        let mut exercised = false;
+        for _ in 0..64 {
+            world.step();
+            let mut facts = world.facts();
+            let started = facts.iter().any(|e| {
+                matches!(e.fact,
+                Fact::AttackStarted(owner, _) if owner == id)
+            });
+            if started && interrupt {
+                world.cast(id).unwrap();
+                facts.extend(world.facts());
+            }
+            for (team, stream) in [Team::Blue, Team::Red].into_iter().zip(&mut streams) {
+                let field = world.game().view(team).field;
+                stream.advance(&field, &facts, &[]);
+                if !started {
+                    continue;
+                }
+                let events = stream.window();
+                let current: Vec<_> = events["events"]
+                    .as_array()
+                    .unwrap()
+                    .iter()
+                    .filter(|e| e["tick"] == field.tick)
+                    .collect();
+                assert!(current.iter().any(|e| e["fact"]["kind"] == "attackStarted"));
+                let phases: Vec<_> = current
+                    .iter()
+                    .filter_map(|e| e["sounds"].as_array())
+                    .flatten()
+                    .filter(|s| s["owner"] == id)
+                    .map(|s| s["phase"].as_str().unwrap())
+                    .collect();
+                assert_eq!(phases.contains(&"windup"), !interrupt, "{kind} {phases:?}");
+                assert_eq!(phases.contains(&"release"), !interrupt, "{kind} {phases:?}");
+                if interrupt {
+                    assert!(phases.contains(&"hallowed_mist:start"));
+                }
+            }
+            if started {
+                exercised = true;
+                break;
+            }
+        }
+        assert!(exercised, "{kind}");
+    }
+}
+
+#[test]
+fn forge_arrival_after_death_requires_the_visible_flight_and_recipient() {
+    check_detached_arrival("forge", "forge:arrive");
+}
+
+#[test]
+fn hook_impact_after_death_requires_the_visible_flight_and_recipient() {
+    check_detached_arrival("hook", "pull:hit");
+}
+
+fn check_detached_arrival(kind: &str, phase: &str) {
+    use clash_battle_core::classic::workbench::Workbench;
+    let mut world = Workbench::new();
+    let mut place = |key, team, x, y| {
+        world
+            .deploy(key, None, team, Point::new(x, y))
+            .unwrap()
+            .unwrap()
+    };
+    let (owner, target) = if kind == "hook" {
+        (
+            place("blitzcrank", Team::Blue, 300., 980.),
+            place("training_unit_dummy", Team::Red, 300., 820.),
+        )
+    } else {
+        (
+            place("ornn", Team::Blue, 300., 980.),
+            place("malphite", Team::Blue, 580., 900.),
+        )
+    };
+    let mut streams = [0, 1, 1, 1].map(Stream::for_team);
+    let mut due = None;
+    for _ in 0..175 {
+        world.step();
+        if due.is_none() {
+            let view = world.game().view(Team::Blue);
+            if let Some(p) = view.field.effect_paths.iter().find(|p| p.kind == kind) {
+                assert_eq!((p.owner, p.target), (owner, Some(target)));
+                due = Some(p.impact);
+                world.kill(owner).unwrap();
+            }
+        }
+        let facts = world.facts();
+        for (i, stream) in streams.iter_mut().enumerate() {
+            let mut field = world
+                .game()
+                .view(if i == 0 { Team::Blue } else { Team::Red })
+                .field;
+            if i == 2 {
+                field.effect_paths.retain(|p| p.kind != kind);
+            } else if i == 3 {
+                field.units.retain(|u| u.id != target);
+            }
+            stream.advance(&field, &facts, &[]);
+            if Some(field.tick) == due {
+                if kind == "forge" {
+                    assert!(!field.effect_paths.iter().any(|p| p.kind == kind));
+                }
+                let window = stream.window();
+                let arrivals = window["events"]
+                    .as_array()
+                    .unwrap()
+                    .iter()
+                    .filter(|e| {
+                        e["tick"] == field.tick
+                            && e["fact"]["data"]["phase"] == phase
+                            && e["fact"]["data"]["target"] == target
+                            && e["sounds"][0]["phase"] == phase
+                    })
+                    .count();
+                assert_eq!(arrivals, usize::from(i < 2));
+            }
+        }
+    }
+    assert!(due.is_some_and(|t| t < 175));
+}
+
+#[test]
+fn posthumous_summons_have_their_own_public_birth_sound_and_attacks() {
+    use clash_battle_core::classic::workbench::Workbench;
+    for (parent, child, expected, death) in [("lulu", "pix", 2, 23), ("azir", "sun_disc", 1, 46)] {
+        let mut world = Workbench::new();
+        let mut place = |key, team, y| {
+            world
+                .deploy(key, None, team, Point::new(300., y))
+                .unwrap()
+                .unwrap()
+        };
+        let owner = place(parent, Team::Blue, 980.);
+        let target = place("training_unit_dummy", Team::Red, 820.);
+        let marked = (parent == "azir").then(|| place("training_dummy", Team::Red, 900.));
+        let mut streams = [0, 1].map(Stream::for_team);
+        let mut born = BTreeSet::new();
+        let mut hits = [BTreeSet::new(), BTreeSet::new()];
+        for t in 1..=150 {
+            world.step();
+            if t == death {
+                world.kill(owner).unwrap();
+            }
+            if let Some(id) = marked.filter(|_| t == death + 3) {
+                world.kill(id).unwrap();
+            }
+            let facts = world.facts();
+            let births = facts
+                .iter()
+                .filter_map(|e| match e.fact {
+                    Fact::Summoned { source, child } if source == owner => Some(child),
+                    _ => None,
+                })
+                .collect::<Vec<_>>();
+            for id in &births {
+                assert!(t > death && born.insert(*id));
+            }
+            for (i, team) in [Team::Blue, Team::Red].into_iter().enumerate() {
+                let field = world.game().view(team).field;
+                streams[i].advance(&field, &facts, &[]);
+                let window = streams[i].window();
+                let events = window["events"].as_array().unwrap();
+                for id in &births {
+                    // The unavailable parent does not suppress the child's own cue.
+                    assert!(!events
+                        .iter()
+                        .any(|e| e["fact"]["kind"] == "summoned"
+                            && e["fact"]["data"]["child"] == *id));
+                    assert_eq!(
+                        events
+                            .iter()
+                            .filter(|e| e["fact"]["kind"] == "spawned"
+                                && e["fact"]["data"] == *id
+                                && e["sounds"][0]["phase"] == "spawn"
+                                && e["sounds"][0]["kind"] == child
+                                && e["sounds"][0]["owner"] == *id)
+                            .count(),
+                        1
+                    );
+                }
+                for e in events {
+                    let f = &e["fact"];
+                    if e["tick"] == field.tick
+                        && f["kind"] == "damage"
+                        && f["data"]["target"] == target
+                    {
+                        for &id in &born {
+                            if f["data"]["source"] == id {
+                                hits[i].insert(id);
+                            }
+                        }
+                    }
+                }
+            }
+        }
+        assert_eq!(born.len(), expected, "{parent}");
+        assert_eq!(hits, [born.clone(), born]);
+    }
+}
+
+#[test]
+fn crab_dance_rearms_at_frame_zero_and_shares_order_only_with_its_own_kind() {
+    use clash_battle_core::{classic::workbench::Workbench, Control};
+    let mut world = Workbench::new();
+    let mut owners = Vec::new();
+    for (x, kind) in [
+        (220., "scuttle_crab"),
+        (340., "void_scuttle_crab"),
+        (460., "scuttle_crab"),
+    ] {
+        owners.push(
+            world
+                .deploy(kind, None, Team::Blue, Point::new(x, 980.))
+                .unwrap()
+                .unwrap(),
+        );
+        world
+            .deploy("training_dummy", None, Team::Red, Point::new(x, 900.))
+            .unwrap();
+    }
+    let mut streams = [0, 1].map(Stream::for_team);
+    let mut draws = std::collections::BTreeMap::new();
+    for t in 1..165 {
+        world.step();
+        if t == 83 {
+            world.control(owners[0], Control::Stun).unwrap();
+        }
+        let facts = world.facts();
+        for (seat, team) in [Team::Blue, Team::Red].into_iter().enumerate() {
+            let field = world.game().view(team).field;
+            let stream = &mut streams[seat];
+            stream.advance(&field, &facts, &[]);
+            let layers = stream.layers();
+            assert_eq!(layers, stream.layers());
+            for &owner in &owners {
+                let u = field.units.iter().find(|u| u.id == owner).unwrap();
+                let cue = layers
+                    .iter()
+                    .find(|s| s["owner"] == owner && s["phase"] == "mend:sustain");
+                if u.activity != clash_battle_core::Activity::Mending || !u.controls.is_empty() {
+                    assert!(cue.is_none());
+                    continue;
+                }
+                let cue = cue.unwrap();
+                assert_eq!(cue["loop"], false);
+                let start = t - (t - u.since) % 32;
+                assert_eq!(cue["key"], start);
+                let entries = draws.entry(u.kind).or_insert_with(Vec::new);
+                if seat == 0 && start == t {
+                    entries.push((owner, start));
+                }
+                let ordinal = entries.iter().position(|e| *e == (owner, start)).unwrap();
+                assert_eq!(
+                    cue["danceOrder"],
+                    json!([entries[0].0, entries[0].1, ordinal])
+                );
+            }
+        }
+    }
+    assert_eq!(draws.len(), 2);
+    assert!(draws["void_scuttle_crab"].len() >= 4);
+    assert!(draws["scuttle_crab"].len() >= 8);
+    assert!(draws["scuttle_crab"]
+        .iter()
+        .any(|&(id, t)| id == owners[0] && (103..110).contains(&t)));
+}
+
+#[test]
+fn flight_shuffle_round_is_public_shared_and_stable_through_repeated_frames() {
+    use clash_battle_core::classic::workbench::Workbench;
+    let mut world = Workbench::new();
+    for x in [250., 450.] {
+        world
+            .deploy("sun_disc", None, Team::Blue, Point::new(x, 980.))
+            .unwrap();
+    }
+    world
+        .deploy(
+            "training_unit_dummy",
+            None,
+            Team::Red,
+            Point::new(350., 800.),
+        )
+        .unwrap();
+    let mut streams = [0, 1].map(Stream::for_team);
+    let mut launches = Vec::new();
+    for _ in 0..137 {
+        world.step();
+        let facts = world.facts();
+        for (seat, team) in [Team::Blue, Team::Red].into_iter().enumerate() {
+            let field = world.game().view(team).field;
+            let stream = &mut streams[seat];
+            stream.advance(&field, &facts, &[]);
+            for shot in &field.projectiles {
+                if shot.source_kind != "sun_disc" {
+                    assert!(stream.shot(shot).get("flightPrefix").is_none());
+                    continue;
+                }
+                if seat == 0 && shot.born == field.tick {
+                    launches.push((shot.id, shot.born));
+                }
+                let ordinal = launches.iter().position(|&(id, _)| id == shot.id).unwrap();
+                let prefix = &launches[ordinal - ordinal % 3..ordinal];
+                assert_eq!(stream.shot(shot)["flightPrefix"], json!(prefix));
+            }
+        }
+    }
+    assert_eq!(launches.len(), 6);
+    assert_eq!(launches[0].1, launches[1].1);
 }

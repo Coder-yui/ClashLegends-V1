@@ -89,6 +89,19 @@ export class WalkPath {
     this.duration = (kind === "slow" ? slowLifetime : maxHasteSeconds) * ticksPerSecond;
   }
 
+  // Commit the whole step even if the first paint is fractional. The preview
+  // must not replace a corner or leave a knot beyond the last slowed stride.
+  slowPoints(u: Unit, tick: number, frame: Pick<Frame, "tick" | "cues">) {
+    const [from, to] = u.slowSegment ?? [u];
+    this.sample(from, frame.tick, frame.cues);
+    if (!to || tick <= frame.tick || !this.points.length || moveStatus(to) !== "slow" ||
+        !walking(to) || to.visual?.walked === false) return this.points;
+    const length = Math.hypot(to.x - from.x, to.y - from.y);
+    if (length < .001 || length > 20) return this.points;
+    const distance = this.points.at(-1)!.distance + Math.hypot(u.x - from.x, u.y - from.y);
+    return [...this.points, { x: u.x, y: u.y, tick, distance }];
+  }
+
   sample(u: Unit, tick: number, cues: Frame["cues"]) {
     const p = this.points;
     // Retired slow strips keep the old point array until their last particle dies.
@@ -128,10 +141,16 @@ function unpackStrip({ start, first, distance = 0, points }: SlowStrips[number])
   return path;
 }
 
-// Preserve turns between a seek and the first paint. Only contiguous samples
-// fit the wire format. A blink, stop or gap leaves the old strip fading.
+// Only contiguous samples fit the wire format. A blink, stop or gap
+// leaves the old strip fading. A replacement snapshot rewrites its own tip.
 export function advanceSlowStrips(strips: SlowStrips, units: readonly Unit[], tick: number, cues: Frame["cues"]) {
-  const result = strips.slice();
+  const result: SlowStrips = [];
+  for (const strip of strips) {
+    const last = strip.first + strip.points.length - 1;
+    if (tick - last >= slowLifetime * ticksPerSecond) continue;
+    if (last < tick) result.push(strip);
+    else if (strip.first < tick) result.push({ ...strip, points: strip.points.slice(0, tick - strip.first) });
+  }
   for (const u of units) {
     if (!u.visual?.moveSlow || moveStatus(u) !== "slow") continue;
     const i = result.findIndex(s => s.id === u.id && s.first + s.points.length === tick);

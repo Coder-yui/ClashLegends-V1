@@ -11,6 +11,7 @@ struct Layer {
     team: Team,
     start: u64,
     muted: bool,
+    dance_order: Option<(Id, u64, u64)>,
 }
 
 fn muted_in_stasis(name: &str) -> bool {
@@ -26,9 +27,37 @@ impl Layer {
 #[derive(Default)]
 pub(super) struct Layers {
     current: BTreeMap<(Id, &'static str, &'static str), Layer>,
+    // Both persistent missile events shuffle three takes per global container.
+    // A new listener only needs the earlier public draws in the same round.
+    flight_rounds: BTreeMap<&'static str, Vec<(Id, u64)>>,
+    pub(super) flight_prefix: BTreeMap<Id, Vec<(Id, u64)>>,
+    // The dance containers exclude all other takes in a full round. The
+    // first public cue seeds the order, then every F0 advances one place.
+    dances: BTreeMap<&'static str, (Id, u64, u64)>,
     last_tick: Option<u64>,
 }
 impl Layers {
+    fn flights(&mut self, field: &Snapshot) {
+        let mut next = BTreeMap::new();
+        for shot in &field.projectiles {
+            if shot.volley.is_some() || !matches!(shot.source_kind, "sun_disc" | "jack_in_the_box")
+            {
+                continue;
+            }
+            let prefix = self.flight_prefix.remove(&shot.id).unwrap_or_else(|| {
+                let round = self.flight_rounds.entry(shot.source_kind).or_default();
+                let prefix = round.clone();
+                round.push((shot.id, shot.born));
+                if round.len() == 3 {
+                    round.clear();
+                }
+                prefix
+            });
+            next.insert(shot.id, prefix);
+        }
+        self.flight_prefix = next;
+    }
+
     pub fn snapshot(&self) -> Vec<Value> {
         self.current
             .values()
@@ -36,6 +65,9 @@ impl Layers {
             .filter_map(|l| {
                 let mut v = l.cue(l.state.family.sustain?);
                 v["loop"] = json!(l.state.looping);
+                if let Some(order) = l.dance_order {
+                    v["danceOrder"] = json!(order);
+                }
                 if let Some(release) = l.state.release {
                     v["release"] = json!(release);
                 }
@@ -49,6 +81,7 @@ impl Layers {
         last: &super::scene::Scene,
         facts: &[clash_battle_core::Event],
     ) -> Vec<Value> {
+        self.flights(field);
         let mut next = BTreeMap::new();
         let mut sounds = Vec::new();
         let casts: BTreeSet<_> = facts
@@ -83,6 +116,7 @@ impl Layers {
                     team: u.team,
                     start: field.tick,
                     muted: in_stasis.contains(&u.id) && muted_in_stasis(state.name),
+                    dance_order: None,
                 };
                 // Use the same entrance as SpawnSplat, including after a late
                 // first snapshot or separation of overlapping gate children.
@@ -95,7 +129,17 @@ impl Layers {
                 });
                 if let Some(old) = continuing {
                     layer.start = old.start;
+                    layer.dance_order = old.dance_order;
                 } else {
+                    if state.name == "mend" {
+                        layer.start = state.serial;
+                        let order =
+                            self.dances
+                                .entry(state.kind)
+                                .or_insert((u.id, state.serial, 0));
+                        layer.dance_order = Some(*order);
+                        order.2 += 1;
+                    }
                     if let Some(old) = old.filter(|old| !old.muted && !layer.muted) {
                         sounds.extend(old.state.family.end.iter().map(|cue| old.cue(cue)));
                     }

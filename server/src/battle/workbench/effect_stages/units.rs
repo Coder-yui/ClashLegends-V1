@@ -617,6 +617,9 @@ fn export_effect_stages() {
                     name,
                     "void_gate"
                         | "void_spawn"
+                        | "graves"
+                        | "sivir"
+                        | "ziggs"
                         | "target_dummy"
                         | "scarecrow"
                         | "thorn_spitter"
@@ -656,6 +659,7 @@ fn export_effect_stages() {
                         | "spellTails"
                         | "summons"
                         | "effectPaths"
+                        | "scatterReleases"
                         | "tick"
                         | "map"
                         | "soundLayers"

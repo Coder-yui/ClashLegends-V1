@@ -56,6 +56,9 @@ pub(super) struct Scene {
     areas: BTreeSet<Id>,
     detached_sources: BTreeSet<Id>,
     detached_waves: BTreeSet<Id>,
+    detached_bleeds: BTreeSet<(Id, Id)>,
+    arrivals: BTreeSet<(&'static str, Id, Id)>,
+    shrines: BTreeSet<Id>,
     // Visible detached bodies retain the launch transform after the unit dies.
     pub(super) leaps: BTreeMap<Id, (Point, f64)>,
 }
@@ -78,6 +81,28 @@ impl Scene {
                 .waves
                 .iter()
                 .map(|wave| wave.caster)
+                .filter(detached)
+                .collect(),
+            detached_bleeds: field.detached_bleeds.iter().copied().collect(),
+            // A released hammer or fist can arrive after its owner dies.
+            // Only its published recipient and the matching phase qualify.
+            arrivals: field
+                .effect_paths
+                .iter()
+                .filter_map(|path| {
+                    let phase = match path.kind {
+                        "forge" => "forge:arrive",
+                        "hook" if field.tick < path.impact => "pull:hit",
+                        _ => return None,
+                    };
+                    Some((phase, path.owner, path.target?))
+                })
+                .collect(),
+            shrines: field
+                .areas
+                .iter()
+                .filter(|a| matches!(a.source_kind, "scuttle_crab" | "void_scuttle_crab"))
+                .map(|a| a.caster)
                 .filter(detached)
                 .collect(),
             leaps: field
@@ -172,11 +197,17 @@ impl<'a> Visibility<'a> {
             || self.previous.detached_waves.contains(source)
     }
 
-    fn damage_source(&self, source: &Id) -> bool {
+    pub(super) fn shrine(&self, source: &Id) -> bool {
+        self.current.shrines.contains(source) || self.previous.shrines.contains(source)
+    }
+
+    fn damage_source(&self, source: &Id, target: &Id) -> bool {
         self.unit(source)
             || self.released_wave(source)
             || self.current.detached_sources.contains(source)
             || self.previous.detached_sources.contains(source)
+            || self.current.detached_bleeds.contains(&(*source, *target))
+            || self.previous.detached_bleeds.contains(&(*source, *target))
     }
 
     /// Process facts in simulation order to track launches between snapshots.
@@ -216,6 +247,9 @@ impl<'a> Visibility<'a> {
                 };
                 (source.owner == 0
                     || self.unit(&source.owner)
+                    || target.is_some_and(|id| {
+                        self.previous.arrivals.contains(&(*phase, source.owner, id))
+                    })
                     || (*phase == "sacrifice:impact"
                         && self.current.leaps.contains_key(&source.owner))
                     || (matches!(
@@ -237,15 +271,23 @@ impl<'a> Visibility<'a> {
             Fact::Missed { source, target } | Fact::AttackReleased { source, target, .. } => {
                 self.unit(source) && (*target == 0 || self.unit(target))
             }
-            // Include the final damage after a visible shot or area ends.
-            // Do not admit actions, healing or summons from a missing body.
-            Fact::Damage { source, target, .. } => self.unit(target) && self.damage_source(source),
+            // The last pulse can remove its carrier before this snapshot.
+            // Only a public shrine can heal on behalf of a missing unit.
+            Fact::Damage { source, target, .. } => {
+                self.unit(target) && self.damage_source(source, target)
+            }
             Fact::Health {
                 source,
                 target,
                 change,
                 ..
-            } if *change < 0 => self.unit(target) && self.damage_source(source),
+            } if *change < 0 => self.unit(target) && self.damage_source(source, target),
+            Fact::Health {
+                source,
+                target,
+                change,
+                ..
+            } if *change > 0 => self.unit(target) && (self.unit(source) || self.shrine(source)),
             Fact::Summoned {
                 source,
                 child: target,
