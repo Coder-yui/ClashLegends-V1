@@ -1,0 +1,177 @@
+﻿场景,席,主体,发射步,弹号,转向步,离场或接回步,在途采样,持镖重复,飞镖缺失或多画,死亡后仍在飞,接回是否存活,接回持镖件,当前接回片,最大中心误差（含前两步对齐）,前两步最大对齐量,转向残留去程层,接回残留返程层,末步
+blade,0,7,27,11,36,46,37,0,0,0,1,True,Spell1_Catch,0,5.20005,shot/11/1/66 | shot/11/3/156,shot/11/return/1/72 | shot/11/return/3/162,230
+blade,0,7,49,12,58,68,37,0,0,0,1,True,Spell1_Catch,0,5.20005,shot/12/1/66 | shot/12/3/156,shot/12/return/1/72 | shot/12/return/3/162,230
+blade,0,7,71,14,80,90,37,0,0,0,1,True,Spell1_Catch,0,5.20005,shot/14/1/66 | shot/14/3/156,shot/14/return/1/72 | shot/14/return/3/162,230
+blade,0,7,93,15,102,112,37,0,0,0,1,True,Spell1_Catch,0,5.20005,shot/15/1/66 | shot/15/3/156,shot/15/return/1/72 | shot/15/return/3/162,230
+blade,0,7,115,16,124,134,37,0,0,0,1,True,Spell1_Catch,0,5.20005,shot/16/1/66 | shot/16/3/156,shot/16/return/1/72 | shot/16/return/3/162,230
+blade,0,7,137,17,146,156,37,0,0,0,1,True,Spell1_Catch,0,5.20005,shot/17/1/66 | shot/17/3/156,shot/17/return/1/72 | shot/17/return/3/162,230
+blade,0,7,159,18,168,178,37,0,0,10,0,True,Death,0,5.20005,shot/18/1/66 | shot/18/3/156,shot/18/return/1/72 | shot/18/return/3/162,230
+blade,1,7,27,11,36,46,37,0,0,0,1,True,Spell1_Catch,0,5.20005,shot/11/1/66 | shot/11/3/156,shot/11/return/1/72 | shot/11/return/3/162,230
+blade,1,7,49,12,58,68,37,0,0,0,1,True,Spell1_Catch,0,5.20005,shot/12/1/66 | shot/12/3/156,shot/12/return/1/72 | shot/12/return/3/162,230
+blade,1,7,71,14,80,90,37,0,0,0,1,True,Spell1_Catch,0,5.20005,shot/14/1/66 | shot/14/3/156,shot/14/return/1/72 | shot/14/return/3/162,230
+blade,1,7,93,15,102,112,37,0,0,0,1,True,Spell1_Catch,0,5.20005,shot/15/1/66 | shot/15/3/156,shot/15/return/1/72 | shot/15/return/3/162,230
+blade,1,7,115,16,124,134,37,0,0,0,1,True,Spell1_Catch,0,5.20005,shot/16/1/66 | shot/16/3/156,shot/16/return/1/72 | shot/16/return/3/162,230
+blade,1,7,137,17,146,156,37,0,0,0,1,True,Spell1_Catch,0,5.20005,shot/17/1/66 | shot/17/3/156,shot/17/return/1/72 | shot/17/return/3/162,230
+blade,1,7,159,18,168,178,37,0,0,10,0,True,Death,0,5.20005,shot/18/1/66 | shot/18/3/156,shot/18/return/1/72 | shot/18/return/3/162,230
+blade_air,0,7,27,9,36,46,37,0,0,0,1,True,Idle1_Base,0,5.20005,shot/9/1/66 | shot/9/3/156,shot/9/return/1/72 | shot/9/return/3/162,175
+blade_air,1,7,27,9,36,46,37,0,0,0,1,True,Idle1_Base,0,5.20005,shot/9/1/66 | shot/9/3/156,shot/9/return/1/72 | shot/9/return/3/162,175
+blade_break,0,7,27,9,36,46,37,0,0,16,0,True,Death,0,5.20005,shot/9/1/66 | shot/9/3/156,shot/9/return/1/72 | shot/9/return/3/162,88
+blade_break,1,7,27,9,36,46,37,0,0,16,0,True,Death,0,5.20005,shot/9/1/66 | shot/9/3/156,shot/9/return/1/72 | shot/9/return/3/162,88
+blade_catch,0,7,27,9,36,46,37,0,0,0,1,True,Spell1_Catch,0,5.20005,shot/9/1/66 | shot/9/3/156,shot/9/return/1/72 | shot/9/return/3/162,162
+blade_catch,0,7,49,11,58,68,37,0,0,0,1,True,Spell1_Catch,0,5.20005,shot/11/1/66 | shot/11/3/156,shot/11/return/1/72 | shot/11/return/3/162,162
+blade_catch,0,7,71,12,80,90,37,0,0,0,1,True,Spell1_Catch,0,5.20005,shot/12/1/66 | shot/12/3/156,shot/12/return/1/72 | shot/12/return/3/162,162
+blade_catch,0,7,93,13,102,112,37,0,0,12,0,True,Death,0,5.20005,shot/13/1/66 | shot/13/3/156,shot/13/return/1/72 | shot/13/return/3/162,162
+blade_catch,1,7,27,9,36,46,37,0,0,0,1,True,Spell1_Catch,0,5.20005,shot/9/1/66 | shot/9/3/156,shot/9/return/1/72 | shot/9/return/3/162,162
+blade_catch,1,7,49,11,58,68,37,0,0,0,1,True,Spell1_Catch,0,5.20005,shot/11/1/66 | shot/11/3/156,shot/11/return/1/72 | shot/11/return/3/162,162
+blade_catch,1,7,71,12,80,90,37,0,0,0,1,True,Spell1_Catch,0,5.20005,shot/12/1/66 | shot/12/3/156,shot/12/return/1/72 | shot/12/return/3/162,162
+blade_catch,1,7,93,13,102,112,37,0,0,12,0,True,Death,0,5.20005,shot/13/1/66 | shot/13/3/156,shot/13/return/1/72 | shot/13/return/3/162,162
+blade_diag,0,7,27,9,36,46,37,0,0,0,1,True,Spell1_Catch,0,5.20005,shot/9/1/66 | shot/9/3/156,shot/9/return/1/72 | shot/9/return/3/162,88
+blade_diag,0,7,49,10,58,68,37,0,0,0,1,True,Spell1_Catch,0,5.20005,shot/10/1/66 | shot/10/3/156,shot/10/return/1/72 | shot/10/return/3/162,88
+blade_diag,0,7,71,11,80,,33,0,0,0,,,,0,5.20005,shot/11/1/66 | shot/11/3/156,,88
+blade_diag,1,7,27,9,36,46,37,0,0,0,1,True,Spell1_Catch,0,5.20005,shot/9/1/66 | shot/9/3/156,shot/9/return/1/72 | shot/9/return/3/162,88
+blade_diag,1,7,49,10,58,68,37,0,0,0,1,True,Spell1_Catch,0,5.20005,shot/10/1/66 | shot/10/3/156,shot/10/return/1/72 | shot/10/return/3/162,88
+blade_diag,1,7,71,11,80,,33,0,0,0,,,,0,5.20005,shot/11/1/66 | shot/11/3/156,,88
+blade_dies,0,7,27,9,36,46,37,0,0,7,0,True,Death,0,5.20005,shot/9/1/66 | shot/9/3/156,shot/9/return/1/72 | shot/9/return/3/162,88
+blade_dies,1,7,27,9,36,46,37,0,0,7,0,True,Death,0,5.20005,shot/9/1/66 | shot/9/3/156,shot/9/return/1/72 | shot/9/return/3/162,88
+blade_empty,0,7,27,9,36,46,37,0,0,0,1,True,Spell1_Catch,0,5.20005,shot/9/1/66 | shot/9/3/156,shot/9/return/1/72 | shot/9/return/3/162,156
+blade_empty,1,7,27,9,36,46,37,0,0,0,1,True,Spell1_Catch,0,5.20005,shot/9/1/66 | shot/9/3/156,shot/9/return/1/72 | shot/9/return/3/162,156
+blade_fast,0,7,27,9,36,46,37,0,0,0,1,True,Spell1_Catch,0,5.20005,shot/9/1/66 | shot/9/3/156,shot/9/return/1/72 | shot/9/return/3/162,206
+blade_fast,0,7,48,10,57,67,37,0,0,0,1,True,Spell1_Catch,0,5.20005,shot/10/1/66 | shot/10/3/156,shot/10/return/1/72 | shot/10/return/3/162,206
+blade_fast,0,7,70,11,79,89,37,0,0,0,1,True,Spell1_Catch,0,5.20005,shot/11/1/66 | shot/11/3/156,shot/11/return/1/72 | shot/11/return/3/162,206
+blade_fast,0,7,92,12,101,111,37,0,0,0,1,True,Spell1_Catch,0,5.20005,shot/12/1/66 | shot/12/3/156,shot/12/return/1/72 | shot/12/return/3/162,206
+blade_fast,0,7,114,13,123,133,37,0,0,0,1,True,Spell1_Catch,0,5.20005,shot/13/1/66 | shot/13/3/156,shot/13/return/1/72 | shot/13/return/3/162,206
+blade_fast,0,7,136,14,145,155,37,0,0,11,0,True,Death,0,5.20005,shot/14/1/66 | shot/14/3/156,shot/14/return/1/72 | shot/14/return/3/162,206
+blade_fast,1,7,27,9,36,46,37,0,0,0,1,True,Spell1_Catch,0,5.20005,shot/9/1/66 | shot/9/3/156,shot/9/return/1/72 | shot/9/return/3/162,206
+blade_fast,1,7,48,10,57,67,37,0,0,0,1,True,Spell1_Catch,0,5.20005,shot/10/1/66 | shot/10/3/156,shot/10/return/1/72 | shot/10/return/3/162,206
+blade_fast,1,7,70,11,79,89,37,0,0,0,1,True,Spell1_Catch,0,5.20005,shot/11/1/66 | shot/11/3/156,shot/11/return/1/72 | shot/11/return/3/162,206
+blade_fast,1,7,92,12,101,111,37,0,0,0,1,True,Spell1_Catch,0,5.20005,shot/12/1/66 | shot/12/3/156,shot/12/return/1/72 | shot/12/return/3/162,206
+blade_fast,1,7,114,13,123,133,37,0,0,0,1,True,Spell1_Catch,0,5.20005,shot/13/1/66 | shot/13/3/156,shot/13/return/1/72 | shot/13/return/3/162,206
+blade_fast,1,7,136,14,145,155,37,0,0,11,0,True,Death,0,5.20005,shot/14/1/66 | shot/14/3/156,shot/14/return/1/72 | shot/14/return/3/162,206
+blade_frozen,0,7,27,9,36,46,37,0,0,0,1,True,Spell1,0,5.20005,shot/9/1/66 | shot/9/3/156,shot/9/return/1/72 | shot/9/return/3/162,88
+blade_frozen,0,7,57,10,66,76,37,0,0,0,1,True,Spell1_Catch,0,5.20005,shot/10/1/66 | shot/10/3/156,shot/10/return/1/72 | shot/10/return/3/162,88
+blade_frozen,0,7,79,11,88,,22,0,0,0,,,,0,5.20005,shot/11/1/66 | shot/11/3/156,,88
+blade_frozen,1,7,27,9,36,46,37,0,0,0,1,True,Spell1,0,5.20005,shot/9/1/66 | shot/9/3/156,shot/9/return/1/72 | shot/9/return/3/162,88
+blade_frozen,1,7,57,10,66,76,37,0,0,0,1,True,Spell1_Catch,0,5.20005,shot/10/1/66 | shot/10/3/156,shot/10/return/1/72 | shot/10/return/3/162,88
+blade_frozen,1,7,79,11,88,,22,0,0,0,,,,0,5.20005,shot/11/1/66 | shot/11/3/156,,88
+blade_gold,0,7,27,9,36,46,37,0,0,0,1,True,Spell1,0,5.20005,shot/9/1/66 | shot/9/3/156,shot/9/return/1/72 | shot/9/return/3/162,88
+blade_gold,0,7,54,10,63,73,37,0,0,0,1,True,Spell1_Catch,0,5.20005,shot/10/1/66 | shot/10/3/156,shot/10/return/1/72 | shot/10/return/3/162,88
+blade_gold,0,7,76,11,85,,28,0,0,0,,,,0,5.20005,shot/11/1/66 | shot/11/3/156,,88
+blade_gold,1,7,27,9,36,46,37,0,0,0,1,True,Spell1,0,5.20005,shot/9/1/66 | shot/9/3/156,shot/9/return/1/72 | shot/9/return/3/162,88
+blade_gold,1,7,54,10,63,73,37,0,0,0,1,True,Spell1_Catch,0,5.20005,shot/10/1/66 | shot/10/3/156,shot/10/return/1/72 | shot/10/return/3/162,88
+blade_gold,1,7,76,11,85,,28,0,0,0,,,,0,5.20005,shot/11/1/66 | shot/11/3/156,,88
+blade_move,0,7,27,9,36,46,37,0,0,0,1,True,Spell1_Catch,0,5.20005,shot/9/1/66 | shot/9/3/156,shot/9/return/1/72 | shot/9/return/3/162,88
+blade_move,0,7,49,10,58,68,37,0,0,0,1,True,Spell1_Catch,0,5.20005,shot/10/1/66 | shot/10/3/156,shot/10/return/1/72 | shot/10/return/3/162,88
+blade_move,0,7,71,11,80,,33,0,0,0,,,,0,5.20005,shot/11/1/66 | shot/11/3/156,,88
+blade_move,1,7,27,9,36,46,37,0,0,0,1,True,Spell1_Catch,0,5.20005,shot/9/1/66 | shot/9/3/156,shot/9/return/1/72 | shot/9/return/3/162,88
+blade_move,1,7,49,10,58,68,37,0,0,0,1,True,Spell1_Catch,0,5.20005,shot/10/1/66 | shot/10/3/156,shot/10/return/1/72 | shot/10/return/3/162,88
+blade_move,1,7,71,11,80,,33,0,0,0,,,,0,5.20005,shot/11/1/66 | shot/11/3/156,,88
+blade_move2,0,7,27,9,36,49,40,0,0,0,1,True,Spell1_Catch,0,5.20005,shot/9/1/66 | shot/9/3/156,shot/9/return/1/60 | shot/9/return/3/156,88
+blade_move2,0,7,56,10,65,75,37,0,0,0,1,True,Spell1_Catch,0,5.20005,shot/10/1/66 | shot/10/3/156,shot/10/return/1/72 | shot/10/return/3/162,88
+blade_move2,0,7,78,11,87,,26,0,0,0,,,,0,5.20005,shot/11/1/66 | shot/11/3/156,,88
+blade_move2,1,7,27,9,36,49,40,0,0,0,1,True,Spell1_Catch,0,5.20005,shot/9/1/66 | shot/9/3/156,shot/9/return/1/60 | shot/9/return/3/156,88
+blade_move2,1,7,56,10,65,75,37,0,0,0,1,True,Spell1_Catch,0,5.20005,shot/10/1/66 | shot/10/3/156,shot/10/return/1/72 | shot/10/return/3/162,88
+blade_move2,1,7,78,11,87,,26,0,0,0,,,,0,5.20005,shot/11/1/66 | shot/11/3/156,,88
+blade_move3,0,7,27,9,36,49,40,0,0,6,0,True,Death,0,5.20005,shot/9/1/66 | shot/9/3/156,shot/9/return/1/60 | shot/9/return/3/156,88
+blade_move3,1,7,27,9,36,49,40,0,0,6,0,True,Death,0,5.20005,shot/9/1/66 | shot/9/3/156,shot/9/return/1/60 | shot/9/return/3/156,88
+blade_push,0,7,27,9,36,46,37,0,0,0,1,True,Spell1_Catch,0,5.20005,shot/9/1/66 | shot/9/3/156,shot/9/return/1/72 | shot/9/return/3/162,88
+blade_push,0,7,49,11,58,69,38,0,0,0,1,True,Spell1_Catch,0,5.20005,shot/11/1/66 | shot/11/3/156,shot/11/return/1/66 | shot/11/return/3/156,88
+blade_push,0,7,72,12,81,,32,0,0,0,,,,0,5.20005,shot/12/1/66 | shot/12/3/156,,88
+blade_push,1,7,27,9,36,46,37,0,0,0,1,True,Spell1_Catch,0,5.20005,shot/9/1/66 | shot/9/3/156,shot/9/return/1/72 | shot/9/return/3/162,88
+blade_push,1,7,49,11,58,69,38,0,0,0,1,True,Spell1_Catch,0,5.20005,shot/11/1/66 | shot/11/3/156,shot/11/return/1/66 | shot/11/return/3/156,88
+blade_push,1,7,72,12,81,,32,0,0,0,,,,0,5.20005,shot/12/1/66 | shot/12/3/156,,88
+blade_red,0,7,27,9,36,46,37,0,0,0,1,True,Spell1_Catch,0,5.20005,shot/9/1/66 | shot/9/3/156,shot/9/return/1/72 | shot/9/return/3/162,88
+blade_red,0,7,49,10,58,68,37,0,0,25,0,True,Death,0,5.20005,shot/10/1/66 | shot/10/3/156,shot/10/return/1/72 | shot/10/return/3/162,88
+blade_red,1,7,27,9,36,46,37,0,0,0,1,True,Spell1_Catch,0,5.20005,shot/9/1/66 | shot/9/3/156,shot/9/return/1/72 | shot/9/return/3/162,88
+blade_red,1,7,49,10,58,68,37,0,0,25,0,True,Death,0,5.20005,shot/10/1/66 | shot/10/3/156,shot/10/return/1/72 | shot/10/return/3/162,88
+blade_shift,0,7,27,9,36,41,32,0,0,0,1,True,Spell1_Catch,0,5.20005,shot/9/1/66 | shot/9/3/156,shot/9/1/6 | shot/9/return/1/60 | shot/9/return/3/162,88
+blade_shift,0,7,47,10,56,66,37,0,0,0,1,True,Spell1_Catch,0,5.20005,shot/10/1/66 | shot/10/3/156,shot/10/return/1/72 | shot/10/return/3/162,88
+blade_shift,0,7,69,11,78,88,37,0,0,0,1,True,Spell1_Catch,0,5.20005,shot/11/1/66 | shot/11/3/156,shot/11/return/1/72 | shot/11/return/3/162,88
+blade_shift,1,7,27,9,36,41,32,0,0,0,1,True,Spell1_Catch,0,5.20005,shot/9/1/66 | shot/9/3/156,shot/9/1/6 | shot/9/return/1/60 | shot/9/return/3/162,88
+blade_shift,1,7,47,10,56,66,37,0,0,0,1,True,Spell1_Catch,0,5.20005,shot/10/1/66 | shot/10/3/156,shot/10/return/1/72 | shot/10/return/3/162,88
+blade_shift,1,7,69,11,78,88,37,0,0,0,1,True,Spell1_Catch,0,5.20005,shot/11/1/66 | shot/11/3/156,shot/11/return/1/72 | shot/11/return/3/162,88
+blade_slow,0,7,27,9,36,46,37,0,0,0,1,True,Spell1_Catch,0,5.20005,shot/9/1/66 | shot/9/3/156,shot/9/return/1/72 | shot/9/return/3/162,206
+blade_slow,0,7,57,10,66,76,37,0,0,0,1,True,Spell1_Catch,0,5.20005,shot/10/1/66 | shot/10/3/156,shot/10/return/1/72 | shot/10/return/3/162,206
+blade_slow,0,7,79,11,88,98,37,0,0,0,1,True,Spell1_Catch,0,5.20005,shot/11/1/66 | shot/11/3/156,shot/11/return/1/72 | shot/11/return/3/162,206
+blade_slow,0,7,101,12,110,120,37,0,0,0,1,True,Spell1_Catch,0,5.20005,shot/12/1/66 | shot/12/3/156,shot/12/return/1/72 | shot/12/return/3/162,206
+blade_slow,0,7,123,13,132,142,37,0,0,0,1,True,Spell1_Catch,0,5.20005,shot/13/1/66 | shot/13/3/156,shot/13/return/1/72 | shot/13/return/3/162,206
+blade_slow,0,7,145,14,154,164,37,0,0,29,0,,,0,5.20005,shot/14/1/66 | shot/14/3/156,shot/14/return/1/72 | shot/14/return/3/162,206
+blade_slow,1,7,27,9,36,46,37,0,0,0,1,True,Spell1_Catch,0,5.20005,shot/9/1/66 | shot/9/3/156,shot/9/return/1/72 | shot/9/return/3/162,206
+blade_slow,1,7,57,10,66,76,37,0,0,0,1,True,Spell1_Catch,0,5.20005,shot/10/1/66 | shot/10/3/156,shot/10/return/1/72 | shot/10/return/3/162,206
+blade_slow,1,7,79,11,88,98,37,0,0,0,1,True,Spell1_Catch,0,5.20005,shot/11/1/66 | shot/11/3/156,shot/11/return/1/72 | shot/11/return/3/162,206
+blade_slow,1,7,101,12,110,120,37,0,0,0,1,True,Spell1_Catch,0,5.20005,shot/12/1/66 | shot/12/3/156,shot/12/return/1/72 | shot/12/return/3/162,206
+blade_slow,1,7,123,13,132,142,37,0,0,0,1,True,Spell1_Catch,0,5.20005,shot/13/1/66 | shot/13/3/156,shot/13/return/1/72 | shot/13/return/3/162,206
+blade_slow,1,7,145,14,154,164,37,0,0,29,0,,,0,5.20005,shot/14/1/66 | shot/14/3/156,shot/14/return/1/72 | shot/14/return/3/162,206
+blade_turn,0,7,27,9,36,56,47,0,0,0,1,True,Spell1_Catch,0,5.20005,shot/9/1/66 | shot/9/3/156,shot/9/return/1/66 | shot/9/return/3/162,88
+blade_turn,1,7,27,9,36,56,47,0,0,0,1,True,Spell1_Catch,0,5.20005,shot/9/1/66 | shot/9/3/156,shot/9/return/1/66 | shot/9/return/3/162,88
+orphan_blade,0,7,27,10,36,46,37,0,0,24,0,True,Death,0,5.20005,shot/10/1/66 | shot/10/3/156,shot/10/return/1/72 | shot/10/return/3/162,111
+orphan_blade,1,7,27,10,36,46,37,0,0,24,0,True,Death,0,5.20005,shot/10/1/66 | shot/10/3/156,shot/10/return/1/72 | shot/10/return/3/162,111
+pellet_shield,0,8,31,16,40,50,37,0,0,0,1,True,Spell1_Catch,0,5.20005,shot/16/1/66 | shot/16/3/156,shot/16/return/1/72 | shot/16/return/3/162,176
+pellet_shield,0,8,53,23,62,72,37,0,0,0,1,True,Spell1_Catch,0,5.20005,shot/23/1/66 | shot/23/3/156,shot/23/return/1/72 | shot/23/return/3/162,176
+pellet_shield,0,8,75,24,84,94,37,0,0,0,1,True,Spell1_Catch,0,5.20005,shot/24/1/66 | shot/24/3/156,shot/24/return/1/72 | shot/24/return/3/162,176
+pellet_shield,0,8,97,25,106,116,37,0,0,0,1,True,Spell1_Catch,0,5.20005,shot/25/1/66 | shot/25/3/156,shot/25/return/1/72 | shot/25/return/3/162,176
+pellet_shield,0,8,120,26,129,139,37,0,0,0,1,True,Spell1_Catch,0,5.20005,shot/26/1/66 | shot/26/3/156,shot/26/return/1/72 | shot/26/return/3/162,176
+pellet_shield,0,8,142,27,151,161,37,0,0,0,1,True,Spell1_Catch,0,5.20005,shot/27/1/66 | shot/27/3/156,shot/27/return/1/72 | shot/27/return/3/162,176
+pellet_shield,0,8,164,28,173,,28,0,0,0,,,,0,5.20005,shot/28/1/66 | shot/28/3/156,,176
+pellet_shield,1,8,31,16,40,50,37,0,0,0,1,True,Spell1_Catch,0,5.20005,shot/16/1/66 | shot/16/3/156,shot/16/return/1/72 | shot/16/return/3/162,176
+pellet_shield,1,8,53,23,62,72,37,0,0,0,1,True,Spell1_Catch,0,5.20005,shot/23/1/66 | shot/23/3/156,shot/23/return/1/72 | shot/23/return/3/162,176
+pellet_shield,1,8,75,24,84,94,37,0,0,0,1,True,Spell1_Catch,0,5.20005,shot/24/1/66 | shot/24/3/156,shot/24/return/1/72 | shot/24/return/3/162,176
+pellet_shield,1,8,97,25,106,116,37,0,0,0,1,True,Spell1_Catch,0,5.20005,shot/25/1/66 | shot/25/3/156,shot/25/return/1/72 | shot/25/return/3/162,176
+pellet_shield,1,8,120,26,129,139,37,0,0,0,1,True,Spell1_Catch,0,5.20005,shot/26/1/66 | shot/26/3/156,shot/26/return/1/72 | shot/26/return/3/162,176
+pellet_shield,1,8,142,27,151,161,37,0,0,0,1,True,Spell1_Catch,0,5.20005,shot/27/1/66 | shot/27/3/156,shot/27/return/1/72 | shot/27/return/3/162,176
+pellet_shield,1,8,164,28,173,,28,0,0,0,,,,0,5.20005,shot/28/1/66 | shot/28/3/156,,176
+ray_shield,0,7,23,9,32,42,37,0,0,0,1,True,Spell1_Catch,0,5.20005,shot/9/1/66 | shot/9/3/156,shot/9/return/1/72 | shot/9/return/3/162,115
+ray_shield,0,7,45,16,54,64,37,0,0,0,1,True,Spell1_Catch,0,5.20005,shot/16/1/66 | shot/16/3/156,shot/16/return/1/72 | shot/16/return/3/162,115
+ray_shield,0,7,67,17,76,86,37,0,0,0,1,True,Spell1_Catch,0,5.20005,shot/17/1/66 | shot/17/3/156,shot/17/return/1/72 | shot/17/return/3/162,115
+ray_shield,0,7,89,18,98,108,37,0,0,0,1,True,Spell1_Catch,0,5.20005,shot/18/1/66 | shot/18/3/156,shot/18/return/1/72 | shot/18/return/3/162,115
+ray_shield,0,7,111,19,,,11,0,0,0,,,,0,5.20005,,,115
+ray_shield,1,7,23,9,32,42,37,0,0,0,1,True,Spell1_Catch,0,5.20005,shot/9/1/66 | shot/9/3/156,shot/9/return/1/72 | shot/9/return/3/162,115
+ray_shield,1,7,45,16,54,64,37,0,0,0,1,True,Spell1_Catch,0,5.20005,shot/16/1/66 | shot/16/3/156,shot/16/return/1/72 | shot/16/return/3/162,115
+ray_shield,1,7,67,17,76,86,37,0,0,0,1,True,Spell1_Catch,0,5.20005,shot/17/1/66 | shot/17/3/156,shot/17/return/1/72 | shot/17/return/3/162,115
+ray_shield,1,7,89,18,98,108,37,0,0,0,1,True,Spell1_Catch,0,5.20005,shot/18/1/66 | shot/18/3/156,shot/18/return/1/72 | shot/18/return/3/162,115
+ray_shield,1,7,111,19,,,11,0,0,0,,,,0,5.20005,,,115
+red_guard,0,8,27,9,36,46,37,0,0,0,1,True,Spell1_Catch,0,5.20005,shot/9/1/66 | shot/9/3/156,shot/9/return/1/72 | shot/9/return/3/162,153
+red_guard,0,8,49,10,58,68,37,0,0,0,1,True,Spell1_Catch,0,5.20005,shot/10/1/66 | shot/10/3/156,shot/10/return/1/72 | shot/10/return/3/162,153
+red_guard,0,8,71,11,80,90,37,0,0,0,1,True,Spell1_Catch,0,5.20005,shot/11/1/66 | shot/11/3/156,shot/11/return/1/72 | shot/11/return/3/162,153
+red_guard,0,8,93,12,102,112,37,0,0,0,1,True,Spell1_Catch,0,5.20005,shot/12/1/66 | shot/12/3/156,shot/12/return/1/72 | shot/12/return/3/162,153
+red_guard,0,8,115,13,124,134,37,0,0,0,1,True,Spell1_Catch,0,5.20005,shot/13/1/66 | shot/13/3/156,shot/13/return/1/72 | shot/13/return/3/162,153
+red_guard,0,8,137,14,146,,32,0,0,0,,,,0,5.20005,shot/14/1/66 | shot/14/3/156,,153
+red_guard,1,8,27,9,36,46,37,0,0,0,1,True,Spell1_Catch,0,5.20005,shot/9/1/66 | shot/9/3/156,shot/9/return/1/72 | shot/9/return/3/162,153
+red_guard,1,8,49,10,58,68,37,0,0,0,1,True,Spell1_Catch,0,5.20005,shot/10/1/66 | shot/10/3/156,shot/10/return/1/72 | shot/10/return/3/162,153
+red_guard,1,8,71,11,80,90,37,0,0,0,1,True,Spell1_Catch,0,5.20005,shot/11/1/66 | shot/11/3/156,shot/11/return/1/72 | shot/11/return/3/162,153
+red_guard,1,8,93,12,102,112,37,0,0,0,1,True,Spell1_Catch,0,5.20005,shot/12/1/66 | shot/12/3/156,shot/12/return/1/72 | shot/12/return/3/162,153
+red_guard,1,8,115,13,124,134,37,0,0,0,1,True,Spell1_Catch,0,5.20005,shot/13/1/66 | shot/13/3/156,shot/13/return/1/72 | shot/13/return/3/162,153
+red_guard,1,8,137,14,146,,32,0,0,0,,,,0,5.20005,shot/14/1/66 | shot/14/3/156,,153
+rites_shield,0,8,27,10,36,46,37,0,0,0,1,True,Spell1_Catch,0,5.20005,shot/10/1/66 | shot/10/3/156,shot/10/return/1/72 | shot/10/return/3/162,185
+rites_shield,0,8,49,11,58,68,37,0,0,0,1,True,Spell1_Catch,0,5.20005,shot/11/1/66 | shot/11/3/156,shot/11/return/1/72 | shot/11/return/3/162,185
+rites_shield,0,8,71,12,80,90,37,0,0,0,1,True,Spell1_Catch,0,5.20005,shot/12/1/66 | shot/12/3/156,shot/12/return/1/72 | shot/12/return/3/162,185
+rites_shield,0,8,93,13,102,112,37,0,0,0,1,True,Spell1_Catch,0,5.20005,shot/13/1/66 | shot/13/3/156,shot/13/return/1/72 | shot/13/return/3/162,185
+rites_shield,0,8,115,14,124,134,37,0,0,0,1,True,Spell1_Catch,0,5.24594,shot/14/1/66 | shot/14/3/156,shot/14/return/1/72 | shot/14/return/3/162,185
+rites_shield,0,8,137,15,146,156,37,0,0,0,1,True,Spell1_Catch,0,5.20005,shot/15/1/66 | shot/15/3/156,shot/15/return/1/72 | shot/15/return/3/162,185
+rites_shield,0,8,159,16,168,178,37,0,0,0,1,True,Spell1_Catch,0,5.20005,shot/16/1/66 | shot/16/3/156,shot/16/return/1/72 | shot/16/return/3/162,185
+rites_shield,0,8,181,17,,,11,0,0,0,,,,0,5.20005,,,185
+rites_shield,1,8,27,10,36,46,37,0,0,0,1,True,Spell1_Catch,0,5.20005,shot/10/1/66 | shot/10/3/156,shot/10/return/1/72 | shot/10/return/3/162,185
+rites_shield,1,8,49,11,58,68,37,0,0,0,1,True,Spell1_Catch,0,5.20005,shot/11/1/66 | shot/11/3/156,shot/11/return/1/72 | shot/11/return/3/162,185
+rites_shield,1,8,71,12,80,90,37,0,0,0,1,True,Spell1_Catch,0,5.20005,shot/12/1/66 | shot/12/3/156,shot/12/return/1/72 | shot/12/return/3/162,185
+rites_shield,1,8,93,13,102,112,37,0,0,0,1,True,Spell1_Catch,0,5.20005,shot/13/1/66 | shot/13/3/156,shot/13/return/1/72 | shot/13/return/3/162,185
+rites_shield,1,8,115,14,124,134,37,0,0,0,1,True,Spell1_Catch,0,5.24594,shot/14/1/66 | shot/14/3/156,shot/14/return/1/72 | shot/14/return/3/162,185
+rites_shield,1,8,137,15,146,156,37,0,0,0,1,True,Spell1_Catch,0,5.20005,shot/15/1/66 | shot/15/3/156,shot/15/return/1/72 | shot/15/return/3/162,185
+rites_shield,1,8,159,16,168,178,37,0,0,0,1,True,Spell1_Catch,0,5.20005,shot/16/1/66 | shot/16/3/156,shot/16/return/1/72 | shot/16/return/3/162,185
+rites_shield,1,8,181,17,,,11,0,0,0,,,,0,5.20005,,,185
+shield_timeout,0,7,未发射,,,,,,,,,,,,,,,208
+shield_timeout,1,7,未发射,,,,,,,,,,,,,,,208
+spear_guard,0,8,27,10,36,46,37,0,0,0,1,True,Spell1_Catch,0,5.20005,shot/10/1/66 | shot/10/3/156,shot/10/return/1/72 | shot/10/return/3/162,198
+spear_guard,0,8,49,11,58,68,37,0,0,0,1,True,Spell1_Catch,0,5.20005,shot/11/1/66 | shot/11/3/156,shot/11/return/1/72 | shot/11/return/3/162,198
+spear_guard,0,8,71,12,80,90,37,0,0,0,1,True,Spell1_Catch,0,5.20005,shot/12/1/66 | shot/12/3/156,shot/12/return/1/72 | shot/12/return/3/162,198
+spear_guard,0,8,93,13,102,112,37,0,0,0,1,True,Spell1_Catch,0,5.20005,shot/13/1/66 | shot/13/3/156,shot/13/return/1/72 | shot/13/return/3/162,198
+spear_guard,0,8,115,14,124,134,37,0,0,0,1,True,Spell1_Catch,0,5.20005,shot/14/1/66 | shot/14/3/156,shot/14/return/1/72 | shot/14/return/3/162,198
+spear_guard,0,8,137,15,146,156,37,0,0,0,1,True,Spell1_Catch,0,5.20005,shot/15/1/66 | shot/15/3/156,shot/15/return/1/72 | shot/15/return/3/162,198
+spear_guard,0,8,168,16,177,187,37,0,0,0,1,True,Spell1_Catch,0,5.20005,shot/16/1/66 | shot/16/3/156,shot/16/return/1/72 | shot/16/return/3/162,198
+spear_guard,0,8,190,17,,,15,0,0,0,,,,0,5.20005,,,198
+spear_guard,1,8,27,10,36,46,37,0,0,0,1,True,Spell1_Catch,0,5.20005,shot/10/1/66 | shot/10/3/156,shot/10/return/1/72 | shot/10/return/3/162,198
+spear_guard,1,8,49,11,58,68,37,0,0,0,1,True,Spell1_Catch,0,5.20005,shot/11/1/66 | shot/11/3/156,shot/11/return/1/72 | shot/11/return/3/162,198
+spear_guard,1,8,71,12,80,90,37,0,0,0,1,True,Spell1_Catch,0,5.20005,shot/12/1/66 | shot/12/3/156,shot/12/return/1/72 | shot/12/return/3/162,198
+spear_guard,1,8,93,13,102,112,37,0,0,0,1,True,Spell1_Catch,0,5.20005,shot/13/1/66 | shot/13/3/156,shot/13/return/1/72 | shot/13/return/3/162,198
+spear_guard,1,8,115,14,124,134,37,0,0,0,1,True,Spell1_Catch,0,5.20005,shot/14/1/66 | shot/14/3/156,shot/14/return/1/72 | shot/14/return/3/162,198
+spear_guard,1,8,137,15,146,156,37,0,0,0,1,True,Spell1_Catch,0,5.20005,shot/15/1/66 | shot/15/3/156,shot/15/return/1/72 | shot/15/return/3/162,198
+spear_guard,1,8,168,16,177,187,37,0,0,0,1,True,Spell1_Catch,0,5.20005,shot/16/1/66 | shot/16/3/156,shot/16/return/1/72 | shot/16/return/3/162,198
+spear_guard,1,8,190,17,,,15,0,0,0,,,,0,5.20005,,,198

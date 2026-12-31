@@ -1,0 +1,181 @@
+﻿场景,席,对象,阵亡步,当前步,距阵亡秒,关键点,实际模型,当前片,发布时间秒,源号,区域号,治疗区半径,待结算次数,下一治疗步,实回（位置目标）,累计治疗,当步指令,实播片号,实例／开始／粒子数／倍率／高度,检查范围
+scuttle_crab,0,scuttle_crab,99,98,-0.05,,scuttle_crab,Crab_Dance,0.3,7,,,,,,0,,,,有受伤友军
+scuttle_crab,0,scuttle_crab,99,99,0.0,钻地,scuttle_crab-death,scuttle_shrine_sequence,0,7,11,110.0,120,196,,0,hurt death,1028,,有受伤友军
+scuttle_crab,0,scuttle_crab,99,100,0.05,,scuttle_crab-death,scuttle_shrine_sequence,0.05,7,11,110.0,120,196,,0,,,,有受伤友军
+scuttle_crab,0,scuttle_crab,99,112,0.65,,scuttle_crab-death,scuttle_shrine_sequence,0.65,7,11,110.0,120,196,,0,,,,有受伤友军
+scuttle_crab,0,scuttle_crab,99,115,0.8,,scuttle_crab-death,scuttle_shrine_sequence,0.8,7,11,110.0,120,196,,0,,,,有受伤友军
+scuttle_crab,0,scuttle_crab,99,118,0.95,,scuttle_crab-death,scuttle_shrine_sequence,0.95,7,11,110.0,120,196,,0,,,,有受伤友军
+scuttle_crab,0,scuttle_crab,99,119,1.0,下潜,scuttle_crab-death,scuttle_shrine_sequence,1,7,11,110.0,120,196,,0,shrine:leap,1032,,有受伤友军
+scuttle_crab,0,scuttle_crab,99,120,1.05,,scuttle_crab-death,scuttle_shrine_sequence,1.05,7,11,110.0,120,196,,0,,,,有受伤友军
+scuttle_crab,0,scuttle_crab,99,138,1.95,,scuttle_crab-death,scuttle_shrine_sequence,1.95,7,11,110.0,120,196,,0,,,,有受伤友军
+scuttle_crab,0,scuttle_crab,99,139,2.0,出圈,scuttle_crab-death,scuttle_shrine_sequence,2,7,11,110.0,120,196,,0,shrine:start,1033,scuttle_crab/normal_ward_antenna_wake / 139 / 0 / 0.439726 / 26.563108 | scuttle_crab/shrine_green / 139 / 0 / 0.439726 / 0,有受伤友军
+scuttle_crab,0,scuttle_crab,99,140,2.05,,scuttle_crab-death,scuttle_shrine_sequence,2.05,7,11,110.0,120,196,,0,,,scuttle_crab/normal_ward_antenna_wake / 139 / 1 / 0.439726 / 26.563108 | scuttle_crab/shrine_green / 139 / 4 / 0.439726 / 0,有受伤友军
+scuttle_crab,0,scuttle_crab,99,194,4.75,,scuttle_crab-death,scuttle_shrine_sequence,4.75,7,11,110.0,120,196,,0,,,scuttle_crab/normal_ward_antenna_wake / 139 / 3 / 0.439726 / 26.563108 | scuttle_crab/shrine_green / 139 / 22 / 0.439726 / 0,有受伤友军
+scuttle_crab,0,scuttle_crab,99,195,4.8,待机,scuttle_crab-death,scuttle_shrine_sequence,4.8,7,11,110.0,120,196,,0,,,scuttle_crab/normal_ward_antenna_wake / 139 / 3 / 0.439726 / 26.563108 | scuttle_crab/shrine_green / 139 / 23 / 0.439726 / 0,有受伤友军
+scuttle_crab,0,scuttle_crab,99,196,4.85,首个治疗步,scuttle_crab-death,scuttle_shrine_sequence,4.85,7,11,110.0,119,197,10号+1,1,,,scuttle_crab/normal_ward_antenna_wake / 139 / 3 / 0.439726 / 26.563108 | scuttle_crab/shrine_green / 139 / 23 / 0.439726 / 0,有受伤友军
+scuttle_crab,0,scuttle_crab,99,197,4.9,,scuttle_crab-death,scuttle_shrine_sequence,4.9,7,11,110.0,118,198,10号+1,2,,,scuttle_crab/normal_ward_antenna_wake / 139 / 3 / 0.439726 / 26.563108 | scuttle_crab/shrine_green / 139 / 23 / 0.439726 / 0,有受伤友军
+scuttle_crab,0,scuttle_crab,99,209,5.5,,scuttle_crab-death,scuttle_shrine_sequence,5.5,7,11,110.0,106,210,10号+1,17,,,scuttle_crab/normal_ward_antenna_wake / 139 / 4 / 0.439726 / 26.563108 | scuttle_crab/shrine_green / 139 / 24 / 0.439726 / 0,有受伤友军
+scuttle_crab,0,scuttle_crab,99,268,8.45,,scuttle_crab-death,scuttle_shrine_sequence,8.45,7,11,110.0,47,269,10号+1,91,,,scuttle_crab/normal_ward_antenna_wake / 139 / 5 / 0.439726 / 26.563108 | scuttle_crab/shrine_green / 139 / 22 / 0.439726 / 0,有受伤友军
+scuttle_crab,0,scuttle_crab,99,269,8.5,收起,scuttle_crab-death,scuttle_shrine_sequence,8.5,7,11,110.0,46,270,10号+1,92,,,scuttle_crab/normal_ward_antenna_wake / 139 / 5 / 0.439726 / 26.563108 | scuttle_crab/shrine_green / 139 / 23 / 0.439726 / 0,有受伤友军
+scuttle_crab,0,scuttle_crab,99,270,8.55,,scuttle_crab-death,scuttle_shrine_sequence,8.55,7,11,110.0,45,271,10号+1,93,,,scuttle_crab/normal_ward_antenna_wake / 139 / 5 / 0.439726 / 26.563108 | scuttle_crab/shrine_green / 139 / 22 / 0.439726 / 0,有受伤友军
+scuttle_crab,0,scuttle_crab,99,314,10.75,,scuttle_crab-death,scuttle_shrine_sequence,10.75,7,11,110.0,1,315,10号+1,148,,,scuttle_crab/normal_ward_antenna_wake / 139 / 5 / 0.439726 / 26.563108 | scuttle_crab/shrine_green / 139 / 24 / 0.439726 / 0,有受伤友军
+scuttle_crab,0,scuttle_crab,99,315,10.8,末次治疗,scuttle_crab-death,scuttle_shrine_sequence,10.8,7,,,,,10号+2,150,,,,有受伤友军
+scuttle_crab,0,scuttle_crab,99,316,10.85,模型消失,,,,7,,,,,,150,,,,有受伤友军
+scuttle_crab,0,scuttle_crab,99,317,10.9,,,,,7,,,,,,150,,,,有受伤友军
+scuttle_crab,1,scuttle_crab,99,98,-0.05,,scuttle_crab,Crab_Dance,0.3,7,,,,,,0,,,,有受伤友军
+scuttle_crab,1,scuttle_crab,99,99,0.0,钻地,scuttle_crab-death,scuttle_shrine_sequence,0,7,11,110.0,120,196,,0,hurt death,1028,,有受伤友军
+scuttle_crab,1,scuttle_crab,99,100,0.05,,scuttle_crab-death,scuttle_shrine_sequence,0.05,7,11,110.0,120,196,,0,,,,有受伤友军
+scuttle_crab,1,scuttle_crab,99,112,0.65,,scuttle_crab-death,scuttle_shrine_sequence,0.65,7,11,110.0,120,196,,0,,,,有受伤友军
+scuttle_crab,1,scuttle_crab,99,115,0.8,,scuttle_crab-death,scuttle_shrine_sequence,0.8,7,11,110.0,120,196,,0,,,,有受伤友军
+scuttle_crab,1,scuttle_crab,99,118,0.95,,scuttle_crab-death,scuttle_shrine_sequence,0.95,7,11,110.0,120,196,,0,,,,有受伤友军
+scuttle_crab,1,scuttle_crab,99,119,1.0,下潜,scuttle_crab-death,scuttle_shrine_sequence,1,7,11,110.0,120,196,,0,shrine:leap,1032,,有受伤友军
+scuttle_crab,1,scuttle_crab,99,120,1.05,,scuttle_crab-death,scuttle_shrine_sequence,1.05,7,11,110.0,120,196,,0,,,,有受伤友军
+scuttle_crab,1,scuttle_crab,99,138,1.95,,scuttle_crab-death,scuttle_shrine_sequence,1.95,7,11,110.0,120,196,,0,,,,有受伤友军
+scuttle_crab,1,scuttle_crab,99,139,2.0,出圈,scuttle_crab-death,scuttle_shrine_sequence,2,7,11,110.0,120,196,,0,shrine:start,1033,scuttle_crab/normal_ward_antenna_wake / 139 / 0 / 0.439726 / 26.563108 | scuttle_crab/shrine_red / 139 / 0 / 0.439726 / 0,有受伤友军
+scuttle_crab,1,scuttle_crab,99,140,2.05,,scuttle_crab-death,scuttle_shrine_sequence,2.05,7,11,110.0,120,196,,0,,,scuttle_crab/normal_ward_antenna_wake / 139 / 1 / 0.439726 / 26.563108 | scuttle_crab/shrine_red / 139 / 4 / 0.439726 / 0,有受伤友军
+scuttle_crab,1,scuttle_crab,99,194,4.75,,scuttle_crab-death,scuttle_shrine_sequence,4.75,7,11,110.0,120,196,,0,,,scuttle_crab/normal_ward_antenna_wake / 139 / 3 / 0.439726 / 26.563108 | scuttle_crab/shrine_red / 139 / 22 / 0.439726 / 0,有受伤友军
+scuttle_crab,1,scuttle_crab,99,195,4.8,待机,scuttle_crab-death,scuttle_shrine_sequence,4.8,7,11,110.0,120,196,,0,,,scuttle_crab/normal_ward_antenna_wake / 139 / 3 / 0.439726 / 26.563108 | scuttle_crab/shrine_red / 139 / 23 / 0.439726 / 0,有受伤友军
+scuttle_crab,1,scuttle_crab,99,196,4.85,首个治疗步,scuttle_crab-death,scuttle_shrine_sequence,4.85,7,11,110.0,119,197,10号+1,1,,,scuttle_crab/normal_ward_antenna_wake / 139 / 3 / 0.439726 / 26.563108 | scuttle_crab/shrine_red / 139 / 23 / 0.439726 / 0,有受伤友军
+scuttle_crab,1,scuttle_crab,99,197,4.9,,scuttle_crab-death,scuttle_shrine_sequence,4.9,7,11,110.0,118,198,10号+1,2,,,scuttle_crab/normal_ward_antenna_wake / 139 / 3 / 0.439726 / 26.563108 | scuttle_crab/shrine_red / 139 / 23 / 0.439726 / 0,有受伤友军
+scuttle_crab,1,scuttle_crab,99,209,5.5,,scuttle_crab-death,scuttle_shrine_sequence,5.5,7,11,110.0,106,210,10号+1,17,,,scuttle_crab/normal_ward_antenna_wake / 139 / 4 / 0.439726 / 26.563108 | scuttle_crab/shrine_red / 139 / 24 / 0.439726 / 0,有受伤友军
+scuttle_crab,1,scuttle_crab,99,268,8.45,,scuttle_crab-death,scuttle_shrine_sequence,8.45,7,11,110.0,47,269,10号+1,91,,,scuttle_crab/normal_ward_antenna_wake / 139 / 5 / 0.439726 / 26.563108 | scuttle_crab/shrine_red / 139 / 22 / 0.439726 / 0,有受伤友军
+scuttle_crab,1,scuttle_crab,99,269,8.5,收起,scuttle_crab-death,scuttle_shrine_sequence,8.5,7,11,110.0,46,270,10号+1,92,,,scuttle_crab/normal_ward_antenna_wake / 139 / 5 / 0.439726 / 26.563108 | scuttle_crab/shrine_red / 139 / 23 / 0.439726 / 0,有受伤友军
+scuttle_crab,1,scuttle_crab,99,270,8.55,,scuttle_crab-death,scuttle_shrine_sequence,8.55,7,11,110.0,45,271,10号+1,93,,,scuttle_crab/normal_ward_antenna_wake / 139 / 5 / 0.439726 / 26.563108 | scuttle_crab/shrine_red / 139 / 22 / 0.439726 / 0,有受伤友军
+scuttle_crab,1,scuttle_crab,99,314,10.75,,scuttle_crab-death,scuttle_shrine_sequence,10.75,7,11,110.0,1,315,10号+1,148,,,scuttle_crab/normal_ward_antenna_wake / 139 / 5 / 0.439726 / 26.563108 | scuttle_crab/shrine_red / 139 / 24 / 0.439726 / 0,有受伤友军
+scuttle_crab,1,scuttle_crab,99,315,10.8,末次治疗,scuttle_crab-death,scuttle_shrine_sequence,10.8,7,,,,,10号+2,150,,,,有受伤友军
+scuttle_crab,1,scuttle_crab,99,316,10.85,模型消失,,,,7,,,,,,150,,,,有受伤友军
+scuttle_crab,1,scuttle_crab,99,317,10.9,,,,,7,,,,,,150,,,,有受伤友军
+void_scuttle_crab,0,void_scuttle_crab,99,98,-0.05,,void_scuttle_crab,Crab_Dance,0.35,7,,,,,,0,,,,有受伤友军
+void_scuttle_crab,0,void_scuttle_crab,99,99,0.0,钻地,void_scuttle_crab-death,scuttle_shrine_sequence,0,7,11,150.0,120,196,,0,hurt death bounty:gain,1410 335,,有受伤友军
+void_scuttle_crab,0,void_scuttle_crab,99,100,0.05,,void_scuttle_crab-death,scuttle_shrine_sequence,0.05,7,11,150.0,120,196,,0,,,,有受伤友军
+void_scuttle_crab,0,void_scuttle_crab,99,112,0.65,,void_scuttle_crab-death,scuttle_shrine_sequence,0.65,7,11,150.0,120,196,,0,,,,有受伤友军
+void_scuttle_crab,0,void_scuttle_crab,99,115,0.8,,void_scuttle_crab-death,scuttle_shrine_sequence,0.8,7,11,150.0,120,196,,0,,,,有受伤友军
+void_scuttle_crab,0,void_scuttle_crab,99,118,0.95,,void_scuttle_crab-death,scuttle_shrine_sequence,0.95,7,11,150.0,120,196,,0,,,,有受伤友军
+void_scuttle_crab,0,void_scuttle_crab,99,119,1.0,下潜,void_scuttle_crab-death,scuttle_shrine_sequence,1,7,11,150.0,120,196,,0,shrine:leap,1415,,有受伤友军
+void_scuttle_crab,0,void_scuttle_crab,99,120,1.05,,void_scuttle_crab-death,scuttle_shrine_sequence,1.05,7,11,150.0,120,196,,0,,,,有受伤友军
+void_scuttle_crab,0,void_scuttle_crab,99,138,1.95,,void_scuttle_crab-death,scuttle_shrine_sequence,1.95,7,11,150.0,120,196,,0,,,,有受伤友军
+void_scuttle_crab,0,void_scuttle_crab,99,139,2.0,出圈,void_scuttle_crab-death,scuttle_shrine_sequence,2,7,11,150.0,120,196,,0,shrine:start,1416,scuttle_crab/void_ward_antenna_wake / 139 / 0 / 0.599627 / 36.22242 | scuttle_crab/void_z_visionring_green / 139 / 0 / 0.599627 / 0,有受伤友军
+void_scuttle_crab,0,void_scuttle_crab,99,140,2.05,,void_scuttle_crab-death,scuttle_shrine_sequence,2.05,7,11,150.0,120,196,,0,,,scuttle_crab/void_ward_antenna_wake / 139 / 1 / 0.599627 / 36.22242 | scuttle_crab/void_z_visionring_green / 139 / 4 / 0.599627 / 0,有受伤友军
+void_scuttle_crab,0,void_scuttle_crab,99,194,4.75,,void_scuttle_crab-death,scuttle_shrine_sequence,4.75,7,11,150.0,120,196,,0,,,scuttle_crab/void_ward_antenna_wake / 139 / 3 / 0.599627 / 36.22242 | scuttle_crab/void_z_visionring_green / 139 / 22 / 0.599627 / 0,有受伤友军
+void_scuttle_crab,0,void_scuttle_crab,99,195,4.8,待机,void_scuttle_crab-death,scuttle_shrine_sequence,4.8,7,11,150.0,120,196,,0,,,scuttle_crab/void_ward_antenna_wake / 139 / 3 / 0.599627 / 36.22242 | scuttle_crab/void_z_visionring_green / 139 / 23 / 0.599627 / 0,有受伤友军
+void_scuttle_crab,0,void_scuttle_crab,99,196,4.85,首个治疗步,void_scuttle_crab-death,scuttle_shrine_sequence,4.85,7,11,150.0,119,197,10号+1,1,,,scuttle_crab/void_ward_antenna_wake / 139 / 3 / 0.599627 / 36.22242 | scuttle_crab/void_z_visionring_green / 139 / 23 / 0.599627 / 0,有受伤友军
+void_scuttle_crab,0,void_scuttle_crab,99,197,4.9,,void_scuttle_crab-death,scuttle_shrine_sequence,4.9,7,11,150.0,118,198,10号+1,2,,,scuttle_crab/void_ward_antenna_wake / 139 / 3 / 0.599627 / 36.22242 | scuttle_crab/void_z_visionring_green / 139 / 23 / 0.599627 / 0,有受伤友军
+void_scuttle_crab,0,void_scuttle_crab,99,209,5.5,,void_scuttle_crab-death,scuttle_shrine_sequence,5.5,7,11,150.0,106,210,10号+1,17,,,scuttle_crab/void_ward_antenna_wake / 139 / 4 / 0.599627 / 36.22242 | scuttle_crab/void_z_visionring_green / 139 / 24 / 0.599627 / 0,有受伤友军
+void_scuttle_crab,0,void_scuttle_crab,99,268,8.45,,void_scuttle_crab-death,scuttle_shrine_sequence,8.45,7,11,150.0,47,269,10号+1,91,,,scuttle_crab/void_ward_antenna_wake / 139 / 5 / 0.599627 / 36.22242 | scuttle_crab/void_z_visionring_green / 139 / 22 / 0.599627 / 0,有受伤友军
+void_scuttle_crab,0,void_scuttle_crab,99,269,8.5,收起,void_scuttle_crab-death,scuttle_shrine_sequence,8.5,7,11,150.0,46,270,10号+1,92,,,scuttle_crab/void_ward_antenna_wake / 139 / 5 / 0.599627 / 36.22242 | scuttle_crab/void_z_visionring_green / 139 / 23 / 0.599627 / 0,有受伤友军
+void_scuttle_crab,0,void_scuttle_crab,99,270,8.55,,void_scuttle_crab-death,scuttle_shrine_sequence,8.55,7,11,150.0,45,271,10号+1,93,,,scuttle_crab/void_ward_antenna_wake / 139 / 5 / 0.599627 / 36.22242 | scuttle_crab/void_z_visionring_green / 139 / 22 / 0.599627 / 0,有受伤友军
+void_scuttle_crab,0,void_scuttle_crab,99,314,10.75,,void_scuttle_crab-death,scuttle_shrine_sequence,10.75,7,11,150.0,1,315,10号+1,148,,,scuttle_crab/void_ward_antenna_wake / 139 / 5 / 0.599627 / 36.22242 | scuttle_crab/void_z_visionring_green / 139 / 24 / 0.599627 / 0,有受伤友军
+void_scuttle_crab,0,void_scuttle_crab,99,315,10.8,末次治疗,void_scuttle_crab-death,scuttle_shrine_sequence,10.8,7,,,,,10号+2,150,,,,有受伤友军
+void_scuttle_crab,0,void_scuttle_crab,99,316,10.85,模型消失,,,,7,,,,,,150,,,,有受伤友军
+void_scuttle_crab,0,void_scuttle_crab,99,317,10.9,,,,,7,,,,,,150,,,,有受伤友军
+void_scuttle_crab,1,void_scuttle_crab,99,98,-0.05,,void_scuttle_crab,Crab_Dance,0.35,7,,,,,,0,,,,有受伤友军
+void_scuttle_crab,1,void_scuttle_crab,99,99,0.0,钻地,void_scuttle_crab-death,scuttle_shrine_sequence,0,7,11,150.0,120,196,,0,hurt death bounty:gain,1410 335,,有受伤友军
+void_scuttle_crab,1,void_scuttle_crab,99,100,0.05,,void_scuttle_crab-death,scuttle_shrine_sequence,0.05,7,11,150.0,120,196,,0,,,,有受伤友军
+void_scuttle_crab,1,void_scuttle_crab,99,112,0.65,,void_scuttle_crab-death,scuttle_shrine_sequence,0.65,7,11,150.0,120,196,,0,,,,有受伤友军
+void_scuttle_crab,1,void_scuttle_crab,99,115,0.8,,void_scuttle_crab-death,scuttle_shrine_sequence,0.8,7,11,150.0,120,196,,0,,,,有受伤友军
+void_scuttle_crab,1,void_scuttle_crab,99,118,0.95,,void_scuttle_crab-death,scuttle_shrine_sequence,0.95,7,11,150.0,120,196,,0,,,,有受伤友军
+void_scuttle_crab,1,void_scuttle_crab,99,119,1.0,下潜,void_scuttle_crab-death,scuttle_shrine_sequence,1,7,11,150.0,120,196,,0,shrine:leap,1415,,有受伤友军
+void_scuttle_crab,1,void_scuttle_crab,99,120,1.05,,void_scuttle_crab-death,scuttle_shrine_sequence,1.05,7,11,150.0,120,196,,0,,,,有受伤友军
+void_scuttle_crab,1,void_scuttle_crab,99,138,1.95,,void_scuttle_crab-death,scuttle_shrine_sequence,1.95,7,11,150.0,120,196,,0,,,,有受伤友军
+void_scuttle_crab,1,void_scuttle_crab,99,139,2.0,出圈,void_scuttle_crab-death,scuttle_shrine_sequence,2,7,11,150.0,120,196,,0,shrine:start,1416,scuttle_crab/void_ward_antenna_wake / 139 / 0 / 0.599627 / 36.22242 | scuttle_crab/void_z_visionring_red / 139 / 0 / 0.599627 / 0,有受伤友军
+void_scuttle_crab,1,void_scuttle_crab,99,140,2.05,,void_scuttle_crab-death,scuttle_shrine_sequence,2.05,7,11,150.0,120,196,,0,,,scuttle_crab/void_ward_antenna_wake / 139 / 1 / 0.599627 / 36.22242 | scuttle_crab/void_z_visionring_red / 139 / 4 / 0.599627 / 0,有受伤友军
+void_scuttle_crab,1,void_scuttle_crab,99,194,4.75,,void_scuttle_crab-death,scuttle_shrine_sequence,4.75,7,11,150.0,120,196,,0,,,scuttle_crab/void_ward_antenna_wake / 139 / 3 / 0.599627 / 36.22242 | scuttle_crab/void_z_visionring_red / 139 / 22 / 0.599627 / 0,有受伤友军
+void_scuttle_crab,1,void_scuttle_crab,99,195,4.8,待机,void_scuttle_crab-death,scuttle_shrine_sequence,4.8,7,11,150.0,120,196,,0,,,scuttle_crab/void_ward_antenna_wake / 139 / 3 / 0.599627 / 36.22242 | scuttle_crab/void_z_visionring_red / 139 / 23 / 0.599627 / 0,有受伤友军
+void_scuttle_crab,1,void_scuttle_crab,99,196,4.85,首个治疗步,void_scuttle_crab-death,scuttle_shrine_sequence,4.85,7,11,150.0,119,197,10号+1,1,,,scuttle_crab/void_ward_antenna_wake / 139 / 3 / 0.599627 / 36.22242 | scuttle_crab/void_z_visionring_red / 139 / 23 / 0.599627 / 0,有受伤友军
+void_scuttle_crab,1,void_scuttle_crab,99,197,4.9,,void_scuttle_crab-death,scuttle_shrine_sequence,4.9,7,11,150.0,118,198,10号+1,2,,,scuttle_crab/void_ward_antenna_wake / 139 / 3 / 0.599627 / 36.22242 | scuttle_crab/void_z_visionring_red / 139 / 23 / 0.599627 / 0,有受伤友军
+void_scuttle_crab,1,void_scuttle_crab,99,209,5.5,,void_scuttle_crab-death,scuttle_shrine_sequence,5.5,7,11,150.0,106,210,10号+1,17,,,scuttle_crab/void_ward_antenna_wake / 139 / 4 / 0.599627 / 36.22242 | scuttle_crab/void_z_visionring_red / 139 / 24 / 0.599627 / 0,有受伤友军
+void_scuttle_crab,1,void_scuttle_crab,99,268,8.45,,void_scuttle_crab-death,scuttle_shrine_sequence,8.45,7,11,150.0,47,269,10号+1,91,,,scuttle_crab/void_ward_antenna_wake / 139 / 5 / 0.599627 / 36.22242 | scuttle_crab/void_z_visionring_red / 139 / 22 / 0.599627 / 0,有受伤友军
+void_scuttle_crab,1,void_scuttle_crab,99,269,8.5,收起,void_scuttle_crab-death,scuttle_shrine_sequence,8.5,7,11,150.0,46,270,10号+1,92,,,scuttle_crab/void_ward_antenna_wake / 139 / 5 / 0.599627 / 36.22242 | scuttle_crab/void_z_visionring_red / 139 / 23 / 0.599627 / 0,有受伤友军
+void_scuttle_crab,1,void_scuttle_crab,99,270,8.55,,void_scuttle_crab-death,scuttle_shrine_sequence,8.55,7,11,150.0,45,271,10号+1,93,,,scuttle_crab/void_ward_antenna_wake / 139 / 5 / 0.599627 / 36.22242 | scuttle_crab/void_z_visionring_red / 139 / 22 / 0.599627 / 0,有受伤友军
+void_scuttle_crab,1,void_scuttle_crab,99,314,10.75,,void_scuttle_crab-death,scuttle_shrine_sequence,10.75,7,11,150.0,1,315,10号+1,148,,,scuttle_crab/void_ward_antenna_wake / 139 / 5 / 0.599627 / 36.22242 | scuttle_crab/void_z_visionring_red / 139 / 24 / 0.599627 / 0,有受伤友军
+void_scuttle_crab,1,void_scuttle_crab,99,315,10.8,末次治疗,void_scuttle_crab-death,scuttle_shrine_sequence,10.8,7,,,,,10号+2,150,,,,有受伤友军
+void_scuttle_crab,1,void_scuttle_crab,99,316,10.85,模型消失,,,,7,,,,,,150,,,,有受伤友军
+void_scuttle_crab,1,void_scuttle_crab,99,317,10.9,,,,,7,,,,,,150,,,,有受伤友军
+sacrifice,0,void_scuttle_crab,64,63,-0.05,,void_scuttle_crab,Crab_Dance,0.2,7,,,,,,0,,,,有受伤友军
+sacrifice,0,void_scuttle_crab,64,64,0.0,钻地,void_scuttle_crab-death,scuttle_shrine_sequence,0,7,10,150.0,120,161,,0,active:cast death,1410,,有受伤友军
+sacrifice,0,void_scuttle_crab,64,65,0.05,,void_scuttle_crab-death,scuttle_shrine_sequence,0.05,7,10,150.0,120,161,,0,,,,有受伤友军
+sacrifice,0,void_scuttle_crab,64,77,0.65,,void_scuttle_crab-death,scuttle_shrine_sequence,0.65,7,10,150.0,120,161,,0,,,,有受伤友军
+sacrifice,0,void_scuttle_crab,64,80,0.8,,void_scuttle_crab-death,scuttle_shrine_sequence,0.8,7,10,150.0,120,161,,0,,,,有受伤友军
+sacrifice,0,void_scuttle_crab,64,83,0.95,,void_scuttle_crab-death,scuttle_shrine_sequence,0.95,7,10,150.0,120,161,,0,,,,有受伤友军
+sacrifice,0,void_scuttle_crab,64,84,1.0,下潜,void_scuttle_crab-death,scuttle_shrine_sequence,1,7,10,150.0,120,161,,0,shrine:leap,1415,,有受伤友军
+sacrifice,0,void_scuttle_crab,64,85,1.05,,void_scuttle_crab-death,scuttle_shrine_sequence,1.05,7,10,150.0,120,161,,0,,,,有受伤友军
+sacrifice,0,void_scuttle_crab,64,103,1.95,,void_scuttle_crab-death,scuttle_shrine_sequence,1.95,7,10,150.0,120,161,,0,,,,有受伤友军
+sacrifice,0,void_scuttle_crab,64,104,2.0,出圈,void_scuttle_crab-death,scuttle_shrine_sequence,2,7,10,150.0,120,161,,0,shrine:start,1416,scuttle_crab/void_ward_antenna_wake / 104 / 0 / 0.599627 / 36.22242 | scuttle_crab/void_z_visionring_green / 104 / 0 / 0.599627 / 0,有受伤友军
+sacrifice,0,void_scuttle_crab,64,105,2.05,,void_scuttle_crab-death,scuttle_shrine_sequence,2.05,7,10,150.0,120,161,,0,,,scuttle_crab/void_ward_antenna_wake / 104 / 1 / 0.599627 / 36.22242 | scuttle_crab/void_z_visionring_green / 104 / 4 / 0.599627 / 0,有受伤友军
+sacrifice,0,void_scuttle_crab,64,159,4.75,,void_scuttle_crab-death,scuttle_shrine_sequence,4.75,7,10,150.0,120,161,,0,,,scuttle_crab/void_ward_antenna_wake / 104 / 3 / 0.599627 / 36.22242 | scuttle_crab/void_z_visionring_green / 104 / 26 / 0.599627 / 0,有受伤友军
+sacrifice,0,void_scuttle_crab,64,160,4.8,待机,void_scuttle_crab-death,scuttle_shrine_sequence,4.8,7,10,150.0,120,161,,0,,,scuttle_crab/void_ward_antenna_wake / 104 / 3 / 0.599627 / 36.22242 | scuttle_crab/void_z_visionring_green / 104 / 24 / 0.599627 / 0,有受伤友军
+sacrifice,0,void_scuttle_crab,64,161,4.85,首个治疗步,void_scuttle_crab-death,scuttle_shrine_sequence,4.85,7,10,150.0,119,162,9号+1,1,,,scuttle_crab/void_ward_antenna_wake / 104 / 3 / 0.599627 / 36.22242 | scuttle_crab/void_z_visionring_green / 104 / 24 / 0.599627 / 0,有受伤友军
+sacrifice,0,void_scuttle_crab,64,162,4.9,,void_scuttle_crab-death,scuttle_shrine_sequence,4.9,7,10,150.0,118,163,9号+1,2,,,scuttle_crab/void_ward_antenna_wake / 104 / 3 / 0.599627 / 36.22242 | scuttle_crab/void_z_visionring_green / 104 / 24 / 0.599627 / 0,有受伤友军
+sacrifice,0,void_scuttle_crab,64,174,5.5,,void_scuttle_crab-death,scuttle_shrine_sequence,5.5,7,10,150.0,106,175,9号+1,17,,,scuttle_crab/void_ward_antenna_wake / 104 / 4 / 0.599627 / 36.22242 | scuttle_crab/void_z_visionring_green / 104 / 23 / 0.599627 / 0,有受伤友军
+sacrifice,0,void_scuttle_crab,64,233,8.45,,void_scuttle_crab-death,scuttle_shrine_sequence,8.45,7,10,150.0,47,234,9号+1,91,,,scuttle_crab/void_ward_antenna_wake / 104 / 5 / 0.599627 / 36.22242 | scuttle_crab/void_z_visionring_green / 104 / 20 / 0.599627 / 0,有受伤友军
+sacrifice,0,void_scuttle_crab,64,234,8.5,收起,void_scuttle_crab-death,scuttle_shrine_sequence,8.5,7,10,150.0,46,235,9号+1,92,,,scuttle_crab/void_ward_antenna_wake / 104 / 5 / 0.599627 / 36.22242 | scuttle_crab/void_z_visionring_green / 104 / 22 / 0.599627 / 0,有受伤友军
+sacrifice,0,void_scuttle_crab,64,235,8.55,,void_scuttle_crab-death,scuttle_shrine_sequence,8.55,7,10,150.0,45,236,9号+1,93,,,scuttle_crab/void_ward_antenna_wake / 104 / 5 / 0.599627 / 36.22242 | scuttle_crab/void_z_visionring_green / 104 / 20 / 0.599627 / 0,有受伤友军
+sacrifice,0,void_scuttle_crab,64,279,10.75,,void_scuttle_crab-death,scuttle_shrine_sequence,10.75,7,10,150.0,1,280,9号+1,148,,,scuttle_crab/void_ward_antenna_wake / 104 / 5 / 0.599627 / 36.22242 | scuttle_crab/void_z_visionring_green / 104 / 22 / 0.599627 / 0,有受伤友军
+sacrifice,0,void_scuttle_crab,64,280,10.8,末次治疗,void_scuttle_crab-death,scuttle_shrine_sequence,10.8,7,,,,,9号+2,150,,,,有受伤友军
+sacrifice,0,void_scuttle_crab,64,281,10.85,模型消失,,,,7,,,,,,150,,,,有受伤友军
+sacrifice,0,void_scuttle_crab,64,282,10.9,,,,,7,,,,,,150,,,,有受伤友军
+sacrifice,1,void_scuttle_crab,64,63,-0.05,,void_scuttle_crab,Crab_Dance,0.2,7,,,,,,0,,,,有受伤友军
+sacrifice,1,void_scuttle_crab,64,64,0.0,钻地,void_scuttle_crab-death,scuttle_shrine_sequence,0,7,10,150.0,120,161,,0,active:cast death,1410,,有受伤友军
+sacrifice,1,void_scuttle_crab,64,65,0.05,,void_scuttle_crab-death,scuttle_shrine_sequence,0.05,7,10,150.0,120,161,,0,,,,有受伤友军
+sacrifice,1,void_scuttle_crab,64,77,0.65,,void_scuttle_crab-death,scuttle_shrine_sequence,0.65,7,10,150.0,120,161,,0,,,,有受伤友军
+sacrifice,1,void_scuttle_crab,64,80,0.8,,void_scuttle_crab-death,scuttle_shrine_sequence,0.8,7,10,150.0,120,161,,0,,,,有受伤友军
+sacrifice,1,void_scuttle_crab,64,83,0.95,,void_scuttle_crab-death,scuttle_shrine_sequence,0.95,7,10,150.0,120,161,,0,,,,有受伤友军
+sacrifice,1,void_scuttle_crab,64,84,1.0,下潜,void_scuttle_crab-death,scuttle_shrine_sequence,1,7,10,150.0,120,161,,0,shrine:leap,1415,,有受伤友军
+sacrifice,1,void_scuttle_crab,64,85,1.05,,void_scuttle_crab-death,scuttle_shrine_sequence,1.05,7,10,150.0,120,161,,0,,,,有受伤友军
+sacrifice,1,void_scuttle_crab,64,103,1.95,,void_scuttle_crab-death,scuttle_shrine_sequence,1.95,7,10,150.0,120,161,,0,,,,有受伤友军
+sacrifice,1,void_scuttle_crab,64,104,2.0,出圈,void_scuttle_crab-death,scuttle_shrine_sequence,2,7,10,150.0,120,161,,0,shrine:start,1416,scuttle_crab/void_ward_antenna_wake / 104 / 0 / 0.599627 / 36.22242 | scuttle_crab/void_z_visionring_red / 104 / 0 / 0.599627 / 0,有受伤友军
+sacrifice,1,void_scuttle_crab,64,105,2.05,,void_scuttle_crab-death,scuttle_shrine_sequence,2.05,7,10,150.0,120,161,,0,,,scuttle_crab/void_ward_antenna_wake / 104 / 1 / 0.599627 / 36.22242 | scuttle_crab/void_z_visionring_red / 104 / 4 / 0.599627 / 0,有受伤友军
+sacrifice,1,void_scuttle_crab,64,159,4.75,,void_scuttle_crab-death,scuttle_shrine_sequence,4.75,7,10,150.0,120,161,,0,,,scuttle_crab/void_ward_antenna_wake / 104 / 3 / 0.599627 / 36.22242 | scuttle_crab/void_z_visionring_red / 104 / 26 / 0.599627 / 0,有受伤友军
+sacrifice,1,void_scuttle_crab,64,160,4.8,待机,void_scuttle_crab-death,scuttle_shrine_sequence,4.8,7,10,150.0,120,161,,0,,,scuttle_crab/void_ward_antenna_wake / 104 / 3 / 0.599627 / 36.22242 | scuttle_crab/void_z_visionring_red / 104 / 24 / 0.599627 / 0,有受伤友军
+sacrifice,1,void_scuttle_crab,64,161,4.85,首个治疗步,void_scuttle_crab-death,scuttle_shrine_sequence,4.85,7,10,150.0,119,162,9号+1,1,,,scuttle_crab/void_ward_antenna_wake / 104 / 3 / 0.599627 / 36.22242 | scuttle_crab/void_z_visionring_red / 104 / 24 / 0.599627 / 0,有受伤友军
+sacrifice,1,void_scuttle_crab,64,162,4.9,,void_scuttle_crab-death,scuttle_shrine_sequence,4.9,7,10,150.0,118,163,9号+1,2,,,scuttle_crab/void_ward_antenna_wake / 104 / 3 / 0.599627 / 36.22242 | scuttle_crab/void_z_visionring_red / 104 / 24 / 0.599627 / 0,有受伤友军
+sacrifice,1,void_scuttle_crab,64,174,5.5,,void_scuttle_crab-death,scuttle_shrine_sequence,5.5,7,10,150.0,106,175,9号+1,17,,,scuttle_crab/void_ward_antenna_wake / 104 / 4 / 0.599627 / 36.22242 | scuttle_crab/void_z_visionring_red / 104 / 23 / 0.599627 / 0,有受伤友军
+sacrifice,1,void_scuttle_crab,64,233,8.45,,void_scuttle_crab-death,scuttle_shrine_sequence,8.45,7,10,150.0,47,234,9号+1,91,,,scuttle_crab/void_ward_antenna_wake / 104 / 5 / 0.599627 / 36.22242 | scuttle_crab/void_z_visionring_red / 104 / 20 / 0.599627 / 0,有受伤友军
+sacrifice,1,void_scuttle_crab,64,234,8.5,收起,void_scuttle_crab-death,scuttle_shrine_sequence,8.5,7,10,150.0,46,235,9号+1,92,,,scuttle_crab/void_ward_antenna_wake / 104 / 5 / 0.599627 / 36.22242 | scuttle_crab/void_z_visionring_red / 104 / 22 / 0.599627 / 0,有受伤友军
+sacrifice,1,void_scuttle_crab,64,235,8.55,,void_scuttle_crab-death,scuttle_shrine_sequence,8.55,7,10,150.0,45,236,9号+1,93,,,scuttle_crab/void_ward_antenna_wake / 104 / 5 / 0.599627 / 36.22242 | scuttle_crab/void_z_visionring_red / 104 / 20 / 0.599627 / 0,有受伤友军
+sacrifice,1,void_scuttle_crab,64,279,10.75,,void_scuttle_crab-death,scuttle_shrine_sequence,10.75,7,10,150.0,1,280,9号+1,148,,,scuttle_crab/void_ward_antenna_wake / 104 / 5 / 0.599627 / 36.22242 | scuttle_crab/void_z_visionring_red / 104 / 22 / 0.599627 / 0,有受伤友军
+sacrifice,1,void_scuttle_crab,64,280,10.8,末次治疗,void_scuttle_crab-death,scuttle_shrine_sequence,10.8,7,,,,,9号+2,150,,,,有受伤友军
+sacrifice,1,void_scuttle_crab,64,281,10.85,模型消失,,,,7,,,,,,150,,,,有受伤友军
+sacrifice,1,void_scuttle_crab,64,282,10.9,,,,,7,,,,,,150,,,,有受伤友军
+crab_dive_no_wall,0,void_scuttle_crab,32,31,-0.05,,void_scuttle_crab,Run,0.3,7,,,,,,0,,,,无友军，只查区域时钟
+crab_dive_no_wall,0,void_scuttle_crab,32,32,0.0,钻地,void_scuttle_crab-death,scuttle_shrine_sequence,0,7,8,150.0,120,129,,0,active:cast death,1410,,无友军，只查区域时钟
+crab_dive_no_wall,0,void_scuttle_crab,32,33,0.05,,void_scuttle_crab-death,scuttle_shrine_sequence,0.05,7,8,150.0,120,129,,0,,,,无友军，只查区域时钟
+crab_dive_no_wall,0,void_scuttle_crab,32,45,0.65,,void_scuttle_crab-death,scuttle_shrine_sequence,0.65,7,8,150.0,120,129,,0,,,,无友军，只查区域时钟
+crab_dive_no_wall,0,void_scuttle_crab,32,48,0.8,,void_scuttle_crab-death,scuttle_shrine_sequence,0.8,7,8,150.0,120,129,,0,,,,无友军，只查区域时钟
+crab_dive_no_wall,0,void_scuttle_crab,32,51,0.95,,void_scuttle_crab-death,scuttle_shrine_sequence,0.95,7,8,150.0,120,129,,0,,,,无友军，只查区域时钟
+crab_dive_no_wall,0,void_scuttle_crab,32,52,1.0,下潜,void_scuttle_crab-death,scuttle_shrine_sequence,1,7,8,150.0,120,129,,0,shrine:leap,1415,,无友军，只查区域时钟
+crab_dive_no_wall,0,void_scuttle_crab,32,53,1.05,,void_scuttle_crab-death,scuttle_shrine_sequence,1.05,7,8,150.0,120,129,,0,,,,无友军，只查区域时钟
+crab_dive_no_wall,0,void_scuttle_crab,32,71,1.95,,void_scuttle_crab-death,scuttle_shrine_sequence,1.95,7,8,150.0,120,129,,0,,,,无友军，只查区域时钟
+crab_dive_no_wall,0,void_scuttle_crab,32,72,2.0,出圈,void_scuttle_crab-death,scuttle_shrine_sequence,2,7,8,150.0,120,129,,0,shrine:start,1416,scuttle_crab/void_ward_antenna_wake / 72 / 0 / 0.599627 / 36.22242 | scuttle_crab/void_z_visionring_green / 72 / 0 / 0.599627 / 0,无友军，只查区域时钟
+crab_dive_no_wall,0,void_scuttle_crab,32,73,2.05,,void_scuttle_crab-death,scuttle_shrine_sequence,2.05,7,8,150.0,120,129,,0,,,scuttle_crab/void_ward_antenna_wake / 72 / 1 / 0.599627 / 36.22242 | scuttle_crab/void_z_visionring_green / 72 / 4 / 0.599627 / 0,无友军，只查区域时钟
+crab_dive_no_wall,0,void_scuttle_crab,32,127,4.75,,void_scuttle_crab-death,scuttle_shrine_sequence,4.75,7,8,150.0,120,129,,0,,,scuttle_crab/void_ward_antenna_wake / 72 / 3 / 0.599627 / 36.22242 | scuttle_crab/void_z_visionring_green / 72 / 25 / 0.599627 / 0,无友军，只查区域时钟
+crab_dive_no_wall,0,void_scuttle_crab,32,128,4.8,待机,void_scuttle_crab-death,scuttle_shrine_sequence,4.8,7,8,150.0,120,129,,0,,,scuttle_crab/void_ward_antenna_wake / 72 / 3 / 0.599627 / 36.22242 | scuttle_crab/void_z_visionring_green / 72 / 25 / 0.599627 / 0,无友军，只查区域时钟
+crab_dive_no_wall,0,void_scuttle_crab,32,129,4.85,首个治疗步,void_scuttle_crab-death,scuttle_shrine_sequence,4.85,7,8,150.0,119,130,,0,,,scuttle_crab/void_ward_antenna_wake / 72 / 3 / 0.599627 / 36.22242 | scuttle_crab/void_z_visionring_green / 72 / 26 / 0.599627 / 0,无友军，只查区域时钟
+crab_dive_no_wall,0,void_scuttle_crab,32,130,4.9,,void_scuttle_crab-death,scuttle_shrine_sequence,4.9,7,8,150.0,118,131,,0,,,scuttle_crab/void_ward_antenna_wake / 72 / 3 / 0.599627 / 36.22242 | scuttle_crab/void_z_visionring_green / 72 / 26 / 0.599627 / 0,无友军，只查区域时钟
+crab_dive_no_wall,0,void_scuttle_crab,32,142,5.5,,void_scuttle_crab-death,scuttle_shrine_sequence,5.5,7,8,150.0,106,143,,0,,,scuttle_crab/void_ward_antenna_wake / 72 / 4 / 0.599627 / 36.22242 | scuttle_crab/void_z_visionring_green / 72 / 24 / 0.599627 / 0,无友军，只查区域时钟
+crab_dive_no_wall,0,void_scuttle_crab,32,201,8.45,,void_scuttle_crab-death,scuttle_shrine_sequence,8.45,7,8,150.0,47,202,,0,,,scuttle_crab/void_ward_antenna_wake / 72 / 5 / 0.599627 / 36.22242 | scuttle_crab/void_z_visionring_green / 72 / 23 / 0.599627 / 0,无友军，只查区域时钟
+crab_dive_no_wall,0,void_scuttle_crab,32,202,8.5,收起,void_scuttle_crab-death,scuttle_shrine_sequence,8.5,7,8,150.0,46,203,,0,,,scuttle_crab/void_ward_antenna_wake / 72 / 5 / 0.599627 / 36.22242 | scuttle_crab/void_z_visionring_green / 72 / 22 / 0.599627 / 0,无友军，只查区域时钟
+crab_dive_no_wall,0,void_scuttle_crab,32,203,8.55,,void_scuttle_crab-death,scuttle_shrine_sequence,8.55,7,8,150.0,45,204,,0,,,scuttle_crab/void_ward_antenna_wake / 72 / 5 / 0.599627 / 36.22242 | scuttle_crab/void_z_visionring_green / 72 / 22 / 0.599627 / 0,无友军，只查区域时钟
+crab_dive_no_wall,0,void_scuttle_crab,32,247,10.75,,void_scuttle_crab-death,scuttle_shrine_sequence,10.75,7,8,150.0,1,248,,0,,,scuttle_crab/void_ward_antenna_wake / 72 / 5 / 0.599627 / 36.22242 | scuttle_crab/void_z_visionring_green / 72 / 23 / 0.599627 / 0,无友军，只查区域时钟
+crab_dive_no_wall,0,void_scuttle_crab,32,248,10.8,末次治疗,void_scuttle_crab-death,scuttle_shrine_sequence,10.8,7,,,,,,0,,,,无友军，只查区域时钟
+crab_dive_no_wall,1,void_scuttle_crab,32,31,-0.05,,void_scuttle_crab,Run,0.3,7,,,,,,0,,,,无友军，只查区域时钟
+crab_dive_no_wall,1,void_scuttle_crab,32,32,0.0,钻地,void_scuttle_crab-death,scuttle_shrine_sequence,0,7,8,150.0,120,129,,0,active:cast death,1410,,无友军，只查区域时钟
+crab_dive_no_wall,1,void_scuttle_crab,32,33,0.05,,void_scuttle_crab-death,scuttle_shrine_sequence,0.05,7,8,150.0,120,129,,0,,,,无友军，只查区域时钟
+crab_dive_no_wall,1,void_scuttle_crab,32,45,0.65,,void_scuttle_crab-death,scuttle_shrine_sequence,0.65,7,8,150.0,120,129,,0,,,,无友军，只查区域时钟
+crab_dive_no_wall,1,void_scuttle_crab,32,48,0.8,,void_scuttle_crab-death,scuttle_shrine_sequence,0.8,7,8,150.0,120,129,,0,,,,无友军，只查区域时钟
+crab_dive_no_wall,1,void_scuttle_crab,32,51,0.95,,void_scuttle_crab-death,scuttle_shrine_sequence,0.95,7,8,150.0,120,129,,0,,,,无友军，只查区域时钟
+crab_dive_no_wall,1,void_scuttle_crab,32,52,1.0,下潜,void_scuttle_crab-death,scuttle_shrine_sequence,1,7,8,150.0,120,129,,0,shrine:leap,1415,,无友军，只查区域时钟
+crab_dive_no_wall,1,void_scuttle_crab,32,53,1.05,,void_scuttle_crab-death,scuttle_shrine_sequence,1.05,7,8,150.0,120,129,,0,,,,无友军，只查区域时钟
+crab_dive_no_wall,1,void_scuttle_crab,32,71,1.95,,void_scuttle_crab-death,scuttle_shrine_sequence,1.95,7,8,150.0,120,129,,0,,,,无友军，只查区域时钟
+crab_dive_no_wall,1,void_scuttle_crab,32,72,2.0,出圈,void_scuttle_crab-death,scuttle_shrine_sequence,2,7,8,150.0,120,129,,0,shrine:start,1416,scuttle_crab/void_ward_antenna_wake / 72 / 0 / 0.599627 / 36.22242 | scuttle_crab/void_z_visionring_red / 72 / 0 / 0.599627 / 0,无友军，只查区域时钟
+crab_dive_no_wall,1,void_scuttle_crab,32,73,2.05,,void_scuttle_crab-death,scuttle_shrine_sequence,2.05,7,8,150.0,120,129,,0,,,scuttle_crab/void_ward_antenna_wake / 72 / 1 / 0.599627 / 36.22242 | scuttle_crab/void_z_visionring_red / 72 / 4 / 0.599627 / 0,无友军，只查区域时钟
+crab_dive_no_wall,1,void_scuttle_crab,32,127,4.75,,void_scuttle_crab-death,scuttle_shrine_sequence,4.75,7,8,150.0,120,129,,0,,,scuttle_crab/void_ward_antenna_wake / 72 / 3 / 0.599627 / 36.22242 | scuttle_crab/void_z_visionring_red / 72 / 25 / 0.599627 / 0,无友军，只查区域时钟
+crab_dive_no_wall,1,void_scuttle_crab,32,128,4.8,待机,void_scuttle_crab-death,scuttle_shrine_sequence,4.8,7,8,150.0,120,129,,0,,,scuttle_crab/void_ward_antenna_wake / 72 / 3 / 0.599627 / 36.22242 | scuttle_crab/void_z_visionring_red / 72 / 25 / 0.599627 / 0,无友军，只查区域时钟
+crab_dive_no_wall,1,void_scuttle_crab,32,129,4.85,首个治疗步,void_scuttle_crab-death,scuttle_shrine_sequence,4.85,7,8,150.0,119,130,,0,,,scuttle_crab/void_ward_antenna_wake / 72 / 3 / 0.599627 / 36.22242 | scuttle_crab/void_z_visionring_red / 72 / 26 / 0.599627 / 0,无友军，只查区域时钟
+crab_dive_no_wall,1,void_scuttle_crab,32,130,4.9,,void_scuttle_crab-death,scuttle_shrine_sequence,4.9,7,8,150.0,118,131,,0,,,scuttle_crab/void_ward_antenna_wake / 72 / 3 / 0.599627 / 36.22242 | scuttle_crab/void_z_visionring_red / 72 / 26 / 0.599627 / 0,无友军，只查区域时钟
+crab_dive_no_wall,1,void_scuttle_crab,32,142,5.5,,void_scuttle_crab-death,scuttle_shrine_sequence,5.5,7,8,150.0,106,143,,0,,,scuttle_crab/void_ward_antenna_wake / 72 / 4 / 0.599627 / 36.22242 | scuttle_crab/void_z_visionring_red / 72 / 24 / 0.599627 / 0,无友军，只查区域时钟
+crab_dive_no_wall,1,void_scuttle_crab,32,201,8.45,,void_scuttle_crab-death,scuttle_shrine_sequence,8.45,7,8,150.0,47,202,,0,,,scuttle_crab/void_ward_antenna_wake / 72 / 5 / 0.599627 / 36.22242 | scuttle_crab/void_z_visionring_red / 72 / 23 / 0.599627 / 0,无友军，只查区域时钟
+crab_dive_no_wall,1,void_scuttle_crab,32,202,8.5,收起,void_scuttle_crab-death,scuttle_shrine_sequence,8.5,7,8,150.0,46,203,,0,,,scuttle_crab/void_ward_antenna_wake / 72 / 5 / 0.599627 / 36.22242 | scuttle_crab/void_z_visionring_red / 72 / 22 / 0.599627 / 0,无友军，只查区域时钟
+crab_dive_no_wall,1,void_scuttle_crab,32,203,8.55,,void_scuttle_crab-death,scuttle_shrine_sequence,8.55,7,8,150.0,45,204,,0,,,scuttle_crab/void_ward_antenna_wake / 72 / 5 / 0.599627 / 36.22242 | scuttle_crab/void_z_visionring_red / 72 / 22 / 0.599627 / 0,无友军，只查区域时钟
+crab_dive_no_wall,1,void_scuttle_crab,32,247,10.75,,void_scuttle_crab-death,scuttle_shrine_sequence,10.75,7,8,150.0,1,248,,0,,,scuttle_crab/void_ward_antenna_wake / 72 / 5 / 0.599627 / 36.22242 | scuttle_crab/void_z_visionring_red / 72 / 23 / 0.599627 / 0,无友军，只查区域时钟
+crab_dive_no_wall,1,void_scuttle_crab,32,248,10.8,末次治疗,void_scuttle_crab-death,scuttle_shrine_sequence,10.8,7,,,,,,0,,,,无友军，只查区域时钟

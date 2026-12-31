@@ -1,0 +1,89 @@
+﻿场景,席,名称,事件键含起步,实际随机种子,初始容量,触发步/容量/步前/新生/步末,对照步数,旧版差,新版差
+bend_fall,0,blitzcrank/hit,contact/14/33,2254280678,16,2 16 11 5 16,121,0,0
+bend_fall,1,blitzcrank/hit,contact/14/33,2254280678,16,2 16 11 5 16,121,0,0
+bend_gone,0,blitzcrank/hit,contact/14/33,2254280678,16,2 16 11 5 16,121,0,0
+bend_gone,0,blitzcrank/hit,contact/37/109,3596895651,16,2 16 11 5 16,121,0,0
+bend_gone,0,blitzcrank/hit,contact/43/141,466719440,16,2 16 11 5 16,121,0,0
+bend_gone,0,blitzcrank/hit,contact/49/173,1007907299,16,2 16 11 5 16,121,0,0
+bend_gone,1,blitzcrank/hit,contact/14/33,2254280678,16,2 16 11 5 16,121,0,0
+bend_gone,1,blitzcrank/hit,contact/37/109,3596895651,16,2 16 11 5 16,121,0,0
+bend_gone,1,blitzcrank/hit,contact/43/141,466719440,16,2 16 11 5 16,121,0,0
+bend_gone,1,blitzcrank/hit,contact/49/173,1007907299,16,2 16 11 5 16,121,0,0
+bend_wait,0,blitzcrank/hit,contact/34/186,1535059131,16,2 16 11 5 16,121,0,0
+bend_wait,1,blitzcrank/hit,contact/34/186,1535059131,16,2 16 11 5 16,121,0,0
+counter,0,jax/cas,phase/51/93,2748689162,16,10 16 15 1 16,241,0,0
+counter,1,jax/cas,phase/51/93,2748689162,16,10 16 15 1 16,241,0,0
+diagonal_jinx,0,jinx/rocket,shot/9/30,1241490487,16,1 16 0 16 16 / 3 32 29 3 32 / 6 64 57 7 64,61,0,0
+diagonal_jinx,1,jinx/rocket,shot/9/30,1241490487,16,1 16 0 16 16 / 3 32 29 3 32 / 6 64 57 7 64,61,0,0
+dodge_many,0,jax/cas,phase/111/89,946207106,16,10 16 15 1 16,241,0,0
+dodge_many,1,jax/cas,phase/111/89,946207106,16,10 16 15 1 16,241,0,0
+excited_again,0,jinx/rocket,shot/10/30,1389216825,16,1 16 0 16 16 / 3 32 29 3 32 / 6 64 57 7 64,61,0,0
+excited_again,0,jinx/rocket,shot/11/55,2137459213,16,1 16 0 16 16 / 3 32 29 3 32 / 6 64 57 7 64,61,0,0
+excited_again,1,jinx/rocket,shot/10/30,1389216825,16,1 16 0 16 16 / 3 32 29 3 32 / 6 64 57 7 64,61,0,0
+excited_again,1,jinx/rocket,shot/11/55,2137459213,16,1 16 0 16 16 / 3 32 29 3 32 / 6 64 57 7 64,61,0,0
+excited_stop,0,jinx/rocket,shot/9/30,1241490487,16,1 16 0 16 16 / 3 32 29 3 32 / 6 64 57 7 64,61,0,0
+excited_stop,0,jinx/rocket,shot/10/161,1147566052,16,1 16 0 16 16 / 3 32 29 3 32 / 6 64 57 7 64,61,0,0
+excited_stop,1,jinx/rocket,shot/9/30,1241490487,16,1 16 0 16 16 / 3 32 29 3 32 / 6 64 57 7 64,61,0,0
+excited_stop,1,jinx/rocket,shot/10/161,1147566052,16,1 16 0 16 16 / 3 32 29 3 32 / 6 64 57 7 64,61,0,0
+hook,0,blitzcrank/hit,contact/21/65,1251130409,16,2 16 11 5 16,121,0,0
+hook,0,blitzcrank/hit,contact/36/118,2008883242,16,2 16 11 5 16,121,0,0
+hook,0,blitzcrank/hit,contact/42/150,1946785561,16,2 16 11 5 16,121,0,0
+hook,0,blitzcrank/hit,contact/48/182,1978547256,16,2 16 11 5 16,121,0,0
+hook,1,blitzcrank/hit,contact/21/65,1251130409,16,2 16 11 5 16,121,0,0
+hook,1,blitzcrank/hit,contact/36/118,2008883242,16,2 16 11 5 16,121,0,0
+hook,1,blitzcrank/hit,contact/42/150,1946785561,16,2 16 11 5 16,121,0,0
+hook,1,blitzcrank/hit,contact/48/182,1978547256,16,2 16 11 5 16,121,0,0
+hook_aim_stop,0,blitzcrank/hit,contact/25/103,495857342,16,2 16 11 5 16,121,0,0
+hook_aim_stop,1,blitzcrank/hit,contact/25/103,495857342,16,2 16 11 5 16,121,0,0
+hook_held,0,blitzcrank/hit,contact/25/77,2086130006,16,2 16 11 5 16,121,0,0
+hook_held,0,blitzcrank/hit,contact/31/109,2744214953,16,2 16 11 5 16,121,0,0
+hook_held,1,blitzcrank/hit,contact/25/77,2086130006,16,2 16 11 5 16,121,0,0
+hook_held,1,blitzcrank/hit,contact/31/109,2744214953,16,2 16 11 5 16,121,0,0
+hook_lost,0,blitzcrank/hit,contact/18/55,1936569442,16,2 16 11 5 16,121,0,0
+hook_lost,0,blitzcrank/hit,contact/33/99,1824955743,16,2 16 11 5 16,121,0,0
+hook_lost,1,blitzcrank/hit,contact/18/55,1936569442,16,2 16 11 5 16,121,0,0
+hook_lost,1,blitzcrank/hit,contact/33/99,1824955743,16,2 16 11 5 16,121,0,0
+hook_null,0,blitzcrank/hit,contact/25/110,378266914,16,2 16 11 5 16,121,0,0
+hook_null,1,blitzcrank/hit,contact/25/110,378266914,16,2 16 11 5 16,121,0,0
+hook_return,0,blitzcrank/hit,contact/25/82,2270830910,16,2 16 11 5 16,121,0,0
+hook_return,0,blitzcrank/hit,contact/31/114,2895360619,16,2 16 11 5 16,121,0,0
+hook_return,1,blitzcrank/hit,contact/25/82,2270830910,16,2 16 11 5 16,121,0,0
+hook_return,1,blitzcrank/hit,contact/31/114,2895360619,16,2 16 11 5 16,121,0,0
+hook_stun,0,blitzcrank/hit,contact/25/77,2086130006,16,2 16 11 5 16,121,0,0
+hook_stun,0,blitzcrank/hit,contact/31/109,2744214953,16,2 16 11 5 16,121,0,0
+hook_stun,1,blitzcrank/hit,contact/25/77,2086130006,16,2 16 11 5 16,121,0,0
+hook_stun,1,blitzcrank/hit,contact/31/109,2744214953,16,2 16 11 5 16,121,0,0
+hook_walk,0,blitzcrank/hit,contact/27/66,26605002,16,2 16 11 5 16,121,0,0
+hook_walk,0,blitzcrank/hit,contact/45/98,1890742583,16,2 16 11 5 16,121,0,0
+hook_walk,1,blitzcrank/hit,contact/27/66,26605002,16,2 16 11 5 16,121,0,0
+hook_walk,1,blitzcrank/hit,contact/45/98,1890742583,16,2 16 11 5 16,121,0,0
+jax_roam,0,jax/cas,phase/13/93,1773296868,16,10 16 15 1 16,241,0,0
+jax_roam,1,jax/cas,phase/13/93,1773296868,16,10 16 15 1 16,241,0,0
+lamp1,0,jax/cas,phase/23/86,4011825087,16,10 16 15 1 16,241,0,0
+lamp1,1,jax/cas,phase/23/86,4011825087,16,10 16 15 1 16,241,0,0
+lamp2,0,jax/cas,phase/31/121,3811124150,16,10 16 15 1 16,241,0,0
+lamp2,1,jax/cas,phase/31/121,3811124150,16,10 16 15 1 16,241,0,0
+lamp3,0,jax/cas,phase/37/142,3380927359,16,10 16 15 1 16,241,0,0
+lamp3,1,jax/cas,phase/37/142,3380927359,16,10 16 15 1 16,241,0,0
+lamp_side,0,jax/cas,phase/24/97,2082486754,16,10 16 15 1 16,241,0,0
+lamp_side,1,jax/cas,phase/24/97,2082486754,16,10 16 15 1 16,241,0,0
+last_rocket,0,jinx/rocket,shot/10/30,1389216825,16,1 16 0 16 16 / 3 32 29 3 32 / 6 64 57 7 64,61,0,0
+last_rocket,1,jinx/rocket,shot/10/30,1389216825,16,1 16 0 16 16 / 3 32 29 3 32 / 6 64 57 7 64,61,0,0
+rockets,0,jinx/rocket,shot/10/30,1389216825,16,1 16 0 16 16 / 3 32 29 3 32 / 6 64 57 7 64,61,0,0
+rockets,0,jinx/rocket,shot/17/160,1237187710,16,1 16 0 16 16 / 3 32 29 3 32 / 6 64 57 7 64,61,0,0
+rockets,0,jinx/rocket,shot/18/190,350163496,16,1 16 0 16 16 / 3 32 29 3 32 / 6 64 57 7 64,61,0,0
+rockets,1,jinx/rocket,shot/10/30,1389216825,16,1 16 0 16 16 / 3 32 29 3 32 / 6 64 57 7 64,61,0,0
+rockets,1,jinx/rocket,shot/17/160,1237187710,16,1 16 0 16 16 / 3 32 29 3 32 / 6 64 57 7 64,61,0,0
+rockets,1,jinx/rocket,shot/18/190,350163496,16,1 16 0 16 16 / 3 32 29 3 32 / 6 64 57 7 64,61,0,0
+switch_hit,0,jinx/rocket,shot/10/30,1389216825,16,1 16 0 16 16 / 3 32 29 3 32 / 6 64 57 7 64,61,0,0
+switch_hit,0,jinx/rocket,shot/12/70,1263124507,16,1 16 0 16 16 / 3 32 29 3 32 / 6 64 57 7 64,61,0,0
+switch_hit,0,jinx/rocket,shot/14/133,1054885803,16,1 16 0 16 16 / 3 32 29 3 32 / 6 64 57 7 64,61,0,0
+switch_hit,1,jinx/rocket,shot/10/30,1389216825,16,1 16 0 16 16 / 3 32 29 3 32 / 6 64 57 7 64,61,0,0
+switch_hit,1,jinx/rocket,shot/12/70,1263124507,16,1 16 0 16 16 / 3 32 29 3 32 / 6 64 57 7 64,61,0,0
+switch_hit,1,jinx/rocket,shot/14/133,1054885803,16,1 16 0 16 16 / 3 32 29 3 32 / 6 64 57 7 64,61,0,0
+take_wall,0,jinx/rocket,shot/9/30,1241490487,16,1 16 0 16 16 / 3 32 29 3 32 / 6 64 57 7 64,61,0,0
+take_wall,0,jinx/rocket,shot/10/119,877991315,16,1 16 0 16 16 / 3 32 29 3 32 / 6 64 57 7 64,61,0,0
+take_wall,0,jinx/rocket,shot/11/143,433265751,16,1 16 0 16 16 / 3 32 29 3 32 / 6 64 57 7 64,61,0,0
+take_wall,1,jinx/rocket,shot/9/30,1241490487,16,1 16 0 16 16 / 3 32 29 3 32 / 6 64 57 7 64,61,0,0
+take_wall,1,jinx/rocket,shot/10/119,877991315,16,1 16 0 16 16 / 3 32 29 3 32 / 6 64 57 7 64,61,0,0
+take_wall,1,jinx/rocket,shot/11/143,433265751,16,1 16 0 16 16 / 3 32 29 3 32 / 6 64 57 7 64,61,0,0

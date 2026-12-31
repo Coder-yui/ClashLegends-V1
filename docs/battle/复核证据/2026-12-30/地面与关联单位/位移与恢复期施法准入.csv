@@ -1,0 +1,23 @@
+﻿主体,场景,技能,施加控制步,尝试施法步（比较末次）,修前,禁锢与蓄力修后,附加恢复锁修后,本轮施法事件步,蓝红事实核验
+kayn,deny_kayn,kayn.reaping-slash,26,27,允许,拒绝 Controlled,拒绝 Controlled,无,一致
+kayn_assassin,deny_kayn_assassin,kayn.reaping-slash,26,27,允许,拒绝 Controlled,拒绝 Controlled,无,一致
+kayn_slayer,deny_kayn_slayer,kayn.reaping-slash,26,27,允许,拒绝 Controlled,拒绝 Controlled,无,一致
+xin,deny_charge,xin.audacious-charge,26,27,允许,拒绝 Controlled,拒绝 Controlled,无,一致
+ornn,deny_ram_root,ornn.searing-charge,26,27,允许,拒绝 Controlled,拒绝 Controlled,无,一致
+graves,deny_dash_side,graves.quickdraw,26,27,允许,拒绝 Controlled,拒绝 Controlled,无,一致
+xin,deny_sweep,xin.crescent-guard,26,27,允许,允许,允许,27,一致
+hecarim,deny_kick,hecarim.spirit-of-dread,26,27,允许,允许,允许,27,一致
+xin,deny_arm,xin.audacious-charge,无,26 32,允许,拒绝 Controlled,拒绝 Controlled,26,一致
+rift_herald,deny_horn65,rift_herald.sweeping-strike,无,65,未设对照,拒绝 Controlled,拒绝 Controlled,无,一致
+rift_herald,deny_horn90,rift_herald.sweeping-strike,无,90,未设对照,拒绝 Controlled,拒绝 Controlled,无,一致
+rift_herald,deny_horn114,rift_herald.sweeping-strike,无,114,未设对照,拒绝 Controlled,拒绝 Controlled,无,一致
+rift_herald,deny_horn115,rift_herald.sweeping-strike,无,115,未设对照,拒绝 Controlled,拒绝 Controlled,无,一致
+rift_herald,deny_horn119,rift_herald.sweeping-strike,无,119,未设对照,拒绝 Controlled,拒绝 Controlled,无,一致
+rift_herald,deny_horn120,rift_herald.sweeping-strike,无,120,未设对照,允许,拒绝 Controlled,无,一致
+rift_herald,deny_horn121,rift_herald.sweeping-strike,无,121,未设对照,允许,拒绝 Controlled,无,一致
+rift_herald,deny_horn130,rift_herald.sweeping-strike,无,130,未设对照,允许,拒绝 Controlled,无,一致
+rift_herald,deny_horn131,rift_herald.sweeping-strike,无,131,未设对照,允许,拒绝 Controlled,无,一致
+rift_herald,deny_horn132,rift_herald.sweeping-strike,无,132,未设对照,允许,拒绝 Controlled,无,一致
+rift_herald,deny_horn133,rift_herald.sweeping-strike,无,133,未设对照,允许,允许,133,一致
+rift_herald,deny_root_horn,rift_herald.sweeping-strike,90,176,未设对照,允许,拒绝 Controlled,无,一致
+xin,deny_root_expired,xin.audacious-charge,26,47,未设对照,允许,允许,47,一致

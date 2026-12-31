@@ -1,0 +1,53 @@
+﻿场景,席,系统,实例,记录起点,主样本开始检出,末次整步,原采样截止,额外采样步,每步取样,出现批次次数,首次批次,首次独立像素,最多差异像素,绘出峰差,对应步,最后实例龄,逐次跳入不一致次数,说明
+blade_catch,0,sivir/shield,unit/7/sivir/shield,47,47,47,162,0,4,1,47.75,47.75,12193,186,47.75,0.0375,0,仅在相邻整数步之间出图
+blade_catch,1,sivir/shield,unit/7/sivir/shield,47,47,47,162,0,4,1,47.75,47.75,12071,198,47.75,0.0375,0,仅在相邻整数步之间出图
+dread_stop,0,hecarim/anim_mouth,unit/7/hecarim/anim_mouth/Mouth/swing:49:attack/Hecarim_Spell1_anm/1,49,49,49,122,0,16,10,49.375,49.6875,2795,4,49.9375,0.046875,0,仅在相邻整数步之间出图
+dread_stop,0,hecarim/qcas,unit/7/hecarim/qcas,49,49,49,122,0,16,2,49.875,49.875,7641,92,49.875,0.019,0,仅在相邻整数步之间出图
+dread_stop,0,hecarim/qbuf,unit/7/hecarim/qbuf,49,49,49,122,0,16,2,49.875,49.875,600,164,49.875,0.019,0,仅在相邻整数步之间出图
+dread_stop,1,hecarim/anim_mouth,unit/7/hecarim/anim_mouth/Mouth/swing:49:attack/Hecarim_Spell1_anm/1,49,49,49,122,0,16,10,49.375,49.6875,2826,3,49.9375,0.046875,0,仅在相邻整数步之间出图
+dread_stop,1,hecarim/qcas,unit/7/hecarim/qcas,49,49,49,122,0,16,2,49.875,49.875,7643,92,49.875,0.019,0,仅在相邻整数步之间出图
+dread_stop,1,hecarim/qbuf,unit/7/hecarim/qbuf,49,49,49,122,0,16,2,49.875,49.875,888,195,49.9375,0.019,0,仅在相邻整数步之间出图
+drift_twitch,0,twitch/pierce,shot/11,57,57,57,57,33,4,53,57.75,57.75,10809,99,70.75,0.6875,0,原样本在出现的首步中止，延长后出图
+drift_twitch,1,twitch/pierce,shot/11,57,57,57,57,33,4,53,57.75,57.75,11800,143,70.5,0.6875,0,原样本在出现的首步中止，延长后出图
+flank0,0,gwen/anim_ba_weapontrail01,unit/7/gwen/anim_ba_weapontrail01/Scissors_A/swing:25:attack/Attack1/0,25,25,25,138,0,16,5,25.6875,25.6875,542,101,25.6875,0.046875,0,仅在相邻整数步之间出图
+flank0,0,gwen/anim_ba_atk_swipe01,unit/7/gwen/anim_ba_atk_swipe01/Doll_Root/swing:25:attack/Attack1/1,25,25,25,138,0,16,0,,,0,0,,0.104167,0,尚未到 0.15 秒发射延迟就被主动技能接管，同时的武器拖尾已出图
+flank0,1,gwen/anim_ba_weapontrail01,unit/7/gwen/anim_ba_weapontrail01/Scissors_A/swing:25:attack/Attack1/0,25,25,25,138,0,16,5,25.6875,25.6875,294,103,25.8125,0.046875,0,仅在相邻整数步之间出图
+flank0,1,gwen/anim_ba_atk_swipe01,unit/7/gwen/anim_ba_atk_swipe01/Doll_Root/swing:25:attack/Attack1/1,25,25,25,138,0,16,0,,,0,0,,0.104167,0,尚未到 0.15 秒发射延迟就被主动技能接管，同时的武器拖尾已出图
+gallop_chill,0,hecarim/anim_mouth,unit/7/hecarim/anim_mouth/Mouth/run/Run/85/0,85,85,85,121,0,16,10,85.375,85.6875,766,3,85.75,0.046875,0,仅在相邻整数步之间出图
+gallop_chill,0,hecarim/anim_hoof,unit/7/hecarim/anim_hoof/BUFFBONE_CSTM_HOOF_BL/run/Run/85/0/9,85,85,85,121,0,16,10,85.375,85.375,169,107,85.9375,0.046875,0,仅在相邻整数步之间出图
+gallop_chill,1,hecarim/anim_mouth,unit/7/hecarim/anim_mouth/Mouth/run/Run/85/0,85,85,85,121,0,16,10,85.375,85.6875,769,3,85.8125,0.046875,0,仅在相邻整数步之间出图
+gallop_chill,1,hecarim/anim_hoof,unit/7/hecarim/anim_hoof/BUFFBONE_CSTM_HOOF_BL/run/Run/85/0/9,85,85,85,121,0,16,10,85.375,85.375,58,57,85.9375,0.046875,0,仅在相邻整数步之间出图
+gallop_late,0,hecarim/anim_mouth,unit/7/hecarim/anim_mouth/Mouth/idle/Hecarim_idle1_anm/70/0,70,70,70,121,0,4,2,70.5,70.75,119,3,70.75,0.0375,0,仅在相邻整数步之间出图
+gallop_late,1,hecarim/anim_mouth,unit/7/hecarim/anim_mouth/Mouth/idle/Hecarim_idle1_anm/70/0,70,70,70,121,0,4,2,70.5,70.75,118,3,70.75,0.0375,0,仅在相邻整数步之间出图
+gallop_root,0,hecarim/anim_mouth,unit/7/hecarim/anim_mouth/Mouth/run/Run/85/0,85,85,85,121,0,16,10,85.375,85.6875,764,3,85.75,0.046875,0,仅在相邻整数步之间出图
+gallop_root,0,hecarim/anim_hoof,unit/7/hecarim/anim_hoof/BUFFBONE_CSTM_HOOF_BL/run/Run/85/0/9,85,85,85,121,0,16,10,85.375,85.375,86,82,85.6875,0.046875,0,仅在相邻整数步之间出图
+gallop_root,1,hecarim/anim_mouth,unit/7/hecarim/anim_mouth/Mouth/run/Run/85/0,85,85,85,121,0,16,10,85.375,85.6875,770,3,85.8125,0.046875,0,仅在相邻整数步之间出图
+gallop_root,1,hecarim/anim_hoof,unit/7/hecarim/anim_hoof/BUFFBONE_CSTM_HOOF_BL/run/Run/85/0/9,85,85,85,121,0,16,10,85.375,,0,0,,0.046875,0,自身和目标各挡一部分。只隐藏赫卡里姆时，10 帧各有 4 到 26 像素。只隐藏 8 号战斗假人时，分别有 2 到 10 像素。逐个隐藏其余对象仍为零。
+guard,0,azir/shield,unit/8/azir/shield/Root,54,54,58,221,0,4,1,58.75,58.75,1357,30,58.75,0.2375,0,仅在相邻整数步之间出图
+guard,1,azir/shield,unit/8/azir/shield/Root,54,54,58,221,0,4,1,58.75,58.75,1334,39,58.75,0.2375,0,仅在相邻整数步之间出图
+h_small,0,jinx/bullet_cast_long,muzzle/96,135,135,135,135,33,4,57,135.25,135.25,10234,174,137.5,1.65,0,原样本在出现的首步中止，延长后出图
+h_small,0,teemo/death_scorch,death/7/teemo/death_scorch/0,121,135,135,135,33,4,132,135.25,135.25,3928,124,150.5,1.654348,0,原样本在出现的首步中止，延长后出图
+h_small,0,teemo/death_explosion,death/7/teemo/death_explosion/1,121,135,135,135,33,4,132,135.25,135.5,46954,169,137.25,1.658696,0,原样本在出现的首步中止，延长后出图
+h_small,1,jinx/bullet_cast_long,muzzle/96,135,135,135,135,33,4,57,135.25,135.25,9461,185,137.75,1.65,0,原样本在出现的首步中止，延长后出图
+h_small,1,teemo/death_scorch,death/7/teemo/death_scorch/0,121,135,135,135,33,4,132,135.25,135.25,4196,156,155.75,1.654348,0,原样本在出现的首步中止，延长后出图
+h_small,1,teemo/death_explosion,death/7/teemo/death_explosion/1,121,135,135,135,33,4,132,135.25,135.25,18198,152,137.25,1.658696,0,原样本在出现的首步中止，延长后出图
+punch_held,0,sett/full_body,unit/7/sett/full_body,51,51,51,204,0,4,2,51.5,51.5,4409,214,51.5,0.0375,0,仅在相邻整数步之间出图
+punch_held,1,sett/full_body,unit/7/sett/full_body,51,51,51,204,0,4,2,51.5,51.5,4798,225,51.75,0.0375,0,仅在相邻整数步之间出图
+q_r_latechill,0,kayn/hit_2,contact/38,83,83,83,83,33,4,78,83.5,83.5,41352,240,84.75,1.65,0,原样本在出现的首步中止，延长后出图
+q_r_latechill,1,kayn/hit_2,contact/38,83,83,83,83,33,4,78,83.5,83.5,41225,228,84.75,1.65,0,原样本在出现的首步中止，延长后出图
+q_r_lategold,0,kayn/hit_2,contact/38,83,83,83,83,33,4,78,83.5,83.5,41352,240,84.75,1.65,0,原样本在出现的首步中止，延长后出图
+q_r_lategold,1,kayn/hit_2,contact/38,83,83,83,83,33,4,78,83.5,83.5,41225,228,84.75,1.65,0,原样本在出现的首步中止，延长后出图
+q_r_latestun,0,kayn/hit_2,contact/44,83,83,83,83,33,4,80,83.5,83.5,40965,240,84.75,1.65,0,原样本在出现的首步中止，延长后出图
+q_r_latestun,1,kayn/hit_2,contact/44,83,83,83,83,33,4,80,83.5,83.5,40740,228,84.75,1.65,0,原样本在出现的首步中止，延长后出图
+ray_shield,0,sivir/shield,unit/7/sivir/shield,24,24,24,115,0,4,1,24.75,24.75,23812,187,24.75,0.0375,0,仅在相邻整数步之间出图
+ray_shield,1,sivir/shield,unit/7/sivir/shield,24,24,24,115,0,4,1,24.75,24.75,23740,198,24.75,0.0375,0,仅在相邻整数步之间出图
+shears0,0,gwen/anim_ba_weapontrail01,unit/7/gwen/anim_ba_weapontrail01/Scissors_A/swing:25:attack/Attack1/0,25,25,25,134,0,16,5,25.6875,25.6875,542,101,25.6875,0.046875,0,仅在相邻整数步之间出图
+shears0,0,gwen/anim_ba_atk_swipe01,unit/7/gwen/anim_ba_atk_swipe01/Doll_Root/swing:25:attack/Attack1/1,25,25,25,134,0,16,0,,,0,0,,0.104167,0,尚未到 0.15 秒发射延迟就被主动技能接管，同时的武器拖尾已出图
+shears0,1,gwen/anim_ba_weapontrail01,unit/7/gwen/anim_ba_weapontrail01/Scissors_A/swing:25:attack/Attack1/0,25,25,25,134,0,16,5,25.6875,25.6875,294,103,25.8125,0.046875,0,仅在相邻整数步之间出图
+shears0,1,gwen/anim_ba_atk_swipe01,unit/7/gwen/anim_ba_atk_swipe01/Doll_Root/swing:25:attack/Attack1/1,25,25,25,134,0,16,0,,,0,0,,0.104167,0,尚未到 0.15 秒发射延迟就被主动技能接管，同时的武器拖尾已出图
+snip_side,0,gwen/anim_ba_atk_swipe01,unit/7/gwen/anim_ba_atk_swipe01/Doll_Root/swing:79:attack/Attack1/1,79,79,80,214,0,16,7,80.5625,80.8125,3412,3,80.8125,0.215219,0,仅在相邻整数步之间出图
+snip_side,1,gwen/anim_ba_atk_swipe01,unit/7/gwen/anim_ba_atk_swipe01/Doll_Root/swing:79:attack/Attack1/1,79,79,80,214,0,16,7,80.5625,80.8125,4533,3,80.8125,0.215219,0,仅在相邻整数步之间出图
+stop_void0,0,void_scuttle_crab/foot,unit/7/void_scuttle_crab/foot/Buffbone_Cstm_R_Foot/run/Run/25/3/0,57.000002,87,97,130,0,16,0,,,0,0,,2,0,凝滞前 T58–65 已出图，恢复后按 T57 原时钟采样，没有再次出图
+stop_void0,0,void_scuttle_crab/foot,unit/7/void_scuttle_crab/foot/Buffbone_Cstm_L_Foot/run/Run/25/3/1,57.000002,87,97,130,0,16,0,,,0,0,,2,0,凝滞前 T58–65 已出图，恢复后按 T57 原时钟采样，没有再次出图
+stop_void0,1,void_scuttle_crab/foot,unit/7/void_scuttle_crab/foot/Buffbone_Cstm_R_Foot/run/Run/25/3/0,57.000002,87,97,130,0,16,0,,,0,0,,2,0,凝滞前 T58–65 已出图，恢复后按 T57 原时钟采样，没有再次出图
+stop_void0,1,void_scuttle_crab/foot,unit/7/void_scuttle_crab/foot/Buffbone_Cstm_L_Foot/run/Run/25/3/1,57.000002,87,97,130,0,16,0,,,0,0,,2,0,凝滞前 T58–65 已出图，恢复后按 T57 原时钟采样，没有再次出图
