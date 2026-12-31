@@ -3912,6 +3912,9 @@
         "blend": 0
       },
       "roles": {
+        "mend": [
+          "Crab_Dance"
+        ],
         "deploy": [
           "Crab_Spawn"
         ],
@@ -4809,6 +4812,9 @@
         "blend": 0
       },
       "roles": {
+        "mend": [
+          "Crab_Dance"
+        ],
         "deploy": [
           "Crab_Spawn"
         ],

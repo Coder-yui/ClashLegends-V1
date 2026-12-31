@@ -61,6 +61,36 @@ for (const p of modelProfiles) {
     }
   }
   const previous = clip => ({ key: "prior", clip, start: 0, end: 20 });
+  if (p.asset === "samira") {
+    for (const segment of [0, 1, 2, 3]) {
+      const seq = new MotionSequence(p, duration);
+      const move = { ...run, start: 38, stance: [segment, 37] };
+      const wait = { key: "idle", clip: p.idle, start: 128, stance: move.stance };
+      const running = roles.attack_sheath_move[segment];
+      const standing = roles.attack_sheath_idle[segment];
+      assert.equal(seq.resolve(move, 116).clip, roles.attack_move[segment]);
+      const enter = seq.resolve(move, 117);
+      assert.equal(enter.clip, running);
+      const pause = seq.resolve(wait, 128);
+      assert.equal(pause.clip, standing);
+      assert.ok(Math.abs(clipTime(pause, 128, duration(standing)) - .55) < 1e-6);
+      const resumed = seq.resolve(move, 149);
+      assert.equal(resumed.clip, running);
+      assert.equal(resumed.start, enter.start);
+      assert.equal(resumed.end, enter.end);
+      // The running variant finishes four source frames before the idle
+      // variant. Stopping in that gap must not restart a completed sheath.
+      assert.equal(seq.resolve(move, 184).clip, p.run);
+      assert.equal(seq.resolve(wait, 185).clip, p.idle);
+      const held = new MotionSequence(p, duration);
+      held.resolve(move, 130);
+      assert.equal(held.resolve(move, 131, true).start, 117);
+      const thaw = held.resolve({ ...move, stance: [segment, 57] }, 152);
+      assert.equal(thaw.clip, running);
+      assert.ok(Math.abs(clipTime(thaw, 152, duration(running)) - .75) < 1e-6);
+      count(p.asset);
+    }
+  }
   if (p.asset === "aatrox") {
     const base = new Map(tracks(sharedBody(p.asset)));
     for (const [edge, entry] of Object.entries(swordGraph.bridges)) {

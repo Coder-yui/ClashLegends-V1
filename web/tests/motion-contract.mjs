@@ -221,6 +221,29 @@ for (const p of modelProfiles) {
     }
     const duration = lengths(sharedBody(p.asset)).get(cast.clip) ?? lengths(castPack(p, skill)).get(cast.clip);
     assert.ok(duration > 0, skill);
+    if (skill === "ornn.searing-charge") {
+      const spec = skills.get(skill).spec;
+      const start = 30, dash = start + Math.ceil(ticksAt(spec.charge_prepare_time));
+      const end = start + Math.ceil(ticksAt(spec.cast_duration));
+      const advance = Math.ceil(ticksAt(spec.length / spec.fixed_speed));
+      const recovery = Math.ceil(ticksAt(spec.charge_end_animation_duration));
+      assert.equal(dash + advance + recovery, end);
+      const u = { kind: "ornn", team: 0, controls: [], since: start, skill, castStart: start, castEnd: end,
+        impactTick: start, activity: "Channeling", visual: { castAction: cast.action } };
+      assert.equal(motionFor(u, p, dash - .01).clip, "Spell3");
+      for (const hit of [true, false]) {
+        const landed = hit ? dash + 7 : dash + advance;
+        const name = hit ? "ornn_charge_hit" : "ornn_charge_miss";
+        for (let t = dash; t < end; t++) {
+          const visual = { ...u.visual, charge: t < landed };
+          if (t >= landed && t < landed + recovery) visual.action = [name, landed, landed + recovery];
+          const motion = motionFor({ ...u, visual, inFlight: t < landed }, p, t);
+          assert.equal(motion.clip === "Spell3_Dash", t < landed, name + " step " + t);
+          if (t === landed) assert.equal(motion.clip, p.actions[name].clips[0]);
+          if (t >= landed + recovery) assert.equal(motion.clip, p.idle);
+        }
+      }
+    }
     if (skill === "anivia.glacial-storm") {
       const spec = skills.get(skill).spec;
       const start = 24, end = start + ticksAt(spec.cast_duration);

@@ -1,0 +1,230 @@
+{
+  "azir": [
+    {
+      "clips": ["Death"],
+      "events": [
+        {"fps": 30, "joint": "Weapon", "snap": "Weapon_World"}
+      ]
+    }
+  ],
+  "ekko": [
+    {
+      "clips": ["Death"],
+      "events": [
+        {"fps": 30, "start": 25, "end": 172, "joint": "Weapon", "snap": "Snap_Weapon2World"},
+        {"fps": 30, "start": 175, "hide": ["PunkGenius_Geo_Base_Mat"]},
+        {"fps": 30, "start": 175, "hide": ["Weapon_BackGlass_Mat"]}
+      ]
+    }
+  ],
+  "garen": [
+    {
+      "clips": ["Death"],
+      "events": [
+        {"fps": 30, "start": 18, "end": 130, "joint": "Weapon", "snap": "Buffbone_Glb_Channel_Loc"}
+      ]
+    }
+  ],
+  "gwen": [
+    {
+      "clips": ["Death"],
+      "events": [
+        {"fps": 30, "start": 40, "show": ["Doll"]},
+        {"fps": 30, "start": 55, "hide": ["Body"]}
+      ]
+    },
+    {
+      "clips": ["Respawn"],
+      "events": [
+        {"fps": 30, "end": 59, "hide": ["Body"]},
+        {"fps": 30, "end": 60, "show": ["Doll"]}
+      ]
+    },
+    {
+      "clips": ["Spell2"],
+      "events": [
+        {"fps": 35, "end": 12, "show": ["Needle"]}
+      ]
+    }
+  ],
+  "ivern": [
+    {
+      "clips": ["Respawn"],
+      "events": [
+        {"fps": 30, "end": 30, "show": ["Ivern_Wall_Of_Grass_Mat"]},
+        {"fps": 30, "end": 30, "show": ["IvernSquirrel_mat"]}
+      ]
+    }
+  ],
+  "jax": [
+    {
+      "clips": ["Death"],
+      "events": [
+        {"fps": 30, "joint": "Weapon", "snap": "Buffbone_Cstm_WeaponSnap"}
+      ]
+    }
+  ],
+  "jinx": [
+    {
+      "clips": ["Respawn"],
+      "events": [
+        {"fps": 30, "start": 25, "joint": "Rocket_Launcher", "snap": "Rocket_Launcher_World"}
+      ]
+    }
+  ],
+  "missfortune": [
+    {
+      "clips": ["Death"],
+      "events": [
+        {"fps": 30, "start": 22, "joint": "L_WEAPON", "snap": "Snap_LWeapon2World"},
+        {"fps": 30, "start": 22, "joint": "R_WEAPON", "snap": "Snap_RWeapon2World"}
+      ]
+    }
+  ],
+  "ornn": [
+    {
+      "clips": ["Death"],
+      "events": [
+        {"fps": 30, "start": 14, "joint": "C_Hammer", "snap": "Snap_Hammer2World"},
+        {"fps": 30, "start": 16, "joint": "C_Anvil", "snap": "Snap_Anvil2World"}
+      ]
+    },
+    {
+      "clips": ["Forge"],
+      "events": [
+        {"fps": 30, "start": 8, "joint": "C_Anvil", "snap": "Snap_Anvil2World"}
+      ]
+    }
+  ],
+  "samira": [
+    {
+      "clips": ["Attack1_Sword_Hit_anm", "Attack1_Sword_INTO_Idle_anm", "Attack1_Sword_INTO_Run_anm", "Attack1_Sword_anm", "Attack2_Sword_Hit_anm", "Attack2_Sword_INTO_Idle_anm", "Attack2_Sword_INTO_Run_anm", "Attack2_Sword_anm", "Run_Sword_anm"],
+      "events": [
+        {"fps": 30, "joint": "Sword", "snap": "Sword_R_Hand_Snap"}
+      ]
+    },
+    {
+      "clips": ["Attack1_Sword_Hit_anm", "Attack1_Sword_INTO_Idle_anm", "Attack1_Sword_INTO_Run_anm", "Attack1_Sword_anm", "Attack2_Sword_Hit_anm", "Attack2_Sword_INTO_Idle_anm", "Attack2_Sword_INTO_Run_anm", "Attack2_Sword_anm", "Idle_Sword_anm", "Idle_anm", "Respawn", "Run_OOC_anm", "Run_Sword_anm", "Sheath_Sword_Idle_anm", "Sheath_Sword_Run_anm"],
+      "events": [
+        {"fps": 30, "joint": "Pistol", "snap": "Pistol_R_Holster_Snap"},
+        {"fps": 30, "joint": "Revolver", "snap": "Revolver_L_Holster_Snap"}
+      ]
+    },
+    {
+      "clips": ["Death"],
+      "events": [
+        {"fps": 30, "joint": "Sword", "snap": "Sword_World_Snap"},
+        {"fps": 30, "joint": "Revolver", "snap": "Revolver_World_Snap"},
+        {"fps": 30, "joint": "Pistol", "snap": "Pistol_World_Snap"},
+        {"fps": 30, "joint": "Sword_Clip", "snap": "Sword_Clip_World_Snap"}
+      ]
+    },
+    {
+      "clips": ["Respawn"],
+      "events": [
+        {"fps": 30, "end": 56, "joint": "Sword", "snap": "Sword_R_Hand_Snap"}
+      ]
+    },
+    {
+      "clips": ["Sheath_Gun_Idle_anm", "Sheath_Gun_Run_anm"],
+      "events": [
+        {"fps": 30, "start": 5, "joint": "Revolver", "snap": "Revolver_L_Holster_Snap"}
+      ]
+    },
+    {
+      "clips": ["Sheath_Gun_Idle_anm"],
+      "events": [
+        {"fps": 30, "start": 90, "joint": "Pistol", "snap": "Pistol_R_Holster_Snap"}
+      ]
+    },
+    {
+      "clips": ["Sheath_Gun_Run_anm"],
+      "events": [
+        {"fps": 30, "start": 91, "joint": "Pistol", "snap": "Pistol_R_Holster_Snap"}
+      ]
+    },
+    {
+      "clips": ["Sheath_Sword_Idle_anm", "Sheath_Sword_Run_anm"],
+      "events": [
+        {"fps": 30, "end": 91, "joint": "Sword", "snap": "Sword_R_Hand_Snap"}
+      ]
+    },
+    {
+      "clips": ["Sheath_Sword_Idle_anm"],
+      "events": [
+        {"fps": 30, "start": 27, "end": 65, "joint": "Sword_Clip", "snap": "Sword_Clip_World_Snap"}
+      ]
+    },
+    {
+      "clips": ["Spell4_INTO_Run_anm"],
+      "events": [
+        {"fps": 30, "start": 5, "end": 6, "show": ["Revolver_Blur"]},
+        {"fps": 30, "start": 4, "end": 5, "show": ["Pistol_Blur"]},
+        {"fps": 30, "start": 8, "end": 9, "show": ["Revolver_Blur"]},
+        {"fps": 30, "start": 7, "end": 8, "show": ["Pistol_Blur"]},
+        {"fps": 30, "start": 11, "end": 12, "show": ["Revolver_Blur"]},
+        {"fps": 30, "start": 10, "end": 11, "show": ["Pistol_Blur"]}
+      ]
+    }
+  ],
+  "sett": [
+    {
+      "clips": ["Death"],
+      "events": [
+        {"fps": 30, "joint": "L_Upper_JetArmor", "snap": "Buffbone_Glb_Channel_Loc"}
+      ]
+    },
+    {
+      "clips": ["Respawn"],
+      "events": [
+        {"fps": 30, "end": 55, "joint": "R_Knuckles", "snap": "Buffbone_Glb_Channel_Loc"}
+      ]
+    }
+  ],
+  "sion": [
+    {
+      "clips": ["Death", "Passive_Attack1", "Passive_Attack2", "Passive_Idle1", "Sion_Passive_Run_anm"],
+      "events": [
+        {"fps": 30, "hide": ["Weapon2"]}
+      ]
+    },
+    {
+      "clips": ["Passive_Death"],
+      "events": [
+        {"fps": 30, "start": 12, "joint": "Weapon", "snap": "Snap_Weapon2World"},
+        {"fps": 30, "start": 23, "hide": ["Weapon2"]}
+      ]
+    }
+  ],
+  "teemo": [
+    {
+      "clips": ["Death"],
+      "events": [
+        {"fps": 30, "start": 80.5, "hide": ["Body", "Bag"]},
+        {"fps": 30, "end": 81, "show": ["Mushroom"]}
+      ]
+    }
+  ],
+  "tristana": [
+    {
+      "clips": ["Death"],
+      "events": [
+        {"fps": 30, "joint": "Weapon_Base", "snap": "Snap_Weapon2World"}
+      ]
+    }
+  ],
+  "yorick": [
+    {
+      "clips": ["Death"],
+      "events": [
+        {"fps": 30, "start": 20, "joint": "Weapon", "snap": "Snap_Weapon2World"}
+      ]
+    },
+    {
+      "clips": ["IdleIn"],
+      "events": [
+        {"fps": 30, "start": 10, "joint": "Weapon", "snap": "Snap_Weapon2World"}
+      ]
+    }
+  ]
+}

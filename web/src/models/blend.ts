@@ -11,11 +11,11 @@ export class MotionBlend {
     if (this.copies.delete(action)) action.getMixer().uncacheClip(action.getClip());
   }
 
-  begin(previous: AnimationAction | undefined, legs: AnimationAction | undefined,
-        next: AnimationAction, nextLegs?: AnimationAction) {
+  begin(previous: AnimationAction | undefined, base: AnimationAction | undefined,
+        next: AnimationAction, nextBase?: AnimationAction) {
     const sources = new Set(this.outgoing.keys());
     if (previous) sources.add(previous);
-    if (legs) sources.add(legs);
+    if (base) sources.add(base);
     this.outgoing.clear();
     for (let source of sources) {
       if (!source.isScheduled()) continue;
@@ -24,7 +24,7 @@ export class MotionBlend {
         this.stop(source);
         continue;
       }
-      if (source === next || source === nextLegs) {
+      if (source === next || source === nextBase) {
         // Share immutable tracks, but give the held sample its own mixer time.
         const { name, duration, tracks } = source.getClip();
         const held = source.getMixer().clipAction(new AnimationClip(name, duration, tracks));
@@ -44,7 +44,8 @@ export class MotionBlend {
     const weight = duration > 0 && elapsed < duration - 1e-9 ? Math.max(0, elapsed / duration) : 1;
     let remaining = 0;
     for (const [old, from] of this.outgoing) {
-      if (!old.getClip().name.endsWith(":legs")) remaining += from;
+      // A masked pair has one weight shared across disjoint channels.
+      if (!/:(legs|body)$/.test(old.getClip().name)) remaining += from;
       old.setEffectiveWeight(from * (1 - weight));
       if (weight === 1) this.stop(old);
     }

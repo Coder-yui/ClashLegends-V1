@@ -23,6 +23,7 @@ import { ChoiceList } from "../controls";
 import { OrbitControls } from "three/addons/controls/OrbitControls.js";
 import type { GLTF } from "three/addons/loaders/GLTFLoader.js";
 import { discBodyClip, loadModel, releaseAsset, modelSurfaces } from "../models/index";
+import { stationaryLayers } from "../models/cue-layers";
 import {
   alternateProfile,
   attackClipMarker,
@@ -200,7 +201,8 @@ export default function ModelPreview({
             const delta = Math.min((now - last) / 1000, 0.1);
             const overlay = !!blade && clip.name === "Aatrox_ULT_anm";
             const body = overlay ? asset!.animations.find(c => c.name === "Aatrox_ULT_Idle_anm")! : clip;
-            const action = mixer!.clipAction(body);
+            const masked = stationaryLayers(profile.asset, body, asset!.animations.find(c => c.name === profile.idle));
+            const action = mixer!.clipAction(masked?.cue ?? body);
             if (active !== s.clip) {
               const death = s.clip === profile.death.clip && profile.death.ticks > 0;
               blendDuration = death
@@ -232,6 +234,7 @@ export default function ModelPreview({
                 const idle = asset!.animations.find(c => c.name === profile.idle)!;
                 enter(mixer!.clipAction(discBodyClip(idle, clip)));
               }
+              if (masked) enter(mixer!.clipAction(masked.body));
               enter(action);
               active = s.clip;
             }

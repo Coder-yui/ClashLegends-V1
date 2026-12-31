@@ -265,7 +265,6 @@ for (const [asset, ...names] of [
   ["aurelionsol", "Spell1_2Run"], ["ekko", "Spell4_End_To_Idle"],
   ["jax", "Spell3_Run_Intro_anm", "Spell3_B_Idle_anm", "Spell3b_run"],
   ["xin", "Spell4_To_Run"], ["imp", "Spawn1"],
-  ["scuttle_crab", "Crab_Dance"], ["void_scuttle_crab", "Crab_Dance"],
 ]) {
   const profile = modelProfiles.find(p => p.asset === asset);
   const bound = clipRoles(profile);
@@ -278,4 +277,18 @@ for (const [asset, ...names] of [
   for (const name of names) {
     assert.ok(!bound.has(name) && !shipped.includes(name) && preview.includes(name), asset + "/" + name);
   }
+}
+
+for (const kind of ["scuttle_crab", "void_scuttle_crab"]) {
+  const unit = {kind, id: 8, team: 0, controls: [], activity: "Mending", since: 37, target: 42, movementRate: 1000};
+  const profile = profileFor(unit);
+  const duration = new Map(timings(profile.asset)).get("Crab_Dance");
+  assert.ok(Math.abs(duration - 1.6) < 1e-5, kind);
+  const dancing = motionFor(unit, profile, 73);
+  assert.equal(dancing.clip, "Crab_Dance");
+  assert.ok(Math.abs(clipTime(dancing, 73, duration) - .2) < 1e-5);
+  assert.equal(motionFor({...unit, controls: ["Stun"]}, profile, 73).clip, "Idle1");
+  assert.equal(motionFor({...unit, activity: "Chase"}, profile, 73).clip, "Run");
+  assert.equal(motionFor({...unit, activity: "Idle"}, profile, 73).clip, "Idle1");
+  assert.equal(profile.channel, undefined);
 }

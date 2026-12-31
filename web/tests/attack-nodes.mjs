@@ -103,6 +103,7 @@ for (const [kind, { base, red }] of Object.entries(catalog.units)) {
 // the next state change. Evaluate from snapshots, including direct seeks.
 for (const [kind, cue, clip] of [
   ["nocturne", "effect_shield:start", "Spell2"], ["sion", "shield:explode", "Spell2_B"],
+  ["sivir", "attack:return", "Spell1_Catch"],
 ]) {
   const idle = { kind, team: 0, readyTick: 1, activity: "Idle", since: 2,
     controls: [], movementRate: 1000, visual: { action: [cue, 10, 20] } };
@@ -110,6 +111,11 @@ for (const [kind, cue, clip] of [
   const goal = (state, tick) => motionFor({ ...idle, ...state }, profile, tick);
   assert.equal(goal({}, 10).clip, clip);
   assert.equal(goal({}, 20).clip, profile.idle);
+  if (kind === "sivir") {
+    assert.equal(goal({ activity: "Recover", since: 5 }, 10).clip, clip);
+    assert.equal(goal({ activity: "WaitingToAttack", since: 11 }, 11).clip, clip);
+    assert.equal(goal({ activity: "WaitingToAttack", since: 12 }, 12).clip, profile.idle);
+  }
   assert.equal(goal({ since: 12, activity: "March" }, 12).clip, profile.run);
   assert.equal(goal({ since: 13 }, 13).clip, profile.idle);
   assert.notEqual(goal({ castStart: 12, castEnd: 18 }, 12).clip, clip);
@@ -209,11 +215,31 @@ const mid = clock.sample(225);
 assert.equal(mid.tick, 4.5);
 assert.equal(mid.frame.units[0].attack.progress, 430);
 assert.equal(mid.frame.units[0].attack.phaseTick, 4.5);
+// Ornn holds the same outgoing swing at forge entry. Moving the anchor
+// to the render fraction would shorten the remaining attack pose.
+{
+  const forge = new BattleClock();
+  const prior = frame(104, 106, 750);
+  const next = frame(105, 106, 750);
+  next.units[0].attack.phaseTick = 104;
+  for (const f of [prior, next]) {
+    Object.assign(f.units[0], { kind: "ornn", activity: "Windup", since: 98 });
+    f.units[0].attack.start = 98;
+  }
+  Object.assign(next.units[0], { activity: "Channeling", since: 105, visual: { action: ["ornn_forge", 105, 125] } });
+  forge.push(prior, 100);
+  forge.push(next, 150);
+  for (const t of [212.5, 225, 237.5]) {
+    const attack = forge.sample(t).frame.units[0].attack;
+    assert.equal(attack.progress, 750);
+    assert.equal(attack.phaseTick, 104);
+  }
+}
 // The last projectile position lives on the hit event. A lost shot has no
 // terminal coordinate. Neither event may be dispatched during interpolation.
 for (const sourceKind of ["jinx", "jayce", "gnar", "teemo", "corki"]) {
   const arrival = new BattleClock();
-  const shot = { id: 7, sourceKind, position: { x: 30, y: 10 } };
+  const shot = { id: 7, sourceKind, target: 1, position: { x: 30, y: 10 } };
   const hit = { tick: 5, fact: { kind: "projectileHit", data: { projectile: 7, position: { x: 48, y: 4 } } } };
   arrival.push({ ...frame(4, 7, 400), shots: [shot, { ...shot, id: 8 }], cues: [] }, 100);
   arrival.push({ ...frame(5, 7, 460), cues: [hit] }, 150);
@@ -221,6 +247,10 @@ for (const sourceKind of ["jinx", "jayce", "gnar", "teemo", "corki"]) {
   assert.deepEqual(sample.shots.map(s => s.position), [{ x: 39, y: 7 }, shot.position]);
   assert.deepEqual(sample.shots[0].contact, { from: shot.position, tick: 4, fraction: 0.5 });
   assert.equal(sample.shots[1].contact, undefined);
+  assert.equal(sample.shots[0].held, undefined);
+  assert.equal(sample.shots[1].held, true);
+  for (const s of sample.shots)
+    assert.deepEqual(s.stepOrigin, [4, shot.position, { x: 0, y: 0 }]);
   assert.deepEqual(sample.cues, []);
   assert.deepEqual(arrival.sample(250).frame.shots, []);
 }

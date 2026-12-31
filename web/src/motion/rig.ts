@@ -4,7 +4,7 @@ import roster from "../roster-models.json" with { type: "json" };
 // The roster owns actual assets and clip names. These policies describe how
 // multiple profiles are assembled and whether an existing mixer can survive.
 interface RigPolicy {
-  mode: "replace" | "merge-stances" | "weapon-swap" | "winged";
+  mode: "replace" | "shared" | "merge-stances" | "weapon-swap" | "winged";
   skill?: string;
   requiresSkill?: boolean;
   reveals?: (unit: Unit) => boolean;
@@ -32,11 +32,22 @@ const families: Record<string, RigPolicy> = {
     mode: "replace", independentScale: true, skill: "gnar.rage-burst",
     reveals: u => !!u.alternateForm && !!u.visual?.activeForm,
   },
-  sion: { mode: "replace" },
+  sion: { mode: "shared" },
 };
 
 const overrides: Record<string, Partial<RigPolicy>> = {
   anivia: { release: "hands" },
+  ashe: { release: "hand", volley: { skill: "ashe.volley", socket: "Bow_01" } },
+  graves: { release: "hands" },
+  ivern: { release: "hands" },
+  jinx: { release: "hands" },
+  missfortune: { release: "hands" },
+  samira: { release: "hands" },
+  sivir: { release: "hands" },
+  teemo: { release: "hands" },
+  tristana: { release: "hands" },
+  twisted_fate: { release: "hands", volley: { skill: "twisted_fate.wild-cards", socket: "R_Hand" } },
+  twitch: { release: "hands" },
   corki: { release: "hands", volley: { skill: "corki.missile-barrage", socket: "C_BUFFBONE_GLB_CENTER_LOC" } },
   kayle_ranged: { release: "hands" },
   lulu: { release: "hands" },

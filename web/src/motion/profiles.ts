@@ -22,6 +22,16 @@ export function attackClipMarker(profile: ModelProfile, clip: string) {
   return undefined;
 }
 
+// Split attacks change clips on release. Sample the first hit pose,
+// including its authored in-point, for both live shots and mounted previews.
+export function attackReleasePoses(profile: ModelProfile, role = "attack") {
+  const starts = profile.roles?.[role] ?? profile.attacks.map(a => a.clip);
+  const hits = profile.roles?.[role + "_hit"];
+  return starts.map((clip, i) => hits?.[i]
+    ? { clip: hits[i], start: profile.timing?.attack_hit_clip_ranges?.[i]?.[0] ?? 0 }
+    : { clip, start: attackClipMarker(profile, clip) });
+}
+
 export function skillPacks(profile: ModelProfile) {
   return Object.keys(profile.packs ?? profile.casts ?? {});
 }

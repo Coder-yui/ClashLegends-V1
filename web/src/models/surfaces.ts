@@ -1,3 +1,4 @@
+import { clipParts } from "./clip-parts.ts";
 import { worldEnderWingHideTime } from "./aatrox-materials";
 import { type GeometryGroup, type Material, Mesh, Matrix4, Object3D, SkinnedMesh } from "three";
 import { type ModelProfile } from "../motion/index";
@@ -41,15 +42,27 @@ export function fadedSurface(source: Material, fade: BodyFade) {
 
 // Each instance owns its mesh visibility. Materials and textures stay shared.
 export function modelSurfaces(root: Object3D, profile: ModelProfile) {
+  // Three caches the first skinned pose's sphere. It can be hundreds of
+  // units from the landed body (Daisy, Tristana), or miss just a weapon
+  // at the edge of the camera. Leave animated triangles to GPU clipping.
+  root.traverse(o => {
+    if (o instanceof SkinnedMesh) o.frustumCulled = false;
+  });
+  // Godot disambiguated the weapon materials from like-named joints.
+  // Skin0's muzzle overlay specifies only Pistol, never Revolver or Body.
+  if (profile.asset === "samira") root.traverse(o => {
+    if (!(o instanceof Mesh)) return;
+    const slots = Array.isArray(o.material) ? o.material : [o.material];
+    for (const slot of slots)
+      if (/^(Pistol|Revolver|Sword)2$/.test(slot.name))
+        slot.userData.nativeSubmesh = slot.name.slice(0, -1);
+  });
   if (profile.asset === "kayle" || profile.asset === "kayle_ranged") {
     const wings: Mesh[] = [];
     // The ranged GLB kept the three skin groups but dropped their slot names.
     // Recover them from the weighted bones, independently of primitive order.
     root.traverse(o => {
       if (!(o instanceof SkinnedMesh)) return;
-      // Three caches the sphere of the first sampled pose. Respawn starts
-      // high above the arena, well beyond the landed body and its wings.
-      o.frustumCulled = false;
       if (Array.isArray(o.material)) return;
       let name = o.material.userData.nativeSubmesh ?? o.material.name;
       if (!name) {
@@ -108,18 +121,11 @@ export function modelSurfaces(root: Object3D, profile: ModelProfile) {
       }
     };
   }
-  if (profile.asset === "sion" || profile.asset === "sion-alt") {
-    root.traverse(o => {
-      if (o instanceof Mesh && [o.material].flat().some(m => m.name === "Weapon2"))
-        o.visible = profile.asset === "sion";
-    });
-    return;
-  }
+  const parts = clipParts(root, profile.asset);
+  if (parts) return parts;
   if (profile.asset === "aurelionsol") {
     // Skin0 hides this shell. Only Avatar's draw-always material renders its skinned geometry.
     root.traverse(o => {
-      // BodyLower also travels outside the cached Respawn sphere.
-      if (o instanceof SkinnedMesh) o.frustumCulled = false;
       if (o instanceof Mesh && [o.material].flat().every(m => m.name === "AurelionSolFX")) o.visible = false;
     });
     return;

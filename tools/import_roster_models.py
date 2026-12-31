@@ -9,6 +9,7 @@ import subprocess
 import tempfile
 
 from source_glb import Model, copy_tracks, pack_tracks
+from import_event_surfaces import restore_event_surfaces
 
 ROOT = Path(__file__).resolve().parents[1]
 DEST = ROOT / "web/public/media/models"
@@ -217,7 +218,7 @@ def profile(key, form, options):
         if role == "deploy" and key in ("imp", "voidling", "nest_reksai", "enraged_reksai"):
             continue  # All production, death and skill spawns of these units are instant.
         if role == "attack_loop" and key in ("scuttle_crab", "void_scuttle_crab"):
-            continue  # Repairs publish Mending, not an attack channel.
+            role = "mend"  # The reference reuses attack_loop for the crab's self-heal.
         if key == "aatrox" and role == "empowered_idle":
             continue
         if key == "gnar" and role == "move_enter":
@@ -481,6 +482,16 @@ def build(folder):
             # tracks and the complete skeleton. Package locomotion on one rig.
             source = "aatrox-alt" if asset == "aatrox" else asset
             model = Model(folder / (source + ".glb"))
+            restore_event_surfaces(asset, model, tmp, folder)
+            shrine = asset in ("scuttle_crab-death", "void_scuttle_crab-death")
+            if shrine:
+                # Reuse the original keys on the same named joints. The first
+                # second has 32 intervals, the remaining segments use 30 Hz.
+                sequence = Model(folder / (asset.removesuffix("-death") + "-burrow.glb"))
+                model.doc["animations"] = []
+                copy_tracks(sequence, groups[None], model)
+                if {a["name"] for a in model.doc["animations"]} != groups[None]:
+                    raise ValueError(("Missing shrine sequence", asset))
             if asset == "kayn":
                 restore_kayn_entrance(model, tmp)
             if asset in ("gnar", "gnar-alt"):
@@ -570,6 +581,7 @@ def build(folder):
                     "-kn",
                     "-km",
                     *(["-ke"] if asset == "gnar" else []),
+                    *(["-af", "0"] if shrine else []),
                     "-ac",
                     "-cc",
                     "-ce",

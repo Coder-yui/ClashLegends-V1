@@ -52,7 +52,7 @@ export class ActorModel {
   readonly nexusTrails?: NexusTrails;
   hands: (Object3D | undefined)[] = [];
   private bounds: Box3;
-  private readonly baseBodyHeight: number;
+  private baseBodyHeight: number;
   private lastHit = -Infinity;
   private hitStart = -Infinity;
   private shakeCancelled = false;
@@ -98,7 +98,7 @@ export class ActorModel {
 
   // A detached particle must inherit the same roll on every replay, even
   // when the first paint of the hit happened partway through a step.
-  applyHitRoll(tick: number, unit: Unit | undefined, start = unit?.kind === "fiddlesticks" ? this.lastHit : this.hitStart) {
+  applyHitRoll(tick: number, unit: Unit | undefined, start = this.lastHit) {
     const age = tick - start;
     // Roll after facing so the feet stay planted even when the unit turns.
     // Dummies (including the troop dummy) and kegs have their own hit clips.
@@ -351,6 +351,7 @@ export class ActorModel {
   private baseMeshes: Mesh[] = [];
   previewBanner?: Mesh;
   private readonly headBone?: Object3D;
+  readonly returningWeapon?: Object3D;
   private bodyJoint?: Object3D;
   private readonly shieldRest?: Vector3;
   private sockets = new Map<string, Object3D>();
@@ -370,17 +371,14 @@ export class ActorModel {
     if (asset.nexusTrails) this.nexusTrails = new NexusTrails(asset.nexusTrails);
     if (asset.swordMask) this.passiveSword = passiveSwordMaterial(this.root, asset.swordMask, true);
     this.dockMaterials = dock ? applyDockStructureMaterials(this.root, profile) : [];
-    const wingedRig = rigFor(profile.asset).mode === "winged";
     this.root.traverse((o) => {
       if (o.type === "Bone") this.sockets.set(o.name.toLowerCase(), o);
       if (profile.asset === "demacian_standard" && o instanceof Mesh && o.material.name === "Banner")
         this.previewBanner = o;
-      // Respawn starts far below and behind the landing point. Its first-pose
-      // bounding spheres can stay outside the camera even after the rig lands.
-      if (wingedRig && o instanceof SkinnedMesh) o.frustumCulled = false;
     });
     this.headBone = anchorBone("head", name => this.socket(name));
     if (profile.asset === "sivir") {
+      this.returningWeapon = this.root.getObjectByName("ReturningWeapon");
       const center = this.socket("C_Buffbone_Glb_Center_Loc");
       if (center) this.shieldRest = this.root.worldToLocal(center.getWorldPosition(new Vector3()));
     }
@@ -432,6 +430,9 @@ export class ActorModel {
     this.bodyJoint = this.bodyRange.joint ? this.socket(this.bodyRange.joint) : undefined;
     const rig = rigFor(profile.asset);
     const winged = rig.mode === "winged" && rig.alternate;
+    // Shared geometry can have a different measured silhouette at rest.
+    // Keep the winged correction separate from the reference body height.
+    this.baseBodyHeight = asset.bounds.max.y - asset.bounds.min.y;
     this.bounds = winged && asset.airBounds ? asset.airBounds : asset.bounds;
     this.flightBaseY = asset.flightBaseY ?? this.bounds.min.y;
     this.headOffset = undefined;
@@ -497,8 +498,8 @@ export class ActorModel {
     }
   }
 
-  sample(motion: Motion, tick: number, freeze: boolean) {
-    this.player.sample(motion, tick, freeze, this);
+  sample(motion: Motion, tick: number, freeze: boolean, facing?: Unit["facing"]) {
+    this.player.sample(motion, tick, freeze, this, facing);
   }
 
   applyClipVisibility(clip: string, seconds: number) {
@@ -511,6 +512,16 @@ export class ActorModel {
     layer.start = start;
     layer.action.reset().play();
     layer.action.paused = true;
+  }
+
+  sampleDeath(start: number, tick: number) {
+    const death = this.deathFollow ?? this.profile.death;
+    const duration = death.holdEnd
+      ? this.actions.get(death.clip)!.getClip().duration * ticksPerSecond : death.ticks;
+    this.sample({
+      key: "death", clip: death.clip, blend: death.blend, clipEnd: death.clipEnd,
+      start, end: start + duration,
+    }, tick, false);
   }
 
   sampleTower(body: Motion, tick: number, frozen: boolean, bodyTick = tick) {

@@ -94,7 +94,7 @@ for (const [kind, attacks] of [
 
 for (const [kind, shared, reuse, gated] of [
   ["aatrox", true, true, true], ["jinx", true, true, true],
-  ["jayce", true, true, false], ["gnar", false, false, false], ["sion", true, false, false],
+  ["jayce", true, true, false], ["gnar", false, false, false], ["sion", true, true, false],
 ]) {
   for (const team of [0, 1]) {
     const base = profileFor({ kind, team });

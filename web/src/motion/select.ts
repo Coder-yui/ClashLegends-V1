@@ -156,10 +156,21 @@ function rosterMotion(
   const move = walking(u);
   if (profile.asset !== "aatrox" && (u.knockedBack || u.controls.includes("Stun")))
     return { clip: profile.idle, key: "controlled-idle", start: u.since };
+  if (u.activity === "Mending" && roles.mend)
+    return { clip: roles.mend[0], key: "mend:" + u.since, start: u.since };
   if (profile.asset === "aatrox")
     return aatroxSwordMotion(u, tick);
   const mode = move ? "move" : "idle";
+  // The magazine keeps its clock through pursuit, stopping and speed
+  // changes. Both reload clips follow that same window after an attack.
+  if (state?.reloadWindow) {
+    const key = move ? "reload_move" : "reload";
+    const clip = roles[key]?.[0];
+    const [start, end] = state.reloadWindow;
+    if (clip) return { clip, key, start, end };
+  }
   const role = [
+    // Older recordings publish only the reload flag.
     state?.reload && (move ? "reload_move" : "reload"),
     state?.charge && move && "charge_move",
     state?.terrain && move && "terrain_move",

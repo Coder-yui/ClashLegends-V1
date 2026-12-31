@@ -79,6 +79,7 @@ function nativeRoleLabel(role: string) {
     reload_move: "移动装填",
     terrain_move: "穿越地形",
     attack_loop: "持续攻击",
+    mend: "建筑前自疗",
     weapon_swap: "换枪 · 原皮机枪伸缩",
   };
   return labels[role] ?? role;

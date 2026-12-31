@@ -1,9 +1,11 @@
 import { PhaseClock } from "../motion/phase-clock";
 import { ticksPerSecond } from "../battle/time.ts";
 import { MotionBlend } from "./blend";
+import { stationaryLayers } from "./cue-layers";
 import { AnimationAction, AnimationClip, AnimationMixer, Object3D, Vector3 } from "three";
 import type { GLTF } from "three/addons/loaders/GLTFLoader.js";
 import { JinxWeaponPose } from "./jinx-weapon";
+import { JaxOrientation } from "./jax-orientation";
 import { type Unit } from "../battle/frame";
 import { attackClipMarker, clipTime, MotionSequence, blendDecision, walking, type ModelProfile, type Motion } from "../motion/index";
 
@@ -58,12 +60,14 @@ export class AnimationPlayer {
   private active?: AnimationAction;
   private key = "";
   private additive?: AnimationAction;
-  private gait?: AnimationAction;
+  private underlay?: AnimationAction;
   private discBody?: AnimationAction;
   private weaponPose?: JinxWeaponPose;
+  private orientation?: JaxOrientation;
   private transition = 0;
   private loopTime = 0;
-  private readonly loop = new PhaseClock();
+  private loopCycle = 0;
+  private readonly loop = new PhaseClock({ trackMarkers: true });
   private previousMotion?: Motion;
   private previousTick?: number;
 
@@ -85,9 +89,12 @@ export class AnimationPlayer {
       clipDuration: duration,
       clip: animation?.getClip().name,
       time: animation?.time,
-      cycle: duration && this.key === "run" ? Math.floor(this.loopTime / duration) : 0,
+      cycle: this.loopCycle,
+      phaseChanges: this.loop.changesSince(this.loopCycle * (duration ?? 0) * ticksPerSecond),
       ...(trace && { blendSource: this.blendSource, blendTicks: this.blendTicks, weight: this.active?.getEffectiveWeight() }),
-      ...(trace && this.gait && { gait: this.gait.getClip().name, gaitTime: this.gait.time }),
+      ...(trace && this.underlay && (this.previousMotion?.gait
+        ? { gait: this.underlay.getClip().name, gaitTime: this.underlay.time }
+        : { body: this.underlay.getClip().name, bodyTime: this.underlay.time })),
       ...(trace && this.weaponPose?.time !== undefined && {
         weapon: this.weaponPose.clip.name, weaponTime: this.weaponPose.time,
       }),
@@ -127,13 +134,14 @@ export class AnimationPlayer {
       : duration ? phase % duration : 0;
     const weight = this.weight(previous, boundary);
     action.setEffectiveWeight(weight);
-    if (this.gait) {
-      this.gait.time = phase % this.gait.getClip().duration;
-      this.gait.setEffectiveWeight(weight);
+    if (this.underlay) {
+      this.underlay.time = phase % this.underlay.getClip().duration;
+      this.underlay.setEffectiveWeight(weight);
     }
   }
 
-  sample(motion: Motion, tick: number, freeze: boolean, pose: PoseContext) {
+  sample(motion: Motion, tick: number, freeze: boolean, pose: PoseContext, facing = pose.lastUnit?.facing) {
+    this.orientation?.restore();
     // A short idle can fall entirely between two renders (or replay keys).
     // Start its blend at the clip boundary before sampling the ready action.
     const previous = this.previousMotion;
@@ -142,7 +150,22 @@ export class AnimationPlayer {
         (this.previousTick ?? tick) < previous.end && previous.end <= tick) {
       this.samplePose({ clip: pose.profile.idle, key: "idle", start: previous.end }, previous.end, false, pose);
     }
+    // A second hit can arrive less than one tick after the hit clip
+    // ended. Retain the fractional return to idle even on a silent seek.
+    const hit = pose.profile.events?.hit;
+    if (!freeze && !this.poseHeld && hit && previous?.clip === hit.clip &&
+        previous.key.startsWith("event:") && motion.key.startsWith("event:") &&
+        previous.end !== undefined && previous.end < motion.start &&
+        (this.previousTick ?? tick) < previous.end) {
+      this.samplePose({ clip: pose.profile.idle, key: "idle",
+        start: pose.lastUnit?.since ?? previous.end, entered: previous.end,
+        transitionBlend: hit.outBlend }, previous.end, false, pose);
+    }
     this.samplePose(motion, tick, freeze, pose);
+    if (pose.profile.asset === "jax" && facing) {
+      this.orientation ??= new JaxOrientation(this.root.getObjectByName("Root")!);
+      this.orientation.apply(motion, tick, facing);
+    }
   }
 
   private samplePose(motion: Motion, tick: number, freeze: boolean, pose: PoseContext) {
@@ -175,7 +198,14 @@ export class AnimationPlayer {
     }
     const gait = motion.gait && this.actions.has(motion.gait)
       ? this.maskedAction(motion.gait, true) : undefined;
+    const full = this.actions.get(motion.clip)!;
+    const layers = stationaryLayers(pose.profile.asset, full.getClip(), this.actions.get(pose.profile.idle)?.getClip());
+    if (layers && layers.cue !== full.getClip()) {
+      this.actions.set(motion.clip, this.mixer.clipAction(layers.cue));
+      this.actions.set(layers.body.name, this.mixer.clipAction(layers.body));
+    }
     const action = gait ? this.maskedAction(motion.clip, false) : this.actions.get(motion.clip)!;
+    const underlay = layers ? this.actions.get(layers.body.name) : gait;
     const duration = action.getClip().duration;
     // Release events sample the motion before the sequence derives the end
     // from clip length. A swing with an explicit clock is already a one-shot.
@@ -187,7 +217,7 @@ export class AnimationPlayer {
     if (resumed) {
       const held = Math.max(0, Math.floor(tick) - (last ?? tick) - 1);
       this.transition += held;
-      this.loop.shift(held);
+      this.loop.shift(held, last);
     }
     this.previousTick = tick;
 
@@ -228,7 +258,7 @@ export class AnimationPlayer {
           this.active = exit;
         }
       }
-      this.blend.begin(this.active, this.gait, action, gait);
+      this.blend.begin(this.active, this.underlay, action, underlay);
       const decision = this.changedJayceWeapon ? { ticks: 0, source: "weapon" }
         : blendDecision(pose.profile, this.active?.getClip().name, motion);
       this.blendTicks = decision.ticks;
@@ -236,20 +266,20 @@ export class AnimationPlayer {
       this.transition = boundary;
       // Carry the normalized stride into the other weapon's run cycle and
       // back out of the masked swap without replaying either run entrance.
-      const oldRun = this.gait ?? (this.key === "run" ? this.active : undefined);
+      const oldRun = this.previousMotion?.gait ? this.underlay : this.key === "run" ? this.active : undefined;
       const nextRun = gait ?? (motion.key === "run" ? action : undefined);
       const rate = motion.rate ?? 1;
-      if (oldRun && nextRun && (gait || this.gait || this.changedJayceWeapon)) {
+      if (oldRun && nextRun && (gait || this.previousMotion?.gait || this.changedJayceWeapon)) {
         const stride = oldRun.time / oldRun.getClip().duration;
         this.loop.reset(boundary, rate, stride * nextRun.getClip().duration * ticksPerSecond);
       } else {
-        this.loop.reset(gait ? pose.lastUnit?.since ?? motion.start : motion.start, rate);
+        this.loop.reset(underlay ? pose.lastUnit?.since ?? motion.start : motion.start, rate);
       }
       this.changedJayceWeapon = false;
-      this.gait = gait;
-      if (gait) {
-        gait.reset().play();
-        gait.paused = true;
+      this.underlay = underlay;
+      if (underlay) {
+        underlay.reset().play();
+        underlay.paused = true;
       }
       this.key = motion.key;
       this.active = action;
@@ -260,17 +290,17 @@ export class AnimationPlayer {
       this.loop.reset(tick, motion.rate ?? 1, motion.cyclePhase);
     this.loopTime = this.loop.sample(tick, motion.rate ?? 1, motion.rateSince) / ticksPerSecond;
     this.previousMotion = motion;
-    action.time =
-      looping
-        ? duration > 0
-          ? this.loopTime % duration
-          : 0
-        : clipTime(motion, tick, duration);
+    // Float32 GLB durations can put a whole loop a fraction of a
+    // microsecond late. Use one boundary for the pose and its events.
+    this.loopCycle = looping && duration > 0 ? Math.floor((this.loopTime + 1e-6) / duration) : 0;
+    action.time = looping
+      ? duration > 0 ? Math.max(0, this.loopTime - this.loopCycle * duration) : 0
+      : clipTime(motion, tick, duration);
     // A new attack must have full weight by the contact frame, even at high attack speed.
     action.setEffectiveWeight(this.weight(motion, tick));
-    if (gait) {
-      gait.time = this.loopTime % gait.getClip().duration;
-      gait.setEffectiveWeight(action.getEffectiveWeight());
+    if (underlay) {
+      underlay.time = this.loopTime % underlay.getClip().duration;
+      underlay.setEffectiveWeight(action.getEffectiveWeight());
     }
     if (pose.profile.asset === "sun_disc") {
       const part = pose.profile.attacks.some(a => a.clip === motion.clip)

@@ -15,6 +15,7 @@ const res = await build({
       export { clipEmissions } from "./src/effects/bindings/animation-effects.ts";
       export { sampleInstances } from "./src/effects/sampling.ts";
       export * from "./src/models/player.ts";
+      export { rocketFist } from "./src/models/clip-parts.ts";
       export { modelSurfaces } from "./src/models/surfaces.ts";
       export * from "./src/motion/history.ts";
       export { GLTFLoader } from "three/addons/loaders/GLTFLoader.js";
@@ -30,6 +31,7 @@ const {
   MotionSequence,
   AnimationPlayer,
   modelSurfaces,
+  rocketFist,
   profileFor,
   placementLift,
   clipEmissions,
@@ -105,6 +107,7 @@ async function rig(u, withSkills = false) {
   return {
     p,
     scene,
+    load,
     seq,
     player,
     advance,
@@ -112,6 +115,90 @@ async function rig(u, withSkills = false) {
     bones,
     view: () => [player.playing().clip, Number(player.playing().time.toFixed(5))],
   };
+}
+
+// Rocket Grab uses the last 0.25 seconds of aim. The right-hand mesh
+// is replaced by the missile only while its own render layer is present.
+{
+  const u = { ...unit("blitzcrank"), activity: "Channeling", since: 25,
+    visual: { action: ["auto_pull", 25, 57] } };
+  const r = await rig(u);
+  const hand = r.scene.getObjectByName("R_hand");
+  const grab = r.scene.getObjectByName("R_hand_grab");
+  const offset = () => hand.getWorldPosition(hand.position.clone()).distanceTo(
+    grab.getWorldPosition(grab.position.clone())) / r.p.scale;
+  for (let t = 24; t <= 56; t++) {
+    r.advance(u, t);
+    if (t === 39) assert.equal(r.view()[0], "Idle1");
+    if (t === 40) assert.deepEqual(r.view(), ["Spell1", 0]);
+    if (t === 45) assert.deepEqual(r.view(), ["Spell1", .25]);
+    if (t >= 45) {
+      assert.equal(r.view()[0], "Spell1");
+      const trs = grab.position.clone();
+      rocketFist(hand, grab, true);
+      assert.equal(grab.matrix.determinant(), 0);
+      // Same held skeleton after catch, cancellation or VFX disabled.
+      rocketFist(hand, grab, false);
+      assert.ok(Math.abs(grab.matrix.determinant()) > .01 && offset() < .001);
+      assert.deepEqual(grab.position.toArray(), trs.toArray());
+    }
+  }
+  for (let t = 57; t <= 62; t++) {
+    r.advance({ ...u, visual: {}, activity: "Idle", since: 57 }, t);
+    rocketFist(hand, grab, false);
+    assert.ok(offset() < .25);
+  }
+  assert.ok(grab.matrixAutoUpdate);
+}
+
+// Jax Skin0 locks Root at the entrance heading, then releases over 0.3 s.
+// Compare to an unturned mixer so the source bone rotation and the 0.05 s
+// attack blend remain part of the expected pose.
+for (const index of [1, 2]) {
+  const u = unit("jax");
+  const base = await rig(u), moved = await rig(u);
+  const joint = r => r.scene.getObjectByName("Root");
+  const forward = a => ({ x: Math.sin(a), y: Math.cos(a) });
+  const swing = { key: "swing", clip: "Attack_" + index + "_anm", start: 0, end: 20 };
+  const bridge = { key: "bridge:14", clip: "Attack" + index + "_To_Run", start: 14 };
+  const yaw = -2.26, turn = -2.45;
+  for (const r of [base, moved]) r.sample({ ...u, facing: forward(yaw) }, swing, 13, false);
+  for (const elapsed of [0, .5, 1, 4 / 3, 2, 2, 3.5, 13 / 3, 6, 7.5, 9]) {
+    const t = 14 + elapsed;
+    const change = turn * Math.min(elapsed, 1);
+    base.sample({ ...u, facing: forward(yaw) }, bridge, t, false);
+    moved.sample({ ...u, facing: forward(yaw + change) }, bridge, t, false);
+    const weight = Math.max(0, Math.min(1, 1 - (elapsed - 4 / 3) / 6));
+    const expected = joint(base).clone(false);
+    expected.rotateOnWorldAxis(expected.up, -change * weight);
+    const error = joint(moved).quaternion.clone().normalize().angleTo(expected.quaternion.normalize());
+    assert(error < 1e-5, bridge.clip + " Root " + t + " error " + error);
+    assert(joint(moved).position.distanceTo(expected.position) < 1e-6);
+    assert.deepEqual(base.view(), moved.view());
+  }
+}
+
+// A missed hook can leave two steps of running before a new attack.
+// The absolute grab track and the articulated arm interpolate differently
+// even when both individual clips keep the fist close to the wrist.
+{
+  const u = unit("blitzcrank");
+  const r = await rig(u);
+  const hand = r.scene.getObjectByName("R_hand");
+  const grab = r.scene.getObjectByName("R_hand_grab");
+  for (let t = 25; t <= 49; t++) {
+    const action = t < 45 ? { activity: "Channeling", since: 25, visual: { action: ["auto_pull", 25, 57] } } :
+      t < 47 ? { activity: "March", since: 45 } :
+      { activity: "Windup", since: 47, attack: { role: "attack", start: 47, phaseTick: t,
+        segment: 0, cycle: 1, progress: [0, 130, 261][t - 47], release: 55, end: 80 } };
+    r.advance({ ...u, ...action }, t);
+    rocketFist(hand, grab, false);
+    if (t === 48) {
+      assert.deepEqual(r.view(), ["Attack1", .05435]);
+      const d = hand.getWorldPosition(hand.position.clone()).distanceTo(grab.getWorldPosition(grab.position.clone()));
+      assert.ok(d < r.p.scale * .25, "run to attack displaced the fist by " + d);
+    }
+  }
 }
 
 // Drive the real mixer through the calibrated windup, including speed changes
@@ -207,6 +294,139 @@ function compareBones(label, first, second) {
 function compare(label, a, b) {
   assert.deepEqual(a.view(), b.view(), label);
   compareBones(label, a.bones(), b.bones());
+}
+
+// A pursuit can begin or end while a shell is being loaded. Its speed
+// multiplier and its start step must not wind the reload forward or back.
+{
+  const u = { ...unit("graves"), activity: "Chase", since: 54, movementRate: 1500,
+    visual: { reload: true, reloadWindow: [43, 83] } };
+  const live = await rig(u), resumed = await rig(u);
+  live.advance(u, 54);
+  assert.deepEqual(live.view(), ["ReloadMove", .55]);
+  live.advance(u, 68.75);
+  assert.deepEqual(live.view(), ["ReloadMove", 1.2875]);
+  const stop = { ...u, activity: "Recover", since: 69 };
+  live.advance(stop, 69);
+  assert.deepEqual(live.view(), ["graves_reload_anm", 1.3]);
+  live.advance(stop, 82);
+  resumed.advance(stop, 82);
+  assert.deepEqual(live.view(), ["graves_reload_anm", 1.95]);
+  compare("Graves late stationary reload", live, resumed);
+}
+
+// The auxiliary track is disjoint from Idle. Compare actual joint
+// matrices and interrupt mid-cue to catch a doubled outgoing weight.
+for (const [kind, clip, active, joint, visual] of [
+  ["sion", "Spell2_B", 51, "R_Hand", { action: ["shield:explode", 100, 112] }],
+  ["sivir", "Spell1_Catch", 16, "L_Hand", { action: ["attack:return", 100, 104] }],
+  ["graves", "graves_reload_anm", 68, "l_hand", { reload: true, reloadWindow: [100, 140] }],
+]) {
+  const rest = { ...unit(kind), since: 85 }, u = { ...rest, visual };
+  const live = await rig(u, true), idle = await rig(rest);
+  live.advance(u, 102);
+  idle.advance(rest, 102);
+  const state = live.player.playing(true);
+  assert.equal(state.clip, clip);
+  const cue = live.player.actions.get(clip);
+  const base = live.player.actions.get(state.body);
+  assert(base?.isScheduled() && cue.isScheduled(), clip);
+  const joints = action => new Set(action.getClip().tracks.map(t => t.name.split(".")[0]));
+  const covered = joints(cue), lower = joints(base);
+  assert.equal(covered.size, active, clip);
+  assert(covered.has(joint) && ![...covered].some(name => lower.has(name)), clip);
+  const foot = kind === "graves" ? "l_foot" : "L_Foot";
+  assert(lower.has(foot));
+  const world = live.bones(), still = idle.bones();
+  compareBones(clip + " idle foot", new Map([[foot, world.get(foot)]]), new Map([[foot, still.get(foot)]]));
+  assert(world.get(joint).elements.some((x, i) => Math.abs(x - still.get(joint).elements[i]) > .001), clip);
+  const move = { ...rest, activity: "March", since: 103 };
+  live.advance(move, 103);
+  const fade = live.player.playing(true).blendTicks;
+  if (fade) {
+    live.advance(move, 103 + fade / 2);
+    assert.ok(Math.abs(live.player.playing(true).weight - .5) < .0001, clip);
+    assert.equal(base.getEffectiveWeight(), cue.getEffectiveWeight(), clip);
+  }
+}
+
+// Crab Run is 16/30 s. The third loop starts exactly at T158, including
+// the two foot emitters, despite the rounded float32 duration in the GLB.
+for (const kind of ["scuttle_crab", "void_scuttle_crab"]) {
+  const walking = { ...unit(kind), activity: "March", since: 126 };
+  const live = await rig(walking);
+  for (const t of [126, 157.75, 158]) live.advance(walking, t);
+  const pose = live.player.playing();
+  assert.equal(pose.cycle, 3);
+  assert.ok(pose.time < 1e-6, kind);
+  const marks = clipEmissions(walking, pose, 158);
+  assert.equal(marks.length, 2);
+  for (const m of marks) assert.equal(m.born, 158);
+  // The registered burrow compresses 32 source intervals into one second.
+  // Godot's reduced tracks used to miss the left hip swing by 31.6 degrees.
+  const { asset, clip } = live.p.followup;
+  const sequence = (await live.load(asset)).animations.find(a => a.name === clip);
+  const duration = rules[kind].death_heal_delay + rules[kind].death_heal_duration;
+  assert.ok(Math.abs(sequence.duration - duration) < 1e-5, asset);
+  for (const [bone, sec, reference] of [
+    ["L_Back_Hip", .65, [.65703, .52602, -.15679, -.51675]],
+    ["L_Mid_Foot", 26 / 32, [.00559, .01741, -.01478, .99972]],
+  ]) {
+    const track = sequence.tracks.find(t => t.name === bone + ".quaternion");
+    const q = track.createInterpolant().evaluate(sec);
+    const error = sign => Math.hypot(...reference.map((v, i) => v - sign * q[i]));
+    assert.ok(Math.min(error(1), error(-1)) < .0001, asset + "/" + bone);
+  }
+}
+// A hoof already passed its marker at normal speed when the boost
+// starts. A seek must use the earlier rate to recover its true birth.
+{
+  const run = { ...unit("hecarim"), activity: "March", since: 25 };
+  const fast = { ...run, movementRate: 1500, rateSince: 44 };
+  const live = await rig(run);
+  const hoof = (u, t) => {
+    live.advance(u, t);
+    return clipEmissions(u, live.player.playing(), t).find(e => e.mark.frame === 28);
+  };
+  live.advance(run, 25);
+  const before = hoof(run, 43.75);
+  const after = hoof(fast, 44.75);
+  assert.ok(before && after);
+  assert.equal(after.born, before.born);
+  assert.ok(Math.abs(after.born - 43.064516129) < 1e-6);
+}
+// Stasis clears the visible trail. The resumed loop must still find
+// markers from before the hold, even across an earlier speed change.
+for (const kind of ["tryndamere", "hecarim"]) {
+  const run = { ...unit(kind), activity: "March", since: 25 };
+  const fast = { ...run, movementRate: 1500, rateSince: 47 };
+  const live = await rig(run);
+  for (const t of [25, 44, 45, 46]) live.advance(run, t);
+  live.advance(fast, 47);
+  live.advance(fast, 48);
+  const before = clipEmissions(fast, live.player.playing(), 48).filter(m => m.mark.loop);
+  assert.ok(before.length, kind);
+  live.advance(fast, 49, true);
+  live.advance(fast, 70);
+  const resumed = clipEmissions(fast, live.player.playing(), 70);
+  for (const { generation, born } of before) {
+    const active = resumed.find(m => m.generation === generation);
+    assert.ok(active && Math.abs(active.born - born) < 1e-6, kind + generation);
+  }
+  live.advance(fast, 101);
+  assert.equal(live.player.playing().phaseChanges, undefined, kind);
+}
+// Hit lasts 29/30 s. T61 + 1/3 to T62 is a real idle interval, even
+// when no render lands in it. Compare every joint during the second hit.
+{
+  const hit = t => ({ ...unit("training_unit_dummy"), bodyAction: ["hit", t, t] });
+  const first = hit(42), next = hit(62);
+  const live = await rig(first), seek = await rig(first);
+  for (const t of [42, 61, 61.5, 61.75]) live.advance(first, t);
+  live.advance(next, 62.25);
+  restoreMotion({ keys: [[42, first], [62, next]] }, next, 62, seek.p, seek.seq, seek.sample);
+  seek.advance(next, 62.25);
+  compare("two Hits across a sub-tick Idle", live, seek);
 }
 
 // The server can change since on the step after placement. Neither the
@@ -341,6 +561,90 @@ for (const [kind, clip] of Object.entries(fitted.interruptible)) {
       assert.equal(marks.length, n, kind + " / particle marker " + dt);
       assert(marks.every(e => e.mark.finish && e.mark.fullEmission));
     }
+  }
+}
+
+// The first stride is already in the launch snapshot. The inclusive
+// contact sample belongs to the end of the take, not to an extra stride.
+for (const [kind, name, strides, from, to] of [
+  ["hecarim", "charge_strike", 5, 0, .4],
+  ["hecarim", "charge_strike", 2, 0, .4],
+  ["xin", "charge_strike", 3, 0],
+  ["xin", "charge_strike", 1, 0],
+  ["rift_herald", "rush_dash", 6, 2.5, 3.433333],
+  ["rift_herald", "rush_dash", 10, 2.5, 3.433333],
+]) {
+  const base = unit(kind), start = 65;
+  const live = await rig(base, true);
+  const contact = strides - 1;
+  const stride = { ...base, activity: "Displaced", since: start, inFlight: true,
+    visual: { charge: true, action: [name, start, start + strides] } };
+  for (const age of contact ? [0, contact / 2, contact - .01, contact] : [0, .5]) {
+    const landed = age >= contact;
+    const next = kind === "hecarim" ? "charge_followthrough" : "rush_hit";
+    const action = landed && kind !== "xin" ? [next, start + contact, start + contact + 14] :
+      [name, start, start + strides];
+    const u = landed ? { ...stride, inFlight: kind === "hecarim", visual: { charge: false, action } } : stride;
+    live.advance(u, start + age);
+    const pose = live.player.playing();
+    const impact = kind === "rift_herald" && landed;
+    assert.equal(pose.clip, kind === "rift_herald" ? (impact ? "Dash_Hit" : "Dash") : "Spell3");
+    const expected = impact ? 0 : from + ((to ?? pose.clipDuration) - from) * (contact ? age / contact : 1);
+    assert.ok(Math.abs(pose.time - expected) < 1e-5, kind + " / stride " + age + " / " + pose.time + " vs " + expected);
+    const seek = await rig(base, true);
+    // A Herald impact blends from Dash. Include the preceding motion key
+    // exactly as a jump into a live replay would.
+    if (contact) restoreMotion({ keys: [[start, stride]] }, u, start + age, seek.p, seek.seq, seek.sample);
+    seek.advance(u, start + age);
+    compare(kind + " / contact " + age, live, seek);
+  }
+}
+
+// The flight ends earlier for the assassin and for a shortened dash.
+for (const [kind, dash] of [["kayn", 9], ["kayn_slayer", 9], ["kayn_assassin", 7], ["kayn", 4]]) {
+  const base = unit(kind), ready = 42;
+  const caster = { ...base, skill: "kayn.reaping-slash", activity: "Channeling",
+    since: ready, castStart: ready, castEnd: ready + 20, impactTick: ready + dash + 6 };
+  const combat = await rig(base, true);
+  for (const [dt, expected] of [[0, "Dash"], [dash - .25, "Dash"], [dash, "Stop"],
+    [dash + 2, "Stop"], [dash + 3, "Circle"], [dash + 6, "Circle"]]) {
+    const u = { ...caster, inFlight: dt < dash };
+    combat.advance(u, ready + dt);
+    assert.equal(combat.player.playing().clip, "Spell1_" + expected, kind + " / slash " + dt);
+    const seek = await rig(base, true);
+    seek.advance(u, ready + dt);
+    compare(kind + " / slash seek " + dt, combat, seek);
+  }
+}
+
+// Fractional landing is shared by the live, frozen and restored cast.
+// A mid-dash slow changes slope while preserving distance already traveled.
+for (const [kind, landing, speed] of [
+  ["kayn", 8.6, 1 / 8.6],
+  ["kayn_assassin", 8.6 * 68 / 88, 88 / 68 / 8.6],
+  ["kayn_slayer", 14.2, .5 / 8.6], // Three normal steps, then half speed.
+  ["kayn", 3.25, 1 / 8.6],       // Early border.
+  ["kayn", 0, 0],
+]) {
+  const base = unit(kind), start = 42;
+  const live = await rig(base, true);
+  const slow = kind === "kayn_slayer";
+  for (const age of [0, 1.5, 3, 4, landing - .1, landing + .1, landing + 2.75,
+                     landing + 2.85, landing + 5.6, landing + 10].filter(t => t >= 0).sort((a, b) => a - b)) {
+    const slash = slow && age <= 3 ? [0, 1 / 8.6, 8.6] : [slow ? 3 * speed : 0, speed, landing];
+    const u = { ...base, skill: "kayn.reaping-slash", activity: "Channeling", inFlight: age < landing,
+      visual: { castAction: "active", slash }, since: start, castStart: start,
+      castEnd: start + Math.ceil(slash[2] + 11.4), impactTick: start + Math.ceil(slash[2] + 5.6) };
+    const [clip, fraction] = age < landing ? ["Dash", slash[0] + age * slash[1]]
+      : age < landing + 2.8 ? ["Stop", (age - landing) / 2.8]
+      : ["Circle", (age - landing - 2.8) / 8.6];
+    live.advance(u, start + age);
+    const pose = live.player.playing();
+    assert.equal(pose.clip, "Spell1_" + clip);
+    assert.ok(Math.abs(pose.time / pose.clipDuration - fraction) < 1e-5, kind + " / traveled " + age);
+    const restored = await rig(base, true);
+    restored.advance(u, start + age);
+    compare(kind + " / distance " + age, live, restored);
   }
 }
 
@@ -513,6 +817,59 @@ for (const [wake, windup] of [[50, 2], [66, 3], [120, 4], [66, 9]]) {
     }
   }
 }
+
+// Check each joint override and visibility interval on real packed bodies.
+// Re-entering an earlier frame must also restore the mixer-owned transform.
+let partChecks = 0;
+for (const [kind, groups] of Object.entries(content("animation_parts"))) {
+  const u = unit(kind), r = await rig(u, true);
+  const slots = new Map();
+  r.scene.traverse(o => {
+    if (o.isSkinnedMesh) for (const { name } of [o.material].flat()) slots.set(name, o);
+  });
+  const byClip = new Map(), defaults = new Map(), controlled = new Set();
+  for (const { clips, events } of groups) {
+    for (const clip of clips) byClip.set(clip, [...(byClip.get(clip) ?? []), ...events]);
+    for (const mark of events) {
+      if (mark.joint) controlled.add(mark.joint);
+      for (const name of mark.show ?? []) defaults.set(name, false);
+      for (const name of mark.hide ?? []) defaults.set(name, true);
+    }
+  }
+  if (!byClip.has(r.p.idle)) byClip.set(r.p.idle, []);
+  for (const [clip, events] of byClip) {
+    const duration = r.player.actions.get(clip)?.getClip().duration;
+    assert.ok(duration, kind + "/" + clip);
+    const times = new Set([0, duration / 2, duration - 1e-4]);
+    for (const { start, end, fps } of events)
+      for (const frame of [start, end]) if (frame !== undefined)
+        for (const dt of [-.01, 0, .01]) {
+          const at = (frame + dt) / fps;
+          if (at >= 0 && at < duration) times.add(at);
+        }
+    for (const at of [...times].sort((a, b) => b - a)) {
+      r.sample(u, { clip, key: clip, start: 0, end: duration * 20, blend: 0 }, at * 20, false);
+      const visible = new Map(defaults), snaps = new Map(), bones = r.bones();
+      const label = kind + "/" + clip + " @" + at;
+      for (const { fps, start = 0, end = Infinity, show, hide, joint, snap } of events) {
+        if (at + 1e-7 < start / fps || at - 1e-7 > end / fps) continue;
+        for (const name of show ?? []) visible.set(name, true);
+        for (const name of hide ?? []) visible.set(name, false);
+        if (joint) snaps.set(joint, snap);
+      }
+      for (const [name, on] of visible) assert.equal(slots.get(name)?.visible, on, label + " " + name);
+      for (const joint of controlled) {
+        assert.equal(r.scene.getObjectByName(joint)?.matrixAutoUpdate, !snaps.has(joint), label + " " + joint);
+        if (!snaps.has(joint)) continue;
+        const expected = bones.get(snaps.get(joint)).elements;
+        assert.ok(bones.get(joint).elements.every((x, i) => Math.abs(x - expected[i]) < 1e-4),
+          label + " " + joint + " -> " + snaps.get(joint));
+      }
+      partChecks++;
+    }
+  }
+}
+console.log(partChecks, "source-frame visibility and joint attachment checks");
 
 // Skin0 Death snaps the helmet on entry, then swaps heads at source frame
 // 77. Check the same poses at native speed and in the battle removal window.

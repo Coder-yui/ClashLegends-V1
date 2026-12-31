@@ -203,10 +203,14 @@ export class MotionSequence {
       if (move && !swing && roles.initial_move)
         goal = { ...goal, clip: roles.initial_move[0] };
       if (move && this.goal !== "run" && !this.displayed?.gait) entry = roles.move_enter?.[0];
-      if (swing && !this.sheathed) {
+      // The stationary and running sheaths share the same source time.
+      // Change variants only while the original transition is still live.
+      const stance = profile.timing?.attack_stance_duration;
+      const switching = swing && stance && this.sheathed && goal.key !== this.goal &&
+        this.bridge?.start === swing.at + stance * ticksPerSecond && tick < this.bridge.end!;
+      if (swing && (!this.sheathed || switching)) {
         const previousAttack = this.goal?.startsWith("swing:");
         const index = swing.index;
-        const stance = profile.timing?.attack_stance_duration;
         if (stance && tick >= swing.at + stance * ticksPerSecond) {
           entry =
             roles[move ? "attack_sheath_move" : "attack_sheath_idle"]?.[index];

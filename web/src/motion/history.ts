@@ -10,18 +10,24 @@ export function restoreMotion(
   profile: ModelProfile, sequence: MotionSequence,
   sample: (u: Unit, motion: Motion, tick: number, frozen: boolean, heldUntil?: number) => void,
   observe?: (u: Unit, motion: Motion, tick: number) => void,
+  switchProfile?: (u: Unit) => { profile: ModelProfile; sequence: MotionSequence },
 ) {
   const keys = track.keys;
-  const socketFrom = track.scrape?.[0]?.[0] ?? track.drainSource?.[0]?.[0] ?? track.idleTrail?.[0]?.[0] ?? Infinity;
+  const socketFrom = Math.min(track.scrape?.[0]?.[0] ?? Infinity, track.drainSource?.[0]?.[0] ?? Infinity,
+    track.idleTrail?.[0]?.[0] ?? Infinity, track.awaken?.[0] ?? Infinity);
   let previous: Motion | undefined;
   for (let i = 0; i < keys.length; i++) {
     const [start, pose] = keys[i];
     if (start > until || (start === until && keys[i + 1]?.[0] !== until)) break;
     const stop = Math.min(until, keys[i + 1]?.[0] ?? until);
     const u = {
-      ...unit, attack: null, skill: null, target: null, inFlight: false, knockedBack: false,
+      ...unit, stepOrigin: undefined, attack: null, skill: null, target: null, inFlight: false, knockedBack: false,
       hidden: false, dormant: false, frozenPose: undefined, bodyAction: undefined, rateSince: undefined, ...pose,
     };
+    // Jinx's shot and Sion's resurrection own their outgoing pose even
+    // when a seek opens on the other stance of the shared skeleton.
+    if (switchProfile && pose.alternateForm !== undefined)
+      ({ profile, sequence } = switchProfile(u));
     if (pose.frozenAt !== undefined) {
       const goal = motionFor(u, profile, pose.frozenAt);
       previous = sequence.resolve(goal, pose.frozenAt, true);

@@ -42,6 +42,16 @@ func describe(key: String, stats: Dictionary, alternate: bool) -> Dictionary:
 	var anim: Dictionary = result.visual_animations
 	if anim.has("death_followup_scene_path"):
 		result.followup = bake(anim.death_followup_scene_path, key + "-death", 0, anim.death_followup_animation)
+		if key in ["scuttle_crab", "void_scuttle_crab"]:
+			# Godot simplifies the rapid burrow stride during import. Carry the
+			# registered sequence alongside the exported display rig.
+			var source := str(anim.death_followup_scene_path).get_base_dir()
+			var manifest = JSON.parse_string(FileAccess.get_file_as_string(source.path_join("burrow_source_manifest.json")))
+			var path := source.path_join("source/burrow.glb")
+			var target := folder.path_join(key + "-burrow.glb")
+			if not manifest or FileAccess.get_sha256(path) != manifest.sha256 or DirAccess.copy_absolute(path, target) != OK:
+				push_error("Missing or mismatched shrine animation for " + key)
+				quit(1)
 	return result
 
 # Both Skin0 graphs put local additive transforms on the Scale track.

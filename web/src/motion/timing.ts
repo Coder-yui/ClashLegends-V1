@@ -8,6 +8,7 @@ export interface Motion {
   segment?: number;
   released?: boolean;
   playback?: { tick: number; seconds: number; secondsPerTick: number };
+  travel?: [offset: number, fractionPerTick: number];
   idleAfter?: string;
   tail?: boolean;
   empowered?: boolean;
@@ -99,6 +100,10 @@ export function clipTime(motion: Motion, tick: number, duration: number) {
     const part = to > from ? Math.max(0, Math.min(1, (progress - from) / (to - from))) : 1;
     const start = Math.min(motion.clipStart ?? 0, duration);
     return start + (duration - start) * part;
+  }
+  if (motion.travel) {
+    const [offset, rate] = motion.travel;
+    return duration * Math.max(0, Math.min(1, offset + (tick - motion.start) * rate));
   }
   if (motion.playback) {
     // A delayed release cue can arrive with a newer speed anchor.

@@ -27,6 +27,7 @@ import {
   reviewMesh,
 } from "../models/index";
 import { profileFor, type ModelProfile } from "../motion/index";
+import { stationaryLayers } from "../models/cue-layers";
 import groups from "../photo-groups.json" with { type: "json" };
 
 export const width = 308,
@@ -330,16 +331,15 @@ export async function loadSubject(m: Member, index: number, file?: File) {
           mixer.stopAllAction();
           active = clip.name;
         }
-        if (
-          profile &&
-          (clip.name === profile.additive || clip.name === profile.setupPose)
-        ) {
-          const base = asset.animations.find((c) => c.name === idle)!;
+        const rest = asset.animations.find((c) => c.name === idle);
+        const masked = profile && stationaryLayers(profile.asset, clip, rest);
+        if (masked || (profile && (clip.name === profile.additive || clip.name === profile.setupPose))) {
+          const base = masked?.body ?? rest!;
           const a = mixer.clipAction(base).play();
           a.paused = true;
           a.time = m.time % (base.duration || 1);
         }
-        const a = mixer.clipAction(clip).setLoop(LoopOnce, 1).play();
+        const a = mixer.clipAction(masked?.cue ?? clip).setLoop(LoopOnce, 1).play();
         a.clampWhenFinished = true;
         a.paused = true;
         a.time = Math.min(clip.duration, m.time);

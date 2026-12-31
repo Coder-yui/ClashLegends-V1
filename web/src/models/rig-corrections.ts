@@ -1,7 +1,10 @@
 import { AnimationMixer, Quaternion, Vector3 } from "three";
 import { voidBirth, voidImpact } from "../bindings/void-spawn.ts";
 import type { GLTF } from "three/addons/loaders/GLTFLoader.js";
-import { attackClipMarker, type ModelProfile } from "../motion/profiles.ts";
+import { attackClipMarker, attackReleasePoses, type ModelProfile } from "../motion/profiles.ts";
+import { volleyReleaseTime } from "../motion/cast.ts";
+import { clipParts } from "./clip-parts.ts";
+import { JinxWeaponPose } from "./jinx-weapon.ts";
 import { rigFor } from "../motion/rig.ts";
 
 // Apply to every source (body, skill pack and review library) before merging.
@@ -33,7 +36,8 @@ export function correctRig(profile: ModelProfile, asset: GLTF) {
 }
 
 function socketSampler(profile: ModelProfile, asset: GLTF, mixer: AnimationMixer) {
-  return (clip: string, socket: string, marker?: number, rotation?: Quaternion) => {
+  const parts = clipParts(asset.scene, profile.asset);
+  return (clip: string, socket: string, marker?: number, rotation?: Quaternion, weaponTime?: number) => {
     const bone = asset.scene.getObjectByName(socket);
     const source = asset.animations.find(a => a.name === clip);
     if (!bone || !source || marker === undefined)
@@ -42,9 +46,16 @@ function socketSampler(profile: ModelProfile, asset: GLTF, mixer: AnimationMixer
     action.play();
     action.time = marker;
     mixer.update(0);
+    const swap = weaponTime !== undefined && weaponTime >= 0 && weaponTime < 1 ?
+      asset.animations.find(a => a.name === profile.roles?.weapon_swap?.[0]) : undefined;
+    const weapon = swap && new JinxWeaponPose(swap, asset.scene);
+    if (weapon) weapon.sample(weaponTime!);
+    parts?.(clip, marker);
     const point = asset.scene.worldToLocal(bone.getWorldPosition(new Vector3()));
     if (rotation) asset.scene.getWorldQuaternion(rotation).invert().multiply(bone.getWorldQuaternion(new Quaternion()));
+    weapon?.restore();
     mixer.stopAllAction();
+    parts?.(profile.idle, 0);
     return point;
   };
 }
@@ -56,9 +67,39 @@ export function measureVolleySocket(profile: ModelProfile, asset: GLTF, skill: s
   if (volley?.skill !== skill) return;
   const cast = profile.casts![skill];
   const mixer = new AnimationMixer(asset.scene);
-  const point = socketSampler(profile, asset, mixer)(cast.clip, volley.socket, cast.marker);
+  const duration = asset.animations.find(c => c.name === cast.clip)!.duration;
+  const marker = volleyReleaseTime(profile, skill, duration);
+  const point = socketSampler(profile, asset, mixer)(cast.clip, volley.socket, marker);
   mixer.uncacheRoot(asset.scene);
   return point;
+}
+
+function attackSockets(profile: ModelProfile, asset: GLTF, mixer: AnimationMixer,
+  hands: string[], role = "attack") {
+  const sample = socketSampler(profile, asset, mixer);
+  return attackReleasePoses(profile, role).map(({clip, start}, i) =>
+    sample(clip, hands[i % hands.length], start));
+}
+
+// Alternate attacks may be present only on the equipped asset. Cache on
+// the actual clip library so a shared rig never overwrites its base points.
+const specialSockets = new WeakMap<GLTF, Vector3[]>();
+export function specialAttackSocket(profile: ModelProfile, asset: GLTF, role: string, segment: number, weaponTime?: number) {
+  if (weaponTime !== undefined) {
+    const mixer = new AnimationMixer(asset.scene);
+    const { clip } = profile.attacks[segment % profile.attacks.length];
+    const point = socketSampler(profile, asset, mixer)(clip, profile.hands![0], attackClipMarker(profile, clip), undefined, weaponTime);
+    mixer.uncacheRoot(asset.scene);
+    return point;
+  }
+  let points = specialSockets.get(asset);
+  if (!points) {
+    const mixer = new AnimationMixer(asset.scene);
+    points = attackSockets(profile, asset, mixer, profile.hands!, role);
+    mixer.uncacheRoot(asset.scene);
+    specialSockets.set(asset, points);
+  }
+  return points[segment % points.length];
 }
 
 export function measureReleaseSockets(profile: ModelProfile, asset: GLTF, mixer: AnimationMixer) {
@@ -74,8 +115,7 @@ export function measureReleaseSockets(profile: ModelProfile, asset: GLTF, mixer:
     return { thorax, impact: { point, rotation } };
   }
   if (!hands?.length) return;
-  const attacks = profile.attacks.map(({ clip }, i) =>
-    sample(clip, hands[i % hands.length], attackClipMarker(profile, clip)));
+  const attacks = attackSockets(profile, asset, mixer, hands);
   // Attack_Beam and Attack1 reference the same ANM but different cast frames.
   // The base rig is enough even when the caster and its skill pack are gone.
   const beam = profile.empoweredAttack;
