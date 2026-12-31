@@ -245,9 +245,23 @@ pub struct Cast {
     pub aim: Aim,
 }
 pub(crate) fn activation_locked(a: &Actor, skill: &Skill, tick: u64) -> bool {
-    if matches!(skill.effects.first(),Some(Effect::CardAbility(s)) if s.spec["requires_full_resource"]==true && a.card_state.meter.value < a.def.rules.and_then(|r|r["skill_resource_max"].as_f64()).unwrap_or(0.))
-    {
-        return true;
+    if let Some(Effect::CardAbility(s)) = skill.effects.first() {
+        use crate::classic::SkillKind::*;
+        if a.has(Control::Root)
+            && matches!(s.kind, Dash | DashStrike | MovementStrike | TerrainCharge)
+            || s.kind == MovementStrike && a.card_state.mobility.prepared_charge.is_some()
+        {
+            return true;
+        }
+        if s.spec["requires_full_resource"] == true
+            && a.card_state.meter.value
+                < a.def
+                    .rules
+                    .and_then(|r| r["skill_resource_max"].as_f64())
+                    .unwrap_or(0.)
+        {
+            return true;
+        }
     }
     if a.card_state
         .attacks

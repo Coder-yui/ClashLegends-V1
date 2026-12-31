@@ -232,7 +232,44 @@ pub(crate) fn first_hit(
     let half_chord = ((radius - side) * (radius + side)).max(0.).sqrt();
     Some((along - half_chord).clamp(0., length))
 }
+/// Timing of a fixed landing and its optional rebounds. Presentation can
+/// replay an earlier arc after the projectile has moved on to its next one.
+#[derive(Debug, PartialEq, serde::Serialize)]
+#[serde(rename_all = "camelCase")]
+pub struct GroundArc {
+    pub first: Point,
+    pub step: f64,
+    pub impact: u64,
+    pub hop_distance: f64,
+    pub hop_ticks: u64,
+}
+
 impl Projectile {
+    pub fn ground_arc(&self) -> Option<GroundArc> {
+        let Trajectory::Ground {
+            destination,
+            direction,
+            hop_distance,
+            ..
+        } = self.trajectory
+        else {
+            return None;
+        };
+        let step = crate::time::per_tick(self.speed);
+        let first =
+            destination - direction * (f64::from(self.trajectory.bounce_index()) * hop_distance);
+        let ticks = |length: f64| ((length - RANGE_EPS) / step).ceil().max(1.) as u64;
+        Some(GroundArc {
+            first,
+            step,
+            // The first advance is on the release step. A rebound starts
+            // on the landing step, but advances on the following step.
+            impact: self.born + ticks((first - self.origin).length()) - 1,
+            hop_distance,
+            hop_ticks: ticks(hop_distance),
+        })
+    }
+
     fn filter(&self, owner: Option<Point>) -> AttackFilter {
         AttackFilter {
             team: self.team,
@@ -330,6 +367,11 @@ impl Battle {
         }
         for owner in caught {
             if let Some(a) = self.actors.get_mut(&owner) {
+                // The old throw cannot resume after the catch, even under
+                // attack slow. Keep next_attack as the new swing's deadline.
+                if a.attack.is_some_and(|t| t.released) {
+                    a.attack = None;
+                }
                 a.card_state.presentation.visual_action =
                     Some(("attack:return", self.tick, self.tick + 4));
             }
@@ -342,26 +384,39 @@ impl Battle {
         self.commit_impacts(changes)
     }
 }
-pub(crate) fn start_reload(a: &mut Actor) {
-    if a.def.weapon.magazine > 0 && a.rounds < a.def.weapon.magazine && a.reload_left == 0 {
-        a.reload_left = a.def.weapon.reload
+
+// A shot can cancel a partial reload and start another on the same step.
+// A quickdraw can fill the magazine without finishing either reload.
+fn reload_phase(a: &Actor, phase: &'static str) -> Fact {
+    Fact::ActionPhase {
+        source: a.action_origin(),
+        phase,
+        position: a.pos,
+        target: None,
     }
 }
-pub(crate) fn reload_tick(a: &mut Actor) {
+pub(crate) fn start_reload(a: &mut Actor, facts: &mut Vec<Fact>) {
+    if a.def.weapon.magazine > 0 && a.rounds < a.def.weapon.magazine && a.reload_left == 0 {
+        a.reload_left = a.def.weapon.reload;
+        facts.push(reload_phase(a, "reload:start"));
+    }
+}
+pub(crate) fn reload_tick(a: &mut Actor, facts: &mut Vec<Fact>) {
     if a.reload_left == 0 || a.disabled() {
         return;
     }
     a.reload_left -= 1;
     if a.reload_left == 0 {
-        a.rounds = a.def.weapon.magazine
+        a.rounds = a.def.weapon.magazine;
+        facts.push(reload_phase(a, "reload:end"));
     }
 }
-pub(crate) fn spent(a: &mut Actor) {
+pub(crate) fn spent(a: &mut Actor, facts: &mut Vec<Fact>) {
     if a.def.weapon.magazine > 0 {
         a.rounds = a.rounds.saturating_sub(1);
         a.reload_left = 0;
         if a.rounds == 0 {
-            start_reload(a)
+            start_reload(a, facts);
         }
     }
 }

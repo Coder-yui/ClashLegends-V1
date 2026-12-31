@@ -317,6 +317,15 @@ impl Workbench {
         let battle = &mut self.game.battle;
         // Both applied and resisted contacts are valid lab actions.
         battle.try_control(id, control, 0, 20, battle.tick + 1)?;
+        // Lab edits run after finish_step and can be inspected while paused.
+        // Publish the new activity now, without advancing the game clock.
+        if let Some(actor) = battle.actors.get_mut(&id) {
+            let mut facts = vec![];
+            actor.finish_pose(battle.tick, &mut facts);
+            for fact in facts {
+                battle.emit(fact);
+            }
+        }
         Ok(())
     }
 }

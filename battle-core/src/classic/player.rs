@@ -16,6 +16,7 @@ pub struct SpellOption {
 #[derive(Clone, Debug, PartialEq, Eq)]
 pub struct HandView {
     pub hand: [&'static str; 4],
+    pub kayn_growth: Option<super::KaynGrowth>,
     pub forms: [Option<&'static str>; 4],
     pub costs: [u8; 4],
     pub spell_options: [Option<SpellOption>; 4],
@@ -23,6 +24,7 @@ pub struct HandView {
     pub active_keys: [Option<&'static str>; 2],
     pub next: &'static str,
     pub next_cost: u8,
+    pub next_form: Option<&'static str>,
     pub gold: u8,
     pub version: u64,
     pub acknowledged: u64,
@@ -193,15 +195,22 @@ impl Player {
         let offer = |index| self.offer(index, battle, seat);
         let price = |value: Option<Offer>| value.map_or(99, |item| item.cost);
         let offers = self.projected.hand.map(offer);
+        let next = offer(self.projected.queue[0]);
         HandView {
             hand: self.projected.hand.map(|i| self.deck[i].key),
+            kayn_growth: self
+                .deck
+                .iter()
+                .any(|c| c.key == "kayn")
+                .then_some(battle.classic.kayn_forms[seat]),
             forms: offers.map(|o| o.map(|o| o.form)),
             costs: offers.map(price),
             spell_options: offers.map(|o| o.and_then(|o| o.spell)),
             last: self.projected.source.map(|s| self.deck[s.index].key),
             active_keys: self.active_cards.map(|card| card.map(|c| c.key)),
             next: self.deck[self.projected.queue[0]].key,
-            next_cost: price(offer(self.projected.queue[0])),
+            next_cost: price(next),
+            next_form: next.map(|o| o.form),
             gold: self.gold,
             version: self.version,
             acknowledged: self.ack,

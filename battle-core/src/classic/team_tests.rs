@@ -54,6 +54,67 @@ fn gold(game: &ClassicMatch) -> Vec<u8> {
 }
 
 #[test]
+fn a_second_seats_kayn_unlock_follows_the_owner_into_the_queue() {
+    for seat in [2, 3] {
+        let mut game = doubles("kayn");
+        let team = seat_team(seat);
+        let (home, far) = if seat == 2 {
+            (860., 440.)
+        } else {
+            (440., 860.)
+        };
+        deploy(&mut game, seat, "kayn", Point::new(220., home));
+        let caster = game.players[seat].active[0].unwrap().caster;
+        let target = game
+            .battle
+            .spawn(team.enemy(), Point::new(220., far), units::unit("sion"))
+            .unwrap();
+        let hit = Attack {
+            rules: Some(&roster::rules()["kayn"]),
+            ..Default::default()
+        };
+        for _ in 0..6 {
+            game.battle
+                .commit(vec![Change::attack(caster, target, 80, hit)]);
+        }
+        let unlocked = KaynGrowth {
+            melee: 6,
+            ranged: 0,
+            unlocked: Some(("kayn_slayer", game.tick())),
+        };
+        assert_eq!(game.view_for(seat).own.kayn_growth, Some(unlocked));
+        assert_eq!(game.battle.actors[&caster].def.key, "kayn");
+        for other in (0..4).filter(|&i| i != seat) {
+            assert_eq!(
+                game.view_for(other).own.kayn_growth,
+                Some(KaynGrowth::default())
+            );
+            assert_eq!(
+                game.battle.deployment_terms("kayn", other, 10, 4),
+                ("kayn", 4)
+            );
+        }
+        game.battle.actors.get_mut(&caster).unwrap().hp = 0;
+        game.battle.remove_dead();
+        for _ in 0..3 {
+            game.players[seat].rotate(0, 0);
+        }
+        let next = game.view_for(seat).own;
+        assert_eq!(next.kayn_growth, Some(unlocked));
+        assert_eq!(
+            (next.next, next.next_form, next.next_cost),
+            ("kayn", Some("kayn_slayer"), 4)
+        );
+        game.players[seat].rotate(0, 0);
+        let hand = game.view_for(seat).own;
+        assert_eq!(
+            (hand.hand[0], hand.forms[0], hand.costs[0]),
+            ("kayn", Some("kayn_slayer"), 4)
+        );
+    }
+}
+
+#[test]
 fn teammates_have_independent_commands_skills_and_ward_income() {
     let mut game = doubles("gold_ward");
     game.players[2].gold = 10;

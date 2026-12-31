@@ -10,15 +10,34 @@ use crate::{
     targeting::{gap, Body, TargetRange},
     timeline::Origin,
     vitals::Change,
-    Battle, Id, Layer, Motion, Point, Role,
+    Battle, Control, Id, Layer, Motion, Point, Role,
 };
 use serde_json::Value;
 pub(crate) struct Grant {
     origin: Point,
     sound: crate::ActionOrigin,
     target: Id,
+    start: u64,
     due: u64,
     multiplier: f64,
+}
+
+impl Grant {
+    pub(crate) fn flight(&self, battle: &Battle) -> Option<crate::model::EffectPath> {
+        let recipient = battle.actors.get(&self.target)?;
+        Some(crate::model::EffectPath {
+            kind: "forge",
+            source_kind: Some(self.sound.kind),
+            owner: self.sound.owner,
+            team: self.sound.team,
+            target: Some(self.target),
+            path: vec![self.origin, recipient.pos],
+            start: self.start,
+            impact: self.due,
+            end: self.due,
+            pose: None,
+        })
+    }
 }
 
 impl Battle {
@@ -37,7 +56,7 @@ impl Battle {
                     .get(&job.ctx.caster)
                     .is_some_and(|a| a.hp > 0 && allowed(a.team, a.pos));
             }
-            if matches!(job.stage, Stage::Pull(id) if id == target)
+            if matches!(job.stage, Stage::Pull(id, _) if id == target)
                 && !allowed(job.ctx.team, job.ctx.source_pos)
             {
                 lost_hooks.push((job.ctx.caster, job.due));
@@ -52,6 +71,14 @@ impl Battle {
                     || p.target != Some(target)
                     || !lost_hooks.contains(&(p.owner, p.impact))
             });
+            for (owner, _) in lost_hooks {
+                if let Some(a) = self.actors.get_mut(&owner) {
+                    let action = &mut a.card_state.presentation.visual_action;
+                    if matches!(action, Some(("auto_pull", ..))) {
+                        *action = None;
+                    }
+                }
+            }
         }
         self.classic
             .grants
@@ -207,11 +234,7 @@ impl Battle {
             }
             if s["terrain_traversal"] == true && a.effects_enabled() {
                 let travel = crate::movement::query(&self.map, &blocks, a);
-                let ordinary = crate::space::Query {
-                    terrain: crate::space::TerrainPassage::Ordinary,
-                    pass_structures: false,
-                    ..travel
-                };
+                let ordinary = travel.ordinary();
                 // Stasis blocks both queries. It cannot grant a terrain entry
                 // heal or be crossed when stepping out to attack.
                 let inside = travel.legal(pos) && !ordinary.legal(pos);
@@ -250,11 +273,21 @@ impl Battle {
             }
             let a = self.actors.get_mut(&id).unwrap();
             if s.get("charge_distance").is_some() {
-                if !a.disabled() && a.activity.walking() {
+                // This is the previous step's settled, self-propelled distance.
+                // A blocked walk or an intervening attack breaks the run.
+                if !a.disabled() && a.activity.walking() && a.contact.walked > 1e-8 {
                     a.card_state.mobility.marched += a.contact.walked;
-                } else if a.disabled() {
+                } else {
                     a.card_state.mobility.marched = 0.;
                 }
+            }
+            // A root delays an armed strike. Don't spend the charge or
+            // consume its one inherited target until movement is possible.
+            if a.has(Control::Root)
+                && (a.card_state.mobility.prepared_charge.is_some()
+                    || s.get("charge_distance").is_some())
+            {
+                continue;
             }
             let inherited = a
                 .card_state
@@ -383,7 +416,6 @@ impl Battle {
                     due,
                     stage: Stage::HookLaunch(target),
                 });
-                self.unit_phase(id, "pull:start", None);
             } else if s.get("rush_distance").is_some() {
                 if !self.can_rush(id, b) {
                     continue;
@@ -431,14 +463,13 @@ impl Battle {
                 && range.can_release(a, body)
         }) else {
             // No hook left the hand, so there is no flight or return lock.
-            self.actors
-                .get_mut(&ctx.caster)
-                .unwrap()
-                .card_state
-                .cast
-                .preparation = None;
+            let state = &mut self.actors.get_mut(&ctx.caster).unwrap().card_state;
+            state.cast.preparation = None;
+            state.presentation.visual_action = None;
             return;
         };
+        let source = a.action_origin();
+        let origin = a.pos;
         let impact = self.tick + u64::from(ceil_ticks(stat(s, "auto_pull_flight", 0.3)));
         self.effect_paths.push(crate::model::EffectPath {
             source_kind: None,
@@ -456,14 +487,16 @@ impl Battle {
             ctx,
             spec: s,
             due: impact,
-            stage: Stage::Pull(target),
+            stage: Stage::Pull(target, source),
         });
+        self.action_phase(source, "pull:start", origin, None);
     }
     pub(super) fn finish_hook(
         &mut self,
         ctx: Origin,
         s: &'static Value,
         target: Id,
+        source: crate::ActionOrigin,
         changes: &mut Vec<Change>,
     ) {
         let Some(b) = self.actors.get(&target) else {
@@ -478,9 +511,12 @@ impl Battle {
                 && p.target == Some(target)
                 && p.impact == self.tick
         }) {
+            // The return is anchored at contact and has no outbound wake.
+            path.path.truncate(2);
             path.path[1] = b.pos;
         }
-        let dist = (b.pos - ctx.origin).length();
+        let contact = b.pos;
+        let dist = (contact - ctx.origin).length();
         let offset = self
             .actors
             .get(&ctx.caster)
@@ -489,7 +525,7 @@ impl Battle {
             + 1.;
         let dir = (b.pos - ctx.origin).unit().unwrap_or(ctx.direction);
         if !self.consume_effect_shield(target, changes) {
-            self.unit_phase(ctx.caster, "pull:hit", Some(target));
+            self.action_phase(source, "pull:hit", contact, Some(target));
             let _ = self.resolve_motion(
                 target,
                 ctx.origin,
@@ -519,6 +555,7 @@ impl Battle {
             origin: ctx.source_pos,
             sound,
             target,
+            start: self.tick,
             due: self.tick
                 + flight_ticks(
                     (s["team_attack_boost_flight_delay"].as_f64().unwrap()

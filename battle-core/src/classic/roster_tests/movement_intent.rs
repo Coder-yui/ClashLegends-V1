@@ -4,6 +4,70 @@ use crate::{Activity, Cast};
 const START: Point = Point { x: 380., y: 600. };
 
 #[test]
+fn kayn_both_slashes_ignore_air_and_slayer_heals_once_per_connected_phase() {
+    for kind in ["kayn", "kayn_assassin", "kayn_slayer"] {
+        for (ground, shield, interrupt, contacts) in [
+            (0, false, false, 0),
+            (1, true, false, 1),
+            (2, false, false, 2),
+            (2, false, true, 1),
+        ] {
+            let mut field = practice_field();
+            let mut def = units::unit(kind);
+            def.action = crate::Action::Idle;
+            let caster = field.spawn(Team::Blue, START, def).unwrap();
+            field.actors.get_mut(&caster).unwrap().hp -= 200;
+            let before = field.actors[&caster].hp;
+            let mut flying = target_dummy(1000);
+            flying.layer = crate::Layer::Air;
+            let air = field
+                .spawn(Team::Red, START + Point::new(100., 0.), flying)
+                .unwrap();
+            let mut targets = vec![];
+            for x in [75., 130.].into_iter().take(ground) {
+                let id = field
+                    .spawn(Team::Red, START + Point::new(x, 0.), target_dummy(1000))
+                    .unwrap();
+                if shield {
+                    field.actors.get_mut(&id).unwrap().effect_shield_until = 100;
+                }
+                targets.push(id);
+            }
+            let mut ctx = field.context(caster);
+            ctx.direction = Point::new(1., 0.);
+            field.card_ability(ctx, &roster::rules()[kind]["active_skills"][0], &mut vec![]);
+            let spin = if kind == "kayn_assassin" { 13 } else { 15 };
+            assert_eq!(field.actors[&caster].card_state.cast.impact_tick, spin);
+            for step in 0..20 {
+                if interrupt && step == 10 {
+                    field.control(caster, Control::Stasis, 20).unwrap();
+                }
+                field.step(&[]);
+            }
+            assert_eq!(field.actors[&air].hp, 1000, "{kind} air");
+            if !interrupt {
+                assert_eq!(field.actors[&caster].card_state.cast.impact_tick, spin);
+            }
+            let slayer = kind == "kayn_slayer";
+            for id in targets {
+                let damage = if slayer { 120 } else { 90 };
+                assert_eq!(
+                    field.actors[&id].hp,
+                    1000 - damage * contacts,
+                    "{kind} ground {id}"
+                );
+            }
+            let heal = if slayer { 50 * contacts } else { 0 };
+            assert_eq!(
+                field.actors[&caster].hp,
+                before + heal,
+                "{kind} {contacts} contacts"
+            );
+        }
+    }
+}
+
+#[test]
 fn stasis_on_a_building_already_occupied_by_kayn_restores_clearance() {
     let mut field = practice_field();
     let id = field.spawn(Team::Blue, START, units::unit("kayn")).unwrap();

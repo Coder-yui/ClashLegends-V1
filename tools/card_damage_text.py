@@ -281,8 +281,8 @@ def apply_damage_text(card, key, rules):
     elif key == "twisted_fate":
         multiplier = rule["attack_damage_multipliers"][-1]
         passive("第五击", f"每第五次普通攻击造成 {multiplier:g} 倍伤害。")
-        if field == "description":
-            card[field] = f"可对空的远程法师，能在河道外的全图合法地面部署。每第五次普攻造成{multiplier:g}倍伤害。"
+        location = "可对空的远程法师，可在两岸与桥面的合法位置部署。"
+        card[field] = location + (f"每第五次普攻造成{multiplier:g}倍伤害。" if field == "description" else "")
         cards = rule["active_skills"][0]
         count = cards["projectile_count"]
         speed = cards["length"] / cards["projectile_flight_duration"]

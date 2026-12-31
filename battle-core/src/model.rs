@@ -511,7 +511,8 @@ pub struct VisualState {
     /// Shared by the tower pose, damage sound and debris layer.
     #[serde(skip_serializing_if = "Option::is_none")]
     pub tower_stage: Option<u8>,
-    /// Last committed weapon index and the last step of its recovery pose.
+    /// Weapon index and the stance clock origin. Samira also draws both guns
+    /// for her ultimate and pauses the clock during control.
     #[serde(skip_serializing_if = "Option::is_none")]
     pub stance: Option<(u32, u64)>,
     #[serde(skip_serializing_if = "Option::is_none")]
@@ -607,6 +608,12 @@ pub struct VisualState {
     pub full_since: Option<u64>,
     #[serde(skip_serializing_if = "std::ops::Not::not")]
     pub reload: bool,
+    /// Clip window at the current reload progress, including any paused steps.
+    #[serde(skip_serializing_if = "Option::is_none")]
+    pub reload_window: Option<(u64, u64)>,
+    /// Dash clip offset, fraction per tick and fractional landing since cast start.
+    #[serde(skip_serializing_if = "Option::is_none")]
+    pub slash: Option<[f64; 3]>,
     #[serde(skip_serializing_if = "std::ops::Not::not")]
     pub strong: bool,
     #[serde(skip_serializing_if = "std::ops::Not::not")]
@@ -746,6 +753,9 @@ pub struct ReleasedPose {
 #[derive(Clone, Debug, PartialEq)]
 pub struct Snapshot {
     pub effect_paths: Vec<EffectPath>,
+    /// Host-only attribution for bleeding that outlives its attacker.
+    /// Keep the receiver with the source so another target cannot inherit it.
+    pub detached_bleeds: Vec<(Id, Id)>,
     pub tick: u64,
     pub units: Vec<UnitView>,
     pub projectiles: Vec<Projectile>,

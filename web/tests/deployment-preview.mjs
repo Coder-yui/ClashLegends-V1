@@ -33,6 +33,8 @@ try {
           this.resetTransform();
           window.ruinMask = [[100, 220], [180, 300], [100, 980], [220, 940], [260, 1020]]
             .map(([x, y]) => this.isPointInPath(path, x, y));
+          window.bankMask = [[300, 620], [100, 620], [580, 660], [300, 420]]
+            .map(([x, y]) => this.isPointInPath(path, x, y));
           this.restore();
         }
         return fill.apply(this, arguments);
@@ -566,6 +568,75 @@ try {
     assert.equal(plays.length, count + 1);
     const aim = world(100, 220);
     assert.ok(Math.hypot(plays.at(-1).x - aim.x, plays.at(-1).y - aim.y) < 4);
+
+    // A global unit can land on the far bank and on both bridges. Do not
+    // silently move a pointer from open water to the nearest bank.
+    const all = [{ x: 0, y: 0, width: 18, height: 32 }];
+    await update({ gold: 10, lastCard: "twisted_fate", hand: [mobile ? "mirror" : "twisted_fate", ...frame.hand.slice(1)],
+      deployment: [all, ...frame.deployment.slice(1)], version: frame.version + 1, ruinedTowers: [] });
+    await page.evaluate(() => window.bankMask = null);
+    const beforeWater = plays.length;
+    await grab(0);
+    await moveTo(screen(300, 620));
+    await state("invalid");
+    await page.waitForFunction(() => window.bankMask);
+    assert.deepEqual(await page.evaluate(() => window.bankMask), [false, true, true, true]);
+    await letGo();
+    assert.equal(plays.length, beforeWater);
+    await grab(0);
+    await moveTo(screen(140, 620));
+    await state("legal");
+    await letGo();
+    await cleared();
+    assert.equal(plays.length, beforeWater + 1);
+    const bridge = world(140, 620);
+    assert.ok(Math.hypot(plays.at(-1).x - bridge.x, plays.at(-1).y - bridge.y) < 4);
+    // Unlock while dragging a real card. The copy stays in its old form,
+    // and the placement line must remain readable.
+    const beforeGrowth = { melee: 5, ranged: 3, unlocked: null };
+    await update({ hand: ["mirror", "kayn", "solar_flare", "final_spark"],
+      handForms: ["kayn", "kayn", "solar_flare", "final_spark"],
+      costs: [4, 4, 3, 4], next: "freeze", nextForm: undefined, nextCost: 4,
+      lastCard: "kayn", kaynGrowth: beforeGrowth, gold: 6, deployment: [home, home, all, home],
+      version: frame.version + 1 });
+    await snapshot("growth", 600);
+    const rails = cards.nth(1).locator(".kayn-progress");
+    assert.equal(await rails.getAttribute("aria-label"), "远程 3/4，近战 5/6");
+    assert.equal(await page.locator(".kayn-progress").count(), 1);
+    assert.equal(await rails.locator("i[data-lit]").count(), 8);
+    if (!mobile) {
+      const left = await rails.locator("span").first().boundingBox();
+      const key = await cards.nth(1).locator("kbd").boundingBox();
+      assert.ok(left.x + left.width <= key.x);
+    }
+    await grab(1);
+    await moveTo(homePoint);
+    await state("legal");
+    const form = me ? "kayn_slayer" : "kayn_assassin", name = me ? "拉亚斯特" : "影流刺客";
+    const birth = frame.tick + 1;
+    await update({ handForms: ["kayn", form, "solar_flare", "final_spark"],
+      kaynGrowth: { melee: me ? 6 : 5, ranged: me ? 3 : 4, unlocked: [form, birth] } });
+    await state("legal");
+    assert.equal(await page.locator(".kayn-progress").count(), 0);
+    assert.equal(await cards.first().locator(".card-title").innerText(), "镜·凯隐");
+    assert.equal(await cards.nth(1).locator(".card-title").innerText(), name);
+    const toast = page.locator(".kayn-notice");
+    assert.equal(await toast.innerText(), "凯隐已经升级为" + name);
+    await snapshot("growth-aim", 600);
+    const a = await toast.boundingBox(), b = await page.locator(".placement-state").boundingBox();
+    const c = await cards.nth(1).boundingBox();
+    assert.ok(a.y + a.height <= b.y && b.y + b.height <= c.y, JSON.stringify({a,b,c}));
+    await letGo();
+    await cleared();
+    assert.equal(plays.at(-1).slot, 1);
+    await update({ tick: birth + 38, hand: ["mirror", "freeze", "solar_flare", "final_spark"],
+      handForms: ["freeze", "freeze", "solar_flare", "final_spark"], lastCard: "freeze",
+      next: "kayn", nextForm: form, version: frame.version + 1 });
+    await snapshot("growth-next", 600);
+    assert.equal(await page.locator(".battle-next .card-title").innerText(), name);
+    assert.equal(await toast.count(), 1);
+    await update({});
+    assert.equal(await toast.count(), 0);
     assert.deepEqual(errors, []);
     await page.close();
     console.log(

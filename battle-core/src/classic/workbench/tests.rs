@@ -669,6 +669,66 @@ fn pantheon_preserves_only_released_stationary_swings() {
 }
 
 #[test]
+fn searing_charge_wall_contact_truncates_the_original_footsteps() {
+    for (wall, expected, impact) in [
+        (916., vec![37], 39),
+        (860., vec![37, 41], 41),
+        (820., vec![37, 41, 44], 44),
+        (780., vec![37, 41, 44], 46),
+    ] {
+        let mut world = Workbench::new();
+        for _ in 0..5 {
+            world.step();
+        }
+        let caster = world
+            .deploy(
+                "ornn",
+                Some("ornn.searing-charge"),
+                Team::Blue,
+                Point::new(300., 980.),
+            )
+            .unwrap()
+            .unwrap();
+        world
+            .deploy("training_dummy", None, Team::Red, Point::new(300., wall))
+            .unwrap();
+        let mut steps = Vec::new();
+        let mut hits = Vec::new();
+        let mut previous = world.game.battle.actors[&caster].pos;
+        for tick in 5..60 {
+            if tick == 30 {
+                world.cast(caster).unwrap();
+            }
+            for event in world.facts() {
+                if let crate::Fact::ActionPhase {
+                    source,
+                    phase,
+                    position,
+                    ..
+                } = event.fact
+                {
+                    if source.owner != caster {
+                        continue;
+                    }
+                    match phase {
+                        "charge:step" => {
+                            assert_eq!(position, previous);
+                            steps.push(event.tick);
+                        }
+                        "charge:impact" => hits.push(event.tick),
+                        _ => {}
+                    }
+                }
+            }
+            previous = world.game.battle.actors[&caster].pos;
+            world.step();
+        }
+        assert_eq!(steps, expected, "wall at {wall}");
+        assert_eq!(hits, [impact], "wall at {wall}");
+    }
+}
+
+#[test]
 fn spell_creation_audio_belongs_to_the_cast_even_when_empty_or_crowded() {
     for (key, cue, due) in [
         ("event_horizon", "spell:hit", 15),
@@ -1611,4 +1671,27 @@ fn pillar_uses_target_edges_and_only_expands_the_radius_for_five_seconds() {
         w.step();
         assert_eq!(w.game.battle.actors[&ground].effective_slows(), (600, 900));
     }
+}
+
+#[test]
+fn late_root_dates_the_idle_pose_at_the_edit_even_while_paused() {
+    let mut w = Workbench::new();
+    let id = w
+        .deploy("twitch", None, Team::Blue, Point::new(300., 980.))
+        .unwrap()
+        .unwrap();
+    let ready = w.game.battle.actors[&id].ready_tick;
+    for _ in 0..ready + 4 {
+        w.step();
+    }
+    let now = w.game.tick();
+    assert!(w.game.battle.actors[&id].activity.walking());
+    w.control(id, Control::Root).unwrap();
+    let unit = &w.game.battle.actors[&id];
+    assert_eq!(unit.activity, crate::Activity::Idle);
+    assert_eq!(unit.since, now);
+    let serial = unit.action_serial;
+    w.step();
+    let unit = &w.game.battle.actors[&id];
+    assert_eq!((unit.action_serial, unit.since), (serial, now));
 }

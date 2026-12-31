@@ -901,3 +901,74 @@ fn splash_prices_each_recipient_with_its_own_marks_and_reduction() {
         [130, 220, 260]
     );
 }
+
+#[test]
+fn sivir_recovers_during_both_legs_and_the_catch_does_not_add_a_second_cooldown() {
+    let (mut b, source, target) = arena("sivir", 0, Some(0));
+    fire(&mut b, source, false);
+    let first = b.tick;
+    let cycle = b.actors[&source].attack.unwrap().cycle;
+    // The first travel step is the release itself. Even if her clock is
+    // ready early, the weapon must return before she can start a new attack.
+    advance(&mut b, 18);
+    assert_eq!(b.actors[&source].attack.unwrap().cycle, cycle);
+    assert!(b.shots.iter().any(|s| s.owner == source));
+    advance(&mut b, 1);
+    assert_eq!(b.actors[&target].hp, 860);
+    assert!(b.shots.iter().all(|s| s.owner != source));
+    assert!(b.actors[&source].attack.is_none());
+    let catch = b.actors[&source].card_state.presentation.visual_action;
+    assert_eq!(catch, Some(("attack:return", b.tick, b.tick + 4)));
+    b.step(&[(
+        Team::Blue,
+        Cast {
+            caster: source,
+            aim: Aim::Instant,
+        },
+    )]);
+    let owner = &b.actors[&source];
+    assert_eq!(owner.effect_shield_until, b.tick + 30);
+    let second = owner.attack.unwrap();
+    assert_eq!(second.cycle, cycle + 1);
+    assert_eq!(second.start, first + 20);
+    assert_eq!(owner.card_state.presentation.visual_action, catch);
+    advance(&mut b, second.release - first - 20);
+    assert!(b.actors[&source].attack.unwrap().released);
+    assert!(b.shots.iter().any(|s| s.owner == source));
+}
+
+#[test]
+fn ziggs_executes_only_below_the_post_damage_threshold_for_each_structure() {
+    for (role, threshold) in [
+        (Role::Building, 150),
+        (Role::LaneTower, 100),
+        (Role::Nexus, 100),
+    ] {
+        for empowered in [false, true] {
+            for offset in [-1, 0, 1] {
+                let (mut field, source, target) = arena("ziggs", 0, empowered.then_some(0));
+                let victim = field.actors.get_mut(&target).unwrap();
+                victim.def.role = role;
+                victim.pos = POS + Point::new(140., 0.);
+                victim.hp = threshold + offset + 70;
+                fire(&mut field, source, empowered);
+                for _ in 0..15 {
+                    if field
+                        .actors
+                        .get(&target)
+                        .is_none_or(|t| t.hp < threshold + offset + 70)
+                    {
+                        break;
+                    }
+                    field.step(&[]);
+                }
+                let hp = field.actors.get(&target).map_or(0, |a| a.hp);
+                assert_eq!(
+                    hp,
+                    if offset < 0 { 0 } else { threshold + offset },
+                    "{role:?} empowered={empowered}, offset={offset}"
+                );
+            }
+        }
+    }
+}

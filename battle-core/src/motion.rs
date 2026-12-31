@@ -19,6 +19,15 @@ pub(crate) struct TravelPolicy {
     pub suppress_attraction: bool,
     pub interrupts: crate::control_rules::Blockers,
 }
+impl Flight {
+    /// A timed follow-through and an external pull both use Forced travel.
+    /// Only the former belongs to the running unit's own action.
+    pub(crate) fn autonomous(self) -> bool {
+        self.kind == MotionKind::Dash
+            || (self.kind == MotionKind::Forced && !self.policy.external_force)
+    }
+}
+
 impl TravelPolicy {
     pub fn from_rule(rule: &serde_json::Value, kind: &str) -> Self {
         use crate::control_rules::{Blockers, Cause, SkillPhase};

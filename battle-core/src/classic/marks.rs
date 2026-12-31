@@ -128,7 +128,12 @@ impl Battle {
         cost: u8,
     ) -> (&'static str, u8) {
         if key == "kayn" {
-            return (self.classic.kayn_forms[seat].unlocked.unwrap_or(key), cost);
+            return (
+                self.classic.kayn_forms[seat]
+                    .unlocked
+                    .map_or(key, |(form, _)| form),
+                cost,
+            );
         }
         let rules = super::roster::rules();
         if let Some(upgrade) = rules[key]["deployment_upgrade_id"].as_str() {
@@ -140,25 +145,27 @@ impl Battle {
         (key, cost)
     }
 }
-#[derive(Clone, Copy, Default)]
-pub(crate) struct Growth {
-    hits: [u8; 2],
-    unlocked: Option<&'static str>,
+/// Private to the owning seat. The unlock tick lets a restored frame
+/// show only the remainder of the notice, even if the card is in the queue.
+#[derive(Clone, Copy, Default, Debug, PartialEq, Eq, serde::Serialize)]
+pub struct KaynGrowth {
+    pub melee: u8,
+    pub ranged: u8,
+    pub unlocked: Option<(&'static str, u64)>,
 }
-impl Growth {
-    pub(super) fn record(&mut self, ranged: bool, s: &'static Value) {
+impl KaynGrowth {
+    pub(super) fn record(&mut self, ranged: bool, s: &'static Value, tick: u64) {
         if self.unlocked.is_some() {
             return;
         }
-        let n = &mut self.hits[usize::from(ranged)];
-        *n += 1;
-        let (count, key) = if ranged {
-            ("growth_ranged_hits", "growth_ranged_id")
+        let (n, count, key) = if ranged {
+            (&mut self.ranged, "growth_ranged_hits", "growth_ranged_id")
         } else {
-            ("growth_melee_hits", "growth_melee_id")
+            (&mut self.melee, "growth_melee_hits", "growth_melee_id")
         };
+        *n += 1;
         if *n >= stat(s, count, 255.) as u8 {
-            self.unlocked = s[key].as_str();
+            self.unlocked = s[key].as_str().map(|form| (form, tick));
         }
     }
 }

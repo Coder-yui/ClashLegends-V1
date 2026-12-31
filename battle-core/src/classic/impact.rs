@@ -58,6 +58,7 @@ impl Battle {
             })
             .map(|b| b.id)
             .collect();
+        let mut connected = false;
         for id in ids {
             if self.consume_effect_shield(id, changes) {
                 continue;
@@ -74,6 +75,7 @@ impl Battle {
                 .unwrap_or(stat(s, "damage", 0.));
             let amount = base * multiplier + super::damage::on_hit(s, &self.actors[&id]);
             if amount > 0. {
+                connected = true;
                 if matches!(
                     s["id"].as_str(),
                     Some("jayce.hyper-charge-lightning-field" | "ekko.chronobreak")
@@ -146,6 +148,12 @@ impl Battle {
                     s,
                 );
             }
+        }
+        // The spin is a separate segment from the dash. One or more
+        // unblocked contacts grant a single flat heal, including structures.
+        let heal = stat(s, "hit_heal", 0.) as i32;
+        if connected && heal > 0 {
+            changes.push(Change::new(ctx.caster, ctx.caster, heal));
         }
     }
     pub(super) fn summon_member(&mut self, ctx: Origin, s: &'static Value, i: u8) {

@@ -212,12 +212,15 @@ fn every_public_deck_choice_resolves_and_mixed_rosters_reach_a_result() {
         [
             // Rebirth now uses the configured egg radius (14, formerly 12).
             vec![(1000, 16283, 115), (3700, 11870, 535)],
-            // Includes the release-time spread, skill-classified cleave and parallel fright.
-            vec![(1000, 13657, 137), (3700, 7928, 576)],
+            // Hecarim is blocked at T2742. The next run starts from zero,
+            // so he no longer reaches the 140 px speed threshold at T2756.
+            vec![(1000, 13657, 137), (3700, 7962, 568)],
             vec![(1000, 14685, 258), (1951, 10526, 551)],
             // Rek'Sai rounds route corners and waits 20 steps after emerging.
             vec![(1000, 15537, 181), (3399, 11805, 774)],
-            vec![(1000, 15896, 103), (3700, 10516, 511)],
+            // Sivir releases at T806 and catches at T825. The return
+            // counts toward recovery, so her next release is T828 (was T845).
+            vec![(1000, 15476, 106), (3550, 10038, 521)],
             // At one tile both Void Spawns jump at T1477. The one with 1 HP
             // now also reaches the princess tower at T1493 for 240 damage.
             vec![(1000, 16059, 173), (3560, 9812, 730)],

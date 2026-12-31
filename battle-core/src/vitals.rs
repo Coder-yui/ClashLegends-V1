@@ -47,6 +47,14 @@ impl Strike {
     }
 }
 
+/// A group emits once if any recipient passed defense. An aimed area keeps
+/// the point locked on release even when its original target is absent.
+#[derive(Clone, Copy, Debug)]
+enum GroupAnchor {
+    Caster { center: bool },
+    Aim(crate::Point),
+}
+
 /// Duration of a single three-cross healing animation at 20 Hz.
 pub(crate) const HEAL_PULSE_TICKS: u64 = 16;
 #[derive(Clone, Copy, Debug)]
@@ -62,7 +70,7 @@ pub(crate) struct Change {
     execute: Option<f64>,
     sound: Option<(crate::ActionOrigin, &'static str)>,
     contact: Option<crate::AttackContext>,
-    group: Option<(crate::ActionOrigin, &'static str, bool)>,
+    group: Option<(crate::ActionOrigin, &'static str, GroupAnchor)>,
     strike: Option<Strike>,
 }
 impl Change {
@@ -133,7 +141,16 @@ impl Change {
         phase: &'static str,
         center: bool,
     ) -> Self {
-        self.group = Some((source, phase, center));
+        self.group = Some((source, phase, GroupAnchor::Caster { center }));
+        self
+    }
+    pub fn group_at(
+        mut self,
+        source: crate::ActionOrigin,
+        phase: &'static str,
+        aim: crate::Point,
+    ) -> Self {
+        self.group = Some((source, phase, GroupAnchor::Aim(aim)));
         self
     }
     pub fn execute(source: Id, target: Id, ratio: f64) -> Self {
@@ -193,7 +210,7 @@ struct Batch {
     contacts: Vec<HitReceipt>,
     blocked_spreads: std::collections::BTreeSet<(Id, Id)>,
     rewards: std::collections::BTreeMap<usize, SegmentHeal>,
-    groups: std::collections::BTreeMap<(Id, &'static str), (crate::ActionOrigin, bool)>,
+    groups: std::collections::BTreeMap<(Id, &'static str), (crate::ActionOrigin, GroupAnchor)>,
 }
 
 pub(crate) struct HitReceipt {
@@ -277,8 +294,11 @@ impl Battle {
             for receipt in batch.contacts {
                 self.attack_landed(receipt, &mut changes);
             }
-            for ((_, phase), (origin, center)) in batch.groups {
-                self.grouped_impact(origin, phase, center);
+            for ((_, phase), (origin, anchor)) in batch.groups {
+                match anchor {
+                    GroupAnchor::Caster { center } => self.grouped_impact(origin, phase, center),
+                    GroupAnchor::Aim(point) => self.action_phase(origin, phase, point, None),
+                }
             }
 
             if changes.is_empty() {
@@ -430,12 +450,14 @@ impl Battle {
                 Some(target),
             );
         }
-        if let Some((origin, phase, center)) = group {
+        if let Some((origin, phase, anchor)) = group {
             let entry = batch
                 .groups
                 .entry((origin.owner, phase))
-                .or_insert((origin, false));
-            entry.1 |= center;
+                .or_insert((origin, anchor));
+            if let GroupAnchor::Caster { center: true } = anchor {
+                entry.1 = anchor;
+            }
         }
         if let Some(origin) = sunlight {
             self.action_phase(origin, "spell:sunlight", position, Some(target));

@@ -274,11 +274,36 @@ fn a_brief_stasis_cancels_a_released_hook_and_an_in_flight_forge_grant() {
         .iter()
         .find(|p| p.kind == "hook")
         .unwrap();
-    assert_eq!(hook.path[1], field.actors[&target].pos);
+    assert_eq!(hook.path.len(), 3);
+    assert_eq!(hook.path[1], Point::new(440., 300.));
+    assert_eq!(hook.path.last(), Some(&field.actors[&target].pos));
     assert_eq!(field.classic.grants.len(), 1);
+    let flights = |world: &Battle, team| {
+        world
+            .snapshot_for(team)
+            .effect_paths
+            .into_iter()
+            .filter(|p| p.kind == "forge")
+            .collect::<Vec<_>>()
+    };
+    for team in [Team::Blue, Team::Red] {
+        let paths = flights(&field, team);
+        assert_eq!(paths.len(), 1);
+        assert_eq!(paths[0].owner, ally);
+        assert_eq!(paths[0].target, Some(target));
+        assert_eq!(
+            paths[0].path,
+            [Point::new(490., 300.), Point::new(440., 334.)]
+        );
+    }
+    field.actors.get_mut(&target).unwrap().deploy_start = 50;
+    assert!(flights(&field, Team::Blue).is_empty());
+    assert_eq!(flights(&field, Team::Red).len(), 1);
+    field.actors.get_mut(&target).unwrap().deploy_start = 0;
     field.control(target, Control::Stasis, 1).unwrap();
     field.remove_control(target, Control::Stasis, 0).unwrap();
     assert!(field.effect_paths.iter().all(|p| p.kind != "hook") && field.classic.grants.is_empty());
+    assert!(flights(&field, Team::Red).is_empty());
     for _ in 0..30 {
         field.step(&[]);
     }

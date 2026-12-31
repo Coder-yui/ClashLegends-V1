@@ -95,7 +95,16 @@ impl Battle {
                 a.card_state.status.counter = Some((tick + duration, 0, s));
             }
             SkillKind::PermanentGrowth => {
-                self.grow_ally(ctx.caster, s, changes);
+                let payment = a.card_state.cast.growth_payment.take();
+                if !self.grow_ally(ctx.caster, s, changes) {
+                    let caster = self.actors.get_mut(&ctx.caster).unwrap();
+                    caster.card_state.cast.uses = caster.card_state.cast.uses.saturating_sub(1);
+                    caster.next_skill = payment.as_ref().map_or(0, |p| p.previous_ready);
+                    if let Some(paid) = payment {
+                        self.classic.growth_refunds.push(*paid);
+                    }
+                    self.end_current_cast(ctx.caster);
+                }
             }
             SkillKind::Sanctuary => {
                 a.sanctuary = Some(crate::status::Sanctuary {
@@ -388,8 +397,12 @@ impl Battle {
                 );
             }
             SkillKind::EffectShield => {
-                a.card_state.presentation.visual_action =
-                    Some(("effect_shield:start", tick, tick + 10));
+                // Sivir has no shield gesture. Keep the catch when her
+                // instant shield is cast on the returning weapon's last leg.
+                if a.def.key != "sivir" {
+                    a.card_state.presentation.visual_action =
+                        Some(("effect_shield:start", tick, tick + 10));
+                }
                 a.effect_shield_until = tick + duration;
                 a.card_state.status.on_block = Some(s);
             }

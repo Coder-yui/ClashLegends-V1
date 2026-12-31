@@ -361,9 +361,10 @@ impl ClassicMatch {
                     }
                 }
             }
-            // The survey provides the ordinary deployment banks (bridges are neutral).
-            // Global placements can choose either field, but still need a physical site.
-            if !side.routes.is_empty() && !self.laboratory {
+            // Global troops may select either bank and any open bridge.
+            // Reject a water tile before the formation can slide onto land.
+            let global_troop = global && def.role == Role::Troop;
+            if !self.laboratory && (!side.routes.is_empty() || global_troop) {
                 let overlaps = |r: &crate::Rect| {
                     pos.x + half > r.min.x
                         && pos.x - half < r.max.x

@@ -146,6 +146,14 @@ pub(crate) struct Query<'a> {
     pub radius: f64,
 }
 impl Query<'_> {
+    /// Test the same position with normal terrain and structure collision.
+    pub(crate) fn ordinary(self) -> Self {
+        Self {
+            terrain: TerrainPassage::Ordinary,
+            pass_structures: false,
+            ..self
+        }
+    }
     pub(crate) fn needs_bridge(&self) -> bool {
         self.layer == Layer::Ground && self.terrain == TerrainPassage::Ordinary
     }

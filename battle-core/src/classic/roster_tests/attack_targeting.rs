@@ -315,6 +315,30 @@ fn hook_uses_its_existing_break_range_only_after_acquisition() {
             field.actors[&source].card_state.cast.attack_locked(end),
             launched
         );
+        // Aiming does not fire the hook. The launch cue and the body
+        // must agree on the release and the end of the return.
+        let starts: Vec<_> = field
+            .drain_events()
+            .filter_map(|e| match e.fact {
+                Fact::ActionPhase {
+                    phase: "pull:start",
+                    ..
+                } => Some(e.tick),
+                _ => None,
+            })
+            .collect();
+        assert_eq!(starts, if launched { vec![end] } else { vec![] });
+        let action = field.actors[&source].visual_state(end).action;
+        assert_eq!(
+            action,
+            launched.then_some(("auto_pull", end - 20, end + 12))
+        );
+        if launched {
+            until(&mut field, end + 11);
+            assert_eq!(field.actors[&source].visual_state(end + 11).action, action);
+            until(&mut field, end + 12);
+            assert_eq!(field.actors[&source].visual_state(end + 12).action, None);
+        }
     }
 }
 
@@ -436,6 +460,14 @@ fn a_rush_clips_to_the_first_solid_body_in_each_live_step() {
             a.card_state.mobility.rush_used && a.card_state.cast.recovery_until > b.tick,
             "{case}"
         );
+        let ready = a.card_state.cast.recovery_until;
+        let skill = a.def.skill.as_ref().unwrap();
+        assert_eq!(a.skill_ready_tick(), ready);
+        assert!(
+            crate::skills::activation_locked(a, skill, ready - 1),
+            "{case}"
+        );
+        assert!(!crate::skills::activation_locked(a, skill, ready), "{case}");
         assert_eq!(a.hp, if crash { 1400 } else { 2000 }, "{case}");
         assert_eq!(
             b.actors
@@ -509,6 +541,76 @@ fn a_blocked_preparation_cannot_spend_the_passive_or_loop_in_place() {
         b.step(&[]);
         assert!(b.actors[&source].card_state.cast.preparation.is_some());
     }
+}
+
+#[test]
+fn samira_keeps_the_weapon_clock_during_cc_and_exits_inferno_with_guns() {
+    for control in [Control::Freeze, Control::Stasis, Control::Stun] {
+        let (mut field, source) = arena("samira");
+        let target = dummy(&mut field, source, 20.);
+        let stance = |b: &Battle| b.actors[&source].visual_state(b.tick).stance;
+        for _ in 0..40 {
+            field.step(&[]);
+            if field.actors[&source].attack.is_some_and(|a| a.released) {
+                break;
+            }
+        }
+        let release = field.tick;
+        field.actors.remove(&target);
+        until(&mut field, release + 87);
+        assert_eq!(stance(&field), Some((2, release)));
+        field.control(source, control, 4).unwrap();
+        for _ in 0..4 {
+            field.step(&[]);
+            assert_eq!(stance(&field), None);
+        }
+        field.step(&[]);
+        assert_eq!(stance(&field), Some((2, release + 4)));
+        let a = field.actors.get_mut(&source).unwrap();
+        a.gain_resource(5., field.tick);
+        activate(&mut field, source);
+        let end = field.actors[&source].card_state.cast.end;
+        until(&mut field, end - 1);
+        assert_eq!(stance(&field), None);
+        field.step(&[]);
+        assert_eq!(stance(&field), Some((0, end - 1)));
+    }
+}
+
+#[test]
+fn reload_pose_uses_the_magazine_clock_through_a_freeze() {
+    let (mut field, source) = arena("graves");
+    dummy(&mut field, source, 70.);
+    for _ in 0..40 {
+        field.step(&[]);
+        if field.actors[&source].rounds == 0 {
+            break;
+        }
+    }
+    let start = field.tick;
+    let window = |b: &Battle| b.actors[&source].visual_state(b.tick).reload_window;
+    assert_eq!(window(&field), Some((start, start + 40)));
+    for _ in 0..7 {
+        field.step(&[]);
+    }
+    field.control(source, Control::Freeze, 4).unwrap();
+    let pose = field.actors[&source].frozen_pose.as_ref().unwrap();
+    assert_eq!(pose.visual.reload_window, Some((start, start + 40)));
+    while field.actors[&source].has(Control::Freeze) {
+        assert_eq!(window(&field), None);
+        field.step(&[]);
+    }
+    let resumed = field.tick;
+    let (shifted, end) = window(&field).unwrap();
+    assert_eq!(end - shifted, 40);
+    assert_eq!(end, resumed + u64::from(field.actors[&source].reload_left));
+    assert!(shifted > start);
+    for _ in resumed..end {
+        assert_eq!(window(&field), Some((shifted, end)));
+        field.step(&[]);
+    }
+    assert_eq!(window(&field), None);
+    assert_eq!(field.actors[&source].rounds, 1);
 }
 
 #[test]
@@ -811,4 +913,189 @@ fn wild_cards_can_cast_empty_and_never_aims_at_a_nearby_enemy() {
             3
         );
     }
+}
+
+#[test]
+fn xin_charge_starts_its_buff_at_arrival_and_only_flashes_a_successful_site_once() {
+    for defense in ["none", "shield", "gone", "both"] {
+        let (mut field, source) = arena("xin");
+        let a = field.actors.get_mut(&source).unwrap();
+        a.def.skill = Some(abilities::carried(
+            &roster::rules()["xin"]["active_skills"][1],
+        ));
+        a.hp -= 200;
+        a.card_state.attacks.swing = 2;
+        let before = a.hp;
+        activate(&mut field, source);
+        until(&mut field, 15);
+        let waiting = &field.actors[&source];
+        assert!(waiting.visual_state(field.tick).charge);
+        assert!(!waiting.visual_state(field.tick).buff);
+        let first = dummy(&mut field, source, 110.);
+        let aim = field.actors[&first].pos;
+        let other = field
+            .spawn(Team::Red, aim + Point::new(0., 52.), target_dummy(5000))
+            .unwrap();
+        field.step(&[]);
+        assert!(field.actors[&source].card_state.mobility.sweep.is_some());
+        match defense {
+            "gone" => {
+                field.actors.remove(&first);
+            }
+            "both" | "shield" => {
+                field.actors.get_mut(&first).unwrap().effect_shield_until = 90;
+                if defense == "both" {
+                    field.actors.get_mut(&other).unwrap().effect_shield_until = 90;
+                }
+            }
+            _ => {}
+        }
+        for _ in 0..8 {
+            if field.actors[&source].empowerment.is_some() {
+                break;
+            }
+            field.step(&[]);
+        }
+        let time = field.tick;
+        let a = &field.actors[&source];
+        assert_eq!(a.skill_buff_start(time), Some(time), "{defense}");
+        assert_eq!(a.empowerment.unwrap().until, time + 100);
+        assert_eq!(a.hp, before + if defense == "none" { 60 } else { 0 });
+        assert_eq!(
+            field.actors[&other].hp,
+            if defense == "both" { 5000 } else { 4932 }
+        );
+        let flashes: Vec<_> = field
+            .drain_events()
+            .filter_map(|e| match e.fact {
+                Fact::ActionPhase {
+                    phase: "charge:hit",
+                    position,
+                    ..
+                } => Some(position),
+                _ => None,
+            })
+            .collect();
+        assert_eq!(flashes, if defense == "both" { vec![] } else { vec![aim] });
+    }
+}
+
+#[test]
+fn the_kick_rechecks_its_bound_receiver_at_contact_but_finishes_a_missed_run() {
+    // First tick already advances 21 of the 84 units. Move the original
+    // receiver during the run. A second enemy stays in kicking range.
+    for (gap, hidden, blind) in [
+        (120., false, false),
+        (120.01, false, false),
+        (15., true, false),
+        (170., false, true),
+        (15., true, true),
+    ] {
+        let (mut field, source) = arena("hecarim");
+        let rider = field.actors.get_mut(&source).unwrap();
+        rider.activity = Activity::Chase;
+        rider.contact.walked = 3.8;
+        rider.card_state.mobility.marched = 136.2;
+        let first = dummy(&mut field, source, 84.);
+        field.step(&[]);
+        let contact = field.actors[&source].flight.unwrap().end;
+        let other = field
+            .spawn(Team::Red, contact + Point::new(0., 65.), target_dummy(5000))
+            .unwrap();
+        let radii = field.actors[&source].def.radius + field.actors[&first].def.radius;
+        let receiver = field.actors.get_mut(&first).unwrap();
+        receiver.pos = contact + Point::new(radii + gap, 0.);
+        if hidden {
+            receiver.hidden_until = 50;
+        }
+        field.actors.get_mut(&source).unwrap().blind = u8::from(blind);
+        until(&mut field, 4);
+        let connects = gap <= 120. && !hidden && !blind;
+        let victim = &field.actors[&first];
+        assert_eq!(
+            victim.hp,
+            if connects { 4920 } else { 5000 },
+            "gap {gap}, hidden {hidden}"
+        );
+        assert_eq!(victim.has(Control::Stun), connects);
+        assert_eq!(victim.flight.is_some(), connects);
+        assert_eq!(field.actors[&other].hp, 5000);
+        assert_eq!(field.actors[&source].blind, 0);
+        assert!(field.actors[&source].flight.is_some());
+        let mut hit = false;
+        let mut missed = None;
+        for e in field.drain_events() {
+            match e.fact {
+                Fact::ActionPhase {
+                    phase: "charge:hit",
+                    ..
+                } => hit = true,
+                Fact::Missed { target, .. } => missed = Some(target),
+                _ => {}
+            }
+        }
+        assert_eq!(hit, connects);
+        assert_eq!(missed, blind.then_some(0));
+        let goal = field.actors[&source].flight.unwrap().end;
+        // A hidden receiver still occupies space when the rider lands.
+        // The requested endpoint is independent of that final separation.
+        assert!((goal.x - contact.x - 48.).abs() < 1e-5);
+        until(&mut field, 18);
+        assert!(field.actors[&source].flight.is_none());
+        assert!(field.actors[&source].pos.x > contact.x);
+    }
+}
+
+#[test]
+fn a_kick_requires_an_uninterrupted_run_and_root_stops_only_self_motion() {
+    for activity in [Activity::Idle, Activity::March, Activity::Recover] {
+        let (mut field, source) = arena("hecarim");
+        let rider = field.actors.get_mut(&source).unwrap();
+        rider.activity = activity;
+        rider.card_state.mobility.marched = 139.;
+        field.step(&[]);
+        assert_eq!(field.actors[&source].card_state.mobility.marched, 0.);
+    }
+
+    for control in [
+        Control::Root,
+        Control::Stun,
+        Control::Freeze,
+        Control::Stasis,
+    ] {
+        let (mut field, source) = arena("hecarim");
+        field
+            .actors
+            .get_mut(&source)
+            .unwrap()
+            .card_state
+            .mobility
+            .marched = 140.;
+        field.control(source, control, 3).unwrap();
+        assert!(!field.actors[&source].visual_state(field.tick).charge);
+        assert_eq!(field.actors[&source].card_state.mobility.marched, 0.);
+    }
+
+    let (mut field, source) = arena("hecarim");
+    let rider = field.actors.get_mut(&source).unwrap();
+    rider.activity = Activity::Chase;
+    rider.card_state.mobility.marched = 138.;
+    rider.contact.walked = 2.;
+    let victim = dummy(&mut field, source, 84.);
+    until(&mut field, 5);
+    assert!(field.actors[&source].flight.is_some());
+    assert!(field.actors[&victim].flight.is_some());
+    field.control(source, Control::Root, 6).unwrap();
+    field.control(victim, Control::Root, 6).unwrap();
+    let at = field.actors[&source].pos;
+    assert!(field.actors[&source].flight.is_none());
+    assert!(field.actors[&victim].flight.is_some());
+    assert!(field.actors[&source]
+        .visual_state(field.tick)
+        .action
+        .is_none());
+    until(&mut field, 8);
+    assert_eq!(field.actors[&source].pos, at);
+    assert_eq!(field.actors[&victim].hp, 4920);
+    assert!(field.actors[&victim].has(Control::Stun));
 }

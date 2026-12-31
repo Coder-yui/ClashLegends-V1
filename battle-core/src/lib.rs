@@ -48,7 +48,9 @@ pub use model::{
     UnitDef, UnitView, VisualState,
 };
 pub use motion::Motion;
-pub use projectiles::{ContactPath, Defense, Delivery, ProjectileTrigger, Trajectory, Weapon};
+pub use projectiles::{
+    ContactPath, Defense, Delivery, GroundArc, ProjectileTrigger, Trajectory, Weapon,
+};
 pub use resistance::Resistance;
 pub use skills::{Aim, AimKind, Cast, Effect, Shape, Skill};
 pub use space::{Arena, Layer, Point, Rect};

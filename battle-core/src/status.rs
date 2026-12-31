@@ -177,6 +177,9 @@ impl crate::Actor {
     }
 
     pub fn rates(&self) -> (u16, u16, u16) {
+        self.rates_in_terrain(self.card_state.mobility.in_terrain)
+    }
+    pub(crate) fn rates_in_terrain(&self, in_terrain: bool) -> (u16, u16, u16) {
         if !self.effects_enabled() {
             return (NORMAL, NORMAL, NORMAL);
         }
@@ -195,7 +198,7 @@ impl crate::Actor {
         let attack = (u32::from(attack) * u32::from(self.card_state.status.aura_attack.max(1000))
             / 1000) as u16;
         let movement = if let Some(s) = self.def.rules {
-            let m = if self.card_state.mobility.in_terrain {
+            let m = if in_terrain {
                 s["terrain_entry_speed_multiplier"].as_f64().unwrap_or(1.)
             } else if s["charge_distance"]
                 .as_f64()

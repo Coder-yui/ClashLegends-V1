@@ -62,7 +62,9 @@ impl super::state::CardState {
             lock_until,
             retry_rush,
         });
-        self.presentation.visual_action = Some((action, start, end));
+        // For Rocket Grab the windup ends on release, but the same
+        // animation owns the detached fist until it returns.
+        self.presentation.visual_action = Some((action, start, lock_until));
     }
 }
 
@@ -103,10 +105,7 @@ impl crate::Actor {
         if state.cast.preparation.is_some_and(|p| p.end >= tick) {
             return ActionStage::Preparation;
         }
-        let interrupts = if let Some(dash) = self
-            .flight
-            .filter(|f| f.kind == crate::motion::MotionKind::Dash)
-        {
+        let interrupts = if let Some(dash) = self.flight.filter(|f| f.autonomous()) {
             dash.policy.interrupts
         } else if state.cast.end > tick {
             state.cast.interrupts
@@ -186,6 +185,7 @@ impl Battle {
         a.card_state.cast.interrupts =
             Blockers::cast_interrupts(s, SkillPhase::Cast).expect("validated cast policy");
         a.card_state.cast.end = end;
+        a.card_state.cast.slash = None;
         a.card_state.cast.lock_attack = cast.lock_attack;
         a.card_state.cast.lock_move = cast.lock_move;
         match ability.attack_transition(window.duration) {
@@ -229,6 +229,30 @@ impl Battle {
         }
     }
 
+    /// Root is specific to autonomous movement. Ordinary casts, pending
+    /// post-landing hits and external displacements remain independent.
+    pub(crate) fn interrupt_rooted_dash(&mut self, id: Id, dashing: bool) {
+        use super::cast_queue::Stage;
+        let mut preparing = false;
+        self.classic.casts.retain(|job| {
+            let stop = job.ctx.caster == id && matches!(job.stage, Stage::Charge(..));
+            preparing |= stop;
+            !stop
+        });
+        if preparing || dashing {
+            self.end_current_cast(id);
+            let a = self.actors.get_mut(&id).unwrap();
+            if a.flight.is_none()
+                && matches!(
+                    a.activity,
+                    crate::Activity::Channeling | crate::Activity::Displaced
+                )
+            {
+                a.activity = crate::Activity::Idle;
+            }
+        }
+    }
+
     pub(crate) fn end_current_cast(&mut self, id: Id) {
         let a = self.actors.get_mut(&id).unwrap();
         let state = &mut a.card_state;
@@ -236,7 +260,9 @@ impl Battle {
         let interrupted = match state.presentation.visual_action {
             Some((name, start, _))
                 if state.cast.channel.is_some()
-                    || state.cast.preparation.is_some_and(|p| p.end >= self.tick) =>
+                    || state.cast.preparation.is_some_and(|p| p.end >= self.tick)
+                    || state.mobility.sweep.is_some()
+                        && matches!(name, "rush_dash" | "charge_strike") =>
             {
                 Some((start, name))
             }
@@ -246,6 +272,8 @@ impl Battle {
             _ => None,
         };
         state.cast.heading = None;
+        state.cast.slash = None;
+        state.cast.growth_payment = None;
         if cast_end > self.tick {
             state.cast.end = self.tick;
         }

@@ -60,7 +60,7 @@ impl Battle {
                 .get(&source)
                 .copied()
                 .unwrap_or(team.enemy().index())]
-            .record(ranged, s);
+            .record(ranged, s, self.tick);
         }
         if let Some(released) = hit.rules {
             self.hit_form_progress(source, released);

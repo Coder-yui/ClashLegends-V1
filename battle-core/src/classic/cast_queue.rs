@@ -25,7 +25,7 @@ pub(crate) enum Stage {
     Spin,
     Charge(Option<Id>, super::maneuvers::Kind),
     HookLaunch(Id),
-    Pull(Id),
+    Pull(Id, crate::ActionOrigin),
     Forge(Id),
     Release(bool, u32),
     Pulse {
@@ -323,7 +323,9 @@ impl Battle {
                 }
                 Stage::Charge(target, kind) => self.start_sweep(job.ctx, job.spec, kind, target),
                 Stage::HookLaunch(target) => self.launch_hook(job.ctx, job.spec, target),
-                Stage::Pull(target) => self.finish_hook(job.ctx, job.spec, target, &mut changes),
+                Stage::Pull(target, source) => {
+                    self.finish_hook(job.ctx, job.spec, target, source, &mut changes)
+                }
                 Stage::Forge(target) => self.release_forge(job.ctx, job.spec, target),
                 Stage::Impact(ability) => self.ability_impact(job.ctx, ability, &mut changes),
                 Stage::Spawn(i) => self.summon_member(job.ctx, job.spec, i),

@@ -445,6 +445,47 @@ fn kayn_growth_is_locked_per_seat_and_excludes_already_deployed_units() {
 }
 
 #[test]
+fn kayn_counts_troop_range_at_contact_and_publishes_only_the_owners_progress() {
+    let mut g = game("kayn", 0);
+    play(&mut g, "kayn", Point::new(340., 820.)).unwrap();
+    let source = g.players[0].active[0].unwrap().caster;
+    let hit = Attack {
+        rules: Some(&roster::rules()["kayn"]),
+        ..Default::default()
+    };
+    let mut position = Point::new(100., 520.);
+    for (kind, range, melee, ranged) in [
+        ("pix_single", None, 1, 0), // Short projectile.
+        ("azir", None, 1, 1),       // Long direct attack.
+        ("pix_single", Some(80.), 2, 1),
+        ("pix_single", Some(80.01), 2, 2),
+        ("azir", None, 2, 3),
+        ("azir", None, 2, 4),
+        ("pix_single", None, 2, 4), // Locked.
+    ] {
+        let mut def = units::unit(kind);
+        if let Some(v) = range {
+            def.range = v;
+        }
+        let foe = g.battle.spawn(Team::Red, position, def).unwrap();
+        position.x += 76.;
+        g.battle.actors.get_mut(&foe).unwrap().effect_shield_until = 50;
+        g.battle
+            .commit(vec![crate::vitals::Change::attack(source, foe, 1, hit)]);
+        let own = g.view(Team::Blue).own.kayn_growth.unwrap();
+        assert_eq!((own.melee, own.ranged), (melee, ranged), "{kind}");
+        assert_eq!(
+            own.unlocked,
+            (ranged == 4).then_some(("kayn_assassin", g.tick()))
+        );
+        assert_eq!(
+            g.view(Team::Red).own.kayn_growth,
+            Some(KaynGrowth::default())
+        );
+    }
+}
+
+#[test]
 fn area_basics_hit_stealthed_bodies_only_after_acquiring_a_visible_target() {
     for (key, damage) in [("hecarim", 80), ("soul_tentacle", 180)] {
         let mut field = practice_field();

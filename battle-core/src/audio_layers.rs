@@ -236,7 +236,10 @@ impl Actor {
             }
         }
         if self.activity == Activity::Mending && !self.disabled() {
-            state("mend", 0, true);
+            // Crab_Dance re-arms its F0 event every 48 frames at 30 fps.
+            // The Wwise event draws a single take, never a looping WEM.
+            let cycle = tick - tick.saturating_sub(self.since) % 32;
+            state("mend", cycle, false);
         }
         if s.mobility.in_terrain {
             state("terrain", 0, true);
@@ -260,9 +263,6 @@ impl Actor {
         // reveal_traps emits the activation once for both audio and particles.
         if self.hidden_until > tick && key != "jack_in_the_box" {
             state("stealth", 0, false);
-        }
-        if self.reload_left > 0 {
-            state("reload", 0, false);
         }
         if self.effect_shield_until > tick {
             state("effect_shield", 0, false);

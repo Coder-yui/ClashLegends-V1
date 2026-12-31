@@ -49,7 +49,7 @@ pub(crate) fn decide(
     classic_nodes: bool,
     out: &mut Effects,
 ) {
-    crate::projectiles::reload_tick(a);
+    crate::projectiles::reload_tick(a, &mut out.facts);
     let (movement, attack, damage_rate) = a.rates();
     let rate = u64::from(attack);
     a.attack_clock += rate;
@@ -81,7 +81,7 @@ pub(crate) fn decide(
         return advance_attack(a, view, rate, damage_rate, out);
     }
     let Some(plan) = view.track(a, mid, out.tick, movement) else {
-        crate::projectiles::start_reload(a);
+        crate::projectiles::start_reload(a, &mut out.facts);
         a.activity = Activity::Idle;
         lose_contact(a);
         return;
@@ -89,7 +89,7 @@ pub(crate) fn decide(
     let b = plan.body;
     a.reconcile_swing(b, out.tick, classic_nodes);
     if !plan.in_range && !a.holds_windup_on(b) {
-        crate::projectiles::start_reload(a);
+        crate::projectiles::start_reload(a, &mut out.facts);
         a.activity = plan.approach.unwrap_or(Activity::Idle);
         lose_contact(a);
         return;
@@ -239,7 +239,7 @@ fn advance_attack(
         Action::Strike { damage, .. } | Action::Shot { damage, .. } => damage,
         _ => unreachable!("only discrete attacks have a swing clock"),
     };
-    crate::projectiles::spent(a);
+    crate::projectiles::spent(a, &mut out.facts);
     let (attack, damage) = crate::classic::Attack::release_swing(a, swing, out.tick, damage);
     let missed = attack.blind_miss(a, reference);
     out.facts.push(Fact::AttackReleased {

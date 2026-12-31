@@ -238,10 +238,11 @@ fn cancel_recovery_on_walk(a: &mut Actor, target: Body, tick: u64) {
 }
 fn fly(q: &Query, a: &mut Actor, tick: u64) -> Option<Fact> {
     let mut flight = a.flight?;
+    let stride = a.slash_stride(q, &mut flight, tick).unwrap_or(flight.step);
     let delta = flight.end - a.pos;
     let len = delta.length();
     if let Some(dir) = delta.unit() {
-        let next = a.pos + dir * flight.step.min(len);
+        let next = a.pos + dir * stride.min(len);
         a.pos = if flight.policy.cross_obstacles {
             next
         } else {
@@ -251,7 +252,7 @@ fn fly(q: &Query, a: &mut Actor, tick: u64) -> Option<Fact> {
             flight.end = a.pos;
         }
     }
-    if len <= flight.step + 1e-8 {
+    if len <= stride + 1e-8 {
         let Some(pos) = q.nearest(flight.end, forward(a.team)) else {
             a.flight = Some(flight);
             return None;

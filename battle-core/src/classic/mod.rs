@@ -27,6 +27,7 @@ mod rift;
 mod roster;
 mod segments;
 mod shots;
+mod slash;
 pub(crate) mod specialists;
 mod spell_kind;
 mod spells;
@@ -43,6 +44,7 @@ pub use abilities::CardAbility;
 pub use attack::Attack;
 pub use bot::{bot_input, roster_bot_input};
 pub use kinds::SkillKind;
+pub use marks::KaynGrowth;
 pub use player::{Active, HandView, SpellOption};
 pub(crate) use resources::AttackResource;
 pub use rift::{maps, modes, DeploymentZone, MatchMap, ModeRules, SideLayout, Tiles};
@@ -558,6 +560,7 @@ impl ClassicMatch {
             self.wave();
         }
         self.battle.finish_step();
+        self.refund_empty_growth();
         self.spell_deaths();
         self.collect_income();
         for p in &mut self.players {

@@ -178,6 +178,9 @@ impl Battle {
                 crate::Delivery::Line { returns: true, .. }
             ) && self.shots.iter().any(|p| p.owner == a.id)
             {
+                // Flight prevents another swing, but the interval is measured
+                // from release. Waiting for the catch already pays recovery.
+                a.attack_clock += u64::from(a.rates().1);
                 a.activity = Activity::Recover;
             } else {
                 combat::decide(
@@ -245,7 +248,13 @@ impl Battle {
         for path in &mut self.effect_paths {
             if path.kind == "hook" && self.tick < path.impact {
                 if let Some(target) = path.target.and_then(|id| self.actors.get(&id)) {
-                    path.path[1] = target.pos;
+                    // Each outbound knot used the then-current aim. Replaying
+                    // the whole wake against the latest target bends its tail.
+                    if self.tick == path.start {
+                        path.path[1] = target.pos;
+                    } else {
+                        path.path.push(target.pos);
+                    }
                 }
             }
         }
@@ -258,8 +267,7 @@ impl Battle {
     fn finish_poses(&mut self) {
         let mut transitions = vec![];
         for a in self.actors.values_mut() {
-            a.finish_action_pose(self.tick);
-            a.publish_activity(self.tick, false, &mut transitions);
+            a.finish_pose(self.tick, &mut transitions);
         }
         for fact in transitions {
             self.emit(fact)
@@ -268,6 +276,11 @@ impl Battle {
 }
 
 impl Actor {
+    pub(super) fn finish_pose(&mut self, tick: u64, facts: &mut Vec<Fact>) {
+        self.finish_action_pose(tick);
+        self.publish_activity(tick, false, facts);
+    }
+
     // A new swing may start without changing the activity enum.
     fn publish_activity(&mut self, tick: u64, new_cycle: bool, facts: &mut Vec<Fact>) {
         if self.activity == self.published_activity && !new_cycle {

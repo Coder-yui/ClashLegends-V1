@@ -96,6 +96,12 @@ impl Counters {
         card.gold += u64::from(paid);
     }
 
+    pub(super) fn refund_skill(&mut self, seat: usize, slot: usize, paid: u8) {
+        let card = &mut self.cards[seat][slot];
+        card.skills -= 1;
+        card.gold -= u64::from(paid);
+    }
+
     pub(crate) fn damage(&mut self, source: Id, target: &Actor, lost: i32) {
         let Some(&origin) = self.sources.get(&source) else {
             return;

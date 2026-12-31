@@ -60,12 +60,15 @@ impl Actor {
     }
 
     pub(crate) fn skill_ready_tick(&self) -> u64 {
-        self.ready_tick.max(self.card_state.cast.end).max(
-            self.card_state
-                .forms
-                .transition
-                .map_or(0, FormTransition::end),
-        )
+        self.ready_tick
+            .max(self.card_state.cast.end)
+            .max(self.card_state.cast.recovery_until)
+            .max(
+                self.card_state
+                    .forms
+                    .transition
+                    .map_or(0, FormTransition::end),
+            )
     }
 }
 

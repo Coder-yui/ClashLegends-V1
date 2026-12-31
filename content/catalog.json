@@ -1420,7 +1420,7 @@
     {
       "id": "twisted_fate",
       "name": "卡牌大师",
-      "description": "可对空的远程法师，能在河道外的全图合法地面部署。每第五次普攻造成1.5倍伤害。",
+      "description": "可对空的远程法师，可在两岸与桥面的合法位置部署。每第五次普攻造成1.5倍伤害。",
       "type": "unit",
       "cost": 4,
       "image": "/play/media/twisted_fate.webp",

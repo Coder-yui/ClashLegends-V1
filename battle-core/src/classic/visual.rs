@@ -7,6 +7,17 @@ impl Actor {
     pub(crate) fn update_attack_pose(&mut self, tick: u64) {
         match self.def.key {
             "pantheon" => self.update_swing_playback(tick),
+            // Inferno Trigger ends with the guns out, including when a
+            // sword attack supplied the final stack.
+            "samira" if self.card_state.cast.end > tick => {
+                self.card_state.attacks.stance = Some((0, tick));
+            }
+            // Pause both the armed wait and a sheath already in progress.
+            "samira" if self.pose_locked() || self.has(crate::Control::Stun) => {
+                if let Some((_, origin)) = &mut self.card_state.attacks.stance {
+                    *origin += 1;
+                }
+            }
             "samira" | "sett" => {
                 if self.disabled() || self.flight.is_some() {
                     self.card_state.attacks.stance = None;
@@ -71,7 +82,10 @@ impl Actor {
         crate::model::VisualState {
             tower_stage: self.tower_stage(self.hp),
             // During recovery the current attack already carries the segment.
-            stance: state.attacks.stance.filter(|&(_, at)| at < tick),
+            stance: state
+                .attacks
+                .stance
+                .filter(|&(_, at)| at < tick && (self.def.key != "samira" || !self.disabled())),
             swing_playback: state.attacks.swing_playback.clone(),
             heal_pulse_start: state
                 .status
@@ -162,7 +176,14 @@ impl Actor {
             }) || state.mobility.prepared_charge.is_some()
                 || state.mobility.sweep.is_some(),
             terrain: state.mobility.in_terrain,
+            slash: if casting { state.cast.slash } else { None },
             reload: self.reload_left > 0,
+            // A freeze has its own captured pose. While progress is paused
+            // avoid publishing a different deadline on every stun step.
+            reload_window: (self.reload_left > 0 && !self.disabled()).then(|| {
+                let end = tick + u64::from(self.reload_left);
+                (end.saturating_sub(u64::from(self.def.weapon.reload)), end)
+            }),
             full: max > 0. && state.meter.value >= max,
             full_since: (self.def.key == "pantheon" && max > 0. && state.meter.value >= max)
                 .then_some(state.meter.updated),

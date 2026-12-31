@@ -472,6 +472,17 @@ impl ClassicMatch {
                 let carried = p.active_cards[n].unwrap_or(p.deck[n]);
                 let free = source.card_state.status.free_execute;
                 let cooldown = source.next_skill;
+                let growth = carried.active_spec()["kind"] == "permanent_growth";
+                if growth {
+                    let a = self.battle.actors.get_mut(&caster).unwrap();
+                    a.card_state.cast.growth_payment = Some(Box::new(growth::GrowthPayment {
+                        caster,
+                        seat,
+                        slot: n,
+                        cost,
+                        previous_ready: cooldown,
+                    }));
+                }
                 if let Err(error) = roster::cast_group(
                     &mut self.battle,
                     team,
@@ -480,7 +491,16 @@ impl ClassicMatch {
                     &p.groups[n],
                     changes,
                 ) {
-                    p.gold = (p.gold + cost).min(10);
+                    if growth {
+                        self.battle
+                            .actors
+                            .get_mut(&caster)
+                            .unwrap()
+                            .card_state
+                            .cast
+                            .growth_payment = None;
+                    }
+                    p.refund(cost);
                     return Err(error.into());
                 }
                 if free {

@@ -4,6 +4,35 @@ use super::units::stat;
 use crate::{targeting::Body, vitals::Change, Actor, Battle, Id, Point, Role};
 use serde_json::Value;
 
+// Keep the original purchase even if another deployment takes the slot
+// before the delayed target query. Laboratory casts have no payment.
+#[derive(Clone, Debug)]
+pub(super) struct GrowthPayment {
+    pub caster: Id,
+    pub seat: usize,
+    pub slot: usize,
+    pub cost: u8,
+    pub previous_ready: u64,
+}
+
+impl super::ClassicMatch {
+    pub(super) fn refund_empty_growth(&mut self) {
+        for payment in self.battle.classic.growth_refunds.drain(..) {
+            let player = &mut self.players[payment.seat];
+            player.refund(payment.cost);
+            if let Some(active) = player.active[payment.slot].as_mut() {
+                if active.caster == payment.caster {
+                    active.uses += 1;
+                }
+            }
+            self.battle
+                .classic
+                .stats
+                .refund_skill(payment.seat, payment.slot, payment.cost);
+        }
+    }
+}
+
 impl crate::forms::BodyGrowth {
     pub(super) fn from_rule(def: &crate::UnitDef, spec: &Value) -> Self {
         Self {

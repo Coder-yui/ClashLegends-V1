@@ -5,6 +5,7 @@ import type { Point } from "./presentation";
 
 interface Rule {
   type: string;
+  deploy_zone?: string;
   radius?: number;
   inner_radius?: number;
   range?: number;
@@ -167,7 +168,13 @@ function overlapsStructure(map: Frame["map"], u: Unit, x: number, y: number, hal
   return Math.abs(x - u.x) < reach && Math.abs(y - u.y) < reach;
 }
 
-function overlapsDockTerrain(map: Frame["map"], x: number, y: number, half: number) {
+// Both banks and the bridge openings are legal for global troops.
+// An invalid selected tile must not use the formation's fallback site.
+function checksTerrain(map: Frame["map"], rule?: Rule) {
+  return surveyed(map) || (rule?.type === "unit" && rule.deploy_zone === "global");
+}
+
+function overlapsTerrain(map: Frame["map"], x: number, y: number, half: number) {
   const overlaps = ([l, t, r, b]: number[]) =>
     x + half > l && x - half < r && y + half > t && y - half < b;
   return map.obstacles.some(overlaps) || !!map.landObstacles?.some(overlaps);
@@ -188,8 +195,8 @@ export function deploymentMask() {
     const rule = deploymentCard(frame, slot)?.rule;
     const onGround = rule && rule.type !== "spell";
     const ruins = rule?.tower_ruin_foundation ? frame.ruinedTowers ?? [] : [];
-    const dock = surveyed(frame.map);
-    if (!dock && !ruins.length) return zone;
+    const terrain = checksTerrain(frame.map, rule);
+    if (!terrain && !ruins.length) return zone;
     const structures = onGround ? frame.units.filter(u => u.structure) : [];
     const blockers = ruins.length
       ? frame.units.filter(u => u.structure || u.controls.includes("Stasis"))
@@ -205,8 +212,8 @@ export function deploymentMask() {
     const [ox, oy] = frame.map.tileOrigin ?? [0, 0];
     function openCell(x: number, y: number) {
       if (overlapsRuin(ruins, x, y, reach)) return false;
-      if (!dock) return true;
-      return !overlapsDockTerrain(frame.map, x, y, tile / 2) &&
+      if (!terrain) return true;
+      return !overlapsTerrain(frame.map, x, y, tile / 2) &&
         !structures.some(u => overlapsStructure(frame.map, u, x, y, tile / 2));
     }
     function rect(x: number, y: number, w: number, h: number) {
@@ -443,7 +450,7 @@ export function placementAt(
     return clamp(origin + index * tile, origin + half, max - origin - half);
   };
   const gridX = snap(pointer.x, width, ox), gridY = snap(pointer.y, height, oy);
-  const dock = surveyed(frame.map);
+  const terrain = checksTerrain(frame.map, rule);
   const ruins = rule.tower_ruin_foundation ? frame.ruinedTowers ?? [] : [];
   const towerHalf = footprint("princess_tower") * tile / 2;
   const ruined = ruins.find(p =>
@@ -463,7 +470,7 @@ export function placementAt(
   }
 
   const inArea = (cx: number, cy: number) => inZone(cx, cy) &&
-    !overlapsRuin(ruins, cx, cy, towerHalf + half) && (!dock || spell || !overlapsDockTerrain(frame.map, cx, cy, half));
+    !overlapsRuin(ruins, cx, cy, towerHalf + half) && (!terrain || spell || !overlapsTerrain(frame.map, cx, cy, half));
   let valid = !!ruined || inArea(x, y);
   let members: { kind: string; x: number; y: number }[] = [];
   if (!spell) {

@@ -112,7 +112,7 @@ impl Battle {
         let previous_flight = a.flight;
         if a.flight.is_some_and(|f| {
             kind == Control::Stasis
-                || (f.kind == motion::MotionKind::Dash && kind == Control::Root)
+                || (f.autonomous() && kind == Control::Root)
                 || cause.is_some_and(|c| f.policy.interrupts.contains(c))
         }) {
             let blocks = movement::blockers(&self.actors);
@@ -160,8 +160,15 @@ impl Battle {
             a.stasis_start = Some(self.tick);
         }
         a.controls.apply(kind, source, self.tick, until);
-        // A late root may arrive after decisions but before this step's frame.
-        // Keep attacks and casts intact, only stop the autonomous walk.
+        // A control applied after movement (or in a paused lab) must not
+        // leave the speed bonus armed. A frozen pose keeps the prior visual.
+        if matches!(
+            kind,
+            Control::Root | Control::Stun | Control::Freeze | Control::Stasis
+        ) {
+            a.card_state.mobility.marched = 0.;
+        }
+        // A root may arrive after decisions but before this step's frame.
         if kind == Control::Root && a.activity.walking() {
             a.activity = Activity::Idle;
             a.route_goal = None;
@@ -173,6 +180,8 @@ impl Battle {
         }
         if let Some(cause) = cause {
             self.interrupt_actions(id, cause, stage);
+        } else if kind == Control::Root {
+            self.interrupt_rooted_dash(id, previous_flight.is_some_and(|f| f.autonomous()));
         }
         self.emit(Fact::Controlled(id, kind));
         if kind == Control::Stasis {

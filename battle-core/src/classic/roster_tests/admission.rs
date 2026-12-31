@@ -1,6 +1,79 @@
 use super::*;
 
 #[test]
+fn wild_growth_refunds_only_an_empty_impact_to_its_original_slot() {
+    for (replace, freeze, new_target) in [
+        (false, false, false),
+        (true, false, false),
+        (false, true, false),
+        (false, false, true),
+    ] {
+        let mut g = game("lulu", 0);
+        let pos = Point::new(360., 980.);
+        play(&mut g, "lulu", pos).unwrap();
+        let original = g.players[0].active[0].unwrap();
+        let id = original.caster;
+        let source = g.battle.actors.get_mut(&id).unwrap();
+        source.ready_tick = 0;
+        source.production = None;
+        source.next_skill = 1;
+        source.apply_permanent_growth(&roster::rules()["lulu"]["active_skills"][0]);
+        let gold = g.players[0].gold;
+        let stats = g.stats();
+        cast(&mut g).unwrap();
+        assert_eq!(g.players[0].gold, gold - 2);
+        assert_eq!(g.players[0].active[0].unwrap().uses, original.uses - 1);
+        let due = g.battle.actors[&id].card_state.cast.impact_tick;
+        if freeze {
+            g.battle.control(id, Control::Freeze, 12).unwrap();
+        }
+        if replace {
+            // A later copy occupies this slot outside growth range.
+            let next = g
+                .battle
+                .spawn(Team::Blue, Point::new(360., 740.), units::unit("lulu"))
+                .unwrap();
+            g.players[0].active[0] = Some(Active {
+                caster: next,
+                uses: 1,
+            });
+        }
+        let after_cast = g.players[0].active[0];
+        while g.tick() + 1 < due {
+            g.step(&[]);
+        }
+        if new_target {
+            g.battle
+                .spawn(Team::Blue, pos + Point::new(80., 0.), target_dummy(200))
+                .unwrap();
+        }
+        assert_eq!(g.players[0].gold, gold - 2);
+        g.step(&[]);
+        let source = &g.battle.actors[&id];
+        if freeze || new_target {
+            assert_eq!(g.players[0].gold, gold - 2);
+            assert_eq!(g.players[0].active[0], after_cast);
+            assert!(source.next_skill > due);
+        } else {
+            assert_eq!(g.players[0].gold, gold);
+            assert_eq!(
+                g.players[0].active[0],
+                if replace { after_cast } else { Some(original) }
+            );
+            assert_eq!(source.next_skill, 1);
+            assert_eq!(source.card_state.cast.uses, 0);
+            assert_eq!(source.card_state.cast.end, due);
+            assert_eq!(g.stats(), stats);
+            g.step(&[]);
+            assert_eq!(g.players[0].gold, gold);
+            if !replace {
+                cast(&mut g).unwrap();
+            }
+        }
+    }
+}
+
+#[test]
 fn pantheon_cost_and_both_deployment_hits_survive_replay() {
     for gold in [4, 5] {
         let mut g = game("pantheon", 0);
@@ -178,5 +251,28 @@ fn queued_skill_cancels_on_control_and_refunds_only_a_living_owner() {
             g.players[0].gold,
             if killed { charged } else { before.gold }
         );
+    }
+}
+
+#[test]
+fn twisted_fate_can_play_on_both_banks_and_bridges_but_not_in_the_water() {
+    let key = "twisted_fate";
+    for (x, y) in [(300., 420.), (300., 860.), (100., 620.), (580., 660.)] {
+        let mut g = game(key, 0);
+        play(&mut g, key, Point::new(x, y)).unwrap();
+        let a = g.battle.actors.values().find(|a| a.def.key == key).unwrap();
+        assert_eq!(
+            (a.deploy_start - g.tick(), a.ready_tick - a.deploy_start),
+            (26, 9)
+        );
+    }
+    for x in [60., 300., 660.] {
+        let mut g = game(key, 0);
+        assert_eq!(
+            play(&mut g, key, Point::new(x, 620.)),
+            Err(MatchError::Placement),
+            "x={x}"
+        );
+        assert_eq!(g.players[0].gold, 10);
     }
 }

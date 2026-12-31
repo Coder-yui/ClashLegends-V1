@@ -91,6 +91,7 @@ mod configuration;
 mod control_rules;
 mod coverage;
 mod crossings;
+mod dash_clocks;
 mod effect_lifetime;
 mod gnar;
 mod jack_in_the_box;

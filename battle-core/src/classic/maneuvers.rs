@@ -24,14 +24,13 @@ impl Motion {
 pub(crate) struct Sweep {
     pub(super) interrupts: crate::control_rules::Blockers,
     resume_after_push: Option<crate::model::Flight>,
-    distance: f64,
-    traveled: f64,
+    pub(super) traveled: f64,
     next_step: u8,
     start: Point,
     aim: Point,
     target: Option<Id>,
     hit: BTreeSet<Id>,
-    rules: &'static Value,
+    pub(super) rules: &'static Value,
     wall: Option<Point>,
     kind: Kind,
 }
@@ -58,6 +57,14 @@ pub(crate) enum Kind {
 }
 
 impl Battle {
+    fn queue_spin(&mut self, ctx: Origin, spec: &'static Value) {
+        self.classic.casts.push(super::cast_queue::Pending {
+            due: self.actors[&ctx.caster].card_state.cast.impact_tick,
+            ctx,
+            spec,
+            stage: super::cast_queue::Stage::Spin,
+        });
+    }
     pub(super) fn context(&self, id: Id) -> Origin {
         let a = &self.actors[&id];
         Origin {
@@ -173,6 +180,10 @@ impl Battle {
         if a.disabled() || a.has(Control::Root) {
             if kind == Kind::Herald {
                 self.cancel_rush(ctx.caster);
+            } else if kind == Kind::Terrain {
+                // A stun can span the end of charge preparation. If the
+                // dash cannot start it has no hit or miss recovery.
+                self.end_current_cast(ctx.caster);
             }
             return;
         }
@@ -237,6 +248,15 @@ impl Battle {
             .map_or(ctx.origin, |b| b.pos);
         let a = self.actors.get_mut(&ctx.caster).unwrap();
         a.facing = ctx.direction;
+        if kind == Kind::Slash && s.get("spin_delay").is_some() {
+            a.start_slash_clock(s);
+            if a.flight.is_none() {
+                // Facing out of bounds at the edge starts the stop phase
+                // immediately. No path was crossed and no hit was earned.
+                self.queue_spin(ctx, s);
+                return;
+            }
+        }
         if kind == Kind::Herald {
             a.card_state.mobility.rush_used = true;
             // The ordinary dash landing solver may select a different point.
@@ -261,7 +281,6 @@ impl Battle {
         a.card_state.mobility.sweep = Some(Sweep {
             interrupts: crate::motion::TravelPolicy::from_rule(s, "dash").interrupts,
             resume_after_push: None,
-            distance: length,
             traveled: 0.,
             next_step: 1,
             start: ctx.origin,
@@ -338,16 +357,27 @@ impl Battle {
             let s = sweep.rules;
             let delta = pos - sweep.start;
             let len = delta.dot(delta);
-            sweep.traveled += len.sqrt();
             if sweep.kind == Kind::Terrain {
+                // Spell3_Dash spans F0..13 at full distance. Test F4 and
+                // F8 at stride entry. An early wall cuts the clip short,
+                // without squeezing the remaining steps into the last stride.
+                let length = stat(s, "length", 0.);
+                let source = a.action_origin();
                 while sweep.next_step <= 2
-                    && sweep.traveled >= sweep.distance * f64::from(sweep.next_step * 4) / 13.
+                    && sweep.traveled >= length * f64::from(sweep.next_step * 4) / 13.
                 {
-                    self.unit_phase(id, "charge:step", None);
+                    self.action_phase(source, "charge:step", sweep.start, None);
                     sweep.next_step += 1;
                 }
+                sweep.traveled += len.sqrt();
             }
-            if matches!(sweep.kind, Kind::Slash | Kind::Terrain | Kind::Herald) {
+            let spinning = sweep.kind == Kind::Slash && s.get("spin_delay").is_some();
+            if spinning {
+                sweep.traveled += len.sqrt();
+            }
+            if matches!(sweep.kind, Kind::Slash | Kind::Terrain | Kind::Herald)
+                && (!spinning || len > 1e-12)
+            {
                 let width = stat(s, "width", radius * 2.) / 2.;
                 let mut heal = false;
                 let foes: Vec<_> = self
@@ -418,16 +448,7 @@ impl Battle {
             match sweep.kind {
                 Kind::Slash => {
                     if s.get("spin_delay").is_some() {
-                        let due = self.tick
-                            + u64::from(ceil_ticks(
-                                (stat(s, "spin_delay", 0.) - stat(s, "dash_duration", 0.)).max(0.),
-                            ));
-                        self.classic.casts.push(super::cast_queue::Pending {
-                            ctx,
-                            spec: s,
-                            due,
-                            stage: super::cast_queue::Stage::Spin,
-                        });
+                        self.queue_spin(ctx, s);
                     }
                 }
                 Kind::Terrain => {
@@ -513,13 +534,16 @@ impl Battle {
                 }
                 Kind::Kick | Kind::Xin => {
                     let Some(target) = sweep.target else { continue };
-                    // The aimed charge keeps its launch point. A kick needs
-                    // a valid receiver but its follow-through is self motion.
+                    // Xin hits the site chosen at launch. Hecarim releases a
+                    // targeted attack at contact, even though his own motion
+                    // was committed earlier. Neither can retarget mid-run.
                     let center = sweep.aim;
-                    let valid = self
-                        .actors
-                        .get(&target)
-                        .is_some_and(|b| b.hp > 0 && Body::from(b).allows(team, pos));
+                    let valid = sweep.kind == Kind::Xin
+                        || self.actors.get(&target).is_some_and(|b| {
+                            let reach = stat(s, "charge_attack_range", 0.);
+                            let range = crate::targeting::TargetRange::new(reach);
+                            b.hp > 0 && range.can_release(&self.actors[&id], Body::from(b))
+                        });
                     let a = self.actors.get_mut(&id).unwrap();
                     if sweep.kind == Kind::Kick {
                         a.card_state.presentation.visual_action = Some((
@@ -537,16 +561,20 @@ impl Battle {
                     } else {
                         hit.kick = true;
                     }
-                    if let Some(miss) = hit.blind_miss(a, target) {
+                    if let Some(miss) = hit.blind_miss(a, if valid { target } else { 0 }) {
                         self.emit(miss);
                     } else {
                         let dmg = stat(a.def.rules.unwrap(), "damage", 0.) as i32;
                         if sweep.kind == Kind::Xin {
+                            let until = self.tick + u64::from(ceil_ticks(stat(s, "duration", 0.)));
+                            a.card_state.status.buff_spec = Some(s);
+                            a.card_state.status.buff_start = self.tick;
+                            a.card_state.status.aura_until = until;
                             a.empowerment = Some(crate::status::Empowerment {
                                 attack: (1000. * stat(s, "attack_speed_multiplier", 1.)) as u16,
                                 movement: 1000,
                                 damage: 1000,
-                                until: self.tick + u64::from(ceil_ticks(stat(s, "duration", 0.))),
+                                until,
                             });
                             let origin = a.action_origin();
                             for b in self.actors.values().filter(|b| {
@@ -556,12 +584,12 @@ impl Battle {
                                     && (b.pos - center).length()
                                         <= stat(s, "charge_impact_radius", 70.) + b.def.radius
                             }) {
-                                changes.push(if b.id == target {
+                                let change = if b.id == target {
                                     Change::attack(id, b.id, dmg, hit)
-                                        .on_sound(origin, "charge:hit")
                                 } else {
                                     Change::strike(id, b.id, dmg, hit.strike_type())
-                                });
+                                };
+                                changes.push(change.group_at(origin, "charge:hit", center));
                             }
                         } else if valid {
                             changes.push(

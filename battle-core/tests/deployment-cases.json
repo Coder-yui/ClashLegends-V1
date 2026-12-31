@@ -1,4 +1,12 @@
 [
+  {"card":"twisted_fate","side":0,"point":[300,620],"members":null},
+  {"card":"twisted_fate","side":1,"point":[420,660],"members":null},
+  {"card":"twisted_fate","side":0,"point":[100,620],"members":[[100,620]]},
+  {"card":"twisted_fate","side":1,"point":[580,660],"members":[[580,660]]},
+  {"card":"twisted_fate","side":0,"point":[300,420],"members":[[300,420]]},
+  {"card":"twisted_fate","side":1,"point":[300,860],"members":[[300,860]]},
+  {"card":"pantheon","side":0,"point":[60,660],"members":null},
+  {"card":"reksai","side":1,"point":[660,620],"members":null},
   {"card":"melee_minion","side":0,"point":[300,860],"occupant":{"key":"melee_minion","point":[300,860],"stasis":true},"members":[[275.99999,860]]},
   {"card":"melee_minion","side":1,"point":[420,420],"occupant":{"key":"melee_minion","point":[420,420],"stasis":true},"members":[[444.00001,420]]},
   {"card":"melee_minion","side":0,"point":[140,860],"occupant":{"key":"melee_minion","point":[140,860],"stasis":true},"members":[[140,835.99999]]},

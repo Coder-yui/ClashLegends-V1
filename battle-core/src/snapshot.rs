@@ -6,6 +6,8 @@ impl Battle {
         // The windup belongs to the pending summon. An interrupt or death removes
         // it, while a successful release commits the remaining sound tail.
         let mut effect_paths = self.effect_paths.clone();
+        // The grant owns the flight, including its cancellation and deadline.
+        effect_paths.extend(self.classic.grants.iter().filter_map(|g| g.flight(self)));
         for job in self.classic.casts.iter() {
             if job.spec["id"] == "inhibitor.super-reinforcements" {
                 if let Some(caster) = self.actors.get(&job.ctx.caster) {
@@ -15,6 +17,18 @@ impl Battle {
         }
         Snapshot {
             effect_paths,
+            detached_bleeds: self
+                .actors
+                .values()
+                .flat_map(|a| {
+                    a.card_state
+                        .status
+                        .bleed
+                        .keys()
+                        .map(|&source| (source, a.id))
+                })
+                .filter(|(source, _)| !self.actors.contains_key(source))
+                .collect(),
             tick: self.tick,
             projectiles: self.shots.clone(),
             summons: self.classic.summon_flights.iter().map(|f| f.view).collect(),
@@ -92,6 +106,7 @@ impl Battle {
                 .is_some_and(|a| !a.visible_to(team, self.tick))
         };
         field.units.retain(|u| !hidden(&u.id));
+        field.detached_bleeds.retain(|(_, target)| !hidden(target));
         for u in &mut field.units {
             if u.target.as_ref().is_some_and(hidden) {
                 u.target = None

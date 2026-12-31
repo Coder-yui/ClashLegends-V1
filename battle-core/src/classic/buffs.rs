@@ -49,7 +49,6 @@ impl Actor {
     pub(crate) fn active_skill_buff(&self, tick: u64) -> bool {
         let s = &self.card_state;
         s.status.buff_spec.is_some()
-            || s.mobility.prepared_charge.is_some()
             || s.status.counter.is_some()
             || s.status.undying > tick
             || self.empowerment.is_some_and(|buff| buff.until > tick)

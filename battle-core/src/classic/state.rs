@@ -9,8 +9,9 @@ use serde_json::Value;
 pub(crate) struct WorldState {
     pub(crate) stats: super::stats::Counters,
     pub(crate) casts: super::cast_queue::CastQueue,
-    pub(crate) kayn_forms: [super::marks::Growth; 4],
+    pub(crate) kayn_forms: [super::KaynGrowth; 4],
     pub(crate) grants: Vec<super::specialists::Grant>,
+    pub(super) growth_refunds: Vec<super::growth::GrowthPayment>,
     pub(crate) attack_waves: Vec<super::zones::Wave>,
     pub(crate) zones: Vec<super::zones::Zone>,
     pub(crate) summon_flights: Vec<super::production::ReleasedSummon>,
@@ -34,6 +35,7 @@ pub(crate) struct CardState {
 
 #[derive(Default, Debug, Clone)]
 pub(crate) struct CastState {
+    pub(super) growth_payment: Option<Box<super::growth::GrowthPayment>>,
     pub(crate) channel: Option<super::casts::Channel>,
     pub(crate) anchor: bool,
     pub(crate) heading: Option<(u64, Point)>,
@@ -42,6 +44,7 @@ pub(crate) struct CastState {
     pub(crate) action: &'static str,
     pub(crate) start: u64,
     pub(crate) impact_tick: u64,
+    pub(super) slash: Option<[f64; 3]>,
     pub(crate) end: u64,
     pub(super) lock_attack: bool,
     pub(super) lock_move: bool,
